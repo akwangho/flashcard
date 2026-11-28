@@ -105,8 +105,28 @@ describe('grammar annotation', function() {
     expect(annotationFor('The class is exciting.', 'exciting')).toBeNull();
   });
 
+  test('does not mark sentence-initial or coordinated gerund subjects as main verbs', function() {
+    var sentence = 'Eating natto and coconut is interesting.';
+    expect(annotationFor(sentence, 'Eating')).toBeNull();
+    expect(annotationFor(sentence, 'is').role).toBe('be');
+    expect(annotationFor(sentence, 'interesting')).toBeNull();
+
+    expect(annotationFor('Reading books is fun.', 'Reading')).toBeNull();
+    expect(annotationFor('Reading books is fun.', 'is').role).toBe('be');
+    expect(annotationFor('Swimming every day keeps me healthy.', 'Swimming')).toBeNull();
+    expect(annotationFor('Swimming every day keeps me healthy.', 'keeps').role).toBe('verb');
+    expect(annotationFor('Reading and writing are fun.', 'Reading')).toBeNull();
+    expect(annotationFor('Reading and writing are fun.', 'writing')).toBeNull();
+    expect(annotationFor('Reading and writing are fun.', 'are').role).toBe('be');
+    expect(annotationFor('Flying planes is dangerous.', 'Flying')).toBeNull();
+    expect(annotationFor('Running, she won the race.', 'Running')).toBeNull();
+    expect(annotationFor('Running, she won the race.', 'won').role).toBe('verb');
+  });
+
   test('keeps progressive and passive participles as verbs', function() {
     expect(annotationFor('I am running.', 'running').role).toBe('verb');
+    expect(annotationFor('She is eating dinner.', 'is').role).toBe('auxiliary');
+    expect(annotationFor('She is eating dinner.', 'eating').role).toBe('verb');
     expect(annotationFor('The food is eaten.', 'eaten').role).toBe('verb');
     expect(annotationFor('The dog was called Tom.', 'called').role).toBe('verb');
     expect(annotationFor('Was she jogging?', 'was').role).toBe('auxiliary');

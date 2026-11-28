@@ -753,6 +753,40 @@
   };
 
   /**
+   * 句首動名詞片語是名詞性主語（或分詞狀語），不是主句的有限動詞。
+   * 從句首 Gerund 掃到第一個 BE／助動詞／非 Gerund 主要動詞，
+   * 清除其前方所有動名詞標注，亦涵蓋 `Reading and writing are fun.` 的並列主語。
+   * 真正的進行式有主語在 V-ing 前方，不會符合這個句首條件。
+   * @param {Array<Object>} units - 可見詞彙單元
+   */
+  FlashcardApp.prototype._grammarApplySentenceInitialGerunds = function(units) {
+    if (units.length < 2 ||
+        units[0].role !== GRAMMAR_ROLE_VERB ||
+        !this._grammarTermHasTag(units[0].term, 'Gerund')) {
+      return;
+    }
+
+    var predicateIndex = -1;
+    for (var i = 1; i < units.length; i++) {
+      var isGerund = this._grammarTermHasTag(units[i].term, 'Gerund');
+      if (units[i].role === GRAMMAR_ROLE_BE ||
+          units[i].role === GRAMMAR_ROLE_AUXILIARY ||
+          (units[i].role === GRAMMAR_ROLE_VERB && !isGerund)) {
+        predicateIndex = i;
+        break;
+      }
+    }
+    if (predicateIndex < 0) return;
+
+    for (var g = 0; g < predicateIndex; g++) {
+      if (units[g].role === GRAMMAR_ROLE_VERB &&
+          this._grammarTermHasTag(units[g].term, 'Gerund')) {
+        units[g].role = null;
+      }
+    }
+  };
+
+  /**
    * 依 BE 動詞的實際功能分類：
    * - BE + V-ing / 被動式：BE 是助動詞（auxiliary）。
    * - BE + 形容詞／名詞補語：BE 是 BE 動詞（be）。
@@ -889,6 +923,7 @@
         this._grammarApplyCompoundNounHeads(units);
         this._grammarApplyParticipleModifiers(units);
         this._grammarApplyNounContextRules(units);
+        this._grammarApplySentenceInitialGerunds(units);
         this._grammarApplyContextualAdjectives(units);
         this._grammarApplyBeFunctionRules(units);
         this._grammarApplyPhraseAuxiliaries(units);
