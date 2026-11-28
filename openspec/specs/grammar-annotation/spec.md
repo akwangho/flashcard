@@ -76,6 +76,13 @@ Classification SHALL use sentence context so predicate adjectives after BE or li
 - **WHEN** the English text is `I am glad to see you here again.`
 - **THEN** `am` is coloured as a BE verb, `see` is coloured as a main verb, and `glad` is not coloured as a verb.
 
+#### Scenario: -ing predicate adjective
+
+- **WHEN** the English text is `Eating natto and coconut is interesting.`
+- **THEN** `is` is coloured as a BE verb and `interesting` is not coloured as a verb.
+- **WHEN** the English text is `The class is exciting.`
+- **THEN** `exciting` remains unannotated rather than being treated as a progressive verb.
+
 #### Scenario: BE auxiliary by function
 
 - **WHEN** the English text is `I am running.`

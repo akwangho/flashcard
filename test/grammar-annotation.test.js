@@ -91,10 +91,26 @@ describe('grammar annotation', function() {
     expect(annotationFor('They are willing to try.', 'willing')).toBeNull();
   });
 
+  test('does not mark -ing predicate adjectives as progressive verbs', function() {
+    var sentence = 'Eating natto and coconut is interesting.';
+    expect(annotationFor(sentence, 'is').role).toBe('be');
+    expect(annotationFor(sentence, 'interesting')).toBeNull();
+    expect(annotationFor('Is she interesting?', 'is').role).toBe('be');
+    expect(annotationFor('Is she interesting?', 'interesting')).toBeNull();
+
+    expect(annotationFor('The movie was boring.', 'boring')).toBeNull();
+    expect(annotationFor('The news is surprising.', 'surprising')).toBeNull();
+    expect(annotationFor('The trip was tiring.', 'tiring')).toBeNull();
+    expect(annotationFor('The problem is confusing.', 'confusing')).toBeNull();
+    expect(annotationFor('The class is exciting.', 'exciting')).toBeNull();
+  });
+
   test('keeps progressive and passive participles as verbs', function() {
     expect(annotationFor('I am running.', 'running').role).toBe('verb');
     expect(annotationFor('The food is eaten.', 'eaten').role).toBe('verb');
     expect(annotationFor('The dog was called Tom.', 'called').role).toBe('verb');
+    expect(annotationFor('Was she jogging?', 'was').role).toBe('auxiliary');
+    expect(annotationFor('Was she jogging?', 'jogging').role).toBe('verb');
   });
 
   test('does not mark phrasal-verb particles as verbs', function() {

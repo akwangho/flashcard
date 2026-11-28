@@ -81,24 +81,24 @@
     'able': true, 'afraid': true, 'alive': true, 'alone': true,
     'angry': true, 'anxious': true, 'ashamed': true, 'available': true,
     'aware': true, 'beautiful': true, 'better': true, 'bored': true,
-    'busy': true, 'calm': true, 'careless': true, 'cheerful': true,
+    'boring': true, 'busy': true, 'calm': true, 'careless': true, 'cheerful': true,
     'clean': true, 'clear': true, 'clever': true, 'comfortable': true,
-    'confident': true, 'confused': true, 'content': true, 'crazy': true,
-    'curious': true, 'dead': true, 'delighted': true,
+    'confident': true, 'confused': true, 'confusing': true, 'content': true,
+    'crazy': true, 'curious': true, 'dead': true, 'delighted': true,
     'disappointed': true, 'eager': true, 'early': true, 'easy': true,
-    'excited': true, 'expensive': true, 'fair': true, 'faithful': true,
+    'excited': true, 'exciting': true, 'expensive': true, 'fair': true, 'faithful': true,
     'famous': true, 'finished': true, 'free': true, 'fresh': true,
     'friendly': true, 'frightened': true, 'glad': true, 'good': true,
     'grateful': true, 'happy': true, 'healthy': true, 'helpful': true,
     'honest': true, 'hungry': true, 'ill': true, 'interested': true,
-    'jealous': true, 'kind': true, 'late': true, 'lucky': true,
+    'interesting': true, 'jealous': true, 'kind': true, 'late': true, 'lucky': true,
     'nervous': true, 'nice': true, 'okay': true, 'open': true,
     'patient': true, 'perfect': true, 'pleased': true, 'polite': true,
     'poor': true, 'proud': true, 'ready': true, 'real': true,
     'right': true, 'sad': true, 'safe': true, 'scared': true,
     'serious': true, 'shy': true, 'sorry': true, 'strong': true,
-    'stupid': true, 'surprised': true, 'sure': true, 'sweet': true,
-    'tired': true, 'upset': true, 'useful': true, 'weak': true,
+    'stupid': true, 'surprised': true, 'surprising': true, 'sure': true,
+    'sweet': true, 'tired': true, 'tiring': true, 'upset': true, 'useful': true, 'weak': true,
     'well': true, 'willing': true, 'worried': true, 'wrong': true,
     'flushed': true, 'stuck': true
   };
@@ -769,8 +769,11 @@
       var isGerund = this._grammarTermHasTag(target.term, 'Gerund');
       var isParticiple = this._grammarTermHasTag(target.term, 'Participle');
       var isPastTense = this._grammarTermHasTag(target.term, 'PastTense');
+      // 字尾 -ing 本身不足以判定進行式；明確的可比較形容詞與已知主語補語
+      // 形容詞不可僅憑字尾改成動詞。其他形容詞仍保留 jogging 等後備判斷。
       var looksLikeGerund = isGerund ||
         (this._grammarTermHasTag(target.term, 'Adjective') &&
+         !this._grammarTermHasTag(target.term, 'Comparable') &&
          /ing$/.test(targetWord) && !GRAMMAR_PREDICATE_ADJECTIVES[targetWord]);
 
       // 已知的主語補語形容詞優先，即使 compromise 將其標為 Gerund。
@@ -792,12 +795,12 @@
         var afterSubjectIndex = this._grammarNextContentIndex(units, targetIndex + 1);
         if (afterSubjectIndex >= 0) {
           var afterSubjectWord = this._grammarTermText(units[afterSubjectIndex].term);
-          var afterSubjectIsGerund =
-            this._grammarTermHasTag(units[afterSubjectIndex].term, 'Gerund') ||
-            ((this._grammarTermHasTag(units[afterSubjectIndex].term, 'Verb') ||
-              this._grammarTermHasTag(units[afterSubjectIndex].term, 'Adjective')) &&
-             /ing$/.test(afterSubjectWord) &&
-             !GRAMMAR_PREDICATE_ADJECTIVES[afterSubjectWord]);
+          var afterSubjectIsGerund = !GRAMMAR_PREDICATE_ADJECTIVES[afterSubjectWord] &&
+            (this._grammarTermHasTag(units[afterSubjectIndex].term, 'Gerund') ||
+             ((this._grammarTermHasTag(units[afterSubjectIndex].term, 'Verb') ||
+               this._grammarTermHasTag(units[afterSubjectIndex].term, 'Adjective')) &&
+              !this._grammarTermHasTag(units[afterSubjectIndex].term, 'Comparable') &&
+              /ing$/.test(afterSubjectWord)));
           if (afterSubjectIsGerund) {
             units[i].role = GRAMMAR_ROLE_AUXILIARY;
             units[afterSubjectIndex].role = GRAMMAR_ROLE_VERB;
