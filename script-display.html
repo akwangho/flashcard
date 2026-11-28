@@ -185,8 +185,8 @@
     this._clearDisplayTimer();
     
     if (!this.showingChinese) {
-      // 聽力模式：點擊時同時顯示第一語言
-      if (this.settings.listeningMode) {
+      // 聽力模式：點擊時同時顯示第一語言（音標拼音卡由專用流程同顯中英文）
+      if (this.settings.listeningMode && !this._isKKPhoneticLearningWord(currentWord)) {
         var isReversed = this.isReversedForCurrentWord();
         this.prepareGrammarAnnotatedText(englishElement, this.displayTextFor(currentWord, isReversed ? 'chinese' : 'english'));
       }
@@ -414,12 +414,41 @@
     }
   };
   
+  /** 音標拼音學習卡 Phase 2：中英文一起揭曉，KK 保持可見。 */
+  FlashcardApp.prototype._revealKKPhoneticLearningSecondPart = function(currentWord) {
+    var englishElement = document.getElementById('english-word');
+    var chineseElement = document.getElementById('chinese-word');
+    this.setGrammarAnnotatedText(englishElement, this.displayTextFor(currentWord, 'english'));
+    this.setCardText(chineseElement, this.displayTextFor(currentWord, 'chinese'));
+    englishElement.classList.add('show');
+    chineseElement.classList.add('show');
+    this.showingChinese = true;
+
+    if (currentWord.image) {
+      this.setFlashcardImage(currentWord.image);
+    } else {
+      this.clearFlashcardImage();
+    }
+
+    var self = this;
+    var playId = this._speechPlayId || 0;
+    setTimeout(function() {
+      if ((self._speechPlayId || 0) !== playId) return;
+      self.speakWord(currentWord.english);
+      self.speakChineseWord(currentWord.chinese);
+    }, APP_CONSTANTS.SPEECH_DELAY_MS);
+  };
+
   /**
    * 共用：顯示第二語言文字、背景圖片、並派送語音。
    * 被 showSecondPartAndScheduleNext / onWordClick / confirmMarkVeryFamiliar 共同使用。
    * @param {Object} currentWord - 當前單字物件
    */
   FlashcardApp.prototype._revealSecondPart = function(currentWord) {
+    if (this._isKKPhoneticLearningWord(currentWord)) {
+      this._revealKKPhoneticLearningSecondPart(currentWord);
+      return;
+    }
     var chineseElement = document.getElementById('chinese-word');
     var flashcardDiv = document.getElementById('flashcard');
     var isReversed = this.isReversedForCurrentWord();
@@ -513,7 +542,7 @@
     var currentWord = this.currentWords[this.currentIndex];
 
     // 聽力模式：Phase 2 時同時顯示第一語言文字
-    if (this.settings.listeningMode) {
+    if (this.settings.listeningMode && !this._isKKPhoneticLearningWord(currentWord)) {
       var firstElement = document.getElementById('english-word');
       var isReversed = this.isReversedForCurrentWord();
       this.prepareGrammarAnnotatedText(firstElement, this.displayTextFor(currentWord, isReversed ? 'chinese' : 'english'));

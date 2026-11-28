@@ -103,6 +103,8 @@ function createDOMElements() {
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
     'grammar-annotation-setting',
+    // Phonetic-first learning ratio setting
+    'kk-phonetic-learning-ratio-setting',
     // Forced-review ratio setting
     'forced-review-ratio-setting',
     // Grammar-review ratio setting
@@ -308,14 +310,14 @@ function createDOMElements() {
       el.id = id;
       el.type = 'checkbox';
     }
-    if (id === 'forced-review-ratio-setting' || id === 'grammar-review-ratio-setting') {
+    if (id === 'forced-review-ratio-setting' || id === 'grammar-review-ratio-setting' || id === 'kk-phonetic-learning-ratio-setting') {
       el = document.createElement('input');
       el.id = id;
       el.type = 'number';
       el.min = '0';
       el.max = '100';
       el.step = '1';
-      el.value = id === 'grammar-review-ratio-setting' ? '5' : '10';
+      el.value = id === 'forced-review-ratio-setting' ? '10' : '5';
     }
     if (id === 'save-sheet-settings') {
       el = document.createElement('button');
@@ -567,6 +569,8 @@ function bootstrapApp() {
     'if (typeof isWordFormList !== "undefined") { global.isWordFormList = isWordFormList; }\n' +
     'if (typeof renderLoadingVersionText !== "undefined") { global.renderLoadingVersionText = renderLoadingVersionText; }\n' +
     'if (typeof normalizeDifficultyLevel !== "undefined") { global.normalizeDifficultyLevel = normalizeDifficultyLevel; }\n' +
+    'if (typeof isKKPhoneticFlashcardWord !== "undefined") { global.isKKPhoneticFlashcardWord = isKKPhoneticFlashcardWord; }\n' +
+    'if (typeof isKKPhoneticMasteredWord !== "undefined") { global.isKKPhoneticMasteredWord = isKKPhoneticMasteredWord; }\n' +
     'if (typeof isForcedReviewLevel !== "undefined") { global.isForcedReviewLevel = isForcedReviewLevel; }\n' +
     'if (typeof isForcedReviewWord !== "undefined") { global.isForcedReviewWord = isForcedReviewWord; }\n';
   var script = new Function(exportCode);

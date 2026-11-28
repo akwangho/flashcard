@@ -13,7 +13,7 @@ The primary learning loop: auto-carousel, display modes, smart timer, word-card 
 | `id` | — | Unique id, assigned sequentially on load |
 | `english` | B | English word |
 | `chinese` | C | Chinese translation |
-| `difficultyLevel` | D | Difficulty -999~10 (negative = very familiar) or 100 = forced-review candidate (added by the configured review ratio; see `review-filter/spec.md`) |
+| `difficultyLevel` | D | Difficulty -999~10 (negative = very familiar) or 100 = forced-review candidate; the dedicated KK worksheet additionally preserves 200 = learned/mastered and excluded from review (see `kk-phonetic/spec.md`) |
 | `image` / `imageFormula` | E / F | Image URL / image display formula |
 | `lastReviewDate` | G | 'YYYY-MM-DD'; empty = never reviewed |
 | `mustSpell` | A | 0 none · 1 衝刺要會拼單字 (sprint) · 0.5 隨機要會拼單字 (random) · -1 看懂就好 (understand-only) |
@@ -43,6 +43,12 @@ The system SHALL support `english-first` (default), `chinese-first`, and `mixed`
 
 - **WHEN** display mode is `mixed` with `mustSpellChineseFirst` enabled
 - **THEN** `mustSpell` 1 → Chinese-first · 0.5 → random · -1 → English-first (overrides the sprint rule)
+
+#### Scenario: Phonetic-first learning card
+
+- **WHEN** a normal card is selected for phonetic-first learning
+- **THEN** phase 1 displays only its KK phonetic, regardless of the ordinary display-mode, carousel-memory, or listening setting
+- **AND** after the normal phase-1 delay, English and Chinese appear together while the phonetic remains visible; phase-2 timing and pause/resume behave normally
 
 ### Requirement: Smart Timer
 

@@ -54,6 +54,8 @@
     this._kkPendingNeedsReview = false; // 音標是否為多候選暫定值（待確認 → 顯示特殊顏色）
     this._kkFirstPartShown = false; // Phase 2 顯示時機是否已到（_maybeShowKKPhonetic 設定）
     this._kkPendingShown = false;   // 本卡片音標是否已顯示（防重複）
+    // 本回合被抽為「先顯示 KK 拼音」的一般卡 ID 集合；每次建池完整重建
+    this._kkPhoneticLearningIds = {};
     // 編輯單字 modal 暫存狀態
     this._kkEditCandidates = null;      // 重新抓取得到的多筆候選
     this._kkEditSelectedPhonetic = undefined; // 使用者選定的音標（儲存時寫入 I 欄）
@@ -225,9 +227,74 @@
    * @returns {boolean}
    */
   FlashcardApp.prototype._isKKPhoneticEligible = function(word) {
-    if (!this.settings.showKKPhonetic) return false;
     if (!word || !word.english) return false;
+    // 被抽中的拼音學習卡必須先顯示 KK，不受一般 KK 顯示開關限制。
+    if (!this.settings.showKKPhonetic && !this._isKKPhoneticLearningWord(word)) return false;
     return this._isKKPhoneticContentEligible(word.english);
+  };
+
+  /** 建立「猴猴教你KK音標」中 100／200 的已學音標集合。 */
+  FlashcardApp.prototype._getLearnedKKPhoneticSymbols = function() {
+    var learned = {};
+    var words = this.words || [];
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      if (!isKKPhoneticFlashcardWord(word) ||
+          (word.difficultyLevel !== APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW &&
+           word.difficultyLevel !== APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED)) {
+        continue;
+      }
+      var symbol = (word.english || '').toString().trim().replace(/^\/+|\/+$/g, '');
+      if (symbol) learned[symbol] = true;
+    }
+    return learned;
+  };
+
+  /**
+   * 以完整 KK 清單做最長匹配切分；重音符、空白與外層斜線不影響資格。
+   * 多字元組合（tʃ/aɪ 等）必須整個已學，不能拆成個別字母規避。
+   * @param {string} phonetic - 單字 I 欄或快取中的音標
+   * @param {Object} learnedSymbols - 已學音標集合
+   * @returns {boolean}
+   */
+  FlashcardApp.prototype._kkPhoneticUsesOnlyLearnedSymbols = function(phonetic, learnedSymbols) {
+    var normalized = (phonetic || '').toString().trim()
+      .replace(/[\/\sˈˋˏˌ]/g, '');
+    if (!normalized) return false;
+
+    var symbols = APP_CONSTANTS.KK_PHONETIC_SYMBOLS;
+    var index = 0;
+    while (index < normalized.length) {
+      var matched = '';
+      for (var s = 0; s < symbols.length; s++) {
+        var symbol = symbols[s];
+        if (symbol.length > matched.length &&
+            normalized.substring(index, index + symbol.length) === symbol) {
+          matched = symbol;
+        }
+      }
+      if (!matched || !learnedSymbols[matched]) return false;
+      index += matched.length;
+    }
+    return true;
+  };
+
+  /**
+   * 是否符合音標拼音學習資格：只限一般單字／片語，且已有完整音標，
+   * 其中每個 KK 音標都已在專用工作表標為 100 或 200。
+   */
+  FlashcardApp.prototype.isKKPhoneticLearningEligible = function(word, learnedSymbols) {
+    if (!word || isForcedReviewWord(word) || isKKPhoneticFlashcardWord(word) ||
+        this.isGrammarTransformationWord(word) ||
+        !this._isKKPhoneticContentEligible(word.english)) {
+      return false;
+    }
+    var phonetic = this.resolveKKPhonetic(word);
+    if (!phonetic) return false;
+    return this._kkPhoneticUsesOnlyLearnedSymbols(
+      phonetic,
+      learnedSymbols || this._getLearnedKKPhoneticSymbols()
+    );
   };
 
   /**
@@ -368,9 +435,9 @@
     var w = this.currentWords && this.currentWords[this.currentIndex];
     this.updateKKPhoneticDisplay(w || null);
 
-    if (this.settings.showKKPhonetic) {
-      // 使用者主動開啟 → 顯示時機視為已到：已取得的音標立即淡入；
-      // 查詢進行中則晚到回應自動補上（不受 Phase 1/2 限制，因為是使用者主動要求）
+    if (this.settings.showKKPhonetic || this._isKKPhoneticLearningWord(w)) {
+      // 一般卡由使用者主動開啟時立即顯示；抽中的拼音學習卡則不受開關影響，
+      // 避免 Phase 1 因 K 鍵關閉一般 KK 顯示而變成空白。
       this._maybeShowKKPhonetic();
     }
   };

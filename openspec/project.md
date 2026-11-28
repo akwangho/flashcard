@@ -69,3 +69,4 @@ The frontend targets Baseline Widely available browser features. Modern JavaScri
 | Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards (50 per direction; 25 per BE / Do-Does subtype) |
 | Grammar-review ratio | **5%** (`grammarReviewRatio: 5`) |
 | Forced-review ratio | **10%** (`forcedReviewRatio: 10`) |
+| KK phonetic-first learning ratio | **5%** (`kkPhoneticLearningRatio: 5`; converted normal cards only, no extra cards) |

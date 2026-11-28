@@ -282,6 +282,7 @@
     var grammarReviewWords = [];
 
     for (var i = 0; i < sourceWords.length; i++) {
+      if (isKKPhoneticMasteredWord(sourceWords[i])) continue;
       if (isForcedReviewWord(sourceWords[i])) {
         forcedReviewWords.push(sourceWords[i]);
       } else if (this.isGrammarTransformationWord(sourceWords[i])) {
@@ -294,6 +295,9 @@
     var recommendedWords = this.getRecommendedWords(normalWords);
     var limit = Math.max(0, Math.min(count, recommendedWords.length));
     var result = recommendedWords.slice(0, limit);
+
+    // 只轉換實際選入的 N 張一般卡；不影響後續強制／文法額外名額。
+    this.selectKKPhoneticLearningWords(result);
 
     // 強制複習字與文法題都不佔用 N 個一般名額。
     // 兩者各自依實際選到的 N 張原本一般單字計算比例，不互相加入計算基準。

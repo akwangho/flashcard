@@ -134,7 +134,9 @@
   // 若不排除，測驗與複習還是會出現使用者明確移除的單字
   FlashcardApp.prototype.getFilteredWordsExcludingRemoved = function(includeGrammarReview) {
     var pool = this.applyAllFilters(this.words || [], {
-      includeGrammarReview: includeGrammarReview === true
+      includeGrammarReview: includeGrammarReview === true,
+      // 測驗／聽力不套用音標拼音顯示；快速複習會在選定 N 張後另行抽選。
+      includeKKPhoneticLearning: false
     });
     if (this.removedWords && this.removedWords.length > 0) {
       var removedIds = {};

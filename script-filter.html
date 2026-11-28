@@ -151,6 +151,16 @@
     );
   };
 
+  /** 取得先顯示 KK 音標的一般卡比例（0～100%）。 */
+  FlashcardApp.prototype.getKKPhoneticLearningRatio = function() {
+    var ratio = parseFloat(this.settings && this.settings.kkPhoneticLearningRatio);
+    if (!isFinite(ratio)) ratio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
+    return Math.max(
+      APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN,
+      Math.min(APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX, ratio)
+    );
+  };
+
   /**
    * 計算文法題應佔用的名額。
    * 文法名額與強制複習名額都各自依「原本一般單字數」計算，不互相加入計算基準。
@@ -201,6 +211,64 @@
       shuffled[randomIndex] = temp;
     }
     return shuffled.slice(0, quota);
+  };
+
+  /**
+   * 音標拼音學習名額只從原本一般卡轉換，使用 floor 保證不超過設定比例。
+   * @param {number} normalWordCount - 原本一般卡數（不含強制／文法額外卡）
+   * @param {number} eligibleCount - 全部音標皆已學過的候選數
+   * @returns {number}
+   */
+  FlashcardApp.prototype.getKKPhoneticLearningQuota = function(normalWordCount, eligibleCount) {
+    var available = Number(eligibleCount);
+    if (!isFinite(available) || available <= 0) return 0;
+    var ratio = this.getKKPhoneticLearningRatio();
+    if (ratio <= 0) return 0;
+    var count = Number(normalWordCount);
+    if (!isFinite(count) || count <= 0) return 0;
+    return Math.min(available, Math.floor(count * ratio / 100));
+  };
+
+  /**
+   * 隨機標記本回合一般卡中的音標拼音學習卡；不增減或重排卡片。
+   * 每次呼叫都完整重建 ID 集合，避免跨回合或調整設定後殘留累積。
+   * @param {Array} normalWords - 已排除強制／文法卡的一般複習卡
+   * @param {Function=} randomFn - 測試用亂數來源
+   * @returns {Array} 本次抽中的卡片（僅供檢查，原陣列不變）
+   */
+  FlashcardApp.prototype.selectKKPhoneticLearningWords = function(normalWords, randomFn) {
+    this._kkPhoneticLearningIds = {};
+    normalWords = normalWords || [];
+    var self = this;
+    var learnedSymbols = this._getLearnedKKPhoneticSymbols();
+    var eligible = normalWords.filter(function(word) {
+      return self.isKKPhoneticLearningEligible(word, learnedSymbols);
+    });
+    var quota = this.getKKPhoneticLearningQuota(normalWords.length, eligible.length);
+    if (quota <= 0) return [];
+
+    var random = (typeof randomFn === 'function') ? randomFn : Math.random;
+    var shuffled = eligible.slice();
+    for (var i = shuffled.length - 1; i > 0; i--) {
+      var randomIndex = Math.floor(random() * (i + 1));
+      if (!isFinite(randomIndex) || randomIndex < 0) randomIndex = 0;
+      if (randomIndex > i) randomIndex = i;
+      var temp = shuffled[i];
+      shuffled[i] = shuffled[randomIndex];
+      shuffled[randomIndex] = temp;
+    }
+
+    var selected = shuffled.slice(0, quota);
+    for (var s = 0; s < selected.length; s++) {
+      this._kkPhoneticLearningIds[selected[s].id] = true;
+    }
+    return selected;
+  };
+
+  /** 目前卡片是否為本回合抽中的音標拼音學習卡。 */
+  FlashcardApp.prototype._isKKPhoneticLearningWord = function(word) {
+    return !!word && word.id !== undefined && word.id !== null &&
+      this._kkPhoneticLearningIds[word.id] === true;
   };
 
   /**
@@ -315,6 +383,7 @@
     var forcedReviewWords = [];
     var grammarReviewCandidates = [];
     var includeGrammarReview = !options || options.includeGrammarReview !== false;
+    var includeKKPhoneticLearning = !options || options.includeKKPhoneticLearning !== false;
     var self = this;
     
     var VF = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
@@ -322,6 +391,8 @@
     // 強制複習（100）與文法題都不受一般篩選影響，先保留為候選；
     // 實際加入數量分別依一般篩選結果與設定比例計算。
     for (var fw = 0; fw < words.length; fw++) {
+      // KK 200 已 mastered：保留在 this.words 作為已學依據，但不進任何複習池。
+      if (isKKPhoneticMasteredWord(words[fw])) continue;
       if (isForcedReviewWord(words[fw])) {
         forcedReviewWords.push(words[fw]);
       } else if (this.isGrammarTransformationWord(words[fw])) {
@@ -411,6 +482,11 @@
     // 最近剛複習且數字小的排到後面。同分數的單字之間以亂數輕度混合（多工作表打散）。
     this.sortWordsByReviewPriority(filtered);
 
+    // 只轉換原本一般卡；強制與文法額外名額仍沿用同一個 grammarBaseCount。
+    if (includeKKPhoneticLearning) {
+      this.selectKKPhoneticLearningWords(filtered);
+    }
+
     // 文法候選來自完整 words，因此即使被難度、時間、類型或標籤篩選排除，也必定補足。
     var selectedGrammarReviewWords = this.selectGrammarReviewWords(
       grammarReviewCandidates,
@@ -495,7 +571,7 @@
 
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w);
+      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w);
     });
     
     // 如果同時啟用了不熟程度篩選，先套用
@@ -763,7 +839,7 @@
 
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w);
+      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w);
     });
     
     // 如果同時啟用了複習時間篩選，先套用

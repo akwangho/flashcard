@@ -433,7 +433,7 @@
 
     if (restoreSrs) {
       // 從 localStorage 恢復快速複習模式
-      var filteredWords = this.applyAllFilters(this.words);
+      var filteredWords = this.applyAllFilters(this.words, { includeKKPhoneticLearning: false });
       var reviewWords = this._selectSrsReviewWords(filteredWords, this._srsSelectedCount);
 
       if (reviewWords.length > 0) {
@@ -654,9 +654,10 @@
       // 計時器過半後才顯示否定句／疑問句答案。輪播記憶模式會同時顯示兩面，
       // 聽力模式則先隱藏文字，兩者都不符合此互動設計。
       var isGrammarTransformation = self.isGrammarTransformationWord(currentWord);
-      if (!isGrammarTransformation && self.settings.carouselMemoryMode) {
+      var isKKPhoneticLearning = self._isKKPhoneticLearningWord(currentWord);
+      if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.carouselMemoryMode) {
         self._displayCarouselWord(currentWord);
-      } else if (!isGrammarTransformation && self.settings.listeningMode) {
+      } else if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.listeningMode) {
         self._displayListeningWord(currentWord);
       } else {
         self._displayNormalWord(currentWord);
@@ -729,8 +730,35 @@
     this.startProgressBar(1);
   };
 
+  /** 音標拼音學習卡：Phase 1 只顯示 KK，不顯示或朗讀中英文答案。 */
+  FlashcardApp.prototype._displayKKPhoneticLearningWord = function(currentWord) {
+    var englishElement = document.getElementById('english-word');
+    var chineseElement = document.getElementById('chinese-word');
+    this.setCardText(englishElement, '');
+    this.setCardText(chineseElement, '');
+    englishElement.classList.remove('show');
+    chineseElement.classList.remove('show');
+
+    // 候選在建池時已要求 I 欄或快取有音標，因此這裡可立即顯示。
+    if (typeof this._maybeShowKKPhonetic === 'function') {
+      this._maybeShowKKPhonetic();
+    }
+
+    var self = this;
+    this._setDisplayTimer(function() {
+      self.waitForSpeechThenExecute(function() {
+        self.showSecondPartAndScheduleNext();
+      });
+    }, this.settings.delayTime * 1000);
+    this.startProgressBar(1);
+  };
+
   /** 一般模式（先英文/先中文/混合）：Phase 1 顯示第一語言 */
   FlashcardApp.prototype._displayNormalWord = function(currentWord) {
+    if (this._isKKPhoneticLearningWord(currentWord)) {
+      this._displayKKPhoneticLearningWord(currentWord);
+      return;
+    }
     var firstElement = document.getElementById('english-word');
     var self = this;
     // 換卡會遞增 _speechPlayId；發音計時器觸發時比對，不一致代表已換卡 → 丟棄舊卡發音

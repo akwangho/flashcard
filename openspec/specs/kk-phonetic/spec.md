@@ -46,6 +46,44 @@ The system SHALL restrict display, fetching, and pre-caching to words and phrase
 - **THEN** no phonetic is displayed, fetched, or pre-cached, even if column I or the cache already holds a value
 - **AND** the edit-modal refetch explains the content does not get a phonetic (manual entry remains available)
 
+### Requirement: Learned Phonetic Source and Mastery Levels
+
+The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet as phonetic-learning evidence, including rows whose Chinese translation is blank. Difficulty 100 SHALL remain a forced-review candidate. Difficulty 200 SHALL mean learned and mastered: it SHALL be preserved through reads and writes and excluded from normal and forced-review pools. Only symbols on difficulty-100 or 200 rows count as learned; other difficulty values do not qualify.
+
+#### Scenario: Mastered phonetic cards
+
+- **WHEN** `/p/` has difficulty 200 and `/tʃ/` has difficulty 100
+- **THEN** both `/p/` and `/tʃ/` are learned symbols, but only `/tʃ/` MAY appear in the forced-review quota; `/p/` is not added to either review pool
+
+### Requirement: Phonetic-First Learning Quota
+
+The system SHALL provide `kkPhoneticLearningRatio` (default 5%, configurable 0–100%; 0 disables the feature). For each normal carousel or quick-review pool, it SHALL randomly convert `floor(original normal-card count × ratio / 100)` eligible normal cards, capped by eligible availability, without changing card order, total count, or forced/grammar quotas. Quiz and listening question pools SHALL NOT receive this conversion.
+
+Eligibility SHALL require an already-resolved column-I or cached phonetic and content eligible under the existing word/phrase rules. The phonetic SHALL be segmented using the complete KK inventory with multi-character symbols matched as units (for example `tʃ` and `aɪ`); stress marks and whitespace are ignored. Every segmented symbol SHALL occur on a difficulty-100 or 200 row in `猴猴教你KK音標`. Missing phonetics, unknown symbols, or any unlearned symbol make the card ineligible.
+
+#### Scenario: Combined quotas do not increase total
+
+- **WHEN** 100 normal cards are reviewed with 10% forced review, 5% grammar review, and 5% phonetic-first learning, and at least 5 normal cards are eligible
+- **THEN** exactly 5 of the original normal cards are marked phonetic-first and the total remains 100 + 10 + 5 = 115
+
+#### Scenario: Insufficient eligible cards or unlearned combination
+
+- **WHEN** fewer eligible cards exist than the calculated quota, or a phonetic contains an unlearned symbol
+- **THEN** only the eligible cards are converted, with no backfill from ineligible, forced-review, or grammar cards
+- **AND** an unlearned combination such as `/tʃ/` SHALL NOT be split into separately learned `/t/` and `/ʃ/` to gain eligibility
+
+### Requirement: Phonetic-First Card Display
+
+A selected learning card SHALL show only its KK phonetic during phase 1, then show English and Chinese together at the normal phase boundary while keeping the phonetic visible. This behaviour SHALL override ordinary English/Chinese display order, carousel-memory, and listening display modes, and SHALL remain effective when the ordinary `showKKPhonetic` toggle is off. Existing phase-2 delay, early reveal, next-card, and pause/resume behaviour SHALL be preserved.
+
+#### Scenario: Practise reading before revealing the answer
+
+- **GIVEN** an eligible normal card is selected for phonetic-first learning
+- **WHEN** phase 1 begins
+- **THEN** only the KK phonetic is visible, with no English, Chinese, or automatic English speech revealing the answer
+- **WHEN** the first timer expires
+- **THEN** English and Chinese appear together, the KK phonetic remains visible, and the normal phase-2 timer starts
+
 ### Requirement: Centre Display
 
 The system SHALL display the phonetic centred on the card — exactly midway between the English and Chinese sections — wrapped in slashes (`/faɪr/`), fading in over 0.5 s. Short phonetics SHALL remain on one line. Over-length phrase phonetics SHALL retain the normal phonetic font size and wrap at word boundaries instead of shrinking.

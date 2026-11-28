@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.36.1';
+  var SERVER_VERSION = '1.37.0';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-11-28 16:09';
+  var SERVER_BUILD_TIME = '2026-11-28 20:18';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -122,15 +122,24 @@
 
   /** 「強制複習」等級（與前端 APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW 一致） */
   var DIFFICULTY_FORCED_REVIEW = 100;
+  /** KK 音標專用工作表與「已學且 mastered」等級 */
+  var KK_PHONETIC_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
+  var DIFFICULTY_KK_PHONETIC_MASTERED = 200;
 
   /**
-   * 正規化不熟程度：-999~10 原樣保留；>=100 一律視為強制複習 100。
+   * 正規化不熟程度：一般工作表 >=100 視為強制複習 100；
+   * KK 音標專用工作表額外保留 200（已學且不需再複習）。
    * @param {*} level - 原始不熟程度
+   * @param {string} [sheetName] - 來源工作表
    * @returns {number}
    */
-  function normalizeDifficultyLevel(level) {
+  function normalizeDifficultyLevel(level, sheetName) {
     var n = parseInt(level, 10);
     if (isNaN(n)) return 0;
+    if (sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME &&
+        n === DIFFICULTY_KK_PHONETIC_MASTERED) {
+      return DIFFICULTY_KK_PHONETIC_MASTERED;
+    }
     if (n >= DIFFICULTY_FORCED_REVIEW) return DIFFICULTY_FORCED_REVIEW;
     return Math.max(DIFFICULTY_VERY_FAMILIAR, Math.min(10, n));
   }
@@ -183,7 +192,8 @@
    * 文法題固定來自 WordGo Data Sheet，不受使用者目前選取的試算表影響。
    */
   function resolveSpreadsheetIdForSheetName(sheetId, sheetName) {
-    if (sheetName === GRAMMAR_ROUTING_SHEET_NAME) {
+    if (sheetName === GRAMMAR_ROUTING_SHEET_NAME ||
+        sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME) {
       return GRAMMAR_ROUTING_SPREADSHEET_ID;
     }
     return sheetId;
@@ -279,7 +289,7 @@ function countValidWords(sheet) {
       const parsed = Number(diffStr);
       if (!isNaN(parsed) && diffStr !== '') {
         // 數字格式（支援 -999 到 10，以及 >=100 的強制複習等級）
-        difficultyLevel = normalizeDifficultyLevel(Math.round(parsed));
+        difficultyLevel = normalizeDifficultyLevel(Math.round(parsed), sheetName);
       } else {
         // 向後相容：計算 * 符號數量
         for (let i = 0; i < diffStr.length; i++) {
@@ -446,7 +456,8 @@ function countValidWords(sheet) {
       const words = [];
 
       for (let j = 1; j < data.length; j++) {
-        if (data[j][COL.ENGLISH] && data[j][COL.CHINESE]) {
+        if (data[j][COL.ENGLISH] &&
+            (data[j][COL.CHINESE] || sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME)) {
           words.push(createWordObject(data[j], 0, sheetName, j));
         }
       }
@@ -496,7 +507,8 @@ function countValidWords(sheet) {
         
         // 從第2行開始（跳過標題列），檢查 B欄(單字) 和 C欄(翻譯) 是否有資料
         for (let j = 1; j < data.length; j++) {
-          if (data[j][COL.ENGLISH] && data[j][COL.CHINESE]) {
+          if (data[j][COL.ENGLISH] &&
+            (data[j][COL.CHINESE] || sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME)) {
             allWords.push(createWordObject(data[j], currentId++, sheetName, j));
             sheetWordCount++;
           }
@@ -551,7 +563,7 @@ function countValidWords(sheet) {
       }
       
       // 以數字格式寫入（0 寫空字串，其他寫數字）
-      const level = normalizeDifficultyLevel(difficultyLevel);
+      const level = normalizeDifficultyLevel(difficultyLevel, sheetName);
       sheet.getRange(row, COL_NUM.DIFFICULTY).setValue(level === 0 ? '' : level);
       
       console.log('成功更新不熟程度為', level);
@@ -607,7 +619,7 @@ function countValidWords(sheet) {
         patches.push({ col: COL_NUM.CHINESE, val: properties.chinese.toString().trim() });
       }
       if (properties.difficultyLevel !== undefined && properties.difficultyLevel !== null) {
-        var level = normalizeDifficultyLevel(properties.difficultyLevel);
+        var level = normalizeDifficultyLevel(properties.difficultyLevel, sheetName);
         patches.push({ col: COL_NUM.DIFFICULTY, val: level === 0 ? '' : level });
       }
       if (properties.imageUrl !== undefined && properties.imageUrl !== null) {
@@ -967,7 +979,7 @@ function countValidWords(sheet) {
   */
   function writeMergedMetadataToRow(sheet, row, groupWords) {
     var merged = mergeDuplicateMetadata(groupWords);
-    var level = normalizeDifficultyLevel(merged.difficultyLevel);
+    var level = normalizeDifficultyLevel(merged.difficultyLevel, sheet.getName());
     sheet.getRange(row, COL_NUM.DIFFICULTY).setValue(level === 0 ? '' : level);
     sheet.getRange(row, COL_NUM.IMAGE_URL).setValue(merged.image);
     sheet.getRange(row, COL_NUM.MUST_SPELL).setValue(merged.mustSpell === 0 ? '' : merged.mustSpell);

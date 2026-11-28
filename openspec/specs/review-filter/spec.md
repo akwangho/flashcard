@@ -68,6 +68,16 @@ The system SHALL treat every word whose difficulty is 100 as a forced-review can
 - **AND** the filter-option counts (`countWordsForFilter`, `countWordsForDifficultyFilter`) and SRS statistics count normal words only, so forced-review words do not change those numbers
 - **AND** the `★-` display indicates a forced-review word is excluded from statistics
 
+### Requirement: Phonetic-First Pool Conversion
+
+The system SHALL convert at most the configured percentage of eligible normal cards into phonetic-first learning cards without adding cards or changing the normal, forced-review, or grammar quotas. The quota SHALL use `floor(normal count × percentage / 100)`, and SHALL be capped by the number of eligible cards. Forced-review and grammar cards SHALL NOT be selected.
+
+#### Scenario: Preserve the combined review total
+
+- **WHEN** 100 normal words, 10% forced review, 5% grammar review, and 5% phonetic-first learning are configured
+- **THEN** the pool remains 100 + 10 + 5 = 115 cards, with up to 5 of the original 100 normal cards displayed in phonetic-first mode
+- **AND** difficulty-200 cards from `猴猴教你KK音標` are excluded from both normal and forced-review pools but remain available as learned-phonetic evidence
+
 ### Requirement: Filter Combination
 
 The system SHALL apply all active filters simultaneously using intersection logic.

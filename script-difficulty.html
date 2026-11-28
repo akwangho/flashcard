@@ -84,7 +84,9 @@
    * 共用：更新不熟程度 UI（文字 + CSS class）
    */
   FlashcardApp.prototype._renderDifficultyUI = function(display, levelEl, level) {
-    if (isForcedReviewLevel(level)) {
+    if (level === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED) {
+      levelEl.textContent = '✓';
+    } else if (isForcedReviewLevel(level)) {
       levelEl.textContent = '-';
     } else if (level <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR) {
       levelEl.textContent = '✓';
@@ -101,7 +103,7 @@
     }
     display.className = display.className.replace(/\s+/g, ' ').trim();
     display.classList.add('difficulty-display');
-    var cls = isForcedReviewLevel(level) ? 'difficulty-level-forced' : (level <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? 'difficulty-level-n1' : 'difficulty-level-' + Math.max(0, level));
+    var cls = level === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED ? 'difficulty-level-n1' : (isForcedReviewLevel(level) ? 'difficulty-level-forced' : (level <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? 'difficulty-level-n1' : 'difficulty-level-' + Math.max(0, level)));
     display.classList.add(cls);
   };
 

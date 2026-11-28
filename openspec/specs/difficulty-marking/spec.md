@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the -999 to 10 difficulty scale plus the 100 forced-review level, its UI rendering, the increase / auto-decrease rules, and the D-key mark-as-very-familiar flow. Difficulty is stored in Sheet column D; difficulty filters are specified in `review-filter/spec.md`.
+Defines the -999 to 10 difficulty scale plus the 100 forced-review level, its UI rendering, the increase / auto-decrease rules, and the D-key mark-as-very-familiar flow. The dedicated `猴猴教你KK音標` worksheet additionally preserves 200 as learned/mastered and excludes it from review pools. Difficulty is stored in Sheet column D; difficulty filters are specified in `review-filter/spec.md`.
 
 ## Requirements
 
@@ -21,6 +21,11 @@ The system SHALL use a difficulty scale from -999 to 10, plus the special forced
 
 - **WHEN** difficulty is written to column D
 - **THEN** numbers are written as integers and `0` as an empty string; reading accepts both numeric and legacy `*` formats
+
+#### Scenario: KK mastered level
+
+- **WHEN** a row in `猴猴教你KK音標` has difficulty 200
+- **THEN** it remains 200 through reads and edits, renders as learned/mastered rather than forced review, and is excluded from normal and forced-review pools
 
 ### Requirement: Increase Difficulty
 

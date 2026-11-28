@@ -92,7 +92,7 @@
     }
     if (difficultyValue) {
       var level = (currentWord.difficultyLevel !== undefined && currentWord.difficultyLevel !== null) ? currentWord.difficultyLevel : 0;
-      difficultyValue.textContent = isForcedReviewLevel(level) ? '★- 強制複習' : (level <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? '✓ 已掌握' : (level < 0 ? '★0' : '★' + level));
+      difficultyValue.textContent = level === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED ? '✓ 已學會' : (isForcedReviewLevel(level) ? '★- 強制複習' : (level <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? '✓ 已掌握' : (level < 0 ? '★0' : '★' + level)));
       this.updateEditWordDifficultyColor(level);
     }
     if (imageInput) imageInput.value = currentWord.image || '';
@@ -101,6 +101,7 @@
     var mustSpellToggle = document.getElementById('edit-word-must-spell');
     if (mustSpellToggle) mustSpellToggle.value = String(this.normalizeMustSpell(currentWord.mustSpell));
     this._editingWordIsGrammarTransformation = isGrammarTransformation;
+    this._editingWordSheetName = currentWord.sheetName || '';
 
     var tagsInput = document.getElementById('edit-word-tags');
     if (tagsInput) tagsInput.value = (currentWord.tags && currentWord.tags.length > 0) ? currentWord.tags.join(', ') : '';
@@ -127,6 +128,7 @@
     this._editingWordId = undefined;
     this._editingOriginalEnglish = undefined;
     this._editingWordIsGrammarTransformation = false;
+    this._editingWordSheetName = undefined;
 
     // 重置 KK 音標暫存狀態（未儲存的選定/查詢結果不寫回 Sheet）
     if (typeof this._renderEditKKPhonetic === 'function') {
@@ -152,7 +154,7 @@
     for (var i = 0; i <= 10; i++) {
       valueEl.className = valueEl.className.replace(new RegExp('\\bdifficulty-level-' + i + '\\b', 'g'), '').trim();
     }
-    var cls = isForcedReviewLevel(level) ? 'difficulty-level-forced' : (level < 0 ? 'difficulty-level-n1' : 'difficulty-level-' + level);
+    var cls = level === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED ? 'difficulty-level-n1' : (isForcedReviewLevel(level) ? 'difficulty-level-forced' : (level < 0 ? 'difficulty-level-n1' : 'difficulty-level-' + level));
     valueEl.className = (valueEl.className + ' ' + cls).trim();
   };
 
@@ -182,7 +184,7 @@
     var updateDiffDisplay = function(val) {
       var valueEl = document.getElementById('edit-word-difficulty-value');
       if (valueEl) {
-        valueEl.textContent = isForcedReviewLevel(val) ? '★- 強制複習' : (val <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? '✓ 已掌握' : (val < 0 ? '★0' : '★' + val));
+        valueEl.textContent = val === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED ? '✓ 已學會' : (isForcedReviewLevel(val) ? '★- 強制複習' : (val <= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR ? '✓ 已掌握' : (val < 0 ? '★0' : '★' + val)));
         self.updateEditWordDifficultyColor(val);
       }
     };
@@ -202,7 +204,7 @@
       var onNumberChange = function() {
         var val = parseInt(difficultyNumberInput.value);
         if (isNaN(val)) val = 0;
-        val = normalizeDifficultyLevel(val);
+        val = normalizeDifficultyLevel(val, self._editingWordSheetName);
         difficultyNumberInput.value = val;
         if (difficultyInput) difficultyInput.value = Math.max(-1, Math.min(10, val));
         updateDiffDisplay(val);
@@ -401,7 +403,7 @@
     var newChinese = chineseInput ? chineseInput.value.trim() : '';
     var newDifficulty = difficultyNumberInput ? parseInt(difficultyNumberInput.value) : (difficultyInput ? parseInt(difficultyInput.value) : 0);
     if (isNaN(newDifficulty)) newDifficulty = 0;
-    newDifficulty = normalizeDifficultyLevel(newDifficulty);
+    newDifficulty = normalizeDifficultyLevel(newDifficulty, this._editingWordSheetName);
     var newImage = imageInput ? imageInput.value.trim() : '';
     var newMustSpell = mustSpellToggle ? this.normalizeMustSpell(mustSpellToggle.value) : 0;
 

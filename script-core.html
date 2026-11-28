@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.36.1',
+    APP_VERSION: '1.37.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-11-28 16:09',
+    APP_BUILD_TIME: '2026-11-28 20:18',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -62,6 +62,11 @@
     GRAMMAR_REVIEW_RATIO_MAX: 100,      // 100% = 每 100 張原本一般卡加入 100 張文法題
     GRAMMAR_REVIEW_RATIO_SETTING_VERSION: 2, // v1 的預設 10% 遷移為 v2 的預設 5%
 
+    // === KK 音標拼音學習比例（只轉換一般卡，不增加總卡數） ===
+    KK_PHONETIC_LEARNING_RATIO_DEFAULT: 5,
+    KK_PHONETIC_LEARNING_RATIO_MIN: 0,
+    KK_PHONETIC_LEARNING_RATIO_MAX: 100,
+
     // === 複習優先分數（決定每天輪播與快速複習的單字順序） ===
     // 分數越高越優先出現。score = staleness(天) + difficultyComponent。
     // 「不熟程度數字大」與「很久沒複習」都會推高分數；「最近剛複習 + 數字小」分數低，排到後面。
@@ -100,6 +105,7 @@
     GRAMMAR_TRANSFORMATION_TAG: '文法轉換',
     // B 欄題目尾端的轉換指示；語音朗讀時移除，避免中文指示被英文語音讀出
     GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN: '\\s*\\((?:轉成否定句|轉成疑問句|轉成肯定句)\\)\\s*$',
+    KK_PHONETIC_FLASHCARD_SHEET_NAME: '猴猴教你KK音標',
 
     // === 歷史記錄 ===
     HISTORY_MAX_ITEMS: 10,
@@ -148,10 +154,19 @@
     KK_PHONETIC_DELIMITER: ',',           // I 欄多候選音標分隔符（與後端 KK_PHONETIC_DELIMITER 一致）
     KK_PHONETIC_MAX_UNITS: 2,            // 音標「可發音單元」數上限：≤2 個單字/段才顯示（三個以上太雜亂）
     KK_PHONETIC_LONG_LENGTH: 14,         // 音標超過此字數（片語組合音標）→ 維持字級並換行顯示
+    // 完整 KK 音標清單；多字元組合排在前面，供資格判斷以最長匹配切分。
+    KK_PHONETIC_SYMBOLS: [
+      'tʃ', 'dʒ', 'aɪ', 'aʊ', 'ɔɪ',
+      'p', 'b', 't', 'd', 'k', 'g', 'f', 'v', 'm', 'n', 'l', 'r',
+      's', 'z', 'h', 'w', 'ŋ', 'ʃ', 'ʒ', 'θ', 'ð', 'j',
+      'i', 'ɪ', 'u', 'ʊ', 'o', 'ɔ', 'e', 'ɛ', 'æ', 'ʌ',
+      'ə', 'ɚ', 'ɝ', 'ɑ'
+    ],
 
     // === 不熟程度 ===
     DIFFICULTY_VERY_FAMILIAR: -999,    // 「非常熟」門檻值
     DIFFICULTY_FORCED_REVIEW: 100,     // 強制複習：依比例額外載入、顯示 ★-、不列入統計，複習/移除不改變此值
+    DIFFICULTY_KK_PHONETIC_MASTERED: 200, // KK 專用：已學且 mastered，不再進入複習池
 
     // === 時間單位 ===
     MS_PER_DAY: 86400000,             // 一天的毫秒數 (24*60*60*1000)
@@ -320,13 +335,26 @@
     element.classList.toggle('word-empty', text === '');
   };
 
+  /** 是否為 KK 音標專用工作表的卡片。 */
+  function isKKPhoneticFlashcardWord(word) {
+    return !!word && word.sheetName === APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;
+  }
+
+  /** KK 音標 200：已學且 mastered，只作為資格依據，不進入複習池。 */
+  function isKKPhoneticMasteredWord(word) {
+    return isKKPhoneticFlashcardWord(word) &&
+      word.difficultyLevel === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED;
+  }
+
   /**
-   * 是否為「強制複習」等級（100）。此等級依設定比例額外載入且不列入統計。
+   * 是否為「強制複習」等級（100）。KK 的 200 是 mastered，不是強制複習。
    * @param {number} level - 不熟程度
    * @returns {boolean}
    */
   function isForcedReviewLevel(level) {
-    return typeof level === 'number' && level >= APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW;
+    return typeof level === 'number' &&
+      level >= APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW &&
+      level !== APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED;
   }
 
   /**
@@ -339,13 +367,19 @@
   }
 
   /**
-   * 正規化不熟程度：-999~10 原樣保留；>=100 一律視為強制複習 100。
+   * 正規化不熟程度：一般工作表 >=100 視為強制複習 100；
+   * KK 音標專用工作表額外保留 200。
    * @param {number} level - 不熟程度
+   * @param {string} [sheetName] - 來源工作表
    * @returns {number}
    */
-  function normalizeDifficultyLevel(level) {
+  function normalizeDifficultyLevel(level, sheetName) {
     var n = parseInt(level, 10);
     if (isNaN(n)) return 0;
+    if (sheetName === APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME &&
+        n === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED) {
+      return APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED;
+    }
     if (n >= APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW) return APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW;
     return Math.max(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, Math.min(10, n));
   }
@@ -514,6 +548,7 @@
       listeningMode: false,
       carouselMemoryMode: false,
       showKKPhonetic: true,            // KK 音標顯示開關（預設開啟；K 鍵可切換）
+      kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT, // 先顯示 KK 的一般卡比例
       grammarAnnotationEnabled: true,  // 動詞／助動詞／BE 動詞自動標注（預設開啟）
       forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT, // 強制複習字比例（%，預設 10%）
       grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法題額外名額比例（%，預設 5%）
@@ -850,6 +885,15 @@
           forcedReviewRatio < APP_CONSTANTS.FORCED_REVIEW_RATIO_MIN ||
           forcedReviewRatio > APP_CONSTANTS.FORCED_REVIEW_RATIO_MAX) {
         this.settings.forcedReviewRatio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
+      }
+
+      // KK 音標拼音學習比例只接受 0～100；舊資料或損壞值改用預設 5%。
+      var kkPhoneticLearningRatio = this.settings.kkPhoneticLearningRatio;
+      if (typeof kkPhoneticLearningRatio !== 'number' ||
+          !isFinite(kkPhoneticLearningRatio) ||
+          kkPhoneticLearningRatio < APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN ||
+          kkPhoneticLearningRatio > APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX) {
+        this.settings.kkPhoneticLearningRatio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
       }
 
       // 文法複習比例只接受 0～100 的數值；舊資料或損壞值改用預設 5%。
@@ -1226,6 +1270,17 @@
     // 設定 KK 音標顯示開關
     var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
     if (kkPhoneticToggle) kkPhoneticToggle.checked = !!this.settings.showKKPhonetic;
+
+    var kkPhoneticLearningRatioInput = document.getElementById('kk-phonetic-learning-ratio-setting');
+    if (kkPhoneticLearningRatioInput) {
+      var kkPhoneticLearningRatio = Number(this.settings.kkPhoneticLearningRatio);
+      if (!isFinite(kkPhoneticLearningRatio) ||
+          kkPhoneticLearningRatio < APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN ||
+          kkPhoneticLearningRatio > APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX) {
+        kkPhoneticLearningRatio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
+      }
+      kkPhoneticLearningRatioInput.value = kkPhoneticLearningRatio;
+    }
 
     // 設定英文語法角色自動標注開關
     var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
@@ -1677,21 +1732,21 @@
   
   /**
    * 取得本次實際要載入的工作表名稱。
-   * 文法句型轉換一律加入；後端會固定從 WordGo Data Sheet 的專用工作表載入，
-   * 因此即使使用者只選其他工作表，文法複習比例仍能取得來源卡片。
+   * 文法句型轉換與 KK 音標學習表一律加入；後端會固定從 WordGo Data Sheet
+   * 載入，因此即使使用者只選其他工作表，比例功能仍能取得來源卡片。
    */
   FlashcardApp.prototype.getEffectiveSelectedSheetsForReview = function() {
     var selectedSheets = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
     var effectiveSheets = selectedSheets.slice();
-    var grammarSheetName = APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME;
-    var hasGrammarSheet = false;
-    for (var i = 0; i < effectiveSheets.length; i++) {
-      if (effectiveSheets[i] === grammarSheetName) {
-        hasGrammarSheet = true;
-        break;
+    var requiredSheets = [
+      APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME,
+      APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME
+    ];
+    for (var r = 0; r < requiredSheets.length; r++) {
+      if (effectiveSheets.indexOf(requiredSheets[r]) === -1) {
+        effectiveSheets.push(requiredSheets[r]);
       }
     }
-    if (!hasGrammarSheet) effectiveSheets.push(grammarSheetName);
     return effectiveSheets;
   };
 
