@@ -196,7 +196,7 @@ describe('learned-symbol eligibility', function() {
     });
   });
 
-  test('accepts only phonetics whose complete symbols are learned at 100 or 200', function() {
+  test('accepts phonetics whose complete symbols are learned at 100 or 200', function() {
     app.words = [
       makeSymbol('p', 100), makeSymbol('t', 100), makeSymbol('æ', 200),
       makeSymbol('m', 100), makeSymbol('aɪ', 200), makeSymbol('tʃ', 100)
@@ -210,6 +210,34 @@ describe('learned-symbol eligibility', function() {
     }))).toBe(true);
     expect(app.isKKPhoneticLearningEligible(makeWord(3, {
       english: 'chat', kkPhonetic: 'tʃæt'
+    }))).toBe(true);
+  });
+
+  test('treats every valid KK-symbol difficulty except -999 as learned', function() {
+    app.words = [
+      makeSymbol('p', 200), makeSymbol('t', 100), makeSymbol('e', 10),
+      makeSymbol('m', -998), makeSymbol('æ', -999)
+    ];
+
+    var learned = app._getLearnedKKPhoneticSymbols();
+    expect(learned.p).toBe(true);
+    expect(learned.t).toBe(true);
+    expect(learned.e).toBe(true);
+    expect(learned.m).toBe(true);
+    expect(learned.æ).toBeUndefined();
+  });
+
+  test('excludes only difficulty -999 from eligible target-card difficulties', function() {
+    app.words = [makeSymbol('p', 100)];
+
+    expect(app.isKKPhoneticLearningEligible(makeWord(1, {
+      english: 'tap', kkPhonetic: 'p', difficultyLevel: -999
+    }))).toBe(false);
+    expect(app.isKKPhoneticLearningEligible(makeWord(2, {
+      english: 'tap', kkPhonetic: 'p', difficultyLevel: -998
+    }))).toBe(true);
+    expect(app.isKKPhoneticLearningEligible(makeWord(3, {
+      english: 'tap', kkPhonetic: 'p', difficultyLevel: 200
     }))).toBe(true);
   });
 
@@ -313,12 +341,89 @@ describe('phonetic-first review pool construction', function() {
     expect(Object.keys(app._kkPhoneticLearningIds).length).toBe(0);
   });
 
+  test('selection excludes a -999 target but keeps -998 selectable', function() {
+    var excluded = makeWord(1, { english: 'tap', kkPhonetic: 'p', difficultyLevel: -999 });
+    var included = makeWord(2, { english: 'tip', kkPhonetic: 'p', difficultyLevel: -998 });
+    app.words = [excluded, included, makeSymbol('p', 100)];
+    app.settings.kkPhoneticLearningRatio = 100;
+
+    var selected = app.selectKKPhoneticLearningWords([excluded, included]);
+    expect(selected).toEqual([included]);
+    expect(app._isKKPhoneticLearningWord(excluded)).toBe(false);
+    expect(app._isKKPhoneticLearningWord(included)).toBe(true);
+  });
+
   test('insufficient eligible cards reduce conversion without changing the total', function() {
     app.words = buildSource();
     for (var i = 1; i < 100; i++) app.words[i].kkPhonetic = 'unknown';
     var result = app.applyAllFilters(app.words);
     expect(result.length).toBe(115);
     expect(learningCards(result).length).toBe(1);
+  });
+});
+
+describe('phonetic-first selection after reloading words', function() {
+  beforeEach(function() {
+    app.settings.kkPhoneticLearningRatio = 100;
+    app.sheetSettings = { sheetId: 'sheet-id', selectedSheets: ['Vocabulary'] };
+    app.checkForAppUpdate = jest.fn();
+    app.displayCurrentWord = jest.fn();
+  });
+
+  test('normal reload clears stale IDs and reselects using fresh -999 values', function() {
+    var stale = makeWord(50, { english: 'stale', kkPhonetic: 'p' });
+    var fresh = makeWord(51, { english: 'fresh', kkPhonetic: 'e' });
+    var veryFamiliar = makeWord(52, {
+      english: 'mastered', kkPhonetic: 'e', difficultyLevel: -999
+    });
+    app.words = [stale, makeSymbol('p', -999)];
+    app._kkPhoneticLearningIds = { 50: true };
+
+    app.loadWords = jest.fn(function(isInitialLoad, callback) {
+      app.words = [fresh, veryFamiliar, makeSymbol('e', -998)];
+      callback(false);
+    });
+
+    app.restart();
+
+    expect(app._kkPhoneticLearningIds[50]).toBeUndefined();
+    expect(app._isKKPhoneticLearningWord(fresh)).toBe(true);
+    expect(app._isKKPhoneticLearningWord(veryFamiliar)).toBe(false);
+    expect(learningCards(app.currentWords)).toEqual([fresh]);
+  });
+
+  test('quick-review reload rebuilds the pool and recalculates the selection', function() {
+    var fresh = makeWord(61, { english: 'fresh', kkPhonetic: 'e' });
+    var veryFamiliar = makeWord(62, {
+      english: 'mastered', kkPhonetic: 'e', difficultyLevel: -999
+    });
+    app.srsReviewActive = true;
+    app._srsSelectedCount = 1;
+
+    app.loadWords = jest.fn(function(isInitialLoad, callback) {
+      app.words = [fresh, veryFamiliar, makeSymbol('e', -998)];
+      callback(false);
+    });
+
+    app.restart();
+
+    expect(app.srsReviewActive).toBe(true);
+    expect(app.currentWords).toContain(fresh);
+    expect(app.currentWords).not.toContain(veryFamiliar);
+    expect(app._isKKPhoneticLearningWord(fresh)).toBe(true);
+    expect(learningCards(app.currentWords)).toEqual([fresh]);
+  });
+
+  test('very-familiar difficulty filter never produces phonetic-first cards', function() {
+    var veryFamiliar = makeWord(71, {
+      english: 'mastered', kkPhonetic: 'p', difficultyLevel: -999
+    });
+    app.words = [veryFamiliar, makeSymbol('p', 100)];
+    app.difficultyFilter = -1;
+
+    var result = app.applyAllFilters(app.words);
+    expect(result).toContain(veryFamiliar);
+    expect(learningCards(result)).toEqual([]);
   });
 });
 

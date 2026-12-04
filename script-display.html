@@ -1259,6 +1259,9 @@
 
     this.clearAllTimersAndSpeech();
     this.pendingRemoval = null;
+    // 舊的 KK 拼音挑選必須先清掉；Sheet 載入完成後 startNewRound()
+    // 會依最新不熟程度（重新確認哪些是 -999）重新挑選並套用。
+    this._kkPhoneticLearningIds = {};
     this.closeMenu();
     
     if (this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0) {

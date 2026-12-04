@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.37.1',
+    APP_VERSION: '1.37.2',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-11-28 21:17',
+    APP_BUILD_TIME: '2026-12-04 09:12',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -1921,6 +1921,9 @@
     // 清理先前預加載的圖片缓存
     this.preloadedImages = {};
     this._preloadingImages = {};
+    // 新資料載入完成後會重新建池並重挑 KK 拼音卡；先清除舊選取，避免
+    // 載入期間或失敗時沿用已失效的 word id。
+    this._kkPhoneticLearningIds = {};
     
     if (this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0) {
       if (isInitialLoad) {

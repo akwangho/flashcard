@@ -405,12 +405,13 @@
     // 篩選 1：不熟程度篩選
     if (this.difficultyFilter < 0) {
       filtered = filtered.filter(function(w) {
-        return w.difficultyLevel <= VF;
+        return Number(w.difficultyLevel) === VF;
       });
     } else {
-      // 預設排除「非常熟」的單字，-1~-998 仍正常出現
+      // 預設只排除「非常熟 (-999)」；-998～200 的其他值仍正常出現
       filtered = filtered.filter(function(w) {
-        return w.difficultyLevel > VF || w.difficultyLevel === undefined || w.difficultyLevel === null;
+        return Number(w.difficultyLevel) !== VF ||
+          w.difficultyLevel === undefined || w.difficultyLevel === null;
       });
       // 再套用 >= 篩選
       if (this.difficultyFilter > 0) {
@@ -577,11 +578,12 @@
     // 如果同時啟用了不熟程度篩選，先套用
     if (this.difficultyFilter < 0) {
       words = words.filter(function(w) {
-        return w.difficultyLevel <= VF;
+        return Number(w.difficultyLevel) === VF;
       });
     } else {
       words = words.filter(function(w) {
-        return w.difficultyLevel > VF || w.difficultyLevel === undefined || w.difficultyLevel === null;
+        return Number(w.difficultyLevel) !== VF ||
+          w.difficultyLevel === undefined || w.difficultyLevel === null;
       });
       if (this.difficultyFilter > 0) {
         var minLevel = this.difficultyFilter;
@@ -873,18 +875,21 @@
 
     if (minLevel < 0) {
       return words.filter(function(w) {
-        return w.difficultyLevel <= VF;
+        return Number(w.difficultyLevel) === VF;
       }).length;
     }
     
     if (minLevel === 0) {
       return words.filter(function(w) {
-        return w.difficultyLevel > VF || w.difficultyLevel === undefined || w.difficultyLevel === null;
+        return Number(w.difficultyLevel) !== VF ||
+          w.difficultyLevel === undefined || w.difficultyLevel === null;
       }).length;
     }
     
     return words.filter(function(w) {
-      return (w.difficultyLevel > VF || w.difficultyLevel === undefined || w.difficultyLevel === null) && (w.difficultyLevel || 0) >= minLevel;
+      return (Number(w.difficultyLevel) !== VF ||
+        w.difficultyLevel === undefined || w.difficultyLevel === null) &&
+        (w.difficultyLevel || 0) >= minLevel;
     }).length;
   };
 

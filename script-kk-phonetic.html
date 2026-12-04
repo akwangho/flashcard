@@ -233,17 +233,27 @@
     return this._isKKPhoneticContentEligible(word.english);
   };
 
-  /** 建立「猴猴教你KK音標」中 100／200 的已學音標集合。 */
+  /**
+   * KK 音標是否已學：不熟程度只有「非常熟 (-999)」才算未學。
+   * 其餘有效值（-998～200，包含 100 強制複習與 200 mastered）皆可作為
+   * 音標拼音學習的證據；重新載入單字時會依 Sheet 的最新值重新判斷。
+   * @param {Object} word - KK 音標專用工作表的卡片
+   * @returns {boolean}
+   */
+  FlashcardApp.prototype._isKKPhoneticSymbolLearned = function(word) {
+    if (!isKKPhoneticFlashcardWord(word)) return false;
+    var level = Number(word.difficultyLevel);
+    if (!isFinite(level)) return false;
+    return level !== APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
+  };
+
+  /** 建立「猴猴教你KK音標」中所有非 -999 的已學音標集合。 */
   FlashcardApp.prototype._getLearnedKKPhoneticSymbols = function() {
     var learned = {};
     var words = this.words || [];
     for (var i = 0; i < words.length; i++) {
       var word = words[i];
-      if (!isKKPhoneticFlashcardWord(word) ||
-          (word.difficultyLevel !== APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW &&
-           word.difficultyLevel !== APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_MASTERED)) {
-        continue;
-      }
+      if (!this._isKKPhoneticSymbolLearned(word)) continue;
       var symbol = (word.english || '').toString().trim().replace(/^\/+|\/+$/g, '');
       if (symbol) learned[symbol] = true;
     }
@@ -280,11 +290,26 @@
   };
 
   /**
+   * 一般單字是否可參加音標拼音學習挑選。
+   * 不熟程度只排除「非常熟 (-999)」；-998～200 的其他有效值皆不被
+   * 此條件排除（強制複習／KK／文法卡仍由各-pool 的結構規則排除）。
+   * @param {Object} word - 一般單字
+   * @returns {boolean}
+   */
+  FlashcardApp.prototype._isKKPhoneticLearningDifficultyEligible = function(word) {
+    if (!word) return false;
+    var level = Number(word.difficultyLevel);
+    if (!isFinite(level)) return true;
+    return level !== APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
+  };
+
+  /**
    * 是否符合音標拼音學習資格：只限一般單字／片語，且已有完整音標，
-   * 其中每個 KK 音標都已在專用工作表標為 100 或 200。
+   * 其中每個 KK 音標都已依最新不熟程度確認為非 -999。
    */
   FlashcardApp.prototype.isKKPhoneticLearningEligible = function(word, learnedSymbols) {
-    if (!word || isForcedReviewWord(word) || isKKPhoneticFlashcardWord(word) ||
+    if (!word || !this._isKKPhoneticLearningDifficultyEligible(word) ||
+        isForcedReviewWord(word) || isKKPhoneticFlashcardWord(word) ||
         this.isGrammarTransformationWord(word) ||
         !this._isKKPhoneticContentEligible(word.english)) {
       return false;

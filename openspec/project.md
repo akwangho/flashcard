@@ -32,7 +32,7 @@
 
 ## Deployment (clasp)
 
-`bash deploy.sh setup|push|pull|open|web` · `npm run push` · `npm run push:watch` · `npm run deploy` (push + open Web App). SSL-inspected corporate networks: copy `deploy.local.sh.example` → `deploy.local.sh` and set `NODE_EXTRA_CA_CERTS` or `FLASHCARD_CA_BUNDLE` (or drop a `.node-extra-ca.pem` in the project root).
+`bash deploy.sh setup|push|pull|open|web` · `npm run push` · `npm run push:watch` · `npm run deploy` (push + redeploy the fixed Web App version + open it). SSL-inspected corporate networks: copy `deploy.local.sh.example` → `deploy.local.sh` and set `NODE_EXTRA_CA_CERTS` or `FLASHCARD_CA_BUNDLE` (or drop a `.node-extra-ca.pem` in the project root).
 
 ## Browser Support (frontend)
 

@@ -9,7 +9,7 @@
     "push:watch": "bash scripts/run-clasp.sh push --watch",
     "pull": "bash scripts/run-clasp.sh pull",
     "open": "bash scripts/run-clasp.sh open-script",
-    "open:web": "bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbyAgDBbnMNmQLbmy9qKSTw0pPAMZamC3MDlV4u82K0}",
+    "open:web": "bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb}",
     "status": "bash scripts/run-clasp.sh status",
     "logs": "bash scripts/run-clasp.sh logs",
     "test": "jest --verbose",
@@ -17,7 +17,7 @@
     "test:file": "jest --bail=1",
     "generate:grammar-cards": "node scripts/generate-grammar-transformation-cards.mjs",
     "validate:grammar-cards": "node scripts/validate-grammar-transformation-cards.mjs",
-    "deploy": "bash scripts/run-clasp.sh push && echo '✅ 推送完成！' && bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbyAgDBbnMNmQLbmy9qKSTw0pPAMZamC3MDlV4u82K0}"
+    "deploy": "bash scripts/run-clasp.sh push && bash scripts/run-clasp.sh deploy --deploymentId ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb} --description 'Flashcard app release' && echo '✅ 推送與部署完成！' && bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb}"
   },
   "devDependencies": {
     "@google/clasp": "^3.4.1",

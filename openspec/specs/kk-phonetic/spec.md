@@ -48,7 +48,7 @@ The system SHALL restrict display, fetching, and pre-caching to words and phrase
 
 ### Requirement: Learned Phonetic Source and Mastery Levels
 
-The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet as phonetic-learning evidence, including rows whose Chinese translation is blank. Difficulty 100 SHALL remain a forced-review candidate. Difficulty 200 SHALL mean learned and mastered: it SHALL be preserved through reads and writes and excluded from normal and forced-review pools. Only symbols on difficulty-100 or 200 rows count as learned; other difficulty values do not qualify.
+The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet as phonetic-learning evidence, including rows whose Chinese translation is blank. Difficulty 100 SHALL remain a forced-review candidate. Difficulty 200 SHALL mean learned and mastered: it SHALL be preserved through reads and writes and excluded from normal and forced-review pools. For phonetic-learning evidence, only difficulty exactly `-999` means not learned; every other valid difficulty (`-998` through `200`) qualifies as learned.
 
 #### Scenario: Mastered phonetic cards
 
@@ -59,7 +59,7 @@ The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet a
 
 The system SHALL provide `kkPhoneticLearningRatio` (default 5%, configurable 0–100%; 0 disables the feature). For each normal carousel or quick-review pool, it SHALL randomly convert `floor(original normal-card count × ratio / 100)` eligible normal cards, capped by eligible availability, without changing card order, total count, or forced/grammar quotas. Quiz and listening question pools SHALL NOT receive this conversion.
 
-Eligibility SHALL require an already-resolved column-I or cached phonetic and content eligible under the existing word/phrase rules. The phonetic SHALL be segmented using the complete KK inventory with multi-character symbols matched as units (for example `tʃ` and `aɪ`); stress marks and whitespace are ignored. Every segmented symbol SHALL occur on a difficulty-100 or 200 row in `猴猴教你KK音標`. Missing phonetics, unknown symbols, or any unlearned symbol make the card ineligible.
+Eligibility SHALL require an already-resolved column-I or cached phonetic and content eligible under the existing word/phrase rules. The difficulty criterion SHALL exclude a normal target card only when its own difficulty is exactly `-999`. The phonetic SHALL be segmented using the complete KK inventory with multi-character symbols matched as units (for example `tʃ` and `aɪ`); stress marks and whitespace are ignored. Every segmented symbol SHALL occur on a `猴猴教你KK音標` row whose difficulty is not `-999`. Missing phonetics, unknown symbols, or any `-999` symbol make the card ineligible.
 
 #### Scenario: Combined quotas do not increase total
 
@@ -71,6 +71,12 @@ Eligibility SHALL require an already-resolved column-I or cached phonetic and co
 - **WHEN** fewer eligible cards exist than the calculated quota, or a phonetic contains an unlearned symbol
 - **THEN** only the eligible cards are converted, with no backfill from ineligible, forced-review, or grammar cards
 - **AND** an unlearned combination such as `/tʃ/` SHALL NOT be split into separately learned `/t/` and `/ʃ/` to gain eligibility
+
+#### Scenario: Reload words and reselect phonetic-first cards
+
+- **WHEN** the user chooses 「重新載入單字」 and the Sheet data or KK-symbol difficulties have changed
+- **THEN** stale phonetic-first selections SHALL be cleared, the loaded difficulty values SHALL be re-evaluated to identify exactly which target cards and KK symbols are `-999`, and the normal or quick-review pool SHALL be rebuilt with a fresh phonetic-first selection
+- **AND** the quota SHALL be recalculated from the newly loaded normal-card count
 
 ### Requirement: Phonetic-First Card Display
 

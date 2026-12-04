@@ -10,7 +10,7 @@ This project uses **clasp** (Command Line Apps Script Projects). All code is pus
 |---------|-------------|
 | `npm run setup` | First-time setup: install clasp, login, link Script ID |
 | `npm run push` | Push code to Google Apps Script |
-| `npm run deploy` | Push code and open the current web-app deployment (override with `FLASHCARD_DEPLOYMENT_ID`) |
+| `npm run deploy` | Push code, redeploy the current fixed web-app version, and open it (override with `FLASHCARD_DEPLOYMENT_ID`) |
 | `npm run pull` | Pull code from GAS (overwrites local) |
 | `npm run open` | Open Apps Script editor in browser |
 | `npm run open:web` | Open Web App in browser |

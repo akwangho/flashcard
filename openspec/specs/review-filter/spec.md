@@ -70,7 +70,7 @@ The system SHALL treat every word whose difficulty is 100 as a forced-review can
 
 ### Requirement: Phonetic-First Pool Conversion
 
-The system SHALL convert at most the configured percentage of eligible normal cards into phonetic-first learning cards without adding cards or changing the normal, forced-review, or grammar quotas. The quota SHALL use `floor(normal count × percentage / 100)`, and SHALL be capped by the number of eligible cards. Forced-review and grammar cards SHALL NOT be selected.
+The system SHALL convert at most the configured percentage of eligible normal cards into phonetic-first learning cards without adding cards or changing the normal, forced-review, or grammar quotas. The quota SHALL use `floor(normal count × percentage / 100)`, and SHALL be capped by the number of eligible cards. Forced-review and grammar cards SHALL NOT be selected. Among otherwise eligible normal cards, the difficulty criterion SHALL exclude only exactly `-999`; `-998` through `200` SHALL not be excluded by that criterion.
 
 #### Scenario: Preserve the combined review total
 

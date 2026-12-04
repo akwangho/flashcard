@@ -450,7 +450,7 @@
               <input type="number" id="kk-phonetic-learning-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
             </div>
             <div class="setting-help">
-              <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。只有整個音標都由「猴猴教你KK音標」中不熟程度 100 或 200 的已學音標組成時才會入選；合格單字不足時不補其他卡。設為 0% 可停用</small>
+              <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。一般單字只有不熟程度為 -999 才不列入挑選；整個音標的每個 KK 音標也必須在「猴猴教你KK音標」中不是 -999 才會入選。重新載入單字時會重新確認 -999 並重新挑選；合格單字不足時不補其他卡。設為 0% 可停用</small>
             </div>
           </div>
 

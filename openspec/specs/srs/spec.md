@@ -100,3 +100,4 @@ The system SHALL start a filtered carousel session when the user initiates quick
 - **AND** the phonetic-first learning quota converts eligible cards within those same N normal words; it never selects forced/grammar cards or increases the 115-word total (see `kk-phonetic/spec.md`)
 - **AND** the normal words are shuffled to prevent same-sheet clustering, and the selected forced-review words are inserted at randomised positions throughout the session instead of always appearing first
 - **AND** the active-filters indicator shows "📖 快速複習"; SRS mode ends when the user clears filters or the session's words run out — it is deliberately retained across page reloads and the 重新載入單字 restart
+- **AND** after 重新載入單字, the quick-review pool SHALL be rebuilt from the freshly loaded words and the phonetic-first selection SHALL be recalculated using the reloaded `-999` values
