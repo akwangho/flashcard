@@ -53,13 +53,13 @@ function makeForcedWord(id) {
   };
 }
 
-function makeGrammarWord(id) {
+function makeGrammarWord(id, difficultyLevel, lastReviewDate, english) {
   return {
     id: id,
-    english: 'I am happy. (轉成疑問句)',
+    english: english || ('I am happy. (轉成疑問句) #' + id),
     chinese: 'Am I happy?',
-    difficultyLevel: 0,
-    lastReviewDate: '',
+    difficultyLevel: difficultyLevel === undefined ? 0 : difficultyLevel,
+    lastReviewDate: lastReviewDate === undefined ? '' : lastReviewDate,
     mustSpell: 0,
     tags: ['文法轉換'],
     sheetName: '文法句型轉換',
@@ -231,6 +231,114 @@ describe('grammar-review pool construction', function() {
     }
     expect(grammarPositions.length).toBe(5);
     expect(grammarPositions[grammarPositions.length - 1]).toBeGreaterThan(50);
+  });
+});
+
+describe('grammar-review priority selection', function() {
+  test('picks the least familiar cards instead of sampling randomly', function() {
+    app.settings.grammarReviewRatio = 20; // 10 normal cards → quota 2
+
+    var grammar = [
+      makeGrammarWord(1, 0, '2026-01-01', 'A is here. (轉成疑問句)'),
+      makeGrammarWord(2, 9, '', 'B is here. (轉成疑問句)'),
+      makeGrammarWord(3, 5, '2025-01-01', 'C is here. (轉成疑問句)'),
+      makeGrammarWord(4, 9, '2026-12-01', 'D is here. (轉成疑問句)')
+    ];
+
+    var randomSpy = jest.spyOn(Math, 'random');
+    var selected;
+    try {
+      selected = app.selectGrammarReviewWords(grammar, 10);
+    } finally {
+      randomSpy.mockRestore();
+    }
+
+    // 不熟程度 9 且從未複習 > 不熟程度 5 且久未複習 > 其他
+    expect(selected.map(function(word) { return word.id; })).toEqual([2, 3]);
+    expect(randomSpy).not.toHaveBeenCalled();
+  });
+
+  test('uses the older last-review date when difficulty is equal', function() {
+    app.settings.grammarReviewRatio = 20;
+
+    var grammar = [
+      makeGrammarWord(1, 1, '2026-12-05', 'Newest is here. (轉成疑問句)'),
+      makeGrammarWord(2, 1, '2026-11-01', 'Oldest is here. (轉成疑問句)'),
+      makeGrammarWord(3, 1, '2026-12-01', 'Middle is here. (轉成疑問句)')
+    ];
+
+    var selected = app.selectGrammarReviewWords(grammar, 10);
+    expect(selected.map(function(word) { return word.id; })).toEqual([2, 3]);
+  });
+
+  test('is deterministic across repeated reloads', function() {
+    app.settings.grammarReviewRatio = 20;
+
+    var grammar = [];
+    for (var i = 0; i < 10; i++) {
+      grammar.push(makeGrammarWord(i, i % 3, '2026-01-0' + (i % 9 + 1)));
+    }
+
+    var first = app.selectGrammarReviewWords(grammar, 10).map(function(w) { return w.id; });
+    var second = app.selectGrammarReviewWords(grammar, 10).map(function(w) { return w.id; });
+    expect(second).toEqual(first);
+  });
+});
+
+describe('review-date sync before reloading the worksheet', function() {
+  test('waits for the in-flight sync before running the reload callback', function() {
+    var successHandlers = [];
+    var originalRun = google.script.run;
+    var runner = {
+      withSuccessHandler: function(fn) { successHandlers.push(fn); return runner; },
+      withFailureHandler: function() { return runner; },
+      batchUpdateReviewDates: function() { return runner; }
+    };
+
+    try {
+      google.script.run = runner;
+      app.sheetSettings.sheetId = 'sheet-id';
+      app.reviewedInSession = { '文法句型轉換:1': '2026-12-06' };
+
+      app.syncReviewDates();
+      expect(app.reviewSyncPending).toBe(true);
+
+      var done = jest.fn();
+      app.syncReviewDates(done);
+      expect(done).not.toHaveBeenCalled();
+
+      successHandlers[0]({ success: true });
+      expect(done).toHaveBeenCalledTimes(1);
+      expect(app.reviewSyncPending).toBe(false);
+    } finally {
+      google.script.run = originalRun;
+    }
+  });
+
+  test('loadWords fetches the worksheet only after pending review dates are flushed', function() {
+    app.sheetSettings.sheetId = 'sheet-id';
+    app.sheetSettings.selectedSheets = ['Vocabulary'];
+
+    var order = [];
+    var finishSync;
+    app.syncReviewDates = jest.fn(function(done) {
+      order.push('sync');
+      finishSync = done;
+    });
+    app.loadWordsProgressively = jest.fn(function(callback) {
+      order.push('load');
+      callback(false);
+    });
+
+    app.loadWords(true, jest.fn());
+
+    expect(order).toEqual(['sync']);
+    expect(app.loadWordsProgressively).not.toHaveBeenCalled();
+
+    finishSync();
+
+    expect(order).toEqual(['sync', 'load']);
+    expect(app.loadWordsProgressively).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -15,6 +15,7 @@ The worksheet lives in the built-in `WordGo Data Sheet` spreadsheet (`1jrpECEaDg
 | A | `0` (no must-spell marker; the dedicated mode always shows the prompt first) |
 | B | Affirmative, negative, or question prompt followed by `(轉成否定句)`, `(轉成疑問句)`, or `(轉成肯定句)` |
 | C | One correct target-form answer; no paired contracted/expanded alternatives |
+| E | Public web image URL for each base sentence; the four transformation cards of a base sentence share the same image, and images are never uploaded to Google Drive |
 | H | Tags including `文法轉換` and the transformation category |
 | J–L | Source words from `單字庫`, transformation category, and grammar rule (teacher reference) |
 
@@ -80,6 +81,26 @@ The system SHALL load grammar cards through the same worksheet and word-object p
 - **THEN** the primary fields are labelled `題目` and `答案`, while fields irrelevant to complete sentences are hidden
 - **WHEN** the edited values are saved
 - **THEN** the prompt is written to column B and the English answer is written to column C using the existing sheet-update API.
+
+### Requirement: Fresh Worksheet Reload and Priority Selection
+
+The system SHALL reload the dedicated grammar worksheet from `WordGo Data Sheet` whenever the word data is loaded, including the initial page load and the 重新載入單字 action. Pending review dates SHALL be flushed to the sheet before that reload so the newly read difficulty (column D) and last-review date (column G) values are current.
+
+Grammar cards SHALL be chosen by the same review-priority ordering as normal cards: higher `difficultyLevel` first, then older or missing `lastReviewDate`; only the configured quota is taken. Random sampling SHALL NOT decide which grammar cards appear.
+
+#### Scenario: Least-familiar grammar cards win the quota
+
+- **GIVEN** grammar candidates with different difficulty and last-review values
+- **WHEN** the review pool selects its grammar quota
+- **THEN** the cards with the highest review-priority score are selected
+- **AND** a card reviewed today is not preferred over an equally difficult card that has never been reviewed.
+
+#### Scenario: Reload uses the latest review dates
+
+- **GIVEN** the user has just reviewed grammar cards but their dates have not yet been written back
+- **WHEN** the user triggers 重新載入單字
+- **THEN** the pending review dates are synced first
+- **AND** the grammar worksheet is fetched again before the next pool is built.
 
 ### Requirement: Configurable Grammar Review Share
 

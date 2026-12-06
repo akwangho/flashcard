@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.37.2',
+    APP_VERSION: '1.38.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-04 09:12',
+    APP_BUILD_TIME: '2026-12-06 17:34',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -590,6 +590,7 @@
     this.reviewedInSession = {};
     this.reviewSyncPending = false;
     this.reviewSyncThreshold = APP_CONSTANTS.REVIEW_SYNC_THRESHOLD;
+    this._reviewSyncWaiters = [];
     this.srsData = {};
     this.srsReviewActive = false;
     this._srsSelectedCount = 10;
@@ -1914,6 +1915,8 @@
   };
   
   // 載入單字
+  // 每次重新抓取工作表前，先將尚未寫回的複習日期同步完成，
+  // 確保 D／G 欄（不熟程度、最後複習日期）是最新的，優先順序才正確。
   FlashcardApp.prototype.loadWords = function(isInitialLoad, callback) {
     var self = this;
     callback = callback || function() {};
@@ -1925,66 +1928,82 @@
     // 載入期間或失敗時沿用已失效的 word id。
     this._kkPhoneticLearningIds = {};
     
-    if (this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0) {
-      if (isInitialLoad) {
-        // 初始載入：逐表載入，顯示真實進度
-        this.loadWordsProgressively(callback);
-        return;
-      }
-      
-      // 非初始載入（從設定重新載入）：使用單次呼叫
-      google.script.run
-        .withSuccessHandler(function(result) {
-          console.log('載入結果:', result);
-          
-          if (result && result.words && result.words.length > 0) {
-            self.words = result.words;
-            
-            if (result.autoHandled) {
-              console.log('重複單字已自動處理:', result.autoResults);
-              if (result.autoResults && result.autoResults.successCount > 0) {
-                self.showAutoProcessingNotification(result.autoResults);
-              }
-              callback(false);
-            } else if (result.hasDuplicates && result.duplicates.length > 0) {
-              console.log('發現重複單字需要手動處理:', result.duplicates);
-              self.duplicateWords = result.duplicates;
-              self.currentDuplicateIndex = 0;
-              self.duplicateProcessingResults = [];
-              
-              if (document.readyState === 'complete') {
-                self.showDuplicateModal();
-              } else {
-                window.addEventListener('load', function() {
-                  self.showDuplicateModal();
-                });
-              }
-              callback(true);
-              return;
-            } else {
-              callback(false);
-            }
-          } else {
-            // 後端回傳空字陣列：success handler 內的例外不會進 failure handler
-            // （伺服器呼叫本身成功），必須直接開設定畫面，否則載入畫面永久卡住
-            self.handleLoadingComplete(false, true);
-          }
-        })
-        .withFailureHandler(function(error) {
-          console.error('載入單字失敗:', error);
-          self.handleLoadingComplete(false, true);
-        })
-        .getWordsFromSheetsWithDuplicateDetection(
-          self.sheetSettings.sheetId,
-          self.getEffectiveSelectedSheetsForReview(),
-          false
-        );
-    } else {
+    if (!(this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0)) {
       // 未設定 Sheet（正式流程不會到達：所有呼叫端皆有設定才會呼叫 loadWords）：
       // 直接開啟設定畫面。不得走舊的 getWordsFromSheet() 後備——它載入的是
       // 硬編碼的示範試算表，會靜默載入與使用者無關的單字
       self.handleLoadingComplete(false, true);
+      return;
     }
+
+    var loadSheets = function() {
+      self._loadWordsFromSheets(isInitialLoad, callback);
+    };
+    if (typeof this.syncReviewDates === 'function') {
+      this.syncReviewDates(loadSheets);
+    } else {
+      loadSheets();
+    }
+  };
+
+  // 實際向 Google Sheet 抓取單字（loadWords 已先同步複習日期）
+  FlashcardApp.prototype._loadWordsFromSheets = function(isInitialLoad, callback) {
+    var self = this;
+    callback = callback || function() {};
+
+    if (isInitialLoad) {
+      // 初始載入：逐表載入，顯示真實進度
+      this.loadWordsProgressively(callback);
+      return;
+    }
+
+    // 非初始載入（從設定重新載入）：使用單次呼叫
+    google.script.run
+      .withSuccessHandler(function(result) {
+        console.log('載入結果:', result);
+
+        if (result && result.words && result.words.length > 0) {
+          self.words = result.words;
+          
+          if (result.autoHandled) {
+            console.log('重複單字已自動處理:', result.autoResults);
+            if (result.autoResults && result.autoResults.successCount > 0) {
+              self.showAutoProcessingNotification(result.autoResults);
+            }
+            callback(false);
+          } else if (result.hasDuplicates && result.duplicates.length > 0) {
+            console.log('發現重複單字需要手動處理:', result.duplicates);
+            self.duplicateWords = result.duplicates;
+            self.currentDuplicateIndex = 0;
+            self.duplicateProcessingResults = [];
+            
+            if (document.readyState === 'complete') {
+              self.showDuplicateModal();
+            } else {
+              window.addEventListener('load', function() {
+                self.showDuplicateModal();
+              });
+            }
+            callback(true);
+            return;
+          } else {
+            callback(false);
+          }
+        } else {
+          // 後端回傳空字陣列：success handler 內的例外不會進 failure handler
+          // （伺服器呼叫本身成功），必須直接開設定畫面，否則載入畫面永久卡住
+          self.handleLoadingComplete(false, true);
+        }
+      })
+      .withFailureHandler(function(error) {
+        console.error('載入單字失敗:', error);
+        self.handleLoadingComplete(false, true);
+      })
+      .getWordsFromSheetsWithDuplicateDetection(
+        self.sheetSettings.sheetId,
+        self.getEffectiveSelectedSheetsForReview(),
+        false
+      );
   };
   
 </script>

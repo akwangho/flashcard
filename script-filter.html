@@ -57,7 +57,10 @@
   };
 
   // 批次同步複習日期到 Google Sheet
-  FlashcardApp.prototype.syncReviewDates = function() {
+  // done（選用）：同步結束（成功、失敗或沒有待同步資料）後呼叫。
+  // 重新載入單字前用它確保「剛複習的日期」已寫回，重抓工作表才不會拿到舊的 G 欄。
+  FlashcardApp.prototype.syncReviewDates = function(done) {
+    var callback = (typeof done === 'function') ? done : null;
     var keys = [];
     for (var k in this.reviewedInSession) {
       if (this.reviewedInSession.hasOwnProperty(k)) {
@@ -65,8 +68,17 @@
       }
     }
     
-    if (keys.length === 0 || this.reviewSyncPending) return;
-    if (!this.sheetSettings.sheetId) return;
+    if (keys.length === 0 || this.reviewSyncPending || !this.sheetSettings.sheetId) {
+      // 已有一批同步在進行中：等它結束後再執行本次的要求，
+      // 否則重新載入會比進行中的寫入更早讀到舊資料。
+      if (this.reviewSyncPending && callback) {
+        if (!this._reviewSyncWaiters) this._reviewSyncWaiters = [];
+        this._reviewSyncWaiters.push(callback);
+      } else if (callback) {
+        callback();
+      }
+      return;
+    }
     
     console.log('同步複習日期，數量:', keys.length);
     this.reviewSyncPending = true;
@@ -89,36 +101,85 @@
     for (var j = 0; j < keys.length; j++) {
       currentBatch[keys[j]] = true;
     }
-    
-    google.script.run
-      .withSuccessHandler(function(result) {
-        console.log('複習日期同步結果:', result);
-        self.reviewSyncPending = false;
-        
-        // 只清除已成功同步的項目
-        if (result && result.success) {
-          for (var k in currentBatch) {
-            if (currentBatch.hasOwnProperty(k)) {
-              delete self.reviewedInSession[k];
+
+    var settled = false;
+    var finish = function(didSucceed) {
+      if (settled) return;
+      settled = true;
+      self.reviewSyncPending = false;
+
+      // 同步已結束：執行等待中的複習日期回滾（移除復原），
+      // 確保回滾寫入完成後才讓等待者（例如重新載入單字）繼續。
+      var continueAfterRollbacks = function() {
+        // 同步期間又有新的複習（例如自動門檻剛好觸發）：成功時先補送一批，
+        // 否則重新載入會漏掉這些日期。
+        if (didSucceed) {
+          var hasPendingKeys = false;
+          for (var pendingKey in self.reviewedInSession) {
+            if (self.reviewedInSession.hasOwnProperty(pendingKey)) {
+              hasPendingKeys = true;
+              break;
             }
+          }
+          if (hasPendingKeys) {
+            if (callback) {
+              if (!self._reviewSyncWaiters) self._reviewSyncWaiters = [];
+              self._reviewSyncWaiters.push(callback);
+            }
+            self.syncReviewDates();
+            return;
           }
         }
 
-        // 同步已結束：執行等待中的複習日期回滾（移除復原），
-        // 確保回滾寫入不會被本批次的舊日期覆蓋
-        if (typeof self._flushPendingReviewRollbacks === 'function') {
-          self._flushPendingReviewRollbacks();
+        var waiters = self._reviewSyncWaiters || [];
+        self._reviewSyncWaiters = [];
+        for (var w = 0; w < waiters.length; w++) {
+          try {
+            waiters[w]();
+          } catch (waiterError) {
+            console.error('複習日期同步後續處理失敗:', waiterError);
+          }
         }
-      })
-      .withFailureHandler(function(error) {
-        console.error('複習日期同步失敗:', error);
-        self.reviewSyncPending = false;
-        // 失敗也要釋放回滾佇列（佇列卡住會讓之後的復原全部失效）
-        if (typeof self._flushPendingReviewRollbacks === 'function') {
-          self._flushPendingReviewRollbacks();
+        if (callback) {
+          try {
+            callback();
+          } catch (callbackError) {
+            console.error('複習日期同步回呼失敗:', callbackError);
+          }
         }
-      })
-      .batchUpdateReviewDates(this.sheetSettings.sheetId, updates);
+      };
+
+      if (typeof self._flushPendingReviewRollbacks === 'function') {
+        self._flushPendingReviewRollbacks(continueAfterRollbacks);
+      } else {
+        continueAfterRollbacks();
+      }
+    };
+
+    try {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          console.log('複習日期同步結果:', result);
+
+          // 只清除已成功同步的項目
+          if (result && result.success) {
+            for (var k in currentBatch) {
+              if (currentBatch.hasOwnProperty(k)) {
+                delete self.reviewedInSession[k];
+              }
+            }
+          }
+          finish(true);
+        })
+        .withFailureHandler(function(error) {
+          console.error('複習日期同步失敗:', error);
+          finish(false);
+        })
+        .batchUpdateReviewDates(this.sheetSettings.sheetId, updates);
+    } catch (error) {
+      console.error('複習日期同步呼叫失敗:', error);
+      finish(false);
+    }
   };
 
   /**
@@ -188,29 +249,23 @@
   };
 
   /**
-   * 從所有文法候選題中隨機選出本次要穿插的題目。
+   * 從所有文法候選題中選出本次要穿插的題目。
+   * 與一般卡共用「複習優先分數」：不熟程度越高、最後複習日期越舊越優先；
+   * 同分時依不熟程度、複習日期、英文題目排序。每次重新載入單字都會依
+   * 工作表最新的 D／G 欄重新挑選，而不是隨機抽樣，避免某些題目被重複抽中。
    * 候選來自完整 this.words，因此一般篩選不會讓文法題消失。
    * @param {Array} grammarWords - 文法候選題
    * @param {number} normalWordCount - 不含文法的複習名額
-   * @param {Function=} randomFn - 測試用亂數來源
    * @returns {Array} 選出的文法題
    */
-  FlashcardApp.prototype.selectGrammarReviewWords = function(grammarWords, normalWordCount, randomFn) {
+  FlashcardApp.prototype.selectGrammarReviewWords = function(grammarWords, normalWordCount) {
     grammarWords = grammarWords || [];
     var quota = this.getGrammarReviewQuota(normalWordCount, grammarWords.length);
     if (quota <= 0) return [];
 
-    var random = (typeof randomFn === 'function') ? randomFn : Math.random;
-    var shuffled = grammarWords.slice();
-    for (var i = shuffled.length - 1; i > 0; i--) {
-      var randomIndex = Math.floor(random() * (i + 1));
-      if (!isFinite(randomIndex) || randomIndex < 0) randomIndex = 0;
-      if (randomIndex > i) randomIndex = i;
-      var temp = shuffled[i];
-      shuffled[i] = shuffled[randomIndex];
-      shuffled[randomIndex] = temp;
-    }
-    return shuffled.slice(0, quota);
+    // getRecommendedWords 會依不熟程度＋最後複習日期排序；只取最前面的名額。
+    var ordered = this.getRecommendedWords(grammarWords);
+    return ordered.slice(0, Math.min(quota, ordered.length));
   };
 
   /**

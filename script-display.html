@@ -989,16 +989,22 @@
   };
 
   /** 實際把回滪寫到後端（單一更新） */
-  FlashcardApp.prototype._writeReviewDateRollback = function(sheetName, rowIndex, date) {
+  FlashcardApp.prototype._writeReviewDateRollback = function(sheetName, rowIndex, date, done) {
+    var callback = (typeof done === 'function') ? done : function() {};
     var sheetId = this.sheetSettings && this.sheetSettings.sheetId;
-    if (!sheetId) return;
+    if (!sheetId) {
+      callback();
+      return;
+    }
     try {
       google.script.run
         .withSuccessHandler(function(result) {
           console.log('還原複習日期同步結果:', result);
+          callback();
         })
         .withFailureHandler(function(error) {
           console.error('還原複習日期同步失敗:', error);
+          callback();
         })
         .batchUpdateReviewDates(sheetId, [{
           sheetName: sheetName,
@@ -1007,16 +1013,26 @@
         }]);
     } catch (e) {
       console.error('還原複習日期呼叫失敗:', e);
+      callback();
     }
   };
 
   /** 批次同步結束後，執行等待中的複習日期回滪（syncReviewDates 完成時呼叫） */
-  FlashcardApp.prototype._flushPendingReviewRollbacks = function() {
-    if (!this._pendingReviewRollbacks || this._pendingReviewRollbacks.length === 0) return;
+  FlashcardApp.prototype._flushPendingReviewRollbacks = function(done) {
+    var callback = (typeof done === 'function') ? done : function() {};
+    if (!this._pendingReviewRollbacks || this._pendingReviewRollbacks.length === 0) {
+      callback();
+      return;
+    }
     var queued = this._pendingReviewRollbacks;
     this._pendingReviewRollbacks = [];
+    var remaining = queued.length;
+    var complete = function() {
+      remaining--;
+      if (remaining <= 0) callback();
+    };
     for (var i = 0; i < queued.length; i++) {
-      this._writeReviewDateRollback(queued[i].sheetName, queued[i].rowIndex, queued[i].date);
+      this._writeReviewDateRollback(queued[i].sheetName, queued[i].rowIndex, queued[i].date, complete);
     }
   };
 
