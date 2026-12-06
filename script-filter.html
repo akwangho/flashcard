@@ -198,7 +198,7 @@
   };
 
   /**
-   * 取得依原本一般單字數計算的文法額外名額比例（百分比）。
+   * 取得依原本一般單字數計算的文法＋聽力特殊題總名額比例（百分比）。
    * @returns {number} 0～100；無效值使用預設 5。
    */
   FlashcardApp.prototype.getGrammarReviewRatio = function() {
@@ -223,13 +223,13 @@
   };
 
   /**
-   * 計算文法題應佔用的名額。
-   * 文法名額與強制複習名額都各自依「原本一般單字數」計算，不互相加入計算基準。
-   * 例如一般 100 題、強制複習 10%、文法複習 5%，結果為 100 + 10 + 5 = 115 題。
+   * 計算文法＋聽力特殊題應佔用的總名額。
+   * 特殊題與強制複習名額各自依「原本一般單字數」計算，不互相加入計算基準。
+   * 例如一般 100 題、強制複習 10%、特殊題 5%，結果為 100 + 10 + 5 = 115 題。
    * 候選不足時以實際可用數量為準。
    * @param {number} normalWordCount - 原本一般會出現的單字數（不含任何額外名額）
-   * @param {number} availableGrammarCount - 可用文法題數量
-   * @returns {number} 文法題名額
+   * @param {number} availableGrammarCount - 可用文法＋聽力特殊題總數（沿用舊參數名）
+   * @returns {number} 特殊題總名額
    */
   FlashcardApp.prototype.getGrammarReviewQuota = function(normalWordCount, availableGrammarCount) {
     var available = Number(availableGrammarCount);

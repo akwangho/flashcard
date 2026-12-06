@@ -28,8 +28,8 @@
   };
   
   /**
-   * 強制複習／文法複習比例變更後，立即重算目前複習池。
-   * 一般單字維持目前複習清單與順序，只重新挑選額外的強制複習字與文法題並隨機穿插；
+   * 強制複習／特殊題比例變更後，立即重算目前複習池。
+   * 一般單字維持目前複習清單與順序，只重新挑選強制複習字與文法＋聽力特殊題並隨機穿插；
    * 快速複習仍保留原本選擇的 N 個一般單字，不會退回一般輪播模式。
    */
   FlashcardApp.prototype._refreshReviewPoolForRatioChange = function() {
@@ -201,7 +201,7 @@
       );
     }
     
-    // 讀取文法複習比例（依原本一般單字數計算的額外文法名額）
+    // 讀取文法＋聽力特殊複習比例（依原本一般單字數計算的額外總名額）
     var grammarReviewRatioInput = document.getElementById('grammar-review-ratio-setting');
     if (grammarReviewRatioInput) {
       var grammarReviewRatio = parseFloat(grammarReviewRatioInput.value);
