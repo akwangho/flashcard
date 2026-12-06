@@ -1,6 +1,6 @@
 ## Project Overview
 
-English Vocabulary Flashcard (英文單字閃卡) is a Google Apps Script web application that uses Google Sheets as a data source for English-Chinese word flashcards. It runs as a Google Web App for modern browser users learning English vocabulary. Features include auto-carousel flashcards, TTS (EN/JA/ZH), SRS spaced repetition, quiz modes, listening practice, filters, word export, and a dedicated 200-card mixed grammar-transformation worksheet with a configurable review quota (default 5%).
+English Vocabulary Flashcard (英文單字閃卡) is a Google Apps Script web application that uses Google Sheets as a data source for English-Chinese word flashcards. It runs as a Google Web App for modern browser users learning English vocabulary. Features include auto-carousel flashcards, TTS (EN/JA/ZH), SRS spaced repetition, quiz modes, listening practice, real-recorded-audio listening review worksheets, filters, word export, and a dedicated 200-card mixed grammar-transformation worksheet with a configurable combined grammar/listening review quota (default 5%).
 
 ## Deployment
 
@@ -17,12 +17,13 @@ This project uses **clasp** (Command Line Apps Script Projects). All code is pus
 | `npm test` | Run all Jest tests |
 | `npx jest <test_file>` | Run a single test file (e.g., `npx jest test/voice.test.js`) |
 | `npx clasp run seedGrammarTransformationSheet_` | Seed the 200-card grammar worksheet after pushing code; requires a linked standard GCP project (otherwise run the private function from the Apps Script editor) |
+| `npx clasp run seedListeningReviewSheet_` | Seed the 100-card `聽力1` worksheet after `npm run build:listening-cards` and push; same GCP/editor requirement as the grammar seeder |
 
 For corporate networks with SSL inspection, see the `deploy.sh` comments for CA configuration (`NODE_EXTRA_CA_CERTS` or `FLASHCARD_CA_BUNDLE`).
 
 ## Architecture
 
-**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files include `code.gs` and `grammarFlashcards.gs`; frontend is 28 `.html` modules (22 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
+**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files include `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs`; frontend is 29 `.html` modules (23 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
 
 **Frontend JS Pattern:**
 - All methods mounted on `FlashcardApp.prototype` (prototype-based OOP, single constructor)
@@ -30,7 +31,7 @@ For corporate networks with SSL inspection, see the `deploy.sh` comments for CA 
 - State stored as properties on the `FlashcardApp` instance
 - `APP_CONSTANTS` in `script-core.html` centralizes all magic numbers, timeouts, SRS intervals, quiz settings, localStorage keys, etc.
 
-**Backend:** `code.gs` and `grammarFlashcards.gs` run ES6+ on Google servers. All functions wrapped in try-catch. Frontend calls via `google.script.run.withSuccessHandler()`.
+**Backend:** `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs` run ES6+ on Google servers. Runtime functions are wrapped in try-catch. Frontend calls via `google.script.run.withSuccessHandler()`. Worksheets whose names start with `聽力` are real-audio listening sources in `WordGo Data Sheet`; their column I stores the audio URL.
 
 ## Browser Support and Frontend JS
 

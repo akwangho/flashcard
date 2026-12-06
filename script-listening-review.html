@@ -1,0 +1,221 @@
+<!-- script-listening-review.html -->
+<script>
+  /**
+   * @module script-listening-review
+   * @description 真人音檔聽力閃卡：聽力工作表辨識、文法／聽力混合名額、
+   *   音檔播放／0.5 倍速、中央播放控制與兩階段答案揭曉。
+   */
+
+  /** 工作表名稱以「聽力」兩字開頭即屬於真人音檔聽力教材。 */
+  function isListeningReviewSheetName(sheetName) {
+    return typeof sheetName === 'string' &&
+      sheetName.indexOf(APP_CONSTANTS.LISTENING_WORKSHEET_PREFIX) === 0;
+  }
+
+  function isListeningReviewWord(word) {
+    return !!word && isListeningReviewSheetName(word.sheetName);
+  }
+
+  FlashcardApp.prototype.isListeningReviewWord = function(word) {
+    return isListeningReviewWord(word);
+  };
+
+  /**
+   * 文法與聽力共用原有文法比例所算出的總名額；盡量各半，奇數由亂數決定多一題的類型。
+   * 某類來源不足時由另一類補滿，兩類內部仍依複習優先度選取。
+   */
+  FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount, randomFn) {
+    grammarWords = grammarWords || [];
+    listeningWords = listeningWords || [];
+    var total = this.getGrammarReviewQuota(normalWordCount, grammarWords.length + listeningWords.length);
+    if (total <= 0) return [];
+
+    var random = typeof randomFn === 'function' ? randomFn : Math.random;
+    var grammarTarget = Math.floor(total / 2);
+    var listeningTarget = total - grammarTarget;
+    if (total % 2 === 1 && random() < 0.5) {
+      grammarTarget = total - grammarTarget;
+      listeningTarget = total - grammarTarget;
+    }
+
+    var grammarCount = Math.min(grammarTarget, grammarWords.length);
+    var listeningCount = Math.min(listeningTarget, listeningWords.length);
+    var remaining = total - grammarCount - listeningCount;
+    var extraGrammar = Math.min(remaining, grammarWords.length - grammarCount);
+    grammarCount += extraGrammar;
+    remaining -= extraGrammar;
+    listeningCount += Math.min(remaining, listeningWords.length - listeningCount);
+
+    var orderedGrammar = this.getRecommendedWords(grammarWords);
+    var orderedListening = this.getRecommendedWords(listeningWords);
+    return orderedGrammar.slice(0, grammarCount).concat(orderedListening.slice(0, listeningCount));
+  };
+
+  FlashcardApp.prototype.setupListeningReviewListeners = function() {
+    if (this._listeningReviewListenersSetup) return;
+    var self = this;
+    var speaker = document.getElementById('listening-review-speaker');
+    var slow = document.getElementById('listening-review-slow');
+
+    if (speaker) {
+      speaker.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var word = self.currentWords && self.currentWords[self.currentIndex];
+        if (isListeningReviewWord(word)) self.playListeningReviewAudio(word);
+      });
+    }
+    if (slow) {
+      slow.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        self.toggleListeningReviewSlowPlayback();
+      });
+    }
+    this._listeningReviewListenersSetup = true;
+  };
+
+  FlashcardApp.prototype._updateListeningSlowButton = function() {
+    var button = document.getElementById('listening-review-slow');
+    if (!button) return;
+    var enabled = this._listeningSlowPlayback === true;
+    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    button.classList.toggle('active', enabled);
+    button.title = enabled ? '慢速播放中（0.5 倍速）；點擊恢復一般速度並播放' : '開啟慢速播放（0.5 倍速）並播放';
+  };
+
+  FlashcardApp.prototype.showListeningReviewControls = function() {
+    var controls = document.getElementById('listening-review-controls');
+    var phonetic = document.getElementById('kk-phonetic-display');
+    if (phonetic) {
+      phonetic.classList.remove('show');
+      phonetic.style.display = 'none';
+    }
+    if (controls) controls.style.display = 'flex';
+    this._updateListeningSlowButton();
+  };
+
+  FlashcardApp.prototype.hideListeningReviewControls = function() {
+    var controls = document.getElementById('listening-review-controls');
+    if (controls) controls.style.display = 'none';
+    this.stopListeningReviewAudio();
+  };
+
+  FlashcardApp.prototype.stopListeningReviewAudio = function() {
+    this._listeningAudioGeneration = (this._listeningAudioGeneration || 0) + 1;
+    var audio = this._listeningAudioPlayer;
+    if (audio) {
+      try { audio.pause(); } catch (error) { /* 音檔停止不影響卡片 */ }
+      audio.onerror = null;
+      audio.onended = null;
+      audio.onplaying = null;
+    }
+    var speaker = document.getElementById('listening-review-speaker');
+    if (speaker) speaker.classList.remove('playing');
+  };
+
+  FlashcardApp.prototype._listeningAudioFallbackUrl = function(url) {
+    return /\.webm(?:$|[?#])/i.test(url || '') ? url.replace(/\.webm(?=$|[?#])/i, '.m4a') : '';
+  };
+
+  /**
+   * 播放欄 I 的真人音檔。WebM 失敗時只退回同路徑 M4A；絕不以 TTS 代替真人錄音。
+   * autoplay 被瀏覽器阻擋時保留喇叭供使用者主動播放，計時器仍照常運作。
+   */
+  FlashcardApp.prototype.playListeningReviewAudio = function(word) {
+    if (!isListeningReviewWord(word) || !word.audioUrl || typeof Audio === 'undefined') return false;
+    this.stopListeningReviewAudio();
+    var generation = this._listeningAudioGeneration;
+    var audio = this._listeningAudioPlayer || (this._listeningAudioPlayer = new Audio());
+    var self = this;
+    var speaker = document.getElementById('listening-review-speaker');
+    var sourceUrl = word.audioUrl;
+    var fallbackAttempted = false;
+    var rate = this._listeningSlowPlayback
+      ? APP_CONSTANTS.LISTENING_REVIEW_SLOW_RATE
+      : APP_CONSTANTS.LISTENING_REVIEW_NORMAL_RATE;
+
+    audio.preload = 'auto';
+    audio.playbackRate = rate;
+    audio.defaultPlaybackRate = rate;
+    audio.onplaying = function() {
+      if (generation !== self._listeningAudioGeneration) return;
+      if (speaker) speaker.classList.add('playing');
+    };
+    audio.onended = function() {
+      if (generation !== self._listeningAudioGeneration) return;
+      if (speaker) speaker.classList.remove('playing');
+    };
+
+    function start(url) {
+      if (generation !== self._listeningAudioGeneration) return;
+      audio.src = url;
+      audio.playbackRate = rate;
+      var playResult;
+      try { playResult = audio.play(); } catch (error) { handleFailure(); return; }
+      if (playResult && typeof playResult.catch === 'function') {
+        playResult.catch(function(error) {
+          if (error && error.name === 'NotSupportedError') handleFailure();
+          // AbortError / NotAllowedError：換卡或 autoplay 阻擋，保持靜默且可手動重播。
+          if (speaker && generation === self._listeningAudioGeneration) speaker.classList.remove('playing');
+        });
+      }
+    }
+
+    function handleFailure() {
+      if (generation !== self._listeningAudioGeneration) return;
+      var fallbackUrl = self._listeningAudioFallbackUrl(sourceUrl);
+      if (!fallbackAttempted && fallbackUrl) {
+        fallbackAttempted = true;
+        start(fallbackUrl);
+        return;
+      }
+      if (speaker) speaker.classList.remove('playing');
+      console.warn('聽力真人音檔無法播放（不使用 TTS 代替）:', sourceUrl);
+    }
+
+    audio.onerror = handleFailure;
+    start(sourceUrl);
+    return true;
+  };
+
+  FlashcardApp.prototype.toggleListeningReviewSlowPlayback = function() {
+    this._listeningSlowPlayback = this._listeningSlowPlayback !== true;
+    this._updateListeningSlowButton();
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (isListeningReviewWord(word)) this.playListeningReviewAudio(word);
+  };
+
+  /** 聽力卡 Phase 1：只顯示中央喇叭／烏龜並自動播放真人音檔。 */
+  FlashcardApp.prototype._displayListeningReviewWord = function(currentWord) {
+    var englishElement = document.getElementById('english-word');
+    var chineseElement = document.getElementById('chinese-word');
+    var self = this;
+    this.setCardText(englishElement, '');
+    this.setCardText(chineseElement, '');
+    englishElement.classList.add('show');
+    chineseElement.classList.add('show');
+    this.showListeningReviewControls();
+    this.playListeningReviewAudio(currentWord);
+
+    this._setDisplayTimer(function() {
+      self.waitForSpeechThenExecute(function() {
+        self.showSecondPartAndScheduleNext();
+      });
+    }, this.settings.delayTime * 1000);
+    this.startProgressBar(1);
+  };
+
+  /** 聽力卡 Phase 2：上英文、下中文，圖片沿用一般第二面行為。 */
+  FlashcardApp.prototype._revealListeningReviewSecondPart = function(currentWord) {
+    var englishElement = document.getElementById('english-word');
+    var chineseElement = document.getElementById('chinese-word');
+    this.setCardText(englishElement, this.displayTextFor(currentWord, 'english'));
+    this.setCardText(chineseElement, this.displayTextFor(currentWord, 'chinese'));
+    englishElement.classList.add('show');
+    chineseElement.classList.add('show');
+    this.showingChinese = true;
+    if (currentWord.image) this.setFlashcardImage(currentWord.image);
+    else this.clearFlashcardImage();
+  };
+</script>

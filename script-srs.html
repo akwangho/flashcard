@@ -280,10 +280,13 @@
     var normalWords = [];
     var forcedReviewWords = [];
     var grammarReviewWords = [];
+    var listeningReviewWords = [];
 
     for (var i = 0; i < sourceWords.length; i++) {
       if (isKKPhoneticMasteredWord(sourceWords[i])) continue;
-      if (isForcedReviewWord(sourceWords[i])) {
+      if (this.isListeningReviewWord(sourceWords[i])) {
+        listeningReviewWords.push(sourceWords[i]);
+      } else if (isForcedReviewWord(sourceWords[i])) {
         forcedReviewWords.push(sourceWords[i]);
       } else if (this.isGrammarTransformationWord(sourceWords[i])) {
         grammarReviewWords.push(sourceWords[i]);
@@ -306,16 +309,17 @@
       forcedReviewWords,
       grammarBaseCount
     );
-    var selectedGrammarReviewWords = this.selectGrammarReviewWords(
+    var selectedSpecialReviewWords = this.selectSpecialReviewWords(
       grammarReviewWords,
+      listeningReviewWords,
       grammarBaseCount
     );
 
     for (var f = 0; f < selectedForcedReviewWords.length; f++) {
       result.push(selectedForcedReviewWords[f]);
     }
-    for (var g = 0; g < selectedGrammarReviewWords.length; g++) {
-      result.push(selectedGrammarReviewWords[g]);
+    for (var g = 0; g < selectedSpecialReviewWords.length; g++) {
+      result.push(selectedSpecialReviewWords[g]);
     }
     return result;
   };
@@ -328,14 +332,14 @@
    */
   FlashcardApp.prototype._prepareSrsReviewWordsForDisplay = function(reviewWords) {
     var forcedReviewWords = [];
-    var grammarReviewWords = [];
+    var specialReviewWords = [];
     var normalReviewWords = [];
 
     for (var i = 0; i < reviewWords.length; i++) {
-      if (isForcedReviewWord(reviewWords[i])) {
+      if (this.isListeningReviewWord(reviewWords[i]) || this.isGrammarTransformationWord(reviewWords[i])) {
+        specialReviewWords.push(reviewWords[i]);
+      } else if (isForcedReviewWord(reviewWords[i])) {
         forcedReviewWords.push(reviewWords[i]);
-      } else if (this.isGrammarTransformationWord(reviewWords[i])) {
-        grammarReviewWords.push(reviewWords[i]);
       } else {
         normalReviewWords.push(reviewWords[i]);
       }
@@ -343,7 +347,7 @@
 
     this.shuffleArray(normalReviewWords);
     var displayWords = this.interleaveForcedReviewWords(normalReviewWords, forcedReviewWords);
-    return this.interleaveForcedReviewWords(displayWords, grammarReviewWords);
+    return this.interleaveForcedReviewWords(displayWords, specialReviewWords);
   };
 
   // 開始快速複習模式（依優先度排序，取前 N 個；另依比例加入強制複習字）
@@ -392,10 +396,10 @@
     var forcedCount = 0;
     var grammarCount = 0;
     for (var fw = 0; fw < filteredWords.length; fw++) {
-      if (isForcedReviewWord(filteredWords[fw])) {
-        forcedCount++;
-      } else if (this.isGrammarTransformationWord(filteredWords[fw])) {
+      if (this.isListeningReviewWord(filteredWords[fw]) || this.isGrammarTransformationWord(filteredWords[fw])) {
         grammarCount++;
+      } else if (isForcedReviewWord(filteredWords[fw])) {
+        forcedCount++;
       } else {
         normalWords.push(filteredWords[fw]);
       }
@@ -573,9 +577,11 @@
     var words = sourceWords || this.words;
     if (!words) return null;
 
-    // 強制複習字不列入統計
+    // 額外強制／文法／聽力題不列入一般單字統計
+    var selfStats = this;
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w);
+      return !isForcedReviewWord(w) && !selfStats.isGrammarTransformationWord(w) &&
+        !selfStats.isListeningReviewWord(w);
     });
 
     var total = words.length;

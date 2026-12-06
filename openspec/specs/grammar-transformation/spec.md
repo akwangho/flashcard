@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the dedicated 200-card worksheet in `WordGo Data Sheet` for practising mixed sentence-form transformations with BE verbs (`am/is/are`) and auxiliary verbs (`do/does`). Prompts may be affirmative, negative, or interrogative; each card asks for one specific target form. The worksheet also supplies a configurable share of grammar cards in normal and quick-review pools.
+Defines the dedicated 200-card worksheet in `WordGo Data Sheet` for practising mixed sentence-form transformations with BE verbs (`am/is/are`) and auxiliary verbs (`do/does`). Prompts may be affirmative, negative, or interrogative; each card asks for one specific target form. The worksheet also supplies grammar cards to the configurable combined grammar/listening share in normal and quick-review pools.
 
 ## Data Model
 
@@ -102,26 +102,26 @@ Grammar cards SHALL be chosen by the same review-priority ordering as normal car
 - **THEN** the pending review dates are synced first
 - **AND** the grammar worksheet is fetched again before the next pool is built.
 
-### Requirement: Configurable Grammar Review Share
+### Requirement: Configurable Combined Special-Review Share
 
-The system SHALL provide a persisted grammar-review ratio setting from 0% to 100%, defaulting to 5%. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` regardless of which other worksheets the user selects. For each carousel or quick-review pool, the grammar quota SHALL be calculated independently from the original normal-card count, rounded up, and capped by the available grammar cards. The forced-review quota SHALL also use that same original normal-card count without including grammar cards in its own calculation basis. Grammar cards SHALL be selected from the complete grammar source so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. A ratio of 0% SHALL exclude grammar cards; a ratio of 100% SHALL add one grammar card per original normal card.
+The system SHALL provide a persisted special-review ratio setting from 0% to 100%, defaulting to 5%, using the existing `grammarReviewRatio` storage field. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` regardless of which other worksheets the user selects. For each carousel or quick-review pool, the combined grammar plus real-audio listening quota SHALL be calculated independently from the original normal-card count, rounded up, and capped by the available special cards. That combined quota SHALL be split as evenly as possible between grammar and listening as defined in `listening-review/spec.md`. The forced-review quota SHALL also use that same original normal-card count without including special cards in its own calculation basis. Special cards SHALL be selected from their complete sources so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. A ratio of 0% SHALL exclude special cards; a ratio of 100% SHALL add one special card per original normal card.
 
 #### Scenario: Default 5% ratio with restrictive filters
 
 - **GIVEN** 100 normal cards that pass the current filters and 200 grammar cards available from the dedicated worksheet
 - **WHEN** a review pool is built with the default grammar-review ratio and no forced-review cards
-- **THEN** 5 grammar cards are added, giving 105 cards in total
-- **AND** the grammar cards appear at distributed positions rather than as one block.
+- **THEN** 5 special cards are added, giving 105 cards in total; grammar and listening are split as evenly as possible with the odd type chosen 50/50
+- **AND** the special cards appear at distributed positions rather than as one block.
 
 #### Scenario: Forced-review and grammar quotas use the same original base
 
 - **GIVEN** a quick review requesting 100 normal cards, a forced-review ratio of 10%, and a grammar-review ratio of 5%
 - **WHEN** the review pool is built
-- **THEN** 10 forced-review cards and 5 grammar cards are added independently from the original 100 normal cards
+- **THEN** 10 forced-review cards and 5 combined grammar/listening cards are added independently from the original 100 normal cards
 - **AND** the pool contains exactly 115 cards.
 
 #### Scenario: Quick review keeps its normal-card quantity
 
 - **GIVEN** a quick review requesting 10 normal cards
 - **WHEN** the pool is built with the default grammar-review ratio
-- **THEN** the 10 normal-card slots are preserved and one grammar card is added outside those slots.
+- **THEN** the 10 normal-card slots are preserved and one combined grammar/listening card is added outside those slots.

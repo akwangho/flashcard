@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.38.0';
+  var SERVER_VERSION = '1.39.0';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-06 17:34';
+  var SERVER_BUILD_TIME = '2026-12-07 06:38';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -89,6 +89,7 @@
   // ===========================================
   // 欄位常數（Google Sheet 欄位對照）
   // 格式：A=要會拼, B=單字, C=翻譯, D=不熟程度, E=圖片URL, F=圖片, G=複習日期, H=標籤
+  // I 一般為 KK 音標；「聽力」前綴工作表則為真人音檔 URL。
   // ===========================================
 
   /** 0-based 欄位索引（用於 getValues() 陣列存取） */
@@ -186,6 +187,13 @@
   /** 文法句型轉換讀寫路由（與 grammarFlashcards.gs 的產生器常數分開命名） */
   var GRAMMAR_ROUTING_SHEET_NAME = '文法句型轉換';
   var GRAMMAR_ROUTING_SPREADSHEET_ID = '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';
+  var LISTENING_WORKSHEET_PREFIX = '聽力';
+  var LISTENING_REVIEW_ALL_SHEETS = '__聽力全部__';
+
+  /** 所有以「聽力」開頭的工作表都是真人音檔聽力教材。 */
+  function isListeningReviewSheetName(sheetName) {
+    return typeof sheetName === 'string' && sheetName.indexOf(LISTENING_WORKSHEET_PREFIX) === 0;
+  }
 
   /**
    * 依工作表名稱決定實際試算表。
@@ -193,7 +201,9 @@
    */
   function resolveSpreadsheetIdForSheetName(sheetId, sheetName) {
     if (sheetName === GRAMMAR_ROUTING_SHEET_NAME ||
-        sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME) {
+        sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME ||
+        sheetName === LISTENING_REVIEW_ALL_SHEETS ||
+        isListeningReviewSheetName(sheetName)) {
       return GRAMMAR_ROUTING_SPREADSHEET_ID;
     }
     return sheetId;
@@ -335,8 +345,11 @@ function countValidWords(sheet) {
     // 讀取 I 欄：KK 音標（可能不存在（舊資料列長度不足），需檢查長度）。
     // 多候選以逗號分隔（查詢自動寫回的暫定值）：kkPhonetic = 第一候選（顯示值），
     // kkCandidates = 全部候選（>1 筆 → 前端以待確認顏色標示，按 E 編輯可直接選擇）
-    var kkParsed = parseKKPhoneticCell(
-      rowData.length > COL.KK_PHONETIC ? rowData[COL.KK_PHONETIC] : '');
+    var isListeningReview = isListeningReviewSheetName(sheetName);
+    var rawColumnI = rowData.length > COL.KK_PHONETIC ? rowData[COL.KK_PHONETIC] : '';
+    var kkParsed = isListeningReview
+      ? { phonetic: '', candidates: [] }
+      : parseKKPhoneticCell(rawColumnI);
 
     return {
       id: id,
@@ -350,6 +363,7 @@ function countValidWords(sheet) {
       tags: tags,
       kkPhonetic: kkParsed.phonetic,
       kkCandidates: kkParsed.candidates.length > 1 ? kkParsed.candidates : [],
+      audioUrl: isListeningReview && rawColumnI ? rawColumnI.toString().trim() : '',
       sheetName: sheetName,
       originalRowIndex: rowIndex
     };
@@ -437,12 +451,63 @@ function countValidWords(sheet) {
 
 
   /**
+   * 載入 WordGo Data Sheet 內全部「聽力」前綴工作表。
+   * 前端只傳一個內部 token，因此新增聽力2、聽力3時不必改前端設定。
+   * @returns {Object} 與 getWordsFromSingleSheet 相同的結果外形，另附實際工作表名稱
+   */
+  function getWordsFromAllListeningReviewSheets_() {
+    try {
+      const spreadsheet = openSpreadsheetSafely(GRAMMAR_ROUTING_SPREADSHEET_ID);
+      const sheets = spreadsheet.getSheets();
+      const words = [];
+      const loadedSheetNames = [];
+
+      for (let i = 0; i < sheets.length; i++) {
+        const sheet = sheets[i];
+        const sheetName = sheet.getName();
+        if (!isListeningReviewSheetName(sheetName)) continue;
+        loadedSheetNames.push(sheetName);
+        const data = sheet.getDataRange().getValues();
+        for (let j = 1; j < data.length; j++) {
+          const hasSentence = data[j][COL.ENGLISH] && data[j][COL.CHINESE];
+          const hasAudio = data[j].length > COL.KK_PHONETIC && data[j][COL.KK_PHONETIC];
+          if (hasSentence && hasAudio) {
+            words.push(createWordObject(data[j], 0, sheetName, j));
+          }
+        }
+      }
+
+      console.log('聽力工作表載入完成:', loadedSheetNames, '共', words.length, '題');
+      return {
+        success: true,
+        words: words,
+        sheetName: LISTENING_REVIEW_ALL_SHEETS,
+        wordCount: words.length,
+        loadedSheetNames: loadedSheetNames
+      };
+    } catch (error) {
+      console.error('載入聽力工作表失敗:', error);
+      return {
+        success: false,
+        words: [],
+        sheetName: LISTENING_REVIEW_ALL_SHEETS,
+        wordCount: 0,
+        loadedSheetNames: [],
+        error: error.message
+      };
+    }
+  }
+
+  /**
   * 從單一工作表載入單字（用於逐表載入進度顯示）
   */
   function getWordsFromSingleSheet(sheetId, sheetName) {
     try {
       console.log('載入單一工作表:', sheetName, 'Sheet ID:', sheetId);
       const cleanSheetId = validateAndCleanSheetId(sheetId);
+      if (sheetName === LISTENING_REVIEW_ALL_SHEETS) {
+        return getWordsFromAllListeningReviewSheets_();
+      }
       const targetSpreadsheetId = resolveSpreadsheetIdForSheetName(cleanSheetId, sheetName);
       const spreadsheet = openSpreadsheetSafely(targetSpreadsheetId);
       const sheet = spreadsheet.getSheetByName(sheetName);
@@ -490,6 +555,15 @@ function countValidWords(sheet) {
       for (let i = 0; i < sheetNames.length; i++) {
         const sheetName = sheetNames[i];
         console.log('載入工作表:', sheetName);
+
+        if (sheetName === LISTENING_REVIEW_ALL_SHEETS) {
+          const listeningResult = getWordsFromAllListeningReviewSheets_();
+          for (let l = 0; l < listeningResult.words.length; l++) {
+            listeningResult.words[l].id = currentId++;
+            allWords.push(listeningResult.words[l]);
+          }
+          continue;
+        }
         
         const targetSpreadsheetId = resolveSpreadsheetIdForSheetName(cleanSheetId, sheetName);
         if (!spreadsheetCache[targetSpreadsheetId]) {
@@ -632,7 +706,8 @@ function countValidWords(sheet) {
       if (properties.tags !== undefined && properties.tags !== null) {
         patches.push({ col: COL_NUM.TAGS, val: Array.isArray(properties.tags) ? properties.tags.join(',') : properties.tags.toString() });
       }
-      if (properties.kkPhonetic !== undefined && properties.kkPhonetic !== null) {
+      if (!isListeningReviewSheetName(sheetName) &&
+          properties.kkPhonetic !== undefined && properties.kkPhonetic !== null) {
         patches.push({ col: COL_NUM.KK_PHONETIC, val: properties.kkPhonetic.toString().trim() });
       }
       
@@ -881,6 +956,8 @@ function countValidWords(sheet) {
       // 建立英文單字的對應表
       for (let i = 0; i < allWords.length; i++) {
         const word = allWords[i];
+        // 聽力教材必須保留自己的音檔與來源列，不參與一般單字去重。
+        if (isListeningReviewSheetName(word.sheetName)) continue;
         const englishKey = word.english.trim();
         
         if (!duplicatesMap.has(englishKey)) {

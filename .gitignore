@@ -13,5 +13,8 @@ deploy.local.sh
 # clasp 專案設定（含 Script ID，可選擇是否提交）
 # .clasp.json
 
+# Generated image/audio artifacts and review contact sheets
+artifacts/
+
 # OS files
 .DS_Store

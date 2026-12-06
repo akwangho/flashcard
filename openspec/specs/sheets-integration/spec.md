@@ -20,7 +20,7 @@ Row 1 is a header row; data starts from row 2.
 | F | `圖片` | Image display formula | No |
 | G | `最後複習日期` | Last review date `YYYY-MM-DD` (empty = never reviewed) | No |
 | H | `標籤` | Tags separated by half-width `,` or full-width `，` | No |
-| I | `KK音標` | User-selected KK phonetic (written by the app; see `kk-phonetic` spec) | No |
+| I | `KK音標` | User-selected KK phonetic (written by the app; see `kk-phonetic` spec); in every worksheet whose name starts with `聽力`, this is instead the direct real-recorded audio URL (see `listening-review/spec.md`) | No |
 
 ## Requirements
 
@@ -71,7 +71,7 @@ The system SHALL allow selecting one or more worksheets to load simultaneously.
 - **WHEN** a Google Sheet is loaded
 - **THEN** each worksheet is listed with its name and word count (read from cell A1); selecting multiple worksheets merges their words into a single pool, and Shift+Click batch-selects/deselects the range between the last click and the current one
 - **AND** "Select all" / "Deselect all" selects or clears every worksheet (label updates automatically), and "Clear" deselects all (hidden when nothing is selected)
-- **AND** the worksheet named `記事` is always hidden and never loaded
+- **AND** the worksheet named `記事` is always hidden and never loaded; `聽力*` worksheets are hidden from ordinary selection because they are loaded automatically as dedicated listening sources
 
 ### Requirement: Load Progress Bar
 
@@ -92,6 +92,16 @@ The system SHALL always include `文法句型轉換` in the effective worksheet 
 - **WHEN** the app builds its effective load list
 - **THEN** `文法句型轉換` is added exactly once
 - **AND** grammar difficulty, property, and review-date updates are written to `WordGo Data Sheet`.
+
+### Requirement: Dedicated Listening Worksheet Routing
+
+The system SHALL include one internal all-listening load request in the effective worksheet list. When fulfilling that request, the backend SHALL discover every worksheet whose name starts with `聽力` in the built-in `WordGo Data Sheet`, merge their cards while preserving each actual source worksheet and row, and route all listening reads and writes to that spreadsheet. See `listening-review/spec.md` for quiz and playback behaviour.
+
+#### Scenario: Listening sources remain automatic
+
+- **WHEN** the effective review worksheets are loaded
+- **THEN** all current `聽力*` worksheets are included without being selected as ordinary worksheets
+- **AND** a newly added `聽力*` worksheet is discovered on the next reload without a frontend code change.
 
 ### Requirement: Backend API
 

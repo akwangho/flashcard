@@ -437,6 +437,7 @@
     var filtered = [];
     var forcedReviewWords = [];
     var grammarReviewCandidates = [];
+    var listeningReviewCandidates = [];
     var includeGrammarReview = !options || options.includeGrammarReview !== false;
     var includeKKPhoneticLearning = !options || options.includeKKPhoneticLearning !== false;
     var self = this;
@@ -448,7 +449,9 @@
     for (var fw = 0; fw < words.length; fw++) {
       // KK 200 已 mastered：保留在 this.words 作為已學依據，但不進任何複習池。
       if (isKKPhoneticMasteredWord(words[fw])) continue;
-      if (isForcedReviewWord(words[fw])) {
+      if (this.isListeningReviewWord(words[fw])) {
+        if (includeGrammarReview) listeningReviewCandidates.push(words[fw]);
+      } else if (isForcedReviewWord(words[fw])) {
         forcedReviewWords.push(words[fw]);
       } else if (this.isGrammarTransformationWord(words[fw])) {
         if (includeGrammarReview) grammarReviewCandidates.push(words[fw]);
@@ -543,15 +546,16 @@
       this.selectKKPhoneticLearningWords(filtered);
     }
 
-    // 文法候選來自完整 words，因此即使被難度、時間、類型或標籤篩選排除，也必定補足。
-    var selectedGrammarReviewWords = this.selectGrammarReviewWords(
+    // 特殊題候選來自完整 words，因此一般篩選不會讓文法或聽力題消失。
+    var selectedSpecialReviewWords = this.selectSpecialReviewWords(
       grammarReviewCandidates,
+      listeningReviewCandidates,
       grammarBaseCount
     );
 
-    // 強制複習字與文法題皆隨機穿插於一般單字之間，不再固定排在最前面。
+    // 強制複習字與特殊題皆隨機穿插於一般單字之間，不再固定排在最前面。
     var reviewWords = this.interleaveForcedReviewWords(filtered, selectedForcedReviewWords);
-    return this.interleaveForcedReviewWords(reviewWords, selectedGrammarReviewWords);
+    return this.interleaveForcedReviewWords(reviewWords, selectedSpecialReviewWords);
   };
 
   /**
@@ -626,8 +630,10 @@
     var VF = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
 
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
+    var selfCounts = this;
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w);
+      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w) &&
+        !selfCounts.isGrammarTransformationWord(w) && !selfCounts.isListeningReviewWord(w);
     });
     
     // 如果同時啟用了不熟程度篩選，先套用
@@ -895,8 +901,10 @@
     var words = this.words;
 
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
+    var selfCounts = this;
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w);
+      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w) &&
+        !selfCounts.isGrammarTransformationWord(w) && !selfCounts.isListeningReviewWord(w);
     });
     
     // 如果同時啟用了複習時間篩選，先套用

@@ -49,7 +49,8 @@
     var normalWords = [];
     for (var i = 0; i < this.currentWords.length; i++) {
       if (!isForcedReviewWord(this.currentWords[i]) &&
-          !this.isGrammarTransformationWord(this.currentWords[i])) {
+          !this.isGrammarTransformationWord(this.currentWords[i]) &&
+          !this.isListeningReviewWord(this.currentWords[i])) {
         normalWords.push(this.currentWords[i]);
       }
     }
@@ -64,10 +65,13 @@
 
     var forcedReviewCandidates = [];
     var grammarReviewCandidates = [];
+    var listeningReviewCandidates = [];
     for (var w = 0; w < this.words.length; w++) {
       var word = this.words[w];
       if (removedIds[word.id]) continue;
-      if (isForcedReviewWord(word)) {
+      if (this.isListeningReviewWord(word)) {
+        listeningReviewCandidates.push(word);
+      } else if (isForcedReviewWord(word)) {
         forcedReviewCandidates.push(word);
       } else if (this.isGrammarTransformationWord(word)) {
         grammarReviewCandidates.push(word);
@@ -82,12 +86,13 @@
       grammarBaseCount
     );
 
-    var selectedGrammarReviewWords = this.selectGrammarReviewWords(
+    var selectedSpecialReviewWords = this.selectSpecialReviewWords(
       grammarReviewCandidates,
+      listeningReviewCandidates,
       grammarBaseCount
     );
     var updatedWords = this.interleaveForcedReviewWords(normalWords, selectedForcedReviewWords);
-    updatedWords = this.interleaveForcedReviewWords(updatedWords, selectedGrammarReviewWords);
+    updatedWords = this.interleaveForcedReviewWords(updatedWords, selectedSpecialReviewWords);
 
     // 清掉舊清單的復原／待移除狀態，避免索引與新清單不一致。
     this._clearRemovalUndoHalfExpireTimer();
@@ -129,7 +134,7 @@
 
     if (typeof this.showNotification === 'function') {
       this.showNotification(
-        '複習比例已更新，共 ' + this.currentWords.length + ' 個單字（文法 ' +
+        '複習比例已更新，共 ' + this.currentWords.length + ' 個單字（文法＋聽力 ' +
           this.getGrammarReviewRatio() + '%、音標拼音 ' + this.getKKPhoneticLearningRatio() + '%）',
         'success'
       );

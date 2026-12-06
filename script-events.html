@@ -30,6 +30,7 @@
     this.setupKeyboardListeners();
     this.setupSwipeListeners();
     this.setupProgressAndExportListeners();
+    this.setupListeningReviewListeners();
   
     this.listenersSetup = true;
     console.log('所有事件監聽器設置完成');
@@ -507,6 +508,10 @@
   FlashcardApp.prototype.replayCurrentWordAudio = function() {
     var w = this.currentWords && this.currentWords[this.currentIndex];
     if (!w || !w.english) return;
+    if (this.isListeningReviewWord(w)) {
+      this.playListeningReviewAudio(w);
+      return;
+    }
     this._pKeyPressCount = (this._pKeyPressCount || 0) + 1;
     var isSlow = (this._pKeyPressCount % 2 === 0);
     // 例句永遠正常速度（不論連按第幾下）
@@ -578,6 +583,7 @@
     }
 
     // 共用前置：重置狀態
+    this.hideListeningReviewControls();
     this.showingChinese = false;
     this.isTransitioning = false;
     this.isProcessingClick = false;
@@ -654,8 +660,11 @@
       // 計時器過半後才顯示否定句／疑問句答案。輪播記憶模式會同時顯示兩面，
       // 聽力模式則先隱藏文字，兩者都不符合此互動設計。
       var isGrammarTransformation = self.isGrammarTransformationWord(currentWord);
+      var isListeningReview = self.isListeningReviewWord(currentWord);
       var isKKPhoneticLearning = self._isKKPhoneticLearningWord(currentWord);
-      if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.carouselMemoryMode) {
+      if (isListeningReview) {
+        self._displayListeningReviewWord(currentWord);
+      } else if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.carouselMemoryMode) {
         self._displayCarouselWord(currentWord);
       } else if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.listeningMode) {
         self._displayListeningWord(currentWord);

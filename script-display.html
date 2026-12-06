@@ -445,6 +445,10 @@
    * @param {Object} currentWord - 當前單字物件
    */
   FlashcardApp.prototype._revealSecondPart = function(currentWord) {
+    if (this.isListeningReviewWord(currentWord)) {
+      this._revealListeningReviewSecondPart(currentWord);
+      return;
+    }
     if (this._isKKPhoneticLearningWord(currentWord)) {
       this._revealKKPhoneticLearningSecondPart(currentWord);
       return;

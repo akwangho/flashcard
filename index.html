@@ -160,6 +160,10 @@
       <div id="kk-phonetic-anchor" class="kk-phonetic-anchor">
         <!-- KK 音標顯示（畫面正中央；僅在 KK 音標功能開啟且內容為單字時顯示） -->
         <div id="kk-phonetic-display" class="kk-phonetic-display" style="display: none;"></div>
+        <div id="listening-review-controls" class="listening-review-controls" style="display: none;" aria-label="聽力播放控制">
+          <button type="button" id="listening-review-speaker" class="listening-review-speaker" title="播放／重播真人音檔（P）" aria-label="播放或重播真人音檔">🔊</button>
+          <button type="button" id="listening-review-slow" class="listening-review-slow" title="慢速播放（0.5 倍速）" aria-label="切換慢速播放" aria-pressed="false">🐢</button>
+        </div>
       </div>
       
       <!-- 主畫面快速計時（左緣 hover 或觸控 ⏱ 展開） -->
@@ -478,12 +482,12 @@
           </div>
 
           <div class="setting-group">
-            <label for="grammar-review-ratio-setting">📝 文法複習比例 (%)</label>
+            <label for="grammar-review-ratio-setting">📝🎧 文法＋聽力複習比例 (%)</label>
             <div class="setting-control">
               <input type="number" id="grammar-review-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
             </div>
             <div class="setting-help">
-              <small>以原本一般複習數量為基準，每 100 題額外加入設定比例的文法題；與強制複習比例各自計算，例如 100 題、強制複習 10%、文法複習 5%，總數為 115 題。文法題會略過一般難度、複習時間、類型與標籤篩選，並隨機穿插在一般題之間；設為 0% 可停用。儲存後會立即重新計算目前的實際複習數量</small>
+              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題，兩類盡量各半；奇數題的多餘一題隨機分配，某類不足時由另一類補滿。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後立即重新計算</small>
             </div>
           </div>
 
@@ -1265,6 +1269,7 @@
   <?!= include('script-screen-awake'); ?>
   <?!= include('script-quiz'); ?>
   <?!= include('script-listening'); ?>
+  <?!= include('script-listening-review'); ?>
   <?!= include('script-bootstrap'); ?>
 </body>
 </html>

@@ -136,7 +136,7 @@
     // 文法轉換卡固定先顯示肯定句題目，再於計時器過半後顯示轉換答案。
     // 即使使用者選擇先中文或混合模式，也不能把答案提前洩漏。
     var currentWord = this.currentWords ? this.currentWords[this.currentIndex] : null;
-    if (this.isGrammarTransformationWord(currentWord)) return false;
+    if (this.isGrammarTransformationWord(currentWord) || this.isListeningReviewWord(currentWord)) return false;
     if (this.settings.displayMode === 'chinese-first') return true;
     if (this.settings.displayMode === 'mixed') return this.currentWordReversed;
     return false;

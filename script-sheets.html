@@ -234,7 +234,7 @@
     var excludedSheets = APP_CONSTANTS.EXCLUDED_SHEETS;
     var filteredNames = [];
     for (var i = 0; i < sheetNames.length; i++) {
-      var shouldExclude = false;
+      var shouldExclude = sheetNames[i].indexOf(APP_CONSTANTS.LISTENING_WORKSHEET_PREFIX) === 0;
       for (var j = 0; j < excludedSheets.length; j++) {
         if (sheetNames[i] === excludedSheets[j]) {
           shouldExclude = true;

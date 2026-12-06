@@ -22,7 +22,7 @@
    * 並隱藏與完整句子不相關的拼字、圖片與 KK 音標欄位。
    * @param {boolean} isGrammarTransformation - 是否為文法轉換卡
    */
-  FlashcardApp.prototype.configureEditWordContentMode_ = function(isGrammarTransformation) {
+  FlashcardApp.prototype.configureEditWordContentMode_ = function(isGrammarTransformation, isListeningReview) {
     var title = document.getElementById('edit-word-title');
     var englishLabel = document.getElementById('edit-word-english-label');
     var chineseLabel = document.getElementById('edit-word-chinese-label');
@@ -42,14 +42,14 @@
       if (imageGroup) imageGroup.style.display = 'none';
       if (kkGroup) kkGroup.style.display = 'none';
     } else {
-      if (title) title.textContent = '✏️ 編輯單字';
+      if (title) title.textContent = isListeningReview ? '✏️ 編輯聽力句子' : '✏️ 編輯單字';
       if (englishLabel) englishLabel.textContent = '單字';
       if (chineseLabel) chineseLabel.textContent = '翻譯';
       if (englishInput) englishInput.placeholder = '英文單字';
       if (chineseInput) chineseInput.placeholder = '中文翻譯';
       if (mustSpellGroup) mustSpellGroup.style.display = '';
       if (imageGroup) imageGroup.style.display = '';
-      if (kkGroup) kkGroup.style.display = '';
+      if (kkGroup) kkGroup.style.display = isListeningReview ? 'none' : '';
     }
   };
 
@@ -80,8 +80,9 @@
     var imageInput = document.getElementById('edit-word-image');
     var sheetNameEl = document.getElementById('edit-word-sheet-name');
     var isGrammarTransformation = this.isGrammarTransformationWord(currentWord);
+    var isListeningReview = this.isListeningReviewWord(currentWord);
 
-    this.configureEditWordContentMode_(isGrammarTransformation);
+    this.configureEditWordContentMode_(isGrammarTransformation, isListeningReview);
     if (englishInput) englishInput.value = currentWord.english || '';
     if (chineseInput) chineseInput.value = currentWord.chinese || '';
     var difficultyNumberInput = document.getElementById('edit-word-difficulty-number');
@@ -111,7 +112,7 @@
 
     // KK 音標資訊（顯示目前 I 欄音標；重新抓取按鈕於下方 listener 綁定）
     this._editingOriginalEnglish = currentWord.english || '';
-    if (!isGrammarTransformation && typeof this._renderEditKKPhonetic === 'function') {
+    if (!isGrammarTransformation && !isListeningReview && typeof this._renderEditKKPhonetic === 'function') {
       this._renderEditKKPhonetic(currentWord);
     }
 
@@ -481,9 +482,10 @@
       difficultyLevel: newDifficulty,
       imageUrl: newImage,
       mustSpell: newMustSpell,
-      tags: newTags,
-      kkPhonetic: kkSheetValue
+      tags: newTags
     };
+    // 聽力工作表的 I 欄是真人音檔 URL，不可被 KK 編輯流程清空。
+    if (!this.isListeningReviewWord(word)) properties.kkPhonetic = kkSheetValue;
 
     // 更新本地資料（主陣列）
     if (englishChanged) {

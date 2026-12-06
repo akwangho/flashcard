@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.38.0',
+    APP_VERSION: '1.39.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-06 17:34',
+    APP_BUILD_TIME: '2026-12-07 06:38',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -106,6 +106,13 @@
     // B 欄題目尾端的轉換指示；語音朗讀時移除，避免中文指示被英文語音讀出
     GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN: '\\s*\\((?:轉成否定句|轉成疑問句|轉成肯定句)\\)\\s*$',
     KK_PHONETIC_FLASHCARD_SHEET_NAME: '猴猴教你KK音標',
+
+    // === 真人音檔聽力閃卡（WordGo Data Sheet 內所有「聽力」前綴工作表） ===
+    LISTENING_WORKSHEET_PREFIX: '聽力',
+    LISTENING_REVIEW_ALL_SHEETS: '__聽力全部__',
+    LISTENING_REVIEW_TAG: '聽力測驗',
+    LISTENING_REVIEW_NORMAL_RATE: 1.0,
+    LISTENING_REVIEW_SLOW_RATE: 0.5,
 
     // === 歷史記錄 ===
     HISTORY_MAX_ITEMS: 10,
@@ -570,6 +577,10 @@
       selectedSheets: []
     };
     this.availableSheets = [];
+    this.listeningSheetNames = [];
+    this._listeningAudioPlayer = null;
+    this._listeningAudioGeneration = 0;
+    this._listeningSlowPlayback = false;
     this.isLoadingWordCounts = false;
     this.currentSpreadsheetName = null;
     this.duplicateWords = [];
@@ -713,6 +724,9 @@
         console.warn('暫停 KK 音檔失敗:', kkErr);
       }
       this._kkAudioPlayer.onerror = null;
+    }
+    if (typeof this.stopListeningReviewAudio === 'function') {
+      this.stopListeningReviewAudio();
     }
     if (this.speechSynthesis && typeof this.speechSynthesis.cancel === 'function') {
       try {
@@ -1495,13 +1509,14 @@
     var html = '';
     for (var i = 0; i < sheets.length; i++) {
       var name = sheets[i];
+      var displayName = name === APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS ? '聽力工作表（全部）' : name;
       var s = status[name] || 'loading';
       var icon = s === 'done' ? '✓' : s === 'error' ? '✗' : '⏳';
       var suffix = '';
       if (s === 'done' && wordCounts && wordCounts[name] !== undefined) {
         suffix = ' (' + wordCounts[name] + ' 個單字)';
       }
-      html += '<div class="loading-sheet-item ' + s + '">' + icon + ' ' + name + suffix + '</div>';
+      html += '<div class="loading-sheet-item ' + s + '">' + icon + ' ' + displayName + suffix + '</div>';
     }
     container.innerHTML = html;
   };
@@ -1516,6 +1531,8 @@
     var i, j, key, word;
     for (i = 0; i < allWords.length; i++) {
       word = allWords[i];
+      // 真人音檔聽力卡是獨立教材，不可與一般單字合併而丟失音檔或來源列。
+      if (typeof isListeningReviewWord === 'function' && isListeningReviewWord(word)) continue;
       // 鍵值加前綴：純物件以英文單字當鍵，遇 'constructor'/'toString'/'__proto__'
       // 等原型屬性名會撞上繼承值（truthy）→ .push TypeError 或設到原型上，
       // 而且例外發生在 GAS success handler 內無人捕捉 → 載入畫面永久卡死
@@ -1738,10 +1755,13 @@
    */
   FlashcardApp.prototype.getEffectiveSelectedSheetsForReview = function() {
     var selectedSheets = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
-    var effectiveSheets = selectedSheets.slice();
+    var effectiveSheets = selectedSheets.filter(function(name) {
+      return typeof name !== 'string' || name.indexOf(APP_CONSTANTS.LISTENING_WORKSHEET_PREFIX) !== 0;
+    });
     var requiredSheets = [
       APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME,
-      APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME
+      APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME,
+      APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS
     ];
     for (var r = 0; r < requiredSheets.length; r++) {
       if (effectiveSheets.indexOf(requiredSheets[r]) === -1) {

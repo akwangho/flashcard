@@ -2,32 +2,33 @@
 
 ## Overview
 
-英文單字閃卡 is a Google Apps Script + Google Sheets flashcard app for zh-TW learners: auto-carousel flashcards, EN/JA/ZH TTS, SRS, quizzes, listening practice, difficulty marking, filters, word export, and a dedicated 200-card mixed grammar-transformation worksheet with a configurable 5%-default review quota. The frontend targets modern Baseline Widely available browser features.
+英文單字閃卡 is a Google Apps Script + Google Sheets flashcard app for zh-TW learners: auto-carousel flashcards, EN/JA/ZH TTS, SRS, quizzes, listening practice, real-recorded-audio listening review, difficulty marking, filters, word export, and dedicated grammar/listening sources with a configurable 5%-default combined review quota. The frontend targets modern Baseline Widely available browser features.
 
 ## Architecture
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Google Apps Script (`code.gs`, `grammarFlashcards.gs`); ES6 allowed; every function try-catch wrapped |
+| Backend | Google Apps Script (`code.gs`, `grammarFlashcards.gs`, `listeningFlashcards.gs`); ES6 allowed; runtime functions try-catch wrapped |
 | Frontend | Modern JavaScript; prototype-based OOP — all methods on `FlashcardApp.prototype`; 100+ state properties initialised via 7 sub-init fns (`_initCoreState`, `_initVoiceState`, `_initSettingsState`, `_initFilterState`, `_initScreenAwakeState`, `_initQuizState`, `_initKKPhoneticState`) |
 | Markup / CSS | HTML5 via GAS HTML Service templates (`<?!= include(); ?>`); CSS modules use native variables, Grid, and Flexbox |
-| Voice | Web Speech API (EN/JA/ZH) |
+| Voice | Web Speech API (EN/JA/ZH) + `HTMLAudioElement` for real WebM/M4A listening recordings |
 | Data | Google Sheets via `SpreadsheetApp`; frontend calls backend via `google.script.run.withSuccessHandler()` |
 | Persistence | LocalStorage for user preferences |
 
 ### Startup and word-load flows
 
 - `new FlashcardApp()` (6 sub-inits) → `init()`: `loadSettings()` + `loadSheetSettings()` + `loadSrsData()` → `setupEventListeners()` (core / menu / modal / keyboard / swipe / progress); saved sheet → `loadWords(true)`, otherwise `openSheetSettings()`
-- **Initial load:** `loadWordsProgressively()` → effective sheet list (always includes the dedicated grammar worksheet) → parallel `getWordsFromSingleSheet()` per sheet (progress bar) → `finishProgressiveLoading()` (reassign ids → duplicate auto-handle → notification) → `handleLoadingComplete()` → `startNewRound()`
+- **Initial load:** `loadWordsProgressively()` → effective sheet list (always includes the dedicated grammar worksheet and one all-listening request that discovers every `聽力*` worksheet) → parallel `getWordsFromSingleSheet()` per sheet (progress bar) → `finishProgressiveLoading()` (reassign ids → duplicate auto-handle → notification) → `handleLoadingComplete()` → `startNewRound()`
 - **Reload:** `getWordsFromSheetsWithDuplicateDetection()` (backend auto-handles duplicates; see `duplicate-handling/spec.md`) → notification / duplicate modal / proceed
 
 ## File Structure
 
-- `code.gs` — backend; `grammarFlashcards.gs` — generated 200-card grammar worksheet seeder; `index.html` — main HTML (all modals)
+- `code.gs` — backend; `grammarFlashcards.gs` — generated 200-card grammar worksheet seeder; `listeningFlashcards.gs` — generated 100-card real-audio `聽力1` seeder; `index.html` — main HTML (all modals)
 - CSS: `style-base` · `style-flashcard` · `style-modal` · `style-sheets` · `style-quiz` (`.html`)
-- JS: `script-runtime` (production logging controls) · `vendor-compromise` (grammar tagger) · `script-core` (`APP_CONSTANTS`, constructor, init, settings, word load) · `script-grammar` (verb role annotation) · `script-events` · `script-settings-modal` · `script-difficulty` · `script-display` · `script-progress-bar` · `script-voice` · `script-export` · `script-sheets` · `script-duplicates` · `script-filter` · `script-kk-phonetic` · `script-edit-word` · `script-search-word` · `script-srs` · `script-screen-awake` · `script-quiz` · `script-listening` · `script-bootstrap`
+- JS: `script-runtime` (production logging controls) · `vendor-compromise` (grammar tagger) · `script-core` (`APP_CONSTANTS`, constructor, init, settings, word load) · `script-grammar` (verb role annotation) · `script-events` · `script-settings-modal` · `script-difficulty` · `script-display` · `script-progress-bar` · `script-voice` · `script-export` · `script-sheets` · `script-duplicates` · `script-filter` · `script-kk-phonetic` · `script-edit-word` · `script-search-word` · `script-srs` · `script-screen-awake` · `script-quiz` · `script-listening` · `script-listening-review` · `script-bootstrap`
 - Tooling: `appsscript.json` · `.clasp.json` · `.claspignore` · `package.json` · `jest.config.js` · `deploy.sh` · `clasp-node-ca.sh` · `deploy.local.sh.example` · `scripts/run-clasp.sh`
 - Grammar data: `data/grammar-transformation-cards.json` (canonical 200 cards) · `scripts/generate-grammar-transformation-cards.mjs` (reproducible mixed-card generator) · `scripts/build-grammar-transformation-seed.mjs` (validation + `grammarFlashcards.gs` generator)
+- Listening data: `data/listening-review-cards.json` (100 bilingual cards + WebM/WebP URLs) · `data/listening-image-scenes.json` (100 reviewed visual scenes) · `scripts/build-listening-review-seed.mjs` · `scripts/generate-listening-images.mjs` (local ComfyUI MiniMax-H3 image-edit generation)
 - Tests: `test/environment.js` (caches script content) · `test/setup-env.js` · `test/setup.js` (DOM mocks, `google.script.run` + `speechSynthesis` mocks, `createApp()`) · `test/*.test.js`
 
 ## Deployment (clasp)
@@ -67,6 +68,7 @@ The frontend targets Baseline Widely available browser features. Modern JavaScri
 | KK phonetic | **on** (`showKKPhonetic: true`) |
 | Grammar role annotation | **on** (`grammarAnnotationEnabled: true`) |
 | Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards (50 per direction; 25 per BE / Do-Does subtype) |
-| Grammar-review ratio | **5%** (`grammarReviewRatio: 5`) |
+| Combined grammar + listening review ratio | **5%** (`grammarReviewRatio: 5`; split as evenly as possible, odd extra 50/50 random) |
+| Listening review sources / playback | Every `聽力*` worksheet in `WordGo Data Sheet` · real WebM with M4A fallback · normal 1.0 / turtle slow 0.5 |
 | Forced-review ratio | **10%** (`forcedReviewRatio: 10`) |
 | KK phonetic-first learning ratio | **5%** (`kkPhoneticLearningRatio: 5`; converted normal cards only, no extra cards) |

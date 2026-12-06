@@ -26,5 +26,8 @@ deploy.sh
 data/**
 scripts/**
 
+# Generated media and local review artifacts
+artifacts/**
+
 # OS files
 .DS_Store

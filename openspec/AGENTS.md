@@ -17,6 +17,7 @@ OpenSpec v1.3.1. Specs describe **current deployed behaviour** and are the sourc
 | `pause-control/` | Pause/resume with precise timer and progress-bar sync |
 | `quiz-mode/` | Quick/full quiz, question generation, scoring, wrong-answer review |
 | `listening-practice/` | Hear-and-identify and hear-and-spell modes |
+| `listening-review/` | Real-audio `聽力*` worksheets, grammar/listening mixed review quota, audio-first flashcards, replay and slow playback |
 | `word-export/` | Export to new sheet, batch progress, overwrite protection |
 | `duplicate-handling/` | Duplicate detection, auto-merge, manual merge modal |
 | `settings/` | General, voice, sheet settings UI and data models |

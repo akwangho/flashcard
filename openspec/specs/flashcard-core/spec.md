@@ -19,6 +19,7 @@ The primary learning loop: auto-carousel, display modes, smart timer, word-card 
 | `mustSpell` | A | 0 none · 1 衝刺要會拼單字 (sprint) · 0.5 隨機要會拼單字 (random) · -1 看懂就好 (understand-only) |
 | `tags` | H | Comma-separated tags array |
 | `sheetName` / `originalRowIndex` | — | Source sheet name / 0-based row index (sheet row − 1) |
+| `audioUrl` | I, only for `聽力*` worksheets | Direct real-recorded audio URL; separate from KK phonetics (see `listening-review/spec.md`) |
 
 ## Requirements
 

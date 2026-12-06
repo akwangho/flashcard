@@ -17,6 +17,8 @@
     "test:file": "jest --bail=1",
     "generate:grammar-cards": "node scripts/generate-grammar-transformation-cards.mjs",
     "validate:grammar-cards": "node scripts/validate-grammar-transformation-cards.mjs",
+    "build:listening-cards": "node scripts/build-listening-review-seed.mjs",
+    "generate:listening-images": "node scripts/generate-listening-images.mjs",
     "deploy": "bash scripts/run-clasp.sh push && bash scripts/run-clasp.sh deploy --deploymentId ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb} --description 'Flashcard app release' && echo '✅ 推送與部署完成！' && bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb}"
   },
   "devDependencies": {

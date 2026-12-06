@@ -1,0 +1,300 @@
+/** Real-audio listening worksheet review cards. */
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
+
+var ROOT = path.join(__dirname, '..');
+var app;
+var originalAudio;
+
+function makeNormal(id) {
+  return {
+    id: id, english: 'normal' + id, chinese: '一般', difficultyLevel: 0,
+    lastReviewDate: '', mustSpell: 0, tags: [], sheetName: 'Vocabulary', originalRowIndex: id + 1
+  };
+}
+function makeGrammar(id) {
+  return {
+    id: id, english: 'I am happy. (轉成疑問句) ' + id, chinese: 'Am I happy?',
+    difficultyLevel: 0, lastReviewDate: '', mustSpell: 0, tags: ['文法轉換'],
+    sheetName: '文法句型轉換', originalRowIndex: id + 1
+  };
+}
+function makeListening(id) {
+  return {
+    id: id, english: 'Yes, we need vegetables. ' + id, chinese: '是的，我們需要蔬菜。',
+    difficultyLevel: 0, lastReviewDate: '', mustSpell: 0, tags: ['聽力測驗'],
+    image: 'https://example.com/' + id + '.webp',
+    audioUrl: 'https://example.com/' + id + '.webm',
+    sheetName: id % 2 ? '聽力1' : '聽力2', originalRowIndex: id + 1
+  };
+}
+function countSpecial(words, type) {
+  return words.filter(function(word) {
+    return type === 'listening' ? app.isListeningReviewWord(word) : app.isGrammarTransformationWord(word);
+  }).length;
+}
+
+beforeEach(function() {
+  var originalInit = FlashcardApp.prototype.init;
+  FlashcardApp.prototype.init = function() {};
+  app = new FlashcardApp();
+  FlashcardApp.prototype.init = originalInit;
+  app.difficultyFilter = 0;
+  app.reviewFilter = 'all';
+  app.mustSpellFilter = false;
+  app.typeFilter = ['word', 'phrase', 'sentence'];
+  app.tagFilter = [];
+  app.srsData = {};
+  app.removedWords = [];
+  app.currentWords = [];
+  app.currentIndex = 0;
+  app.settings.grammarReviewRatio = 5;
+  originalAudio = global.Audio;
+  global.Audio = jest.fn(function() {
+    return {
+      src: '', playbackRate: 1, defaultPlaybackRate: 1,
+      play: jest.fn(function() { return Promise.resolve(); }),
+      pause: jest.fn(), onerror: null, onended: null, onplaying: null
+    };
+  });
+});
+
+afterEach(function() {
+  global.Audio = originalAudio;
+  jest.useRealTimers();
+});
+
+describe('listening worksheet identification and loading', function() {
+  test('only names beginning with 聽力 are listening worksheets', function() {
+    expect(app.isListeningReviewWord(makeListening(1))).toBe(true);
+    expect(app.isListeningReviewWord({ sheetName: '聽力' })).toBe(true);
+    expect(app.isListeningReviewWord({ sheetName: '聽力ABC' })).toBe(true);
+    expect(app.isListeningReviewWord({ sheetName: '我的聽力1' })).toBe(false);
+    expect(app.isListeningReviewWord({ sheetName: 'Vocabulary', audioUrl: 'x.webm' })).toBe(false);
+  });
+
+  test('effective load list includes the all-listening token once and removes manual duplicates', function() {
+    app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1', '聽力2'];
+    var result = app.getEffectiveSelectedSheetsForReview();
+    expect(result).toContain('Vocabulary');
+    expect(result).not.toContain('聽力1');
+    expect(result).not.toContain('聽力2');
+    expect(result.filter(function(name) { return name === APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS; })).toHaveLength(1);
+  });
+
+  test('listening cards never enter ordinary duplicate merge groups', function() {
+    var listening = makeListening(1);
+    var normal = makeNormal(2);
+    normal.english = listening.english;
+    normal.chinese = listening.chinese;
+    expect(app.findDuplicateGroupsInMemory([listening, normal])).toHaveLength(0);
+  });
+
+  test('backend discovers every prefix worksheet, skips incomplete rows, and preserves audio/source rows', function() {
+    function sheet(name, rows) {
+      return {
+        getName: function() { return name; },
+        getDataRange: function() { return { getValues: function() { return rows; } }; }
+      };
+    }
+    var header = ['', '單字', '翻譯', '', '', '', '', '', '音檔URL'];
+    var first = [0, 'First sentence.', '第一句', '', '', '', '', '聽力測驗', 'first.webm'];
+    var incomplete = [0, 'No audio.', '無音檔', '', '', '', '', '聽力測驗', ''];
+    var second = [0, 'Second sentence.', '第二句', '', '', '', '', '聽力測驗', 'second.webm'];
+    var sheets = [
+      sheet('聽力1', [header, first, incomplete]),
+      sheet('Vocabulary', [header, first]),
+      sheet('聽力2', [header, second])
+    ];
+    var sandbox = {
+      console: { log: function() {}, error: function() {}, warn: function() {} },
+      SpreadsheetApp: { openById: function(id) {
+        sandbox.openedId = id;
+        return { getSheets: function() { return sheets; } };
+      } }
+    };
+    vm.createContext(sandbox);
+    var source = fs.readFileSync(path.join(ROOT, 'code.gs'), 'utf8');
+    vm.runInContext(source + '\nthis.result = getWordsFromAllListeningReviewSheets_();', sandbox);
+    expect(sandbox.openedId).toBe('1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM');
+    expect(sandbox.result.success).toBe(true);
+    expect(sandbox.result.loadedSheetNames).toEqual(['聽力1', '聽力2']);
+    expect(sandbox.result.words).toHaveLength(2);
+    expect(sandbox.result.words[0].audioUrl).toBe('first.webm');
+    expect(sandbox.result.words[0].kkPhonetic).toBe('');
+    expect(sandbox.result.words[1].sheetName).toBe('聽力2');
+    expect(sandbox.result.words[1].originalRowIndex).toBe(1);
+  });
+
+  test('backend routes any listening prefix worksheet to WordGo', function() {
+    var source = fs.readFileSync(path.join(ROOT, 'code.gs'), 'utf8');
+    var backend = new Function(source + '\nreturn resolveSpreadsheetIdForSheetName;')();
+    expect(backend('another-sheet', '聽力99')).toBe('1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM');
+    expect(backend('another-sheet', '我的聽力99')).toBe('another-sheet');
+  });
+});
+
+describe('combined grammar/listening quota', function() {
+  test('five cards split 3 grammar + 2 listening for one random branch', function() {
+    var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
+    var listening = [11, 12, 13, 14, 15].map(makeListening);
+    var result = app.selectSpecialReviewWords(grammar, listening, 100, function() { return 0.1; });
+    expect(result).toHaveLength(5);
+    expect(countSpecial(result, 'grammar')).toBe(3);
+    expect(countSpecial(result, 'listening')).toBe(2);
+  });
+
+  test('five cards split 2 grammar + 3 listening for the other random branch', function() {
+    var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
+    var listening = [11, 12, 13, 14, 15].map(makeListening);
+    var result = app.selectSpecialReviewWords(grammar, listening, 100, function() { return 0.9; });
+    expect(result).toHaveLength(5);
+    expect(countSpecial(result, 'grammar')).toBe(2);
+    expect(countSpecial(result, 'listening')).toBe(3);
+  });
+
+  test('one type fills the quota when the other source is insufficient', function() {
+    var result = app.selectSpecialReviewWords([makeGrammar(1)], [11, 12, 13, 14, 15].map(makeListening), 100, function() { return 0.9; });
+    expect(result).toHaveLength(5);
+    expect(countSpecial(result, 'grammar')).toBe(1);
+    expect(countSpecial(result, 'listening')).toBe(4);
+  });
+
+  test('no listening candidates preserves the old all-grammar behaviour', function() {
+    var result = app.selectSpecialReviewWords([1, 2, 3, 4, 5].map(makeGrammar), [], 100, function() { return 0.1; });
+    expect(result).toHaveLength(5);
+    expect(countSpecial(result, 'grammar')).toBe(5);
+  });
+
+  test('ordinary filter and SRS statistics exclude both special types', function() {
+    app.words = [makeNormal(1), makeGrammar(2), makeListening(3)];
+    expect(app.countWordsForFilter('all')).toBe(1);
+    expect(app.countWordsForDifficultyFilter(0)).toBe(1);
+    expect(app.calculateSrsStats().total).toBe(1);
+  });
+
+  test('normal pool keeps its original count plus five mixed special cards', function() {
+    var words = [];
+    for (var i = 0; i < 100; i++) words.push(makeNormal(i));
+    for (var g = 0; g < 5; g++) words.push(makeGrammar(1000 + g));
+    for (var l = 0; l < 5; l++) words.push(makeListening(2000 + l));
+    var result = app.applyAllFilters(words);
+    expect(result).toHaveLength(105);
+    expect(countSpecial(result, 'grammar') + countSpecial(result, 'listening')).toBe(5);
+  });
+});
+
+describe('real-audio card display and controls', function() {
+  beforeEach(function() {
+    jest.useFakeTimers();
+    app.words = [makeListening(1)];
+    app.currentWords = app.words.slice();
+    app.currentIndex = 0;
+    app.settings.displayMode = 'chinese-first';
+    app.settings.carouselMemoryMode = true;
+    app.settings.listeningMode = true;
+    app._setDisplayTimer = jest.fn();
+    app.startProgressBar = jest.fn();
+    app.waitForSpeechThenExecute = jest.fn(function(callback) { callback(); });
+  });
+
+  test('phase 1 hides both languages, shows controls, and plays real audio despite other modes', function() {
+    app.displayCurrentWord();
+    jest.advanceTimersByTime(APP_CONSTANTS.UI_ANIMATION_DELAY_MS);
+    expect(document.getElementById('english-word').textContent).toBe('');
+    expect(document.getElementById('chinese-word').textContent).toBe('');
+    expect(document.getElementById('listening-review-controls').style.display).toBe('flex');
+    expect(app._listeningAudioPlayer.src).toContain('.webm');
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalled();
+  });
+
+  test('phase 2 reveals English above and Chinese below with image', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+    app._revealSecondPart(app.currentWords[0]);
+    expect(document.getElementById('english-word').textContent).toBe(app.currentWords[0].english);
+    expect(document.getElementById('chinese-word').textContent).toBe(app.currentWords[0].chinese);
+    expect(app.showingChinese).toBe(true);
+    expect(document.getElementById('flashcard').style.backgroundImage).toContain('.webp');
+  });
+
+  test('P replays real audio at selected slow rate without ordinary TTS alternation', function() {
+    app.speakEnglishWordOnly = jest.fn();
+    app._listeningSlowPlayback = true;
+    app.replayCurrentWordAudio();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
+    expect(app._pKeyPressCount).toBe(0);
+    expect(app.speakEnglishWordOnly).not.toHaveBeenCalled();
+  });
+
+  test('turtle click toggles and immediately plays at 0.5, then back at normal speed', function() {
+    app.setupListeningReviewListeners();
+    var button = document.getElementById('listening-review-slow');
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(2);
+  });
+
+  test('WebM failure retries sibling M4A without TTS fallback', function() {
+    app.speakEnglishWordOnly = jest.fn();
+    app.playListeningReviewAudio(app.currentWords[0]);
+    app._listeningAudioPlayer.onerror();
+    expect(app._listeningAudioPlayer.src).toContain('.m4a');
+    expect(app.speakEnglishWordOnly).not.toHaveBeenCalled();
+  });
+
+  test('editing hides KK controls and never sends column-I phonetic patch', function() {
+    app.openEditWordModal();
+    expect(document.getElementById('edit-word-kk-group').style.display).toBe('none');
+    var spy = jest.spyOn(google.script.run, 'updateWordProperties');
+    app.saveEditWord();
+    expect(app.currentWords[0].audioUrl).toContain('.webm');
+    var properties = spy.mock.calls[0][3];
+    expect(properties).not.toHaveProperty('kkPhonetic');
+  });
+});
+
+describe('canonical listening dataset', function() {
+  test('contains exactly 100 bilingual cards with matching webm and webp URLs', function() {
+    var cards = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/listening-review-cards.json'), 'utf8'));
+    expect(cards).toHaveLength(100);
+    var english = new Set();
+    cards.forEach(function(card, index) {
+      var suffix = String(index + 1).padStart(3, '0');
+      expect(card.id).toBe(index + 1);
+      expect(card.english.trim()).not.toBe('');
+      expect(card.chinese.trim()).not.toBe('');
+      expect(card.audioUrl).toBe('https://akwangho.github.io/assets/eat-more-vegetables/audio/' + suffix + '.webm');
+      expect(card.imageUrl).toBe('https://akwangho.github.io/images/listening-' + suffix + '.webp');
+      english.add(card.english);
+    });
+    expect(english.size).toBe(100);
+  });
+
+  test('every card has a specific reviewed visual scene', function() {
+    var scenes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/listening-image-scenes.json'), 'utf8'));
+    expect(Object.keys(scenes)).toHaveLength(100);
+    for (var id = 1; id <= 100; id++) {
+      expect(scenes[String(id)].length).toBeGreaterThan(40);
+    }
+    expect(scenes['1']).toContain('greet');
+    expect(scenes['85']).toContain('tears');
+  });
+
+  test('generated seeder contains the same 100 cards and status validation', function() {
+    var source = fs.readFileSync(path.join(ROOT, 'listeningFlashcards.gs'), 'utf8');
+    var sandbox = { console: { log: function() {}, error: function() {} }, SpreadsheetApp: {} };
+    vm.createContext(sandbox);
+    vm.runInContext(source + '\nthis.rows = buildListeningReviewRows_({}); this.count = LISTENING_REVIEW_CARDS.length;', sandbox);
+    expect(sandbox.count).toBe(100);
+    expect(sandbox.rows).toHaveLength(100);
+    expect(sandbox.rows[0][8]).toContain('/001.webm');
+    expect(sandbox.rows[99][4]).toContain('/listening-100.webp');
+    expect(source).toContain('getListeningReviewSheetStatus_');
+  });
+});
