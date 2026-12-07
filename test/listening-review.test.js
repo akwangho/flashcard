@@ -225,13 +225,13 @@ describe('real-audio card display and controls', function() {
     expect(document.getElementById('flashcard').style.backgroundImage).toContain('.webp');
   });
 
-  test('P behaves like the speaker and restores normal speed without ordinary TTS alternation', function() {
+  test('P replays at the last selected speed without ordinary TTS alternation', function() {
     app.speakEnglishWordOnly = jest.fn();
     app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
     app.replayCurrentWordAudio();
-    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
-    expect(app._listeningPlaybackRate).toBe(1);
-    expect(document.getElementById('listening-review-turtle-large').getAttribute('aria-pressed')).toBe('false');
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(app._listeningPlaybackRate).toBe(0.5);
+    expect(document.getElementById('listening-review-turtle-large').getAttribute('aria-pressed')).toBe('true');
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
     expect(app._pKeyPressCount).toBe(0);
     expect(app.speakEnglishWordOnly).not.toHaveBeenCalled();
@@ -263,6 +263,18 @@ describe('real-audio card display and controls', function() {
     expect(app._listeningAudioPlayer.playbackRate).toBe(1);
     expect(small.getAttribute('aria-pressed')).toBe('false');
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(5);
+  });
+
+  test('orders controls from speaker to small medium and large turtles', function() {
+    var markup = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    var speaker = markup.indexOf('id="listening-review-speaker"');
+    var small = markup.indexOf('id="listening-review-turtle-small"');
+    var medium = markup.indexOf('id="listening-review-turtle-medium"');
+    var large = markup.indexOf('id="listening-review-turtle-large"');
+    expect(speaker).toBeGreaterThanOrEqual(0);
+    expect(speaker).toBeLessThan(small);
+    expect(small).toBeLessThan(medium);
+    expect(medium).toBeLessThan(large);
   });
 
   test('WebM failure retries sibling M4A without TTS fallback', function() {

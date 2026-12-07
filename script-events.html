@@ -508,13 +508,14 @@
    * 例句（getWordType === 'sentence'）一律正常速度：整句刻意放慢沒有學習價值，
    * 慢速只留給單字/片語，用來仔細聽每個音節。
    * KK 音標卡（english 為 /.../）：直接播對應的真人發音檔，不是 TTS 唸上面的文字。
+   * 真人音檔聽力卡：沿用上次選擇的 1.0／0.85／0.675／0.5 速度，不套用奇偶次切換。
    * 發音中再按 P 為「重播」（不是停止）：cancel() 後等語音引擎真的停下來才重新播。
    */
   FlashcardApp.prototype.replayCurrentWordAudio = function() {
     var w = this.currentWords && this.currentWords[this.currentIndex];
     if (!w || !w.english) return;
     if (this.isListeningReviewWord(w)) {
-      this.playListeningReviewAudio(w, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
+      this.playListeningReviewAudio(w);
       return;
     }
     this._pKeyPressCount = (this._pKeyPressCount || 0) + 1;

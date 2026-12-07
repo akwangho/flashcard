@@ -64,6 +64,10 @@ test('shows actual grammar and listening counts before calling the first-card ca
   expect(overlay.getAttribute('aria-hidden')).toBe('false');
   expect(document.getElementById('special-review-grammar-count').textContent).toBe('3');
   expect(document.getElementById('special-review-listening-count').textContent).toBe('2');
+  expect(document.getElementById('special-review-kk-review-item').style.display).toBe('flex');
+  expect(document.getElementById('special-review-phonetic-only-item').style.display).toBe('flex');
+  expect(document.getElementById('special-review-kk-review-count').textContent).toBe('0');
+  expect(document.getElementById('special-review-phonetic-only-count').textContent).toBe('0');
   expect(complete).not.toHaveBeenCalled();
 
   jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS - 1);
@@ -115,4 +119,38 @@ test('quick review uses the same count preview before its first card', function(
   expect(app.displayCurrentWord).not.toHaveBeenCalled();
   jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
   expect(app.displayCurrentWord).toHaveBeenCalledTimes(1);
+});
+
+test('counts KK review and phonetic-only cards and triggers a preview without grammar or listening', function() {
+  var kkReview = {
+    id: 20, english: '/m/', chinese: '音標', difficultyLevel: 100,
+    sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
+  };
+  var mastered = {
+    id: 21, english: '/p/', chinese: '音標', difficultyLevel: 200,
+    sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
+  };
+  var phoneticOnly = normal(1);
+  app.sheetSettings.selectedSheets = ['Vocabulary'];
+  app.currentWords = [kkReview, mastered, phoneticOnly];
+  app._kkPhoneticLearningIds = { 1: true };
+  var complete = jest.fn();
+
+  expect(app.getSpecialReviewRoundCounts(app.currentWords)).toEqual({
+    grammar: 0, listening: 0, kkReview: 1, phoneticOnly: 1
+  });
+  expect(app.showSpecialReviewCountBeforeFirstWord(complete)).toBe(true);
+  expect(document.getElementById('special-review-grammar-item').style.display).toBe('none');
+  expect(document.getElementById('special-review-listening-item').style.display).toBe('none');
+  expect(document.getElementById('special-review-kk-review-count').textContent).toBe('1');
+  expect(document.getElementById('special-review-phonetic-only-count').textContent).toBe('1');
+  expect(complete).not.toHaveBeenCalled();
+});
+
+test('uses three-fifths of the former special-count numeral sizes', function() {
+  var fs = require('fs');
+  var path = require('path');
+  var css = fs.readFileSync(path.join(__dirname, '..', 'style-base.html'), 'utf8');
+  expect(css).toContain('font-size: clamp(57.6px, 12vw, 144px)');
+  expect(css).toContain('font-size: clamp(48px, 15vh, 90px)');
 });

@@ -176,6 +176,8 @@ function createDOMElements() {
     // Large special-review round count preview
     'special-review-count-overlay', 'special-review-grammar-item', 'special-review-grammar-count',
     'special-review-listening-item', 'special-review-listening-count',
+    'special-review-kk-review-item', 'special-review-kk-review-count',
+    'special-review-phonetic-only-item', 'special-review-phonetic-only-count',
     // Timer progress bar
     'timer-progress-bar',
     // Very familiar toast

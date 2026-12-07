@@ -67,9 +67,9 @@
     }
 
     var speedButtons = [
-      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE },
+      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE },
       { id: 'listening-review-turtle-medium', rate: rates.MEDIUM_TURTLE },
-      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE }
+      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE }
     ];
     for (var i = 0; i < speedButtons.length; i++) {
       (function(config) {
@@ -89,9 +89,9 @@
   FlashcardApp.prototype._updateListeningPlaybackButtons = function() {
     var rates = APP_CONSTANTS.LISTENING_REVIEW_RATES;
     var buttons = [
-      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE },
+      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE },
       { id: 'listening-review-turtle-medium', rate: rates.MEDIUM_TURTLE },
-      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE }
+      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE }
     ];
     for (var i = 0; i < buttons.length; i++) {
       var button = document.getElementById(buttons[i].id);
@@ -220,11 +220,16 @@
 
   /** 套用比例並建池後，統計本回合實際要出現的特殊題數。 */
   FlashcardApp.prototype.getSpecialReviewRoundCounts = function(words) {
-    var counts = { grammar: 0, listening: 0 };
+    var counts = { grammar: 0, listening: 0, kkReview: 0, phoneticOnly: 0 };
     words = words || [];
     for (var i = 0; i < words.length; i++) {
       if (this.isListeningReviewWord(words[i])) counts.listening++;
       else if (this.isGrammarTransformationWord(words[i])) counts.grammar++;
+
+      if (isKKPhoneticFlashcardWord(words[i]) && !isKKPhoneticMasteredWord(words[i])) {
+        counts.kkReview++;
+      }
+      if (this._isKKPhoneticLearningWord(words[i])) counts.phoneticOnly++;
     }
     return counts;
   };
@@ -248,20 +253,29 @@
     }
 
     var selection = this.getSpecialReviewSelection();
-    if ((!selection.grammar && !selection.listening) || !overlay) {
+    var counts = this.getSpecialReviewRoundCounts(this.currentWords);
+    var hasKkCards = counts.kkReview > 0 || counts.phoneticOnly > 0;
+    if ((!selection.grammar && !selection.listening && !hasKkCards) || !overlay) {
       onComplete();
       return false;
     }
 
-    var counts = this.getSpecialReviewRoundCounts(this.currentWords);
     var grammarItem = document.getElementById('special-review-grammar-item');
     var listeningItem = document.getElementById('special-review-listening-item');
+    var kkReviewItem = document.getElementById('special-review-kk-review-item');
+    var phoneticOnlyItem = document.getElementById('special-review-phonetic-only-item');
     var grammarCount = document.getElementById('special-review-grammar-count');
     var listeningCount = document.getElementById('special-review-listening-count');
+    var kkReviewCount = document.getElementById('special-review-kk-review-count');
+    var phoneticOnlyCount = document.getElementById('special-review-phonetic-only-count');
     if (grammarItem) grammarItem.style.display = selection.grammar ? 'flex' : 'none';
     if (listeningItem) listeningItem.style.display = selection.listening ? 'flex' : 'none';
+    if (kkReviewItem) kkReviewItem.style.display = 'flex';
+    if (phoneticOnlyItem) phoneticOnlyItem.style.display = 'flex';
     if (grammarCount) grammarCount.textContent = String(counts.grammar);
     if (listeningCount) listeningCount.textContent = String(counts.listening);
+    if (kkReviewCount) kkReviewCount.textContent = String(counts.kkReview);
+    if (phoneticOnlyCount) phoneticOnlyCount.textContent = String(counts.phoneticOnly);
 
     overlay.style.display = 'flex';
     overlay.setAttribute('aria-hidden', 'false');

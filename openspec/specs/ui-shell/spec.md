@@ -17,14 +17,15 @@ The system SHALL show a loading screen during startup and word reload.
 
 ### Requirement: Large Special-Review Count Preview
 
-Before the first card of each new carousel or quick-review round starts, the system SHALL display a three-second large-number preview when the user has selected `文法句型轉換` or any `聽力*` worksheet. The preview SHALL show the actual number of each selected type in that round after quota selection, including zero when appropriate, and SHALL omit unselected types. Card display, audio playback, and the card timer SHALL begin only after the preview ends. With no selected special-review source, the round SHALL begin without this preview.
+Before the first card of each new carousel or quick-review round starts, the system SHALL display a three-second large-number preview when the user has selected `文法句型轉換` or any `聽力*` worksheet, or when the round contains KK-phonetic review or phonetic-only cards. The preview SHALL show actual post-selection counts for selected grammar/listening types plus `KK 音標複習` (dedicated KK worksheet cards, excluding mastered 200) and `只顯示音標` (ordinary cards selected for phonetic-first display). Both KK categories SHALL be included whenever the preview appears, including zero when appropriate; unselected grammar/listening types SHALL be omitted. Numerals SHALL be 60% (three-fifths) of their former size. Card display, audio playback, and the card timer SHALL begin only after the preview ends. With no selected grammar/listening source and no KK-review or phonetic-only cards, the round SHALL begin without this preview.
 
 #### Scenario: Grammar and listening counts on a television
 
-- **GIVEN** both special types are selected and the new round contains three grammar cards and two listening cards
+- **GIVEN** both special types are selected and the new round contains three grammar cards, two listening cards, four KK-review cards, and five phonetic-only cards
 - **WHEN** the first card is about to start
-- **THEN** large `3` and `2` values identify 文法句型轉換 and 聽力 for three seconds before any card audio or timer starts
-- **AND** a round with only 聽力1 selected shows only its listening count.
+- **THEN** large `3`, `2`, `4`, and `5` values identify 文法句型轉換, 聽力, KK 音標複習, and 只顯示音標 for three seconds before any card audio or timer starts
+- **AND** a round without selected grammar/listening sources but with KK-review or phonetic-only cards still shows those KK categories
+- **AND** a round with only 聽力1 selected shows its listening count and both KK counts while omitting grammar.
 
 ### Requirement: Visual Theme and Responsive Layout
 

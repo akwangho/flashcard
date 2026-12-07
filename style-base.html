@@ -177,11 +177,13 @@
     color: var(--text-color);
   }
   .special-review-count-items {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     justify-content: center;
-    gap: clamp(36px, 9vw, 160px);
-    margin: 24px 0;
+    gap: clamp(20px, 4vw, 64px) clamp(28px, 7vw, 120px);
+    max-width: 1100px;
+    margin: 24px auto;
   }
   .special-review-count-item {
     display: flex;
@@ -196,7 +198,7 @@
   }
   .special-review-count-number {
     display: block;
-    font-size: clamp(96px, 20vw, 240px);
+    font-size: clamp(57.6px, 12vw, 144px);
     line-height: 1;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -210,7 +212,7 @@
   @media (max-height: 520px) {
     .special-review-count-panel { padding: 12px; }
     .special-review-count-items { margin: 8px 0; }
-    .special-review-count-number { font-size: clamp(80px, 25vh, 150px); }
+    .special-review-count-number { font-size: clamp(48px, 15vh, 90px); }
   }
   
   @media (max-width: 768px) {

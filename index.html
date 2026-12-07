@@ -138,6 +138,16 @@
               <strong id="special-review-listening-count" class="special-review-count-number">0</strong>
               <span class="special-review-count-unit">題</span>
             </div>
+            <div id="special-review-kk-review-item" class="special-review-count-item">
+              <span class="special-review-count-label">KK 音標複習</span>
+              <strong id="special-review-kk-review-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+            <div id="special-review-phonetic-only-item" class="special-review-count-item">
+              <span class="special-review-count-label">只顯示音標</span>
+              <strong id="special-review-phonetic-only-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
           </div>
           <div class="special-review-count-start">即將開始</div>
         </div>
@@ -181,10 +191,10 @@
         <!-- KK 音標顯示（畫面正中央；僅在 KK 音標功能開啟且內容為單字時顯示） -->
         <div id="kk-phonetic-display" class="kk-phonetic-display" style="display: none;"></div>
         <div id="listening-review-controls" class="listening-review-controls" style="display: none;" aria-label="聽力播放控制">
-          <button type="button" id="listening-review-speaker" class="listening-review-speaker" title="正常速度 1.0 播放（P）" aria-label="以正常速度 1.0 播放或重播真人音檔">🔊</button>
-          <button type="button" id="listening-review-turtle-large" class="listening-review-turtle listening-review-turtle-large" title="大烏龜：0.5 倍速播放（最慢）" aria-label="大烏龜，以 0.5 倍速播放，最慢" aria-pressed="false">🐢</button>
-          <button type="button" id="listening-review-turtle-medium" class="listening-review-turtle listening-review-turtle-medium" title="中烏龜：0.675 倍速播放" aria-label="中烏龜，以 0.675 倍速播放" aria-pressed="false">🐢</button>
+          <button type="button" id="listening-review-speaker" class="listening-review-speaker" title="正常速度 1.0 播放（P 鍵沿用上次速度）" aria-label="以正常速度 1.0 播放或重播真人音檔；P 鍵沿用上次速度">🔊</button>
           <button type="button" id="listening-review-turtle-small" class="listening-review-turtle listening-review-turtle-small" title="小烏龜：0.85 倍速播放" aria-label="小烏龜，以 0.85 倍速播放" aria-pressed="false">🐢</button>
+          <button type="button" id="listening-review-turtle-medium" class="listening-review-turtle listening-review-turtle-medium" title="中烏龜：0.675 倍速播放" aria-label="中烏龜，以 0.675 倍速播放" aria-pressed="false">🐢</button>
+          <button type="button" id="listening-review-turtle-large" class="listening-review-turtle listening-review-turtle-large" title="大烏龜：0.5 倍速播放（最慢）" aria-label="大烏龜，以 0.5 倍速播放，最慢" aria-pressed="false">🐢</button>
         </div>
       </div>
       
