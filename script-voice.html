@@ -146,7 +146,7 @@
         var utterance = new SpeechSynthesisUtterance(self._letterToSpeakable(letter));
         utterance.rate = 1; // 英文字母簡單易懂，固定使用正常速度
         utterance.pitch = self.voiceSettings.pitch;
-        utterance.volume = self.voiceSettings.volume;
+        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
         utterance.lang = self.voiceSettings.lang;
         
         // 選擇語音
@@ -250,7 +250,7 @@
       var utterance = new SpeechSynthesisUtterance(spaced);
       utterance.rate = 1; // 字母以正常速度連續唸出，靠空格自然停頓
       utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.voiceSettings.volume;
+      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
       utterance.lang = this.voiceSettings.lang;
 
       // 選擇語音（與逐字母拼讀相同：優先使用者指定的英文語音）
@@ -358,7 +358,7 @@
       // （P 鍵慢速需保留到字母拼讀非同步完成後才進到這裡）
       this._speechRateOverride = null;
       utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.voiceSettings.volume;
+      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
       utterance.lang = this.voiceSettings.lang;
       
       var voices = this.speechSynthesis.getVoices();
@@ -431,7 +431,7 @@
         // 一次性覆寫：套用到 utterance 後立刻清除（與英文路徑相同）
         self._speechRateOverride = null;
         utterance.pitch = self.voiceSettings.pitch;
-        utterance.volume = self.voiceSettings.volume;
+        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
         utterance.lang = self.voiceSettings.japaneseLang;
         
         var voices = self.speechSynthesis.getVoices();
@@ -557,7 +557,7 @@
       var utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 1; // 中文為母語，固定使用正常速度
       utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.voiceSettings.volume;
+      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
       utterance.lang = this.voiceSettings.chineseLang;
       
       var voices = this.speechSynthesis.getVoices();
@@ -684,6 +684,7 @@
     // 環境不支援 Audio 構造子 → 交由呼叫端退回 TTS 近音拼法
     if (typeof Audio === 'undefined') return false;
     var audio = this._kkAudioPlayer || (this._kkAudioPlayer = new Audio());
+    this.applyAudioVolumeBoost(audio);
     var self = this;
 
     // 世代計數：換到新音檔後，舊載入的過期 error 事件（已排入事件佇列）
@@ -990,7 +991,7 @@
         var utterance = new SpeechSynthesisUtterance(sampleText);
         utterance.rate = rate;
         utterance.pitch = self.voiceSettings.pitch || 1;
-        utterance.volume = self.voiceSettings.volume || 1;
+        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume || 1);
         
         // 尋找指定的語音
         var voices = self.speechSynthesis.getVoices();

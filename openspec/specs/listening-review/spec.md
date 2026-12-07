@@ -54,7 +54,7 @@ The existing `grammarReviewRatio` setting SHALL define the combined number of ex
 
 ### Requirement: Audio-First Flashcard Display
 
-A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a speaker button and an adjacent turtle slow-playback toggle. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour.
+A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour.
 
 #### Scenario: Halfway reveal
 
@@ -66,15 +66,17 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 
 ### Requirement: Recorded Audio Playback Controls
 
-The speaker button SHALL replay the current card's recording. The turtle toggle SHALL select normal (`1.0`) or slow (`0.5`) playback, and every toggle click SHALL immediately replay the recording at the newly selected rate. Pressing `P` on a listening-review card SHALL behave exactly like clicking the speaker: replay at the currently selected rate without applying the ordinary TTS alternating-rate behaviour. Playback controls SHALL NOT trigger the word-card removal click.
+The speaker button SHALL select normal (`1.0`) playback and immediately replay the current card's recording. The large, medium, and small turtle buttons SHALL respectively select `0.85`, `0.675`, and `0.5` playback and immediately replay at that rate. They are direct speed actions, not a normal/slow toggle: clicking the same turtle again SHALL replay at the same slow rate. The selected slow rate MAY persist across cards until the speaker is used. Pressing `P` on a listening-review card SHALL behave exactly like clicking the speaker: select `1.0` and replay without applying the ordinary TTS alternating-rate behaviour. Playback controls SHALL NOT trigger the word-card removal click.
 
-#### Scenario: Slow playback and keyboard replay
+#### Scenario: Three slow speeds and keyboard normal-speed replay
 
 - **GIVEN** a listening card is displayed
-- **WHEN** the user enables the turtle toggle
-- **THEN** the recording restarts immediately at `0.5` playback rate
-- **WHEN** the user presses `P`
-- **THEN** the same recording restarts at `0.5` rate and the toggle remains enabled.
+- **WHEN** the user clicks the large, medium, or small turtle
+- **THEN** the recording restarts immediately at `0.85`, `0.675`, or `0.5` respectively, and that turtle is marked as the selected speed
+- **WHEN** the user clicks the same turtle again
+- **THEN** the same recording restarts at the same rate rather than toggling back to normal
+- **WHEN** the user presses `P` or clicks the speaker
+- **THEN** the recording restarts at `1.0` and no slow turtle remains selected.
 
 ### Requirement: Audio Format Fallback and Lifecycle
 

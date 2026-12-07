@@ -225,26 +225,44 @@ describe('real-audio card display and controls', function() {
     expect(document.getElementById('flashcard').style.backgroundImage).toContain('.webp');
   });
 
-  test('P replays real audio at selected slow rate without ordinary TTS alternation', function() {
+  test('P behaves like the speaker and restores normal speed without ordinary TTS alternation', function() {
     app.speakEnglishWordOnly = jest.fn();
-    app._listeningSlowPlayback = true;
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.SMALL_TURTLE;
     app.replayCurrentWordAudio();
-    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+    expect(app._listeningPlaybackRate).toBe(1);
+    expect(document.getElementById('listening-review-turtle-small').getAttribute('aria-pressed')).toBe('false');
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
     expect(app._pKeyPressCount).toBe(0);
     expect(app.speakEnglishWordOnly).not.toHaveBeenCalled();
   });
 
-  test('turtle click toggles and immediately plays at 0.5, then back at normal speed', function() {
+  test('large medium and small turtles directly replay 0.85 0.675 and 0.5 without toggling', function() {
     app.setupListeningReviewListeners();
-    var button = document.getElementById('listening-review-slow');
-    button.click();
-    expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
-    button.click();
-    expect(button.getAttribute('aria-pressed')).toBe('false');
-    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+    var large = document.getElementById('listening-review-turtle-large');
+    var medium = document.getElementById('listening-review-turtle-medium');
+    var small = document.getElementById('listening-review-turtle-small');
+    var speaker = document.getElementById('listening-review-speaker');
+
+    large.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.85);
+    expect(large.getAttribute('aria-pressed')).toBe('true');
+    large.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.85);
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(2);
+
+    medium.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.675);
+    expect(medium.getAttribute('aria-pressed')).toBe('true');
+    expect(large.getAttribute('aria-pressed')).toBe('false');
+    small.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(small.getAttribute('aria-pressed')).toBe('true');
+
+    speaker.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+    expect(small.getAttribute('aria-pressed')).toBe('false');
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(5);
   });
 
   test('WebM failure retries sibling M4A without TTS fallback', function() {

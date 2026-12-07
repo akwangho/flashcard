@@ -99,7 +99,8 @@ function createDOMElements() {
     // KK phonetic display (centre of screen, inside anchor container)
     'kk-phonetic-anchor',
     'kk-phonetic-display',
-    'listening-review-controls', 'listening-review-speaker', 'listening-review-slow',
+    'listening-review-controls', 'listening-review-speaker',
+    'listening-review-turtle-large', 'listening-review-turtle-medium', 'listening-review-turtle-small',
     // KK phonetic setting toggle
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
@@ -305,7 +306,7 @@ function createDOMElements() {
       el = document.createElement('img');
       el.id = id;
     }
-    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id === 'listening-review-slow') {
+    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id.indexOf('listening-review-turtle-') === 0) {
       el = document.createElement('button');
       el.id = id;
     }

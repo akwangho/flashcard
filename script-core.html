@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.40.0',
+    APP_VERSION: '1.41.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-07 15:19',
+    APP_BUILD_TIME: '2026-12-07 16:23',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -112,8 +112,14 @@
     LISTENING_WORKSHEET_PREFIX: '聽力',
     LISTENING_REVIEW_ALL_SHEETS: '__聽力全部__',
     LISTENING_REVIEW_TAG: '聽力測驗',
-    LISTENING_REVIEW_NORMAL_RATE: 1.0,
-    LISTENING_REVIEW_SLOW_RATE: 0.5,
+    LISTENING_REVIEW_RATES: {
+      NORMAL: 1.0,
+      LARGE_TURTLE: 0.85,
+      MEDIUM_TURTLE: 0.675,
+      SMALL_TURTLE: 0.5
+    },
+    // macOS 標準音量鍵每次 1/16；兩次為 +0.125（防止休眠的靜音音訊除外）
+    AUDIO_VOLUME_BOOST: 0.125,
 
     // === 歷史記錄 ===
     HISTORY_MAX_ITEMS: 10,
@@ -507,6 +513,7 @@
   /** 語音相關狀態 */
   FlashcardApp.prototype._initVoiceState = function() {
     this.speechSynthesis = window.speechSynthesis;
+    this._mediaAudioContext = null;
     // iPadOS Safari 26.4: 任何在使用者第一個手勢前呼叫的 speechSynthesis.speak()
     // 會「污染」語音引擎，導致之後即使在手勢內 speak() 也都不會觸發 onstart。
     // 此問題只發生在 iPad；其他平台 (iPhone / Android / PC) 不需要這個 gating。
@@ -539,6 +546,58 @@
       chineseLang: 'zh-TW',
       chineseVoiceURI: ''
     };
+  };
+
+  /** TTS 以兩格 macOS 音量步進加算；瀏覽器的 utterance volume 上限仍為 1。 */
+  FlashcardApp.prototype.getBoostedSpeechVolume = function(configuredVolume) {
+    var base = Number(configuredVolume);
+    if (!isFinite(base)) base = 1;
+    return Math.max(0, Math.min(1, base + APP_CONSTANTS.AUDIO_VOLUME_BOOST));
+  };
+
+  /**
+   * 真人音檔以 Web Audio gain 實際提高兩格音量（1.125）。
+   * 同一 media element 只建立一次路由，重播不會重複相乘；不支援時以 volume=1 降級。
+   */
+  FlashcardApp.prototype.applyAudioVolumeBoost = function(audio) {
+    if (!audio) return false;
+    audio.volume = 1;
+    if (audio.__wordGoAudioBoostFailed) return false;
+
+    var boost = audio.__wordGoAudioBoost;
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!boost && !AudioCtx) return false;
+
+    try {
+      if (!boost) {
+        var context = this._mediaAudioContext;
+        if (!context || context.state === 'closed') {
+          context = new AudioCtx();
+          this._mediaAudioContext = context;
+        }
+        // GitHub Pages 音檔允許 CORS；必須在指定新 src 前設定才能進入 Web Audio。
+        audio.crossOrigin = 'anonymous';
+        var source = context.createMediaElementSource(audio);
+        var gain = context.createGain();
+        source.connect(gain);
+        gain.connect(context.destination);
+        boost = { context: context, source: source, gain: gain };
+        audio.__wordGoAudioBoost = boost;
+      }
+
+      boost.gain.gain.value = 1 + APP_CONSTANTS.AUDIO_VOLUME_BOOST;
+      if (boost.context.state === 'suspended' && typeof boost.context.resume === 'function') {
+        var resumed = boost.context.resume();
+        if (resumed && typeof resumed.catch === 'function') {
+          resumed.catch(function() { /* 下次使用者互動或播放時再嘗試 */ });
+        }
+      }
+      return true;
+    } catch (error) {
+      audio.__wordGoAudioBoostFailed = true;
+      console.warn('音檔增益不可用，改用最大媒體音量:', error);
+      return false;
+    }
   };
 
   /** 設定、字型映射、Sheet 設定 */
@@ -581,7 +640,7 @@
     this.listeningSheetNames = [];
     this._listeningAudioPlayer = null;
     this._listeningAudioGeneration = 0;
-    this._listeningSlowPlayback = false;
+    this._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL;
     this.isLoadingWordCounts = false;
     this.currentSpreadsheetName = null;
     this.duplicateWords = [];

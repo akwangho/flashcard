@@ -86,6 +86,17 @@ The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spe
 - **THEN** the new utterance waits for the engine to actually stop (iOS `cancel()` is asynchronous; a same-tick `speak()` gets swallowed) with a bounded max wait, instead of playing silence
 - **AND** the EN→ZH hand-off polls for completion with a bounded deadline (10 s), so a stuck `speaking` state cannot block the Chinese voice or card navigation forever
 
+### Requirement: Two-Step Audio Volume Boost
+
+Audible playback SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). Real listening and KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
+
+#### Scenario: Recorded and synthesized playback
+
+- **WHEN** a listening or KK recording plays with Web Audio support
+- **THEN** its media element is routed once through a gain node set to `1.125`, without multiplying the gain again on replay
+- **WHEN** a speech utterance has a configured volume below `0.875`
+- **THEN** `0.125` is added; configured values at or above `0.875` use the maximum `1`.
+
 ### Requirement: Mute / Unmute
 
 The system SHALL toggle voice with the voice button or the Muted indicator, showing 🔊 (active) or 🔇 (muted) plus a Muted indicator.

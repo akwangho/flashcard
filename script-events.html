@@ -514,7 +514,7 @@
     var w = this.currentWords && this.currentWords[this.currentIndex];
     if (!w || !w.english) return;
     if (this.isListeningReviewWord(w)) {
-      this.playListeningReviewAudio(w);
+      this.playListeningReviewAudio(w, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
       return;
     }
     this._pKeyPressCount = (this._pKeyPressCount || 0) + 1;

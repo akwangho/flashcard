@@ -175,7 +175,11 @@
     outline-offset: 2px;
   }
 
-  .listening-review-slow.active {
+  .listening-review-controls .listening-review-turtle-large { font-size: 56px; }
+  .listening-review-controls .listening-review-turtle-medium { font-size: 44px; }
+  .listening-review-controls .listening-review-turtle-small { font-size: 32px; }
+
+  .listening-review-turtle.active {
     border-color: #81c784;
     background: rgba(46, 125, 50, 0.65);
     box-shadow: 0 0 0 4px rgba(129, 199, 132, 0.2);
@@ -192,11 +196,18 @@
   }
 
   @media (max-width: 768px) {
+    .listening-review-controls {
+      gap: 8px;
+      padding: 8px 10px;
+    }
     .listening-review-controls button {
       width: 58px;
       height: 58px;
       font-size: 34px;
     }
+    .listening-review-controls .listening-review-turtle-large { font-size: 46px; }
+    .listening-review-controls .listening-review-turtle-medium { font-size: 36px; }
+    .listening-review-controls .listening-review-turtle-small { font-size: 26px; }
   }
 
   .kk-phonetic-display.kk-needs-review {

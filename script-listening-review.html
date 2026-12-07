@@ -54,34 +54,52 @@
   FlashcardApp.prototype.setupListeningReviewListeners = function() {
     if (this._listeningReviewListenersSetup) return;
     var self = this;
+    var rates = APP_CONSTANTS.LISTENING_REVIEW_RATES;
     var speaker = document.getElementById('listening-review-speaker');
-    var slow = document.getElementById('listening-review-slow');
 
     if (speaker) {
       speaker.addEventListener('click', function(event) {
         event.preventDefault();
         event.stopPropagation();
         var word = self.currentWords && self.currentWords[self.currentIndex];
-        if (isListeningReviewWord(word)) self.playListeningReviewAudio(word);
+        if (isListeningReviewWord(word)) self.playListeningReviewAudio(word, rates.NORMAL);
       });
     }
-    if (slow) {
-      slow.addEventListener('click', function(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        self.toggleListeningReviewSlowPlayback();
-      });
+
+    var speedButtons = [
+      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE },
+      { id: 'listening-review-turtle-medium', rate: rates.MEDIUM_TURTLE },
+      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE }
+    ];
+    for (var i = 0; i < speedButtons.length; i++) {
+      (function(config) {
+        var button = document.getElementById(config.id);
+        if (!button) return;
+        button.addEventListener('click', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var word = self.currentWords && self.currentWords[self.currentIndex];
+          if (isListeningReviewWord(word)) self.playListeningReviewAudio(word, config.rate);
+        });
+      })(speedButtons[i]);
     }
     this._listeningReviewListenersSetup = true;
   };
 
-  FlashcardApp.prototype._updateListeningSlowButton = function() {
-    var button = document.getElementById('listening-review-slow');
-    if (!button) return;
-    var enabled = this._listeningSlowPlayback === true;
-    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    button.classList.toggle('active', enabled);
-    button.title = enabled ? '慢速播放中（0.5 倍速）；點擊恢復一般速度並播放' : '開啟慢速播放（0.5 倍速）並播放';
+  FlashcardApp.prototype._updateListeningPlaybackButtons = function() {
+    var rates = APP_CONSTANTS.LISTENING_REVIEW_RATES;
+    var buttons = [
+      { id: 'listening-review-turtle-large', rate: rates.LARGE_TURTLE },
+      { id: 'listening-review-turtle-medium', rate: rates.MEDIUM_TURTLE },
+      { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE }
+    ];
+    for (var i = 0; i < buttons.length; i++) {
+      var button = document.getElementById(buttons[i].id);
+      if (!button) continue;
+      var selected = this._listeningPlaybackRate === buttons[i].rate;
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      button.classList.toggle('active', selected);
+    }
   };
 
   FlashcardApp.prototype.showListeningReviewControls = function() {
@@ -92,7 +110,7 @@
       phonetic.style.display = 'none';
     }
     if (controls) controls.style.display = 'flex';
-    this._updateListeningSlowButton();
+    this._updateListeningPlaybackButtons();
   };
 
   FlashcardApp.prototype.hideListeningReviewControls = function() {
@@ -122,18 +140,23 @@
    * 播放欄 I 的真人音檔。WebM 失敗時只退回同路徑 M4A；絕不以 TTS 代替真人錄音。
    * autoplay 被瀏覽器阻擋時保留喇叭供使用者主動播放，計時器仍照常運作。
    */
-  FlashcardApp.prototype.playListeningReviewAudio = function(word) {
+  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate) {
     if (!isListeningReviewWord(word) || !word.audioUrl || typeof Audio === 'undefined') return false;
     this.stopListeningReviewAudio();
     var generation = this._listeningAudioGeneration;
     var audio = this._listeningAudioPlayer || (this._listeningAudioPlayer = new Audio());
+    this.applyAudioVolumeBoost(audio);
     var self = this;
     var speaker = document.getElementById('listening-review-speaker');
     var sourceUrl = word.audioUrl;
     var fallbackAttempted = false;
-    var rate = this._listeningSlowPlayback
-      ? APP_CONSTANTS.LISTENING_REVIEW_SLOW_RATE
-      : APP_CONSTANTS.LISTENING_REVIEW_NORMAL_RATE;
+    var rates = APP_CONSTANTS.LISTENING_REVIEW_RATES;
+    var allowedRates = [rates.NORMAL, rates.LARGE_TURTLE, rates.MEDIUM_TURTLE, rates.SMALL_TURTLE];
+    var rate = requestedRate;
+    if (allowedRates.indexOf(rate) === -1) rate = this._listeningPlaybackRate;
+    if (allowedRates.indexOf(rate) === -1) rate = rates.NORMAL;
+    this._listeningPlaybackRate = rate;
+    this._updateListeningPlaybackButtons();
 
     audio.preload = 'auto';
     audio.playbackRate = rate;
@@ -177,13 +200,6 @@
     audio.onerror = handleFailure;
     start(sourceUrl);
     return true;
-  };
-
-  FlashcardApp.prototype.toggleListeningReviewSlowPlayback = function() {
-    this._listeningSlowPlayback = this._listeningSlowPlayback !== true;
-    this._updateListeningSlowButton();
-    var word = this.currentWords && this.currentWords[this.currentIndex];
-    if (isListeningReviewWord(word)) this.playListeningReviewAudio(word);
   };
 
   /** 文法與聽力是否由使用者在開頭工作表清單明確勾選。 */
