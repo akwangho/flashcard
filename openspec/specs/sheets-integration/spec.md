@@ -71,7 +71,7 @@ The system SHALL allow selecting one or more worksheets to load simultaneously.
 - **WHEN** a Google Sheet is loaded
 - **THEN** each worksheet is listed with its name and word count (read from cell A1); selecting multiple worksheets merges their words into a single pool, and Shift+Click batch-selects/deselects the range between the last click and the current one
 - **AND** "Select all" / "Deselect all" selects or clears every worksheet (label updates automatically), and "Clear" deselects all (hidden when nothing is selected)
-- **AND** the worksheet named `記事` is always hidden and never loaded; `聽力*` worksheets are hidden from ordinary selection because they are loaded automatically as dedicated listening sources
+- **AND** the worksheet named `記事` is always hidden and never loaded; every `聽力*` worksheet is listed individually and only selected listening worksheets are loaded as dedicated listening sources
 
 ### Requirement: Load Progress Bar
 
@@ -84,24 +84,27 @@ The system SHALL show a real progress bar during sheet loading.
 
 ### Requirement: Dedicated Grammar Worksheet Routing
 
-The system SHALL always include `文法句型轉換` in the effective worksheet load list so the configurable grammar-review share can be honoured. Backend reads and writes for that worksheet SHALL resolve to the built-in `WordGo Data Sheet` spreadsheet, regardless of which spreadsheet the user selected for ordinary vocabulary.
+The system SHALL include `文法句型轉換` in the effective worksheet load list only when the user selects it. Backend reads and writes for that worksheet SHALL resolve to the built-in `WordGo Data Sheet` spreadsheet, regardless of which spreadsheet the user selected for ordinary vocabulary.
 
-#### Scenario: Grammar source remains available with another vocabulary sheet
+#### Scenario: Grammar source follows explicit selection
 
 - **GIVEN** the user selected a vocabulary worksheet in a different spreadsheet
-- **WHEN** the app builds its effective load list
-- **THEN** `文法句型轉換` is added exactly once
-- **AND** grammar difficulty, property, and review-date updates are written to `WordGo Data Sheet`.
+- **WHEN** the app builds its effective load list without `文法句型轉換` selected
+- **THEN** `文法句型轉換` is not added and contributes no cards
+- **WHEN** the user explicitly selects `文法句型轉換`
+- **THEN** it is loaded exactly once from `WordGo Data Sheet`, and its difficulty, property, and review-date updates are written there.
 
 ### Requirement: Dedicated Listening Worksheet Routing
 
-The system SHALL include one internal all-listening load request in the effective worksheet list. When fulfilling that request, the backend SHALL discover every worksheet whose name starts with `聽力` in the built-in `WordGo Data Sheet`, merge their cards while preserving each actual source worksheet and row, and route all listening reads and writes to that spreadsheet. See `listening-review/spec.md` for quiz and playback behaviour.
+The system SHALL include only the explicitly selected `聽力*` worksheet names in the effective load list, without replacing them with an automatic all-listening request. Backend reads and writes for each selected listening worksheet SHALL resolve to the built-in `WordGo Data Sheet` spreadsheet while preserving its actual source worksheet and row. See `listening-review/spec.md` for quiz and playback behaviour.
 
-#### Scenario: Listening sources remain automatic
+#### Scenario: Listening sources follow explicit selection
 
-- **WHEN** the effective review worksheets are loaded
-- **THEN** all current `聽力*` worksheets are included without being selected as ordinary worksheets
-- **AND** a newly added `聽力*` worksheet is discovered on the next reload without a frontend code change.
+- **GIVEN** `聽力1` and `聽力2` are available in sheet settings
+- **WHEN** only `聽力1` is selected
+- **THEN** the effective list contains `聽力1` exactly once and contains neither `聽力2` nor an all-listening token
+- **WHEN** no listening worksheet is selected
+- **THEN** no listening source is loaded and no listening card enters the round.
 
 ### Requirement: Backend API
 

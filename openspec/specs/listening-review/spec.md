@@ -8,7 +8,7 @@ Defines real-recorded-audio listening flashcards loaded from dedicated worksheet
 
 ### Worksheets whose names start with `聽力`
 
-Every worksheet in the built-in `WordGo Data Sheet` whose name starts with the two characters `聽力` SHALL be treated as a listening-review source, regardless of the user's ordinary worksheet selection. These worksheets use the existing A–I schema except column I contains a direct real-recorded audio URL instead of KK phonetics.
+Every worksheet in the built-in `WordGo Data Sheet` whose name starts with the two characters `聽力` SHALL be treated as a listening-review source. Each source SHALL appear as an individually selectable worksheet in sheet settings, and SHALL be loaded only when the user selects it. These worksheets use the existing A–I schema except column I contains a direct real-recorded audio URL instead of KK phonetics.
 
 | Column | Content |
 |--------|---------|
@@ -22,16 +22,18 @@ Every worksheet in the built-in `WordGo Data Sheet` whose name starts with the t
 
 ## Requirements
 
-### Requirement: Automatic Listening Source Loading
+### Requirement: Explicit Listening Worksheet Selection
 
-The system SHALL discover and load all `聽力`-prefixed worksheets from `WordGo Data Sheet` on initial load and every word reload. Reads and writes for these worksheets SHALL route to `WordGo Data Sheet`. They SHALL NOT be offered as ordinary worksheets or treated as ordinary vocabulary, and ordinary filters SHALL NOT remove their review candidates.
+The sheet-settings list SHALL show every `聽力`-prefixed worksheet from the currently opened spreadsheet. The system SHALL load exactly the listening worksheets selected by the user, on initial load and every word reload; an unselected listening worksheet SHALL contribute no cards. Reads and writes for selected listening worksheets SHALL route to `WordGo Data Sheet`. Their cards SHALL remain dedicated listening cards rather than ordinary vocabulary, and ordinary filters SHALL NOT remove their review candidates.
 
-#### Scenario: A second listening worksheet is added
+#### Scenario: Only one of two listening worksheets is selected
 
 - **GIVEN** `聽力1` and `聽力2` exist in `WordGo Data Sheet`
-- **WHEN** the user reloads words while using another spreadsheet for ordinary vocabulary
-- **THEN** both listening worksheets are loaded from `WordGo Data Sheet` exactly once
-- **AND** their audio URLs, difficulty, and review dates remain associated with the correct source rows.
+- **WHEN** the user selects `聽力1` but not `聽力2` and loads words
+- **THEN** `聽力1` is loaded from `WordGo Data Sheet` exactly once and `聽力2` is not loaded
+- **AND** audio URLs, difficulty, and review dates remain associated with the correct selected source rows
+- **WHEN** the user later adds `聽力3`
+- **THEN** it appears after reloading the sheet-settings list and remains inactive until selected.
 
 ### Requirement: Combined Grammar and Listening Review Quota
 
@@ -44,11 +46,11 @@ The existing `grammarReviewRatio` setting SHALL define the combined number of ex
 - **THEN** exactly five special cards are added, with either three grammar plus two listening cards or two grammar plus three listening cards
 - **AND** the odd-card assignment is random with equal probability rather than always favouring one type.
 
-#### Scenario: No listening source is available
+#### Scenario: No listening source is selected
 
-- **GIVEN** the same settings but no listening candidates
+- **GIVEN** the same settings and selected grammar cards, but no selected listening worksheet
 - **WHEN** a review pool is built
-- **THEN** the grammar cards fill the special quota as before.
+- **THEN** no listening card is loaded or added, and the selected grammar cards fill the special quota.
 
 ### Requirement: Audio-First Flashcard Display
 

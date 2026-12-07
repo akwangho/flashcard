@@ -172,6 +172,9 @@ function createDOMElements() {
     // Loading screen word display and sheet list
     'loading-word-english', 'loading-word-chinese',
     'loading-sheet-list',
+    // Large special-review round count preview
+    'special-review-count-overlay', 'special-review-grammar-item', 'special-review-grammar-count',
+    'special-review-listening-item', 'special-review-listening-count',
     // Timer progress bar
     'timer-progress-bar',
     // Very familiar toast

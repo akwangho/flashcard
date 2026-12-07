@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.39.0',
+    APP_VERSION: '1.40.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-07 06:38',
+    APP_BUILD_TIME: '2026-12-07 15:19',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -37,6 +37,7 @@
     SPEECH_WAIT_POLL_MS: 100,        // 語音等待輪詢間隔
     AUDIO_WATCHDOG_INTERVAL_MS: 10000, // 音頻監控間隔
     KEEP_ALIVE_INTERVAL_MS: 30000,   // Keep-alive 間隔
+    SPECIAL_REVIEW_COUNT_DISPLAY_MS: 3000, // 新回合文法／聽力大數字題數預告
 
     // === 篩選天數 ===
     FILTER_DAYS: {
@@ -1750,23 +1751,22 @@
   
   /**
    * 取得本次實際要載入的工作表名稱。
-   * 文法句型轉換與 KK 音標學習表一律加入；後端會固定從 WordGo Data Sheet
-   * 載入，因此即使使用者只選其他工作表，比例功能仍能取得來源卡片。
+   * 文法與聽力嚴格遵循使用者的逐表勾選；只有 KK 音標學習表仍自動加入，
+   * 供已學音標判斷與 KK 複習使用。舊版內部「全部聽力」token 不再由前端送出，
+   * 避免未勾選的聽力工作表被整批載入。
    */
   FlashcardApp.prototype.getEffectiveSelectedSheetsForReview = function() {
     var selectedSheets = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
-    var effectiveSheets = selectedSheets.filter(function(name) {
-      return typeof name !== 'string' || name.indexOf(APP_CONSTANTS.LISTENING_WORKSHEET_PREFIX) !== 0;
-    });
-    var requiredSheets = [
-      APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME,
-      APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME,
-      APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS
-    ];
-    for (var r = 0; r < requiredSheets.length; r++) {
-      if (effectiveSheets.indexOf(requiredSheets[r]) === -1) {
-        effectiveSheets.push(requiredSheets[r]);
+    var effectiveSheets = [];
+    for (var i = 0; i < selectedSheets.length; i++) {
+      var name = selectedSheets[i];
+      if (name !== APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS && effectiveSheets.indexOf(name) === -1) {
+        effectiveSheets.push(name);
       }
+    }
+    var kkSheetName = APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;
+    if (effectiveSheets.indexOf(kkSheetName) === -1) {
+      effectiveSheets.push(kkSheetName);
     }
     return effectiveSheets;
   };

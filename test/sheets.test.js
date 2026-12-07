@@ -267,6 +267,28 @@ describe('renderSheetsList', function() {
     var countEl = document.getElementById('sheet-count-0');
     expect(countEl.textContent).toContain('載入中');
   });
+
+  test('offers 聽力1 and grammar for selection while hiding only excluded sheets', function() {
+    jest.useFakeTimers();
+    google.script.run.getSheetWordCount = jest.fn(function() { return google.script.run; });
+    var elements = {
+      sheetsList: document.getElementById('sheets-list'),
+      sheetsGroup: document.getElementById('sheets-selection-group'),
+      loadBtn: document.getElementById('load-sheets-btn')
+    };
+    app.handlePhase1Success({
+      spreadsheetName: 'WordGo Data Sheet',
+      sheetNames: ['Vocabulary', '文法句型轉換', '聽力1', '聽力2', '記事']
+    }, elements, 'wordgo');
+
+    expect(app.availableSheets.map(function(sheet) { return sheet.name; })).toEqual([
+      'Vocabulary', '文法句型轉換', '聽力1', '聽力2'
+    ]);
+    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
+    expect(Array.from(checkboxes).map(function(cb) { return cb.value; })).toContain('聽力1');
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
 });
 
 // ============================================================

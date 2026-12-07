@@ -123,6 +123,26 @@
     
     <div id="flashcard" style="display: none;">
 
+      <!-- 新回合特殊題數預告：第一張卡片計時／播放前，以電視可讀的大數字呈現。 -->
+      <div id="special-review-count-overlay" class="special-review-count-overlay" role="status" aria-live="polite" aria-label="本回合特殊題數" aria-hidden="true" style="display: none;">
+        <div class="special-review-count-panel">
+          <div class="special-review-count-title">本回合特殊題數</div>
+          <div class="special-review-count-items">
+            <div id="special-review-grammar-item" class="special-review-count-item">
+              <span class="special-review-count-label">文法句型轉換</span>
+              <strong id="special-review-grammar-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+            <div id="special-review-listening-item" class="special-review-count-item">
+              <span class="special-review-count-label">聽力</span>
+              <strong id="special-review-listening-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+          </div>
+          <div class="special-review-count-start">即將開始</div>
+        </div>
+      </div>
+
       <!-- 已暫停指示器 -->
       <div id="paused-indicator" class="paused-indicator" style="display: none;">
         <div class="paused-content">

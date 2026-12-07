@@ -230,17 +230,11 @@
     var spreadsheetName = result.spreadsheetName;
     var sheetNames = result.sheetNames;
     
-    // 過濾掉非單字工作表
+    // 只排除明確的非教材工作表；文法與每個聽力工作表都必須可供勾選。
     var excludedSheets = APP_CONSTANTS.EXCLUDED_SHEETS;
     var filteredNames = [];
     for (var i = 0; i < sheetNames.length; i++) {
-      var shouldExclude = sheetNames[i].indexOf(APP_CONSTANTS.LISTENING_WORKSHEET_PREFIX) === 0;
-      for (var j = 0; j < excludedSheets.length; j++) {
-        if (sheetNames[i] === excludedSheets[j]) {
-          shouldExclude = true;
-          break;
-        }
-      }
+      var shouldExclude = excludedSheets.indexOf(sheetNames[i]) !== -1;
       if (!shouldExclude) {
         filteredNames.push(sheetNames[i]);
       }

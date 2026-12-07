@@ -419,6 +419,8 @@
 
   // 開始新回合
   FlashcardApp.prototype.startNewRound = function() {
+    // 題數預告期間不得讓上一張卡片的計時或音檔繼續播放。
+    this.clearAllTimersAndSpeech();
     // _srsRestorePending：loadFilterSettings() 或 _flagSrsRestoreBeforeNewRound() 設置的一次性旗標
     var restoreSrs = this._srsRestorePending && this._srsSelectedCount > 0;
     this._srsRestorePending = false;
@@ -478,13 +480,16 @@
     }
 
     this.updateAllFilterButtonTexts();
-    this.displayCurrentWord();
-    this.updateButtonStates();
-    this.updateVoiceButtonState();
-    this.updatePauseButtonState();
-    this.updateFullscreenButtonText();
-    this.renderDifficultyLevel();
-    this.updateActiveFilterDisplay();
+    var self = this;
+    this.showSpecialReviewCountBeforeFirstWord(function() {
+      self.displayCurrentWord();
+      self.updateButtonStates();
+      self.updateVoiceButtonState();
+      self.updatePauseButtonState();
+      self.updateFullscreenButtonText();
+      self.renderDifficultyLevel();
+      self.updateActiveFilterDisplay();
+    });
   };
   
   // 洗牌

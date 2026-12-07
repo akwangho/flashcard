@@ -1,0 +1,118 @@
+/** Explicit special-source selection and large per-round count preview. */
+var testSetup = require('./setup');
+var app;
+
+function normal(id) {
+  return {
+    id: id, english: 'normal' + id, chinese: '一般', difficultyLevel: 0,
+    lastReviewDate: '', mustSpell: 0, tags: [], sheetName: 'Vocabulary', originalRowIndex: id + 1
+  };
+}
+function grammar(id) {
+  return {
+    id: id, english: 'I am happy. (轉成疑問句) ' + id, chinese: 'Am I happy?',
+    difficultyLevel: 0, lastReviewDate: '', mustSpell: 0, tags: ['文法轉換'],
+    sheetName: '文法句型轉換', originalRowIndex: id + 1
+  };
+}
+function listening(id) {
+  return {
+    id: id, english: 'Listening sentence ' + id, chinese: '聽力句子', difficultyLevel: 0,
+    lastReviewDate: '', mustSpell: 0, tags: ['聽力測驗'], audioUrl: id + '.webm',
+    sheetName: '聽力1', originalRowIndex: id + 1
+  };
+}
+
+beforeEach(function() {
+  app = testSetup.createApp();
+  jest.useFakeTimers();
+  app.difficultyFilter = 0;
+  app.reviewFilter = 'all';
+  app.mustSpellFilter = false;
+  app.typeFilter = ['word', 'phrase', 'sentence'];
+  app.tagFilter = [];
+  app.srsData = {};
+  app.removedWords = [];
+  app.currentWords = [];
+  app.currentIndex = 0;
+  app.settings.grammarReviewRatio = 5;
+});
+
+afterEach(function() {
+  jest.clearAllTimers();
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+test('starts immediately without a preview when no special source is selected', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary'];
+  app.currentWords = [normal(1)];
+  var complete = jest.fn();
+  expect(app.showSpecialReviewCountBeforeFirstWord(complete)).toBe(false);
+  expect(complete).toHaveBeenCalledTimes(1);
+  expect(document.getElementById('special-review-count-overlay').style.display).toBe('none');
+});
+
+test('shows actual grammar and listening counts before calling the first-card callback', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '文法句型轉換', '聽力1'];
+  app.currentWords = [normal(1), grammar(2), grammar(3), grammar(4), listening(5), listening(6)];
+  var complete = jest.fn();
+  expect(app.showSpecialReviewCountBeforeFirstWord(complete)).toBe(true);
+
+  var overlay = document.getElementById('special-review-count-overlay');
+  expect(overlay.style.display).toBe('flex');
+  expect(overlay.getAttribute('aria-hidden')).toBe('false');
+  expect(document.getElementById('special-review-grammar-count').textContent).toBe('3');
+  expect(document.getElementById('special-review-listening-count').textContent).toBe('2');
+  expect(complete).not.toHaveBeenCalled();
+
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS - 1);
+  expect(complete).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(1);
+  expect(complete).toHaveBeenCalledTimes(1);
+  expect(overlay.style.display).toBe('none');
+  expect(overlay.getAttribute('aria-hidden')).toBe('true');
+});
+
+test('omits unselected types and still announces a selected type with zero cards', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1'];
+  app.currentWords = [normal(1)];
+  app.showSpecialReviewCountBeforeFirstWord(function() {});
+  expect(document.getElementById('special-review-grammar-item').style.display).toBe('none');
+  expect(document.getElementById('special-review-listening-item').style.display).toBe('flex');
+  expect(document.getElementById('special-review-listening-count').textContent).toBe('0');
+});
+
+test('new-round preview uses the quota-selected pool and delays first display', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '文法句型轉換', '聽力1'];
+  app.words = [];
+  for (var i = 0; i < 100; i++) app.words.push(normal(i));
+  for (var g = 100; g < 105; g++) app.words.push(grammar(g));
+  for (var l = 105; l < 110; l++) app.words.push(listening(l));
+  app.displayCurrentWord = jest.fn();
+  jest.spyOn(Math, 'random').mockReturnValue(0.1);
+
+  app.startNewRound();
+  expect(document.getElementById('special-review-count-overlay').style.display).toBe('flex');
+  expect(document.getElementById('special-review-grammar-count').textContent).toBe('3');
+  expect(document.getElementById('special-review-listening-count').textContent).toBe('2');
+  expect(app.displayCurrentWord).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+  expect(app.displayCurrentWord).toHaveBeenCalledTimes(1);
+});
+
+test('quick review uses the same count preview before its first card', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '文法句型轉換', '聽力1'];
+  var reviewWords = [normal(1), grammar(2), grammar(3), grammar(4), listening(5), listening(6)];
+  app.getFilteredWordsExcludingRemoved = jest.fn(function() { return reviewWords; });
+  app._selectSrsReviewWords = jest.fn(function() { return reviewWords; });
+  app.displayCurrentWord = jest.fn();
+  app.showNotification = jest.fn();
+
+  app.startSrsReview(1);
+  expect(document.getElementById('special-review-grammar-count').textContent).toBe('3');
+  expect(document.getElementById('special-review-listening-count').textContent).toBe('2');
+  expect(app.displayCurrentWord).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+  expect(app.displayCurrentWord).toHaveBeenCalledTimes(1);
+});

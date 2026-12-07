@@ -385,12 +385,15 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(app.settings.grammarReviewRatio).toBe(100);
   });
 
-  test('always adds the grammar worksheet to the effective load list', function() {
+  test('loads the grammar worksheet only when explicitly selected', function() {
     app.sheetSettings.sheetId = 'another-sheet';
     app.sheetSettings.selectedSheets = ['Vocabulary'];
     var effective = app.getEffectiveSelectedSheetsForReview();
     expect(effective).toContain('Vocabulary');
-    expect(effective).toContain('文法句型轉換');
+    expect(effective).not.toContain('文法句型轉換');
+
+    app.sheetSettings.selectedSheets.push('文法句型轉換');
+    effective = app.getEffectiveSelectedSheetsForReview();
     expect(effective.filter(function(name) {
       return name === '文法句型轉換';
     }).length).toBe(1);

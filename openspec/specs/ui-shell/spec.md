@@ -15,6 +15,17 @@ The system SHALL show a loading screen during startup and word reload.
 - **WHEN** the loading screen appears
 - **THEN** it shows the last-viewed word from localStorage (`flashcard-last-word`; fallback "Ready / 準備好的；有準備的"), a progress bar (indeterminate → determinate 載入工作表 N/M → completion), and small grey version + build date/time text
 
+### Requirement: Large Special-Review Count Preview
+
+Before the first card of each new carousel or quick-review round starts, the system SHALL display a three-second large-number preview when the user has selected `文法句型轉換` or any `聽力*` worksheet. The preview SHALL show the actual number of each selected type in that round after quota selection, including zero when appropriate, and SHALL omit unselected types. Card display, audio playback, and the card timer SHALL begin only after the preview ends. With no selected special-review source, the round SHALL begin without this preview.
+
+#### Scenario: Grammar and listening counts on a television
+
+- **GIVEN** both special types are selected and the new round contains three grammar cards and two listening cards
+- **WHEN** the first card is about to start
+- **THEN** large `3` and `2` values identify 文法句型轉換 and 聽力 for three seconds before any card audio or timer starts
+- **AND** a round with only 聽力1 selected shows only its listening count.
+
 ### Requirement: Visual Theme and Responsive Layout
 
 The system SHALL use a dark theme with CSS variables: `--primary-color` #FFFF00, `--bg-color` #000000, `--text-color` #FFFFFF, `--gray-color` #888888, `--success-color` #00FF00, `--error-color` #FF6B6B, `--warning-color` #FFA500. The viewport SHALL preserve user zoom and use sufficiently large touch targets on touch devices.

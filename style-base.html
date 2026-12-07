@@ -155,6 +155,63 @@
   .loading-sheet-item.done { color: #8BC34A; }
   .loading-sheet-item.error { color: #ff6b6b; }
   .loading-sheet-item.loading { color: #ccc; }
+
+  /* 新回合文法／聽力題數：供教室投影，第一張卡片前短暫全螢幕顯示。 */
+  .special-review-count-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50000;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.98);
+    color: var(--text-color);
+    text-align: center;
+  }
+  .special-review-count-panel {
+    width: min(96vw, 1400px);
+    padding: 32px 16px;
+  }
+  .special-review-count-title {
+    font-size: clamp(28px, 4vw, 56px);
+    font-weight: 700;
+    color: var(--text-color);
+  }
+  .special-review-count-items {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(36px, 9vw, 160px);
+    margin: 24px 0;
+  }
+  .special-review-count-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+  .special-review-count-label {
+    font-size: clamp(24px, 3.5vw, 48px);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .special-review-count-number {
+    display: block;
+    font-size: clamp(96px, 20vw, 240px);
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-color);
+  }
+  .special-review-count-unit,
+  .special-review-count-start {
+    font-size: clamp(22px, 3vw, 40px);
+    color: #ccc;
+  }
+  @media (max-height: 520px) {
+    .special-review-count-panel { padding: 12px; }
+    .special-review-count-items { margin: 8px 0; }
+    .special-review-count-number { font-size: clamp(80px, 25vh, 150px); }
+  }
   
   @media (max-width: 768px) {
     .loading-word-english {

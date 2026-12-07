@@ -372,6 +372,8 @@
     this.srsReviewActive = true;
     this.saveFilterSettings();
 
+    // 先停止舊卡片，避免三秒題數預告期間舊計時或音檔繼續播放。
+    this.clearAllTimersAndSpeech();
     // 重置暫停狀態，確保新複習開始時計時器與暫停指示同步
     this._resumePlaybackState();
 
@@ -379,13 +381,16 @@
     var modal = document.getElementById('srs-review-modal');
     if (modal) modal.style.display = 'none';
 
-    this.updateActiveFilterDisplay();
-    this.displayCurrentWord();
-    this.updateProgress();
-    this.updatePauseButtonState();
+    var self = this;
+    this.showSpecialReviewCountBeforeFirstWord(function() {
+      self.updateActiveFilterDisplay();
+      self.displayCurrentWord();
+      self.updateProgress();
+      self.updatePauseButtonState();
 
-    this.showNotification('開始複習 ' + reviewWords.length + ' 個單字', 'success');
-    console.log('快速複習模式啟動，共', reviewWords.length, '個單字（已套用篩選條件）');
+      self.showNotification('開始複習 ' + reviewWords.length + ' 個單字', 'success');
+      console.log('快速複習模式啟動，共', reviewWords.length, '個單字（已套用篩選條件）');
+    });
   };
 
   // 開啟快速複習模態框（統計與數量基於篩選後的一般單字；強制複習字不列入統計）

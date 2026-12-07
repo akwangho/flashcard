@@ -74,13 +74,20 @@ describe('listening worksheet identification and loading', function() {
     expect(app.isListeningReviewWord({ sheetName: 'Vocabulary', audioUrl: 'x.webm' })).toBe(false);
   });
 
-  test('effective load list includes the all-listening token once and removes manual duplicates', function() {
-    app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1', '聽力2'];
+  test('effective load list keeps only explicitly selected listening worksheets', function() {
+    app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1', '聽力1'];
     var result = app.getEffectiveSelectedSheetsForReview();
     expect(result).toContain('Vocabulary');
-    expect(result).not.toContain('聽力1');
+    expect(result.filter(function(name) { return name === '聽力1'; })).toHaveLength(1);
     expect(result).not.toContain('聽力2');
-    expect(result.filter(function(name) { return name === APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS; })).toHaveLength(1);
+    expect(result).not.toContain(APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS);
+  });
+
+  test('effective load list adds no listening source when none is selected', function() {
+    app.sheetSettings.selectedSheets = ['Vocabulary'];
+    var result = app.getEffectiveSelectedSheetsForReview();
+    expect(result).toEqual(['Vocabulary', APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME]);
+    expect(result.some(function(name) { return app.isListeningReviewWord({ sheetName: name }); })).toBe(false);
   });
 
   test('listening cards never enter ordinary duplicate merge groups', function() {

@@ -186,6 +186,78 @@
     if (isListeningReviewWord(word)) this.playListeningReviewAudio(word);
   };
 
+  /** 文法與聽力是否由使用者在開頭工作表清單明確勾選。 */
+  FlashcardApp.prototype.getSpecialReviewSelection = function() {
+    var selectedSheets = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
+    var listening = false;
+    for (var i = 0; i < selectedSheets.length; i++) {
+      if (isListeningReviewSheetName(selectedSheets[i])) {
+        listening = true;
+        break;
+      }
+    }
+    return {
+      grammar: selectedSheets.indexOf(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME) !== -1,
+      listening: listening
+    };
+  };
+
+  /** 套用比例並建池後，統計本回合實際要出現的特殊題數。 */
+  FlashcardApp.prototype.getSpecialReviewRoundCounts = function(words) {
+    var counts = { grammar: 0, listening: 0 };
+    words = words || [];
+    for (var i = 0; i < words.length; i++) {
+      if (this.isListeningReviewWord(words[i])) counts.listening++;
+      else if (this.isGrammarTransformationWord(words[i])) counts.grammar++;
+    }
+    return counts;
+  };
+
+  /**
+   * 第一張卡片前以三秒大數字預告實際題數。
+   * 回呼負責第一張卡片顯示，因此預告期間不會先播音或啟動卡片計時。
+   * @returns {boolean} 是否有顯示預告（false 時已同步執行回呼）
+   */
+  FlashcardApp.prototype.showSpecialReviewCountBeforeFirstWord = function(onComplete) {
+    onComplete = typeof onComplete === 'function' ? onComplete : function() {};
+    if (this._specialReviewCountTimer) {
+      clearTimeout(this._specialReviewCountTimer);
+      this._specialReviewCountTimer = null;
+    }
+
+    var overlay = document.getElementById('special-review-count-overlay');
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    var selection = this.getSpecialReviewSelection();
+    if ((!selection.grammar && !selection.listening) || !overlay) {
+      onComplete();
+      return false;
+    }
+
+    var counts = this.getSpecialReviewRoundCounts(this.currentWords);
+    var grammarItem = document.getElementById('special-review-grammar-item');
+    var listeningItem = document.getElementById('special-review-listening-item');
+    var grammarCount = document.getElementById('special-review-grammar-count');
+    var listeningCount = document.getElementById('special-review-listening-count');
+    if (grammarItem) grammarItem.style.display = selection.grammar ? 'flex' : 'none';
+    if (listeningItem) listeningItem.style.display = selection.listening ? 'flex' : 'none';
+    if (grammarCount) grammarCount.textContent = String(counts.grammar);
+    if (listeningCount) listeningCount.textContent = String(counts.listening);
+
+    overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
+    this._specialReviewCountTimer = setTimeout(function() {
+      this._specialReviewCountTimer = null;
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden', 'true');
+      onComplete();
+    }.bind(this), APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+    return true;
+  };
+
   /** 聽力卡 Phase 1：只顯示中央喇叭／烏龜並自動播放真人音檔。 */
   FlashcardApp.prototype._displayListeningReviewWord = function(currentWord) {
     var englishElement = document.getElementById('english-word');

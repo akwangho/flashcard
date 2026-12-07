@@ -84,7 +84,7 @@ The system SHALL load grammar cards through the same worksheet and word-object p
 
 ### Requirement: Fresh Worksheet Reload and Priority Selection
 
-The system SHALL reload the dedicated grammar worksheet from `WordGo Data Sheet` whenever the word data is loaded, including the initial page load and the 重新載入單字 action. Pending review dates SHALL be flushed to the sheet before that reload so the newly read difficulty (column D) and last-review date (column G) values are current.
+When `文法句型轉換` is selected in sheet settings, the system SHALL reload it from `WordGo Data Sheet` whenever word data is loaded, including the initial page load and the 重新載入單字 action. When it is not selected, it SHALL NOT be loaded or contribute grammar cards. Pending review dates SHALL be flushed to selected sheets before that reload so the newly read difficulty (column D) and last-review date (column G) values are current.
 
 Grammar cards SHALL be chosen by the same review-priority ordering as normal cards: higher `difficultyLevel` first, then older or missing `lastReviewDate`; only the configured quota is taken. Random sampling SHALL NOT decide which grammar cards appear.
 
@@ -104,11 +104,11 @@ Grammar cards SHALL be chosen by the same review-priority ordering as normal car
 
 ### Requirement: Configurable Combined Special-Review Share
 
-The system SHALL provide a persisted special-review ratio setting from 0% to 100%, defaulting to 5%, using the existing `grammarReviewRatio` storage field. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` regardless of which other worksheets the user selects. For each carousel or quick-review pool, the combined grammar plus real-audio listening quota SHALL be calculated independently from the original normal-card count, rounded up, and capped by the available special cards. That combined quota SHALL be split as evenly as possible between grammar and listening as defined in `listening-review/spec.md`. The forced-review quota SHALL also use that same original normal-card count without including special cards in its own calculation basis. Special cards SHALL be selected from their complete sources so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. A ratio of 0% SHALL exclude special cards; a ratio of 100% SHALL add one special card per original normal card.
+The system SHALL provide a persisted special-review ratio setting from 0% to 100%, defaulting to 5%, using the existing `grammarReviewRatio` storage field. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` only when selected in sheet settings. For each carousel or quick-review pool, the combined grammar plus real-audio listening quota SHALL be calculated independently from the original normal-card count, rounded up, and capped by the available selected special cards. That combined quota SHALL be split as evenly as possible between the selected grammar and listening sources as defined in `listening-review/spec.md`; an unselected type SHALL contribute no candidates. The forced-review quota SHALL also use that same original normal-card count without including special cards in its own calculation basis. Special cards SHALL be selected from their complete selected sources so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. A ratio of 0% SHALL exclude special cards; a ratio of 100% SHALL add one special card per original normal card.
 
 #### Scenario: Default 5% ratio with restrictive filters
 
-- **GIVEN** 100 normal cards that pass the current filters and 200 grammar cards available from the dedicated worksheet
+- **GIVEN** 100 normal cards that pass the current filters, `文法句型轉換` and `聽力1` are selected, and at least five candidates of each special type are available
 - **WHEN** a review pool is built with the default grammar-review ratio and no forced-review cards
 - **THEN** 5 special cards are added, giving 105 cards in total; grammar and listening are split as evenly as possible with the odd type chosen 50/50
 - **AND** the special cards appear at distributed positions rather than as one block.

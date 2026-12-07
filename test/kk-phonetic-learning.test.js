@@ -145,11 +145,11 @@ describe('KK worksheet difficulty 200 and source loading', function() {
     expect(result.length).toBe(2);
   });
 
-  test('always loads the KK worksheet once alongside the grammar worksheet', function() {
+  test('always loads the KK worksheet once without implicitly selecting grammar', function() {
     app.sheetSettings.selectedSheets = ['Vocabulary'];
     var effective = app.getEffectiveSelectedSheetsForReview();
     expect(effective).toContain('Vocabulary');
-    expect(effective).toContain(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME);
+    expect(effective).not.toContain(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME);
     expect(effective).toContain(APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME);
     expect(effective.filter(function(name) {
       return name === APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;

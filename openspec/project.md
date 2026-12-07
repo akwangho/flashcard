@@ -18,7 +18,7 @@
 ### Startup and word-load flows
 
 - `new FlashcardApp()` (6 sub-inits) → `init()`: `loadSettings()` + `loadSheetSettings()` + `loadSrsData()` → `setupEventListeners()` (core / menu / modal / keyboard / swipe / progress); saved sheet → `loadWords(true)`, otherwise `openSheetSettings()`
-- **Initial load:** `loadWordsProgressively()` → effective sheet list (always includes the dedicated grammar worksheet and one all-listening request that discovers every `聽力*` worksheet) → parallel `getWordsFromSingleSheet()` per sheet (progress bar) → `finishProgressiveLoading()` (reassign ids → duplicate auto-handle → notification) → `handleLoadingComplete()` → `startNewRound()`
+- **Initial load:** `loadWordsProgressively()` → effective sheet list (the user's exact worksheet selections plus the KK source; grammar/listening sources are included only when selected) → parallel `getWordsFromSingleSheet()` per sheet (progress bar) → `finishProgressiveLoading()` (reassign ids → duplicate auto-handle → notification) → `handleLoadingComplete()` → `startNewRound()` → large selected-special-count preview when applicable
 - **Reload:** `getWordsFromSheetsWithDuplicateDetection()` (backend auto-handles duplicates; see `duplicate-handling/spec.md`) → notification / duplicate modal / proceed
 
 ## File Structure
@@ -69,6 +69,6 @@ The frontend targets Baseline Widely available browser features. Modern JavaScri
 | Grammar role annotation | **on** (`grammarAnnotationEnabled: true`) |
 | Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards (50 per direction; 25 per BE / Do-Does subtype) |
 | Combined grammar + listening review ratio | **5%** (`grammarReviewRatio: 5`; split as evenly as possible, odd extra 50/50 random) |
-| Listening review sources / playback | Every `聽力*` worksheet in `WordGo Data Sheet` · real WebM with M4A fallback · normal 1.0 / turtle slow 0.5 |
+| Listening review sources / playback | Individually selected `聽力*` worksheets in `WordGo Data Sheet` · real WebM with M4A fallback · normal 1.0 / turtle slow 0.5 |
 | Forced-review ratio | **10%** (`forcedReviewRatio: 10`) |
 | KK phonetic-first learning ratio | **5%** (`kkPhoneticLearningRatio: 5`; converted normal cards only, no extra cards) |
