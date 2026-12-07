@@ -283,7 +283,7 @@
     var listeningReviewWords = [];
 
     for (var i = 0; i < sourceWords.length; i++) {
-      if (isKKPhoneticMasteredWord(sourceWords[i])) continue;
+      if (isKKPhoneticFamiliarWord(sourceWords[i])) continue;
       if (this.isListeningReviewWord(sourceWords[i])) {
         listeningReviewWords.push(sourceWords[i]);
       } else if (isForcedReviewWord(sourceWords[i])) {

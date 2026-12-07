@@ -260,7 +260,7 @@ function createDOMElements() {
       el.id = id;
       el.type = 'number';
       el.min = '-999';
-      el.max = '10';
+      el.max = '100';
       el.value = '0';
     }
     if (id === 'delay-setting') {
@@ -578,7 +578,7 @@ function bootstrapApp() {
     'if (typeof renderLoadingVersionText !== "undefined") { global.renderLoadingVersionText = renderLoadingVersionText; }\n' +
     'if (typeof normalizeDifficultyLevel !== "undefined") { global.normalizeDifficultyLevel = normalizeDifficultyLevel; }\n' +
     'if (typeof isKKPhoneticFlashcardWord !== "undefined") { global.isKKPhoneticFlashcardWord = isKKPhoneticFlashcardWord; }\n' +
-    'if (typeof isKKPhoneticMasteredWord !== "undefined") { global.isKKPhoneticMasteredWord = isKKPhoneticMasteredWord; }\n' +
+    'if (typeof isKKPhoneticFamiliarWord !== "undefined") { global.isKKPhoneticFamiliarWord = isKKPhoneticFamiliarWord; }\n' +
     'if (typeof isForcedReviewLevel !== "undefined") { global.isForcedReviewLevel = isForcedReviewLevel; }\n' +
     'if (typeof isForcedReviewWord !== "undefined") { global.isForcedReviewWord = isForcedReviewWord; }\n';
   var script = new Function(exportCode);

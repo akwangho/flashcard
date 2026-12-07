@@ -13,7 +13,7 @@ The primary learning loop: auto-carousel, display modes, smart timer, word-card 
 | `id` | — | Unique id, assigned sequentially on load |
 | `english` | B | English word |
 | `chinese` | C | Chinese translation |
-| `difficultyLevel` | D | Difficulty -999~10 (negative = very familiar) or 100 = forced-review candidate; the dedicated KK worksheet additionally preserves 200 = learned/mastered and excluded from review (see `kk-phonetic/spec.md`) |
+| `difficultyLevel` | D | Difficulty -999~10 (negative = familiar) or 100 = forced-review candidate; in the dedicated KK worksheet, -100 = relatively familiar, excluded from review but retained as learned-phonetic evidence (see `kk-phonetic/spec.md`) |
 | `image` / `imageFormula` | E / F | Image URL / image display formula |
 | `lastReviewDate` | G | 'YYYY-MM-DD'; empty = never reviewed |
 | `mustSpell` | A | 0 none · 1 衝刺要會拼單字 (sprint) · 0.5 隨機要會拼單字 (random) · -1 看懂就好 (understand-only) |

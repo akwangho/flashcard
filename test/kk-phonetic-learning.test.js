@@ -1,5 +1,5 @@
 /**
- * Phonetic-first learning quotas, learned-symbol eligibility, mastery level 200,
+ * Phonetic-first learning quotas, learned-symbol eligibility, familiarity level -100,
  * settings persistence, and two-phase card display.
  * Spec: openspec/specs/kk-phonetic/spec.md
  */
@@ -118,31 +118,45 @@ describe('KK phonetic learning ratio configuration', function() {
   });
 });
 
-describe('KK worksheet difficulty 200 and source loading', function() {
-  test('treats 200 as mastered only in the dedicated worksheet', function() {
-    var mastered = makeSymbol('p', 200);
-    var ordinary200 = makeWord(1, { difficultyLevel: 200 });
-    expect(isKKPhoneticMasteredWord(mastered)).toBe(true);
-    expect(isKKPhoneticMasteredWord(ordinary200)).toBe(false);
-    expect(isForcedReviewWord(mastered)).toBe(false);
-    expect(isForcedReviewLevel(200)).toBe(false);
+describe('KK worksheet difficulty -100 and source loading', function() {
+  test('treats -100 as relatively familiar only in the dedicated worksheet', function() {
+    var familiar = makeSymbol('p', -100);
+    var ordinaryFamiliar = makeWord(1, { difficultyLevel: -100 });
+    expect(APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_FAMILIAR).toBe(-100);
+    expect(isKKPhoneticFamiliarWord(familiar)).toBe(true);
+    expect(isKKPhoneticFamiliarWord(ordinaryFamiliar)).toBe(false);
+    expect(isForcedReviewWord(familiar)).toBe(false);
+    expect(isForcedReviewLevel(-100)).toBe(false);
     expect(isForcedReviewLevel(100)).toBe(true);
+    expect(isForcedReviewLevel(200)).toBe(true);
     expect(isForcedReviewLevel(1000)).toBe(true);
   });
 
-  test('excludes 200 from normal and forced pools while retaining 100 as forced review', function() {
+  test('excludes -100 from normal and forced pools while retaining 100 as forced review', function() {
     var normal = makeWord(1);
-    var mastered = makeSymbol('p', 200);
+    var familiar = makeSymbol('p', -100);
     var forcedSymbol = makeSymbol('t', 100);
     var notLearned = makeSymbol('æ', -999);
-    app.words = [normal, mastered, forcedSymbol, notLearned];
+    app.words = [normal, familiar, forcedSymbol, notLearned];
 
     var result = app.applyAllFilters(app.words);
     expect(result).toContain(normal);
     expect(result).toContain(forcedSymbol);
-    expect(result).not.toContain(mastered);
+    expect(result).not.toContain(familiar);
     expect(result).not.toContain(notLearned);
     expect(result.length).toBe(2);
+  });
+
+  test('excludes -100 KK cards from quick review but keeps them as learned evidence', function() {
+    var normal = makeWord(1, { english: 'tap', kkPhonetic: 'p' });
+    var familiar = makeSymbol('p', -100);
+    app.words = [normal, familiar];
+    app.settings.kkPhoneticLearningRatio = 100;
+
+    var result = app._selectSrsReviewWords(app.words, 1);
+    expect(result).toEqual([normal]);
+    expect(app._getLearnedKKPhoneticSymbols().p).toBe(true);
+    expect(app._isKKPhoneticLearningWord(normal)).toBe(true);
   });
 
   test('always loads the KK worksheet once without implicitly selecting grammar', function() {
@@ -156,28 +170,32 @@ describe('KK worksheet difficulty 200 and source loading', function() {
     }).length).toBe(1);
   });
 
-  test('editing and saving a KK card preserves difficulty 200', function() {
-    var word = makeSymbol('p', 200);
+  test('editing and saving a KK card preserves difficulty -100 and shows 比較熟', function() {
+    var word = makeSymbol('p', -100);
     word.chinese = '音標';
     app.words = [word];
     app.currentWords = [word];
     app.currentIndex = 0;
 
     app.openEditWordModal();
-    expect(document.getElementById('edit-word-difficulty-number').value).toBe('200');
-    expect(document.getElementById('edit-word-difficulty-value').textContent).toContain('已學會');
+    expect(document.getElementById('edit-word-difficulty-number').value).toBe('-100');
+    expect(document.getElementById('edit-word-difficulty-value').textContent).toContain('比較熟');
     app.saveEditWord();
-    expect(app.words[0].difficultyLevel).toBe(200);
+    expect(app.words[0].difficultyLevel).toBe(-100);
   });
 
-  test('backend preserves 200 only for the KK worksheet and routes it to WordGo', function() {
+  test('frontend and backend preserve -100, normalise legacy 200, and route KK to WordGo', function() {
     var source = fs.readFileSync(path.join(__dirname, '..', 'code.gs'), 'utf8');
     var backend = new Function(source + '\nreturn {' +
       'normalizeDifficultyLevel: normalizeDifficultyLevel,' +
       'resolveSpreadsheetIdForSheetName: resolveSpreadsheetIdForSheetName' +
       '};')();
     var kkSheet = APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;
-    expect(backend.normalizeDifficultyLevel(200, kkSheet)).toBe(200);
+    expect(normalizeDifficultyLevel(-100, kkSheet)).toBe(-100);
+    expect(normalizeDifficultyLevel(200, kkSheet)).toBe(100);
+    expect(backend.normalizeDifficultyLevel(-100, kkSheet)).toBe(-100);
+    expect(backend.normalizeDifficultyLevel(-100, 'Vocabulary')).toBe(-100);
+    expect(backend.normalizeDifficultyLevel(200, kkSheet)).toBe(100);
     expect(backend.normalizeDifficultyLevel(200, 'Vocabulary')).toBe(100);
     expect(backend.normalizeDifficultyLevel(1000, kkSheet)).toBe(100);
     expect(backend.resolveSpreadsheetIdForSheetName('another-sheet', kkSheet))
@@ -196,10 +214,10 @@ describe('learned-symbol eligibility', function() {
     });
   });
 
-  test('accepts phonetics whose complete symbols are learned at 100 or 200', function() {
+  test('accepts phonetics whose complete symbols are learned at 100 or -100', function() {
     app.words = [
-      makeSymbol('p', 100), makeSymbol('t', 100), makeSymbol('æ', 200),
-      makeSymbol('m', 100), makeSymbol('aɪ', 200), makeSymbol('tʃ', 100)
+      makeSymbol('p', 100), makeSymbol('t', 100), makeSymbol('æ', -100),
+      makeSymbol('m', 100), makeSymbol('aɪ', -100), makeSymbol('tʃ', 100)
     ];
 
     expect(app.isKKPhoneticLearningEligible(makeWord(1, {
@@ -215,7 +233,7 @@ describe('learned-symbol eligibility', function() {
 
   test('treats every valid KK-symbol difficulty except -999 as learned', function() {
     app.words = [
-      makeSymbol('p', 200), makeSymbol('t', 100), makeSymbol('e', 10),
+      makeSymbol('p', -100), makeSymbol('t', 100), makeSymbol('e', 10),
       makeSymbol('m', -998), makeSymbol('æ', -999)
     ];
 
@@ -237,12 +255,12 @@ describe('learned-symbol eligibility', function() {
       english: 'tap', kkPhonetic: 'p', difficultyLevel: -998
     }))).toBe(true);
     expect(app.isKKPhoneticLearningEligible(makeWord(3, {
-      english: 'tap', kkPhonetic: 'p', difficultyLevel: 200
+      english: 'tap', kkPhonetic: 'p', difficultyLevel: -100
     }))).toBe(true);
   });
 
   test('accepts a fully learned phonetic resolved from the local cache', function() {
-    app.words = [makeSymbol('p', 100), makeSymbol('t', 100), makeSymbol('æ', 200)];
+    app.words = [makeSymbol('p', 100), makeSymbol('t', 100), makeSymbol('æ', -100)];
     var word = makeWord(1, { english: 'tap', kkPhonetic: '' });
     app.kkPhoneticCache.tap = { p: 'ˋtæp', ts: Date.now() };
     expect(app.isKKPhoneticLearningEligible(word)).toBe(true);

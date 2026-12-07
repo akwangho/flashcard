@@ -447,8 +447,8 @@
     // 強制複習（100）與文法題都不受一般篩選影響，先保留為候選；
     // 實際加入數量分別依一般篩選結果與設定比例計算。
     for (var fw = 0; fw < words.length; fw++) {
-      // KK 200 已 mastered：保留在 this.words 作為已學依據，但不進任何複習池。
-      if (isKKPhoneticMasteredWord(words[fw])) continue;
+      // KK -100 比較熟：保留在 this.words 作為音標練習的已學依據，但不進任何複習池。
+      if (isKKPhoneticFamiliarWord(words[fw])) continue;
       if (this.isListeningReviewWord(words[fw])) {
         if (includeGrammarReview) listeningReviewCandidates.push(words[fw]);
       } else if (isForcedReviewWord(words[fw])) {
@@ -466,7 +466,7 @@
         return Number(w.difficultyLevel) === VF;
       });
     } else {
-      // 預設只排除「非常熟 (-999)」；-998～200 的其他值仍正常出現
+      // 一般卡預設只排除「非常熟 (-999)」；KK -100 已在上方另外排除
       filtered = filtered.filter(function(w) {
         return Number(w.difficultyLevel) !== VF ||
           w.difficultyLevel === undefined || w.difficultyLevel === null;
@@ -632,7 +632,7 @@
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
     var selfCounts = this;
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w) &&
+      return !isForcedReviewWord(w) && !isKKPhoneticFamiliarWord(w) &&
         !selfCounts.isGrammarTransformationWord(w) && !selfCounts.isListeningReviewWord(w);
     });
     
@@ -903,7 +903,7 @@
     // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
     var selfCounts = this;
     words = words.filter(function(w) {
-      return !isForcedReviewWord(w) && !isKKPhoneticMasteredWord(w) &&
+      return !isForcedReviewWord(w) && !isKKPhoneticFamiliarWord(w) &&
         !selfCounts.isGrammarTransformationWord(w) && !selfCounts.isListeningReviewWord(w);
     });
     

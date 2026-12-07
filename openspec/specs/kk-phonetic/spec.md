@@ -46,14 +46,14 @@ The system SHALL restrict display, fetching, and pre-caching to words and phrase
 - **THEN** no phonetic is displayed, fetched, or pre-cached, even if column I or the cache already holds a value
 - **AND** the edit-modal refetch explains the content does not get a phonetic (manual entry remains available)
 
-### Requirement: Learned Phonetic Source and Mastery Levels
+### Requirement: Learned Phonetic Source and Familiarity Levels
 
-The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet as phonetic-learning evidence, including rows whose Chinese translation is blank. Difficulty 100 SHALL remain a forced-review candidate. Difficulty 200 SHALL mean learned and mastered: it SHALL be preserved through reads and writes and excluded from normal and forced-review pools. For phonetic-learning evidence, only difficulty exactly `-999` means not learned; every other valid difficulty (`-998` through `200`) qualifies as learned.
+The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet as phonetic-learning evidence, including rows whose Chinese translation is blank. Difficulty 100 SHALL remain a forced-review candidate. Difficulty -100 SHALL mean relatively familiar: it SHALL be preserved through reads and writes and excluded from normal and forced-review pools, but SHALL still qualify as learned evidence when selecting phonetic-first practice cards. For phonetic-learning evidence, only difficulty exactly `-999` means not learned; every other valid difficulty qualifies as learned.
 
-#### Scenario: Mastered phonetic cards
+#### Scenario: Relatively familiar phonetic cards
 
-- **WHEN** `/p/` has difficulty 200 and `/tʃ/` has difficulty 100
-- **THEN** both `/p/` and `/tʃ/` are learned symbols, but only `/tʃ/` MAY appear in the forced-review quota; `/p/` is not added to either review pool
+- **WHEN** `/p/` has difficulty -100 and `/tʃ/` has difficulty 100
+- **THEN** both `/p/` and `/tʃ/` are learned symbols available to phonetic-first selection, but only `/tʃ/` MAY appear in the forced-review quota; `/p/` is not added to either review pool
 
 ### Requirement: Phonetic-First Learning Quota
 

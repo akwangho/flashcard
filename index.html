@@ -486,7 +486,7 @@
               <input type="number" id="kk-phonetic-learning-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
             </div>
             <div class="setting-help">
-              <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。一般單字只有不熟程度為 -999 才不列入挑選；整個音標的每個 KK 音標也必須在「猴猴教你KK音標」中不是 -999 才會入選。重新載入單字時會重新確認 -999 並重新挑選；合格單字不足時不補其他卡。設為 0% 可停用</small>
+              <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。一般單字只有不熟程度為 -999 才不列入挑選；整個音標的每個 KK 音標也必須在「猴猴教你KK音標」中不是 -999 才會入選。-100 表示比較熟，KK 卡本身不會出現，但仍可作為音標練習題的已學依據。重新載入單字時會重新確認 -999 並重新挑選；合格單字不足時不補其他卡。設為 0% 可停用</small>
             </div>
           </div>
 
@@ -795,7 +795,7 @@
           <label for="edit-word-difficulty">不熟程度</label>
           <div class="setting-control edit-word-difficulty-control">
             <input type="range" id="edit-word-difficulty" min="-1" max="10" value="0" step="1">
-            <input type="number" id="edit-word-difficulty-number" min="-999" max="200" value="0" step="1" style="width: 60px; padding: 4px 6px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center; margin-left: 8px;">
+            <input type="number" id="edit-word-difficulty-number" min="-999" max="100" value="0" step="1" style="width: 60px; padding: 4px 6px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center; margin-left: 8px;">
             <span id="edit-word-difficulty-value" class="edit-word-difficulty-value">★0</span>
           </div>
         </div>

@@ -126,13 +126,13 @@ test('counts KK review and phonetic-only cards and triggers a preview without gr
     id: 20, english: '/m/', chinese: '音標', difficultyLevel: 100,
     sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
   };
-  var mastered = {
-    id: 21, english: '/p/', chinese: '音標', difficultyLevel: 200,
+  var familiar = {
+    id: 21, english: '/p/', chinese: '音標', difficultyLevel: -100,
     sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
   };
   var phoneticOnly = normal(1);
   app.sheetSettings.selectedSheets = ['Vocabulary'];
-  app.currentWords = [kkReview, mastered, phoneticOnly];
+  app.currentWords = [kkReview, familiar, phoneticOnly];
   app._kkPhoneticLearningIds = { 1: true };
   var complete = jest.fn();
 

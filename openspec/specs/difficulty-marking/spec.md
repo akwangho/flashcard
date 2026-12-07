@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the -999 to 10 difficulty scale plus the 100 forced-review level, its UI rendering, the increase / auto-decrease rules, and the D-key mark-as-very-familiar flow. The dedicated `猴猴教你KK音標` worksheet additionally preserves 200 as learned/mastered and excludes it from review pools. Difficulty is stored in Sheet column D; difficulty filters are specified in `review-filter/spec.md`.
+Defines the -999 to 10 difficulty scale plus the 100 forced-review level, its UI rendering, the increase / auto-decrease rules, and the D-key mark-as-very-familiar flow. In the dedicated `猴猴教你KK音標` worksheet, -100 means relatively familiar: those cards are excluded from review pools but remain learned-phonetic evidence. Difficulty is stored in Sheet column D; difficulty filters are specified in `review-filter/spec.md`.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ The system SHALL use a difficulty scale from -999 to 10, plus the special forced
 #### Scenario: Scale semantics and rendering
 
 - **WHEN** a word's difficulty level is displayed
-- **THEN** the semantics are: `-999` = very familiar / mastered (green; excluded from carousel and quiz by default), `-1` to `-998` = reviewed |N| times (grey), `0` = familiar (no mark), `1–10` = ★N unfamiliar with colour escalating yellow → orange → dark orange → orange-red → red (`9`–`10` are red with a red glow), `100` = forced review (cyan)
+- **THEN** the semantics are: `-999` = very familiar / mastered (green; excluded from carousel and quiz by default), `-1` to `-998` = reviewed |N| times (grey), `0` = familiar (no mark), `1–10` = ★N unfamiliar with colour escalating yellow → orange → dark orange → orange-red → red (`9`–`10` are red with a red glow), `100` = forced review (cyan); in the dedicated KK worksheet, `-100` = relatively familiar (green; excluded from review but retained as learned-phonetic evidence)
 - **AND** positive values render as `★N`; `≤ -999` renders as `★✓` in green; `-1` to `-998` render as `★0` in grey — the real negative number is never shown in the difficulty indicator (the SRS quick-review priority table shows it raw, e.g. `★-1`)
 - **AND** the forced-review level renders as `★-` instead of a number, indicating it is excluded from difficulty statistics; the edit modal shows `★- 強制複習`
 
@@ -22,10 +22,10 @@ The system SHALL use a difficulty scale from -999 to 10, plus the special forced
 - **WHEN** difficulty is written to column D
 - **THEN** numbers are written as integers and `0` as an empty string; reading accepts both numeric and legacy `*` formats
 
-#### Scenario: KK mastered level
+#### Scenario: KK relatively familiar level
 
-- **WHEN** a row in `猴猴教你KK音標` has difficulty 200
-- **THEN** it remains 200 through reads and edits, renders as learned/mastered rather than forced review, and is excluded from normal and forced-review pools
+- **WHEN** a row in `猴猴教你KK音標` has difficulty -100
+- **THEN** it remains -100 through reads and edits, renders as `✓ 比較熟` rather than forced review, is excluded from normal and forced-review pools, and remains available as learned evidence for phonetic-first practice selection
 
 ### Requirement: Increase Difficulty
 

@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.44.0';
+  var SERVER_VERSION = '1.45.0';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-07 19:08';
+  var SERVER_BUILD_TIME = '2026-12-07 19:21';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -123,24 +123,18 @@
 
   /** 「強制複習」等級（與前端 APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW 一致） */
   var DIFFICULTY_FORCED_REVIEW = 100;
-  /** KK 音標專用工作表與「已學且 mastered」等級 */
+  /** KK 音標專用工作表；-100「比較熟」沿用一般負數範圍，讀寫時原值保留。 */
   var KK_PHONETIC_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
-  var DIFFICULTY_KK_PHONETIC_MASTERED = 200;
 
   /**
-   * 正規化不熟程度：一般工作表 >=100 視為強制複習 100；
-   * KK 音標專用工作表額外保留 200（已學且不需再複習）。
+   * 正規化不熟程度：>=100 視為強制複習 100；其餘限制在 -999～10。
    * @param {*} level - 原始不熟程度
-   * @param {string} [sheetName] - 來源工作表
+   * @param {string} [sheetName] - 來源工作表（保留供呼叫端傳遞）
    * @returns {number}
    */
   function normalizeDifficultyLevel(level, sheetName) {
     var n = parseInt(level, 10);
     if (isNaN(n)) return 0;
-    if (sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME &&
-        n === DIFFICULTY_KK_PHONETIC_MASTERED) {
-      return DIFFICULTY_KK_PHONETIC_MASTERED;
-    }
     if (n >= DIFFICULTY_FORCED_REVIEW) return DIFFICULTY_FORCED_REVIEW;
     return Math.max(DIFFICULTY_VERY_FAMILIAR, Math.min(10, n));
   }
@@ -292,13 +286,13 @@ function countValidWords(sheet) {
   * 格式：A=要會拼, B=單字, C=翻譯, D=不熟程度, E=圖片URL, F=圖片, G=複習日期（A1=總數）
   */
   function createWordObject(rowData, id, sheetName, rowIndex) {
-    // 計算不熟程度（支援數字 -999~10、>=100 強制複習，或舊版 * 符號）
+    // 計算不熟程度（支援數字 -999~10，含 KK -100 比較熟、>=100 強制複習，或舊版 * 符號）
     let difficultyLevel = 0;
     if (rowData[COL.DIFFICULTY] !== undefined && rowData[COL.DIFFICULTY] !== null && rowData[COL.DIFFICULTY] !== '') {
       const diffStr = rowData[COL.DIFFICULTY].toString().trim();
       const parsed = Number(diffStr);
       if (!isNaN(parsed) && diffStr !== '') {
-        // 數字格式（支援 -999 到 10，以及 >=100 的強制複習等級）
+        // 數字格式（支援 -999 到 10，含 KK -100 比較熟，以及 >=100 的強制複習等級）
         difficultyLevel = normalizeDifficultyLevel(Math.round(parsed), sheetName);
       } else {
         // 向後相容：計算 * 符號數量
@@ -606,7 +600,7 @@ function countValidWords(sheet) {
 
   /**
   * 更新單字不熟程度（-999~10，或 100 強制複習）
-  * difficultyLevel: -1 表示非常熟（已掌握），0 表示已熟悉，1-10 表示不熟程度，100 表示強制複習
+  * difficultyLevel: -999 表示非常熟（已掌握），KK 的 -100 表示比較熟，0 表示已熟悉，1-10 表示不熟程度，100 表示強制複習
   * 寫入時以數字為主（向後相容讀取 * 符號）
   */
   function updateWordDifficulty(sheetId, sheetName, rowIndex, difficultyLevel) {
