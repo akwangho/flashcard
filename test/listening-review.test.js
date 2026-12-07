@@ -227,17 +227,17 @@ describe('real-audio card display and controls', function() {
 
   test('P behaves like the speaker and restores normal speed without ordinary TTS alternation', function() {
     app.speakEnglishWordOnly = jest.fn();
-    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.SMALL_TURTLE;
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
     app.replayCurrentWordAudio();
     expect(app._listeningAudioPlayer.playbackRate).toBe(1);
     expect(app._listeningPlaybackRate).toBe(1);
-    expect(document.getElementById('listening-review-turtle-small').getAttribute('aria-pressed')).toBe('false');
+    expect(document.getElementById('listening-review-turtle-large').getAttribute('aria-pressed')).toBe('false');
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
     expect(app._pKeyPressCount).toBe(0);
     expect(app.speakEnglishWordOnly).not.toHaveBeenCalled();
   });
 
-  test('large medium and small turtles directly replay 0.85 0.675 and 0.5 without toggling', function() {
+  test('larger turtles select slower rates without toggling', function() {
     app.setupListeningReviewListeners();
     var large = document.getElementById('listening-review-turtle-large');
     var medium = document.getElementById('listening-review-turtle-medium');
@@ -245,10 +245,10 @@ describe('real-audio card display and controls', function() {
     var speaker = document.getElementById('listening-review-speaker');
 
     large.click();
-    expect(app._listeningAudioPlayer.playbackRate).toBe(0.85);
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
     expect(large.getAttribute('aria-pressed')).toBe('true');
     large.click();
-    expect(app._listeningAudioPlayer.playbackRate).toBe(0.85);
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
     expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(2);
 
     medium.click();
@@ -256,7 +256,7 @@ describe('real-audio card display and controls', function() {
     expect(medium.getAttribute('aria-pressed')).toBe('true');
     expect(large.getAttribute('aria-pressed')).toBe('false');
     small.click();
-    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.85);
     expect(small.getAttribute('aria-pressed')).toBe('true');
 
     speaker.click();
