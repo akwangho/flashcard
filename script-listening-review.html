@@ -145,7 +145,8 @@
     this.stopListeningReviewAudio();
     var generation = this._listeningAudioGeneration;
     var audio = this._listeningAudioPlayer || (this._listeningAudioPlayer = new Audio());
-    this.applyAudioVolumeBoost(audio);
+    // 聽力教材已在原始 WAV 單次編碼時放大 1.125；播放端不得再叠加增益。
+    audio.volume = 1;
     var self = this;
     var speaker = document.getElementById('listening-review-speaker');
     var sourceUrl = word.audioUrl;
@@ -226,7 +227,7 @@
       if (this.isListeningReviewWord(words[i])) counts.listening++;
       else if (this.isGrammarTransformationWord(words[i])) counts.grammar++;
 
-      if (isKKPhoneticFlashcardWord(words[i]) && !isKKPhoneticMasteredWord(words[i])) {
+      if (isKKPhoneticFlashcardWord(words[i]) && !isKKPhoneticFamiliarWord(words[i])) {
         counts.kkReview++;
       }
       if (this._isKKPhoneticLearningWord(words[i])) counts.phoneticOnly++;

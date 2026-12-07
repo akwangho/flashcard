@@ -10,7 +10,7 @@
 
 | 欄 | 內容 |
 |---|---|
-| A | `0`；A1 另外寫有效句子數 |
+| A | 新列為 `0`；A1 寫附加後整張 worksheet 的有效句子總數 |
 | B | 來源實際英文句子 |
 | C | 繁體中文翻譯 |
 | D | 新句 `10`；同英文句子的舊值保留 |
@@ -28,8 +28,8 @@
 2. `sheet_bridge.py --dry-run` 可在不修改遠端的情況下檢查 payload 與 `doGet` injection。
 3. 正式執行時在 `code.gs` 暫加 `wordgo-media-maintenance` action，並新增 `wordgoMediaMaintenance.gs`。
 4. 臨時檔含隨機 32-byte URL-safe token；不得把 token 寫入 git 或進度文件。
-5. 部署後先呼叫 `backup`，把舊 A–I 存到 `sheet-backup.json`。CellImage object 在備份時轉空白，避免 `setValues()` 失敗。
-6. `write` 建立或更新目標 worksheet；同英文句子的 D/G 保留。寫入後執行獨立 `verify`。
+5. 部署後先呼叫 `backup`，把舊 A–I 存到 `sheet-backup.json`，並保存 `previousRowCount` 與舊資料列的 `previousHash`。CellImage object 在備份時轉空白，避免 `setValues()` 失敗。
+6. `write` 在目標 worksheet 不存在時新增；已存在時保留全部舊列，從 `previousRowCount + 2` 開始附加本次列，不得 `clearContents()`。A1 設為 `previousRowCount + 本次列數`；同英文句子的 D/G 保留。若備份後舊列或列數改變，必須拒絕寫入。寫入後執行獨立 `verify`，核對舊列 hash 與最後附加的每一列。
 7. 無論主要步驟成功或失敗，都還原本來的 `code.gs`、刪除臨時 `.gs`、push 並 redeploy 固定 deployment。
 8. 清理後再次呼叫舊維護 URL；只能得到一般 Web App HTML，不得再回維護 JSON。
 
@@ -37,9 +37,10 @@
 
 ## 驗收
 
-- `success=true`
-- `rowCount`、A1、B 欄非空白數、imageUrlCount、audioUrlCount 都等於 payload rows。
-- 逐列比對 B/C/E/I；D/G 只要求保留同句子的既有值。
+- `success=true`、`appendVerified=true`。
+- `appendedRowCount`、本次附加 B 欄非空白數、`imageUrlCount`、`audioUrlCount` 都等於 payload rows。
+- `rowCount=A1=previousRowCount+appendedRowCount`；`totalEnglishCount`、`totalImageUrlCount`、`totalAudioUrlCount` 回報整張 worksheet 總數。
+- 寫入後原有列必須與備份 `previousHash` 相同；逐列比對本次附加範圍的 B/C/E/I，D/G 只要求保留同句子的既有值。
 - 無 `*_repair`、`zz_*` 暫存工作表。
 - 本地沒有 `wordgoMediaMaintenance.gs`，`code.gs` 沒有 `wordgoMediaMaintenance_`。
 - 不刪除正式固定 deployment；版本號增加是正常現象。

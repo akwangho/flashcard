@@ -1,6 +1,6 @@
 ---
 name: wordgo-listening-authoring
-description: Creates complete WordGo real-audio listening worksheets from only a YouTube/video/audio URL and a target worksheet name. Uses anchored MMS_FA CTC and independent ASR to build clear Opus clips, generates text-free local Comfy Desktop illustrations with lossy 4:3 WebP compression (default 1280×960 and strictly under 600,000 bytes), publishes media to GitHub Pages, backs up and writes WordGo Data Sheet through a self-removing temporary Apps Script bridge. Use when the user asks to turn a video or audio link into 聽力教材, listening flashcards, audio clips with illustrations, or a new WordGo listening worksheet.
+description: Creates complete WordGo real-audio listening worksheets from only a YouTube/video/audio URL and a target worksheet name. Uses anchored MMS_FA CTC and independent ASR to build clear Opus clips, generates text-free local Comfy Desktop illustrations with lossy 4:3 WebP compression (default 1280×960 and strictly under 600,000 bytes), publishes media to GitHub Pages, then backs up and appends to WordGo Data Sheet through a self-removing temporary Apps Script bridge. Use when the user asks to turn a video or audio link into 聽力教材, listening flashcards, audio clips with illustrations, or a new WordGo listening worksheet.
 ---
 
 # WordGo 影片／音檔 → 聽力工作表
@@ -19,8 +19,8 @@ description: Creates complete WordGo real-audio listening worksheets from only a
 6. 發布前不得覆蓋不同內容的既有網站檔案；所有公開音檔與圖片 URL 成功後才能寫 Sheet。
 7. Sheet 先備份，臨時 Apps Script 入口必須有隨機權杖，完成後還原 `code.gs`、刪除臨時 `.gs`、重新部署並確認入口消失。
 8. 保存 progress／manifest 在 `artifacts/listening-authoring/<slug>/`，中斷後從已有檔案接續，不重複提交相同 Comfy prompt。
-9. 播放介面不得退回單一 0.5 倍速 toggle：喇叭／`P` 固定以 `1.0` 播放；大、中、小烏龜分別以 `0.5`、`0.675`、`0.85` 立即重播（烏龜越大速度越慢），重複點同一烏龜不得恢復正常速度。速度由播放器即時設定，不另存慢速音檔。
-10. 所有可聽教材音訊採 macOS 兩次音量鍵的 `+0.125`（2/16）增益：真人錄音在 Web Audio 可用時以 `1.125` gain 播放且 media volume 為 `1`，重播不得重複叠加增益；TTS 在原音量上加 `0.125` 並以瀏覽器上限 `1` 為限。防止休眠的靜音音訊不放大，原始素材不因播放增益而二次壓縮。
+9. 播放介面不得退回單一 0.5 倍速 toggle：喇叭固定以 `1.0` 播放，`P` 鍵沿用上次選擇的播放速度；大、中、小烏龜分別以 `0.5`、`0.675`、`0.85` 立即重播（烏龜越大速度越慢），由左至右排列為喇叭、小烏龜、中烏龜、大烏龜，重複點同一烏龜不得恢復正常速度。速度由播放器即時設定，不另存慢速音檔。
+10. 所有可聽教材音訊採 macOS 兩次音量鍵的 `+0.125`（2/16）增益。`聽力*` 工作表的實際交付音檔必須從原始 WAV 以 `1.125` 增益單次編碼（預設 filter 另加峰值保護），WebM／M4A 都適用；不得拿已壓縮音檔二次壓縮，也不得在播放端再套用第二次 `1.125`。KK 錄音仍在 Web Audio 可用時以 `1.125` gain 播放且 media volume 為 `1`，重播不得重複叠加；TTS 在原音量上加 `0.125` 並以瀏覽器上限 `1` 為限。防止休眠的靜音音訊不放大。既有 `聽力1` 與新建教材都須重建，並以 `validate_volume.py` 比較交付音檔與原 WAV 的實際解碼 RMS，不可只檢查 manifest 數字。
 
 ## 環境
 
@@ -96,13 +96,17 @@ export WAV="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["w
 "$PIL_PY" "$SKILL/scripts/build_clips.py" \
   --wav "$WAV" \
   --selection "$WORK/selection.json" --out-dir "$WORK/media" \
-  --title "$SLUG" --source-url "$URL"
+  --title "$SLUG" --source-url "$URL" --volume-gain 1.125
 "$MEDIA_PY" "$SKILL/scripts/validate_clips.py" \
   --manifest "$WORK/media/sentences.json" --expected 100 \
-  --asr --require-m4a --report "$WORK/clip-validation.json"
+  --asr --require-m4a --require-volume-gain 1.125 \
+  --report "$WORK/clip-validation.json"
+"$MEDIA_PY" "$SKILL/scripts/validate_volume.py" \
+  --wav "$WAV" --manifest "$WORK/media/sentences.json" \
+  --expected-gain 1.125 --report "$WORK/volume-validation.json"
 ```
 
-每個 WebM 必須是 Opus、M4A 必須是 AAC；獨立 ASR similarity ≥ 0.90 且額外詞 ≤ 1。至少抽查最短、最長、最小間隔與專有名詞句；若環境無法人工聽音，明確記錄此限制，不可宣稱人工抽聽通過。
+每個 WebM 必須是 Opus、M4A 必須是 AAC；每句 `volumeGain=1.125`，並通過實際解碼 RMS 檢查（預設 ratio 與 1.125 的絕對誤差 ≤ 0.08，峰值 ≤ 1.001）；獨立 ASR similarity ≥ 0.90 且額外詞 ≤ 1。至少抽查最短、最長、最小間隔與專有名詞句；若環境無法人工聽音，明確記錄此限制，不可宣稱人工抽聽通過。
 
 ### 4. 本機 Comfy 產生 4:3 圖片並壓縮
 
@@ -133,10 +137,11 @@ node "$SKILL/scripts/generate_images.mjs" \
   --payload "$WORK/media/sheet-payload.json"
 ```
 
-Publisher 只提交 `assets/$SLUG` 與 `images/$SLUG`，不碰網站 repo 的其他變更。`sheet_bridge.py` 會自動備份、寫入、逐列驗證、移除臨時入口並重新部署乾淨版本；正式 deployment 不改 ID，但版本號會增加。完成後：
+Publisher 只提交 `assets/$SLUG` 與 `images/$SLUG`，不碰網站 repo 的其他變更；公開音檔固定發布到 `assets/$SLUG/audio/`，公開圖片固定發布到 `images/$SLUG/`。`sheet_bridge.py` 會自動備份、附加、逐列驗證、移除臨時入口並重新部署乾淨版本；正式 deployment 不改 ID，但版本號會增加。目標 worksheet 不存在時會新增；已存在時不得清除舊資料，必須把本次資料寫到最後一列之後，A1 設為附加後的總句數。同英文句子的 D/G 仍沿用備份中的舊值。完成後：
 
-- `sheet-result.json.success=true`、`rowCount=100`、`a1Count=100`、音檔／圖片 URL count 各 100。
-- `temporaryBridgeRemoved=true`，repo 無 `wordgoMediaMaintenance.gs` 或暫時 `doGet` 分支。
+- `sheet-result.json.success=true`、`appendVerified=true`、`appendedRowCount=100`。
+- `rowCount=a1Count=previousRowCount+100`，本次附加的英文、音檔／圖片 URL count 各 100；`total*Count` 回報整張 worksheet 的總數。
+- 備份的 `previousHash` 必須與寫入後原有列的 hash 相同，且 `temporaryBridgeRemoved=true`，repo 無 `wordgoMediaMaintenance.gs` 或暫時 `doGet` 分支。
 - 保留 `sheet-backup.json`、媒體與 ASR／圖片驗證報告。
 - 回報實際檢查結果與任何人工抽聽／視覺審查限制，不虛構通過。
 
@@ -147,12 +152,13 @@ Publisher 只提交 `assets/$SLUG` 與 `images/$SLUG`，不碰網站 repo 的其
 - [align_candidates.py](scripts/align_candidates.py)：錨點 CTC 與安全邊界。
 - [select_sentences.py](scripts/select_sentences.py)：品質篩選、translation/scene draft 與正式 selection。
 - [build_clips.py](scripts/build_clips.py)：原 WAV → Opus/WebM＋AAC/M4A。
-- [validate_clips.py](scripts/validate_clips.py)：全量媒體與獨立 ASR。
+- [validate_clips.py](scripts/validate_clips.py)：全量媒體、增益 metadata 與獨立 ASR。
+- [validate_volume.py](scripts/validate_volume.py)：交付音檔 vs 原 WAV 的實際解碼 RMS 增益驗證。
 - [generate_images.mjs](scripts/generate_images.mjs)：Comfy MiniMax H3 4:3 產圖。
 - [compress_image.py](scripts/compress_image.py)：lossy WebP 嚴格 byte budget。
 - [validate_images.py](scripts/validate_images.py)：尺寸、大小、格式、manifest 驗證。
 - [publish_media.py](scripts/publish_media.py)：GitHub Pages 與 Sheet payload。
-- [sheet_bridge.py](scripts/sheet_bridge.py)：一次性權杖 Sheet 寫入與自動清理。
+- [sheet_bridge.py](scripts/sheet_bridge.py)：一次性權杖 Sheet 附加、舊列 hash 驗證與自動清理。
 - [sheet.md](sheet.md)：A–I schema、安全與故障處理。
 - [examples.md](examples.md)：完整輸入／輸出範例。
 

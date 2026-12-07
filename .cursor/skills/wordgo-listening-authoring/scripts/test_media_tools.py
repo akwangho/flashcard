@@ -84,8 +84,11 @@ class ListeningToolsTest(unittest.TestCase):
             selection.write_text(json.dumps({"selection": rows}))
             media = root / "media"
             run("build_clips.py", "--wav", wav, "--selection", selection, "--out-dir", media, "--title", "test")
-            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a")
+            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a", "--require-volume-gain", 1.125)
             self.assertTrue(json.loads(validated.stdout)["ok"])
+            volume = run("validate_volume.py", "--wav", wav, "--manifest", media / "sentences.json", "--report", root / "volume-validation.json")
+            self.assertTrue(json.loads((root / "volume-validation.json").read_text())["ok"])
+            self.assertEqual(json.loads((media / "sentences.json").read_text())["audioVolume"]["gain"], 1.125)
             noise = np.random.default_rng(42).integers(0, 255, (960, 1280, 3), dtype=np.uint8)
             source_image = root / "noise.png"
             Image.fromarray(noise).save(source_image)
@@ -125,6 +128,9 @@ class ListeningToolsTest(unittest.TestCase):
             gas = render_gas(payload, "test-token")
             self.assertIn("wordgoMediaMaintenance_", gas)
             self.assertIn("聽力測試", gas)
+            self.assertNotIn("sheet.clearContents()", gas)
+            self.assertIn("previousHash", gas)
+            self.assertIn("appendedStartRow = previousRowCount + 2", gas)
             gas_path = root / "bridge.js"
             gas_path.write_text(gas)
             subprocess.run(["node", "--check", str(gas_path)], check=True, capture_output=True)
@@ -142,18 +148,30 @@ class ListeningToolsTest(unittest.TestCase):
             payload = {"spreadsheetId": "sheet", "worksheet": "聽力測試", "rowCount": 1, "onlineVerified": True, "rows": [[0, "A sentence.", "一句話。", 10, "https://example.com/1.webp", "", "", "聽力測驗,test", "https://example.com/1.webm"]]}
             payload_path.write_text(json.dumps(payload))
             import sheet_bridge
-            responses = [{"success": True, "values": []}, {"success": True}, {"success": True, "rowCount": 1}]
+            old_values = [["count", "單字", "翻譯", "不熟程度", "圖片URL", "圖片", "最後複習日期", "標籤", "音檔URL"]] + [[0, f"Old {i}.", "舊句", 10, "old.webp", "", "", "聽力測驗,old", "old.webm"] for i in range(3)]
+            append_state = {"previousRowCount": 3, "previousHash": "a" * 64}
+            responses = [
+                {"success": True, "values": old_values, **append_state},
+                {"success": True},
+                {"success": True, "appendVerified": True, "rowCount": 4, "previousRowCount": 3, "appendedRowCount": 1, "a1Count": 4, "englishCount": 1, "imageUrlCount": 1, "audioUrlCount": 1},
+            ]
             argv = ["sheet_bridge.py", "--payload", str(payload_path), "--repo", str(root)]
             with mock.patch.object(sys, "argv", argv), \
                  mock.patch.object(sheet_bridge, "deploy") as deploy, \
-                 mock.patch.object(sheet_bridge, "request_json", side_effect=responses), \
+                 mock.patch.object(sheet_bridge, "request_json", side_effect=responses) as request, \
                  mock.patch.object(sheet_bridge.urllib.request, "urlopen", return_value=io.BytesIO(b"<html>clean</html>")):
                 self.assertEqual(sheet_bridge.main(), 0)
+            self.assertEqual(request.call_args_list[1].args[3], append_state)
+            self.assertEqual(request.call_args_list[2].args[3], append_state)
             self.assertEqual(deploy.call_count, 2)
             self.assertEqual((root / "code.gs").read_text(), original)
             self.assertFalse((root / "wordgoMediaMaintenance.gs").exists())
             result = json.loads((root / "sheet-result.json").read_text())
             self.assertTrue(result["temporaryBridgeRemoved"])
+            self.assertTrue(result["appendVerified"])
+            self.assertEqual(result["previousRowCount"], 3)
+            self.assertEqual(result["appendedRowCount"], 1)
+            self.assertEqual(result["rowCount"], 4)
 
     def test_prepare_source_from_direct_url(self):
         with tempfile.TemporaryDirectory() as temporary:

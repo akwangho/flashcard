@@ -63,6 +63,7 @@ def main() -> int:
     parser.add_argument("--expected", type=int, default=100)
     parser.add_argument("--asr", action="store_true", help="Transcribe every Opus clip with large-v3")
     parser.add_argument("--require-m4a", action="store_true", help="Fail if an AAC/M4A fallback is missing")
+    parser.add_argument("--require-volume-gain", type=float, help="Require each row's source-mastered volumeGain metadata (normally 1.125)")
     parser.add_argument("--model", default="large-v3")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
@@ -99,6 +100,13 @@ def main() -> int:
                 failures.append(f"{ident}: insufficient final-word tail")
         except (KeyError, TypeError, ValueError) as exc:
             failures.append(f"{ident}: invalid source/clip bounds ({exc})")
+        if args.require_volume_gain is not None:
+            try:
+                actual_gain = float(row.get("volumeGain", 0))
+            except (TypeError, ValueError):
+                actual_gain = 0
+            if abs(actual_gain - args.require_volume_gain) > 1e-6:
+                failures.append(f"{ident}: volumeGain {actual_gain} != {args.require_volume_gain}")
         quality = row.get("quality", {})
         ctc = quality.get("ctc", quality.get("ctc_score"))
         if ctc is not None and float(ctc) < .90:

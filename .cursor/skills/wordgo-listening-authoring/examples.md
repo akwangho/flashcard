@@ -19,6 +19,7 @@ artifacts/listening-authoring/eat-more-vegetables-clear/
 ├── selection.draft.json
 ├── selection.json
 ├── clip-validation.json
+├── volume-validation.json
 ├── image-validation.json
 ├── images/
 │   ├── 001.webp ... 100.webp

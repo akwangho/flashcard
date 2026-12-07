@@ -88,12 +88,14 @@ The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spe
 
 ### Requirement: Two-Step Audio Volume Boost
 
-Audible playback SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). Real listening and KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
+Audible playback SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). Listening-review recordings SHALL receive this increase once during media mastering and SHALL NOT receive a second playback gain, as specified in `listening-review`. KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
 
 #### Scenario: Recorded and synthesized playback
 
-- **WHEN** a listening or KK recording plays with Web Audio support
+- **WHEN** a KK recording plays with Web Audio support
 - **THEN** its media element is routed once through a gain node set to `1.125`, without multiplying the gain again on replay
+- **WHEN** a mastered listening-review recording plays
+- **THEN** its media element uses volume `1` and no additional recording gain
 - **WHEN** a speech utterance has a configured volume below `0.875`
 - **THEN** `0.125` is added; configured values at or above `0.875` use the maximum `1`.
 

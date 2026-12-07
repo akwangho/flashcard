@@ -80,6 +80,16 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 - **WHEN** the user clicks the speaker
 - **THEN** the recording restarts at `1.0` and no slow turtle remains selected.
 
+### Requirement: Mastered Two-Step Recording Volume
+
+Listening-review recordings SHALL be mastered from their original source audio with `1.125` amplitude gain, equivalent to two standard macOS volume-key increments (`2/16`), before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate boost behaviour in `voice-tts`.
+
+#### Scenario: Mastered listening audio without double gain
+
+- **GIVEN** published audio for `聽力1` or `聽力2` was rebuilt from its original WAV with `1.125` gain
+- **WHEN** the recording plays normally, replays, or switches to a turtle rate
+- **THEN** the mastered file supplies the two-step increase and the player does not apply another `1.125` gain.
+
 ### Requirement: Audio Format Fallback and Lifecycle
 
 The source of truth in column I SHALL remain the `.webm` URL. If WebM/Opus cannot be played, the player SHOULD retry the sibling `.m4a` URL when available. An autoplay rejection SHALL leave the speaker controls available for a user-initiated replay and SHALL NOT substitute TTS or block the flashcard timer. Changing cards or clearing speech SHALL stop the old recording and invalidate stale callbacks.

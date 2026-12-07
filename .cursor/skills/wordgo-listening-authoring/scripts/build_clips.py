@@ -7,6 +7,13 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+DEFAULT_VOLUME_GAIN = 1.125
+
+
+def volume_filter(gain: float) -> str:
+    """Apply two macOS volume steps once, with a safety limiter for future louder sources."""
+    return f"volume={gain:.6f}:precision=double,alimiter=limit=0.999:level=false:latency=true"
+
 
 def timestamp(seconds: float) -> str:
     ms = round(seconds * 1000)
@@ -39,17 +46,18 @@ def bounds(row: dict) -> tuple[float, float, float, float]:
     return ss, se, cs, ce
 
 
-def cut_one(row: dict, wav: Path, audio_dir: Path, include_m4a: bool = True) -> None:
+def cut_one(row: dict, wav: Path, audio_dir: Path, include_m4a: bool = True, volume_gain: float = DEFAULT_VOLUME_GAIN) -> None:
     _, _, start, end = bounds(row)
     ident = int(row["id"])
     base = audio_dir / f"{ident:03d}"
+    filters = volume_filter(volume_gain)
     commands = [
         ["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ss", f"{start:.4f}", "-to", f"{end:.4f}",
-         "-vn", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "32k", str(base.with_suffix(".webm"))],
+         "-af", filters, "-vn", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "32k", str(base.with_suffix(".webm"))],
     ]
     if include_m4a:
         commands.append(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ss", f"{start:.4f}", "-to", f"{end:.4f}",
-                         "-vn", "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k", str(base.with_suffix(".m4a"))])
+                         "-af", filters, "-vn", "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k", str(base.with_suffix(".m4a"))])
     for command in commands:
         subprocess.run(command, check=True)
 
@@ -62,8 +70,11 @@ def main() -> int:
     parser.add_argument("--title", default="YouTube Speaking Practice")
     parser.add_argument("--source-url", default="")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 1.125 (two macOS steps)")
     parser.add_argument("--no-m4a", action="store_true", help="Write only Opus/WebM, without the Safari fallback")
     args = parser.parse_args()
+    if not 1.0 <= args.volume_gain <= 2.0:
+        raise ValueError("--volume-gain must be between 1.0 and 2.0")
     selected = rows_from(args.selection)
     if not selected:
         raise ValueError("Selection is empty")
@@ -83,6 +94,8 @@ def main() -> int:
             "source": {"start": ss, "end": se},
             "clip": {"start": cs, "end": ce},
             "duration": round(ce - cs, 4),
+            "volumeGain": args.volume_gain,
+            "volumeBoost": round(args.volume_gain - 1.0, 6),
             "audio": {"opus": f"audio/{ident:03d}.webm", **({} if args.no_m4a else {"m4a": f"audio/{ident:03d}.m4a"})},
         })
         output_rows.append(row)
@@ -90,6 +103,13 @@ def main() -> int:
         "title": args.title,
         "source": args.source_url,
         "count": len(output_rows),
+        "audioVolume": {
+            "gain": args.volume_gain,
+            "boost": round(args.volume_gain - 1.0, 6),
+            "macOSVolumeSteps": 2 if args.volume_gain == DEFAULT_VOLUME_GAIN else None,
+            "filter": volume_filter(args.volume_gain),
+            "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again",
+        },
         "selection": {
             "method": "anchored MMS_FA CTC + independent clip transcription",
             "boundary": "at most 55ms lead / 75ms tail with neighbor guards",
@@ -108,12 +128,12 @@ def main() -> int:
         "window.VEGGIE_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8")
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        list(pool.map(lambda row: cut_one(row, args.wav, audio_dir, not args.no_m4a), selected))
+        list(pool.map(lambda row: cut_one(row, args.wav, audio_dir, not args.no_m4a, args.volume_gain), selected))
     cues = []
     for row in output_rows:
         cues.extend([str(row["id"]), f"{timestamp(row['source']['start'])} --> {timestamp(row['source']['end'])}", row["text"], ""])
     (args.out_dir / "subtitles.srt").write_text("\n".join(cues), encoding="utf-8")
-    print(f"Built {len(output_rows)} sentences and {len(output_rows) * (1 if args.no_m4a else 2)} clips in {args.out_dir}")
+    print(f"Built {len(output_rows)} sentences and {len(output_rows) * (1 if args.no_m4a else 2)} clips in {args.out_dir} with volume gain {args.volume_gain:.3f}")
     return 0
 
 

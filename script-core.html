@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.42.0',
+    APP_VERSION: '1.44.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-07 17:47',
+    APP_BUILD_TIME: '2026-12-07 19:08',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -556,7 +556,8 @@
   };
 
   /**
-   * 真人音檔以 Web Audio gain 實際提高兩格音量（1.125）。
+   * KK 真人音檔以 Web Audio gain 實際提高兩格音量（1.125）。
+   * 聽力工作表已在素材編碼時增益，不使用此函式，避免重複放大。
    * 同一 media element 只建立一次路由，重播不會重複相乘；不支援時以 volume=1 降級。
    */
   FlashcardApp.prototype.applyAudioVolumeBoost = function(audio) {

@@ -70,7 +70,7 @@ test('falls back to maximum media volume without Web Audio', function() {
   expect(audio.volume).toBe(1);
 });
 
-test('listening and KK recording players both use the shared volume boost', function() {
+test('mastered listening audio avoids a second boost while KK keeps the shared boost', function() {
   global.Audio = jest.fn(function() {
     return {
       src: '', volume: 0.5, playbackRate: 1, defaultPlaybackRate: 1,
@@ -79,10 +79,12 @@ test('listening and KK recording players both use the shared volume boost', func
   });
   app.applyAudioVolumeBoost = jest.fn();
   app.playListeningReviewAudio({ sheetName: '聽力1', audioUrl: 'listening.webm' });
+
+  expect(app._listeningAudioPlayer.volume).toBe(1);
+  expect(app.applyAudioVolumeBoost).not.toHaveBeenCalled();
+
   app._kkAudioExt = '.mp3';
   app._playKKAudioClips('m');
-
-  expect(app.applyAudioVolumeBoost).toHaveBeenCalledTimes(2);
-  expect(app.applyAudioVolumeBoost).toHaveBeenNthCalledWith(1, app._listeningAudioPlayer);
-  expect(app.applyAudioVolumeBoost).toHaveBeenNthCalledWith(2, app._kkAudioPlayer);
+  expect(app.applyAudioVolumeBoost).toHaveBeenCalledTimes(1);
+  expect(app.applyAudioVolumeBoost).toHaveBeenCalledWith(app._kkAudioPlayer);
 });

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Write a WordGo listening worksheet through a self-removing Apps Script bridge."""
+"""Append a WordGo listening worksheet through a self-removing Apps Script bridge."""
 from __future__ import annotations
 import argparse
 import json
+import re
 import secrets
 import subprocess
 import sys
@@ -26,79 +27,140 @@ def inject_do_get(source: str) -> str:
 
 def render_gas(payload: dict, token: str) -> str:
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    return f"""// TEMPORARY FILE — sheet_bridge.py removes this after verification.
-var WORDGO_MEDIA_TOKEN = {json.dumps(token)};
-var WORDGO_MEDIA_PAYLOAD = {data};
-function wordgoMediaJson_(value) {{
+    template = """// TEMPORARY FILE — sheet_bridge.py removes this after verification.
+var WORDGO_MEDIA_TOKEN = __WORDGO_TOKEN__;
+var WORDGO_MEDIA_PAYLOAD = __WORDGO_PAYLOAD__;
+function wordgoMediaJson_(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
-}}
-function wordgoMediaVerify_() {{
+}
+function wordgoMediaCleanValues_(values) {
+  return values.map(function(row) {
+    return row.map(function(value) { return Object.prototype.toString.call(value) === '[object Object]' ? '' : value; });
+  });
+}
+function wordgoMediaHash_(values) {
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(values), Utilities.Charset.UTF_8);
+  return digest.map(function(value) { return ('0' + ((value + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function wordgoMediaPrefixHash_(sheet, rowCount) {
+  if (rowCount <= 0) return wordgoMediaHash_([]);
+  return wordgoMediaHash_(wordgoMediaCleanValues_(sheet.getRange(2, 1, rowCount, 9).getValues()));
+}
+function wordgoMediaVerify_(previousRowCount, previousHash) {
   var p = WORDGO_MEDIA_PAYLOAD;
   var sheet = SpreadsheetApp.openById(p.spreadsheetId).getSheetByName(p.worksheet);
-  if (!sheet) return {{ success: false, error: 'worksheet not found', worksheet: p.worksheet }};
+  if (!sheet) return { success: false, error: 'worksheet not found', worksheet: p.worksheet };
   var count = Math.max(0, sheet.getLastRow() - 1);
+  var expectedTotal = previousRowCount + p.rows.length;
   var failures = [];
-  if (count !== p.rows.length) failures.push('rowCount ' + count + ' != ' + p.rows.length);
-  if (Number(sheet.getRange(1, 1).getValue()) !== p.rows.length) failures.push('A1 count mismatch');
-  var audioUrlCount = 0, imageUrlCount = 0;
-  if (count > 0) {{
-    var actual = sheet.getRange(2, 1, count, 9).getValues();
-    var limit = Math.min(count, p.rows.length);
-    for (var i = 0; i < limit; i++) {{
-      var expected = p.rows[i];
-      [1, 2, 4, 8].forEach(function(column) {{
-        if (String(actual[i][column] || '') !== String(expected[column] || '')) failures.push('row ' + (i + 2) + ' column ' + (column + 1));
-      }});
-      if (actual[i][4]) imageUrlCount++;
-      if (actual[i][8]) audioUrlCount++;
-    }}
-  }}
-  return {{ success: failures.length === 0, spreadsheetName: SpreadsheetApp.openById(p.spreadsheetId).getName(), sheetName: p.worksheet, rowCount: count, a1Count: sheet.getRange(1, 1).getValue(), imageUrlCount: imageUrlCount, audioUrlCount: audioUrlCount, failures: failures.slice(0, 30) }};
-}}
-function wordgoMediaMaintenance_(e) {{
-  try {{
-    if (!e || !e.parameter || e.parameter.token !== WORDGO_MEDIA_TOKEN) return wordgoMediaJson_({{ success: false, error: 'invalid maintenance token' }});
+  if (count !== expectedTotal) failures.push('rowCount ' + count + ' != ' + expectedTotal);
+  if (Number(sheet.getRange(1, 1).getValue()) !== expectedTotal) failures.push('A1 count mismatch');
+  if (wordgoMediaPrefixHash_(sheet, previousRowCount) !== previousHash) failures.push('existing rows changed');
+  var appendedStartRow = previousRowCount + 2;
+  var appendedAudioUrlCount = 0, appendedImageUrlCount = 0, appendedEnglishCount = 0;
+  var totalAudioUrlCount = 0, totalImageUrlCount = 0, totalEnglishCount = 0;
+  if (count > 0) {
+    wordgoMediaCleanValues_(sheet.getRange(2, 1, count, 9).getValues()).forEach(function(row) {
+      if (row[1]) totalEnglishCount++;
+      if (row[4]) totalImageUrlCount++;
+      if (row[8]) totalAudioUrlCount++;
+    });
+  }
+  var actual = wordgoMediaCleanValues_(sheet.getRange(appendedStartRow, 1, p.rows.length, 9).getValues());
+  for (var i = 0; i < p.rows.length; i++) {
+    var expected = p.rows[i];
+    [1, 2, 4, 8].forEach(function(column) {
+      if (String(actual[i][column] || '') !== String(expected[column] || '')) failures.push('row ' + (appendedStartRow + i) + ' column ' + (column + 1));
+    });
+    if (actual[i][1]) appendedEnglishCount++;
+    if (actual[i][4]) appendedImageUrlCount++;
+    if (actual[i][8]) appendedAudioUrlCount++;
+  }
+  if (appendedEnglishCount !== p.rows.length) failures.push('appended English count mismatch');
+  if (appendedImageUrlCount !== p.rows.length) failures.push('appended image URL count mismatch');
+  if (appendedAudioUrlCount !== p.rows.length) failures.push('appended audio URL count mismatch');
+  return {
+    success: failures.length === 0,
+    appendVerified: failures.length === 0,
+    spreadsheetName: SpreadsheetApp.openById(p.spreadsheetId).getName(),
+    sheetName: p.worksheet,
+    rowCount: count,
+    previousRowCount: previousRowCount,
+    appendedRowCount: p.rows.length,
+    appendedStartRow: appendedStartRow,
+    a1Count: sheet.getRange(1, 1).getValue(),
+    imageUrlCount: appendedImageUrlCount,
+    audioUrlCount: appendedAudioUrlCount,
+    englishCount: appendedEnglishCount,
+    totalImageUrlCount: totalImageUrlCount,
+    totalAudioUrlCount: totalAudioUrlCount,
+    totalEnglishCount: totalEnglishCount,
+    failures: failures.slice(0, 30)
+  };
+}
+function wordgoMediaMaintenance_(e) {
+  try {
+    if (!e || !e.parameter || e.parameter.token !== WORDGO_MEDIA_TOKEN) return wordgoMediaJson_({ success: false, error: 'invalid maintenance token' });
     var mode = e.parameter.mode || 'verify';
     var p = WORDGO_MEDIA_PAYLOAD;
     var spreadsheet = SpreadsheetApp.openById(p.spreadsheetId);
     var sheet = spreadsheet.getSheetByName(p.worksheet);
-    if (mode === 'backup') {{
+    if (mode === 'backup') {
       var oldValues = [];
-      if (sheet && sheet.getLastRow() > 0) {{
-        oldValues = sheet.getRange(1, 1, sheet.getLastRow(), 9).getValues().map(function(row) {{
-          return row.map(function(value) {{ return Object.prototype.toString.call(value) === '[object Object]' ? '' : value; }});
-        }});
-      }}
-      return wordgoMediaJson_({{ success: true, worksheetExisted: !!sheet, values: oldValues }});
-    }}
-    if (mode === 'verify') return wordgoMediaJson_(wordgoMediaVerify_());
-    if (mode !== 'write') return wordgoMediaJson_({{ success: false, error: 'unknown mode' }});
-    var existing = {{}};
-    if (sheet && sheet.getLastRow() > 1) {{
-      sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues().forEach(function(row) {{
+      if (sheet && sheet.getLastRow() > 0) oldValues = wordgoMediaCleanValues_(sheet.getRange(1, 1, sheet.getLastRow(), 9).getValues());
+      var backedUpRowCount = sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
+      return wordgoMediaJson_({
+        success: true,
+        worksheetExisted: !!sheet,
+        previousRowCount: backedUpRowCount,
+        previousHash: wordgoMediaHash_(oldValues.slice(1)),
+        values: oldValues
+      });
+    }
+    var previousRowCount = Number(e.parameter.previousRowCount);
+    var previousHash = String(e.parameter.previousHash || '');
+    if (!Number.isFinite(previousRowCount) || previousRowCount < 0 || Math.floor(previousRowCount) !== previousRowCount || !/^[0-9a-f]{64}$/.test(previousHash)) {
+      return wordgoMediaJson_({ success: false, error: 'invalid append verification state' });
+    }
+    if (mode === 'verify') return wordgoMediaJson_(wordgoMediaVerify_(previousRowCount, previousHash));
+    if (mode !== 'write') return wordgoMediaJson_({ success: false, error: 'unknown mode' });
+    if (sheet) {
+      if (Math.max(0, sheet.getLastRow() - 1) !== previousRowCount || wordgoMediaPrefixHash_(sheet, previousRowCount) !== previousHash) {
+        throw new Error('Worksheet changed after backup; refusing to append');
+      }
+    } else if (previousRowCount !== 0) {
+      throw new Error('Worksheet disappeared after backup');
+    }
+    var existing = {};
+    if (sheet && previousRowCount > 0) {
+      sheet.getRange(2, 1, previousRowCount, 9).getValues().forEach(function(row) {
         if (row[1]) existing[String(row[1]).trim().toLowerCase()] = [row[3], row[6]];
-      }});
-    }}
+      });
+    }
     if (!sheet) sheet = spreadsheet.insertSheet(p.worksheet);
-    var rows = p.rows.map(function(row) {{
+    var rows = p.rows.map(function(row) {
       var old = existing[String(row[1]).trim().toLowerCase()];
       var copy = row.slice();
-      if (old) {{ copy[3] = old[0]; copy[6] = old[1]; }}
+      if (old) { copy[3] = old[0]; copy[6] = old[1]; }
       return copy;
-    }});
-    sheet.clearContents();
-    sheet.getRange(1, 1, 1, 9).setValues([[p.rows.length, '單字', '翻譯', '不熟程度', '圖片URL', '圖片', '最後複習日期', '標籤', '音檔URL']]);
-    sheet.getRange(2, 1, rows.length, 9).setValues(rows);
+    });
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, 9).setValues([[0, '單字', '翻譯', '不熟程度', '圖片URL', '圖片', '最後複習日期', '標籤', '音檔URL']]);
+    }
+    var appendedStartRow = previousRowCount + 2;
+    sheet.getRange(appendedStartRow, 1, rows.length, 9).setValues(rows);
+    sheet.getRange(1, 1).setValue(previousRowCount + rows.length);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, 9).setFontWeight('bold').setBackground('#d9eaf7');
-    sheet.getRange(2, 2, rows.length, 8).setWrap(true).setVerticalAlignment('top');
-    [70, 460, 360, 90, 300, 100, 130, 170, 390].forEach(function(width, index) {{ sheet.setColumnWidth(index + 1, width); }});
-    return wordgoMediaJson_(wordgoMediaVerify_());
-  }} catch (error) {{
-    return wordgoMediaJson_({{ success: false, error: error.message, stack: error.stack }});
-  }}
-}}
+    sheet.getRange(appendedStartRow, 2, rows.length, 8).setWrap(true).setVerticalAlignment('top');
+    [70, 460, 360, 90, 300, 100, 130, 170, 390].forEach(function(width, index) { sheet.setColumnWidth(index + 1, width); });
+    return wordgoMediaJson_(wordgoMediaVerify_(previousRowCount, previousHash));
+  } catch (error) {
+    return wordgoMediaJson_({ success: false, error: error.message, stack: error.stack });
+  }
+}
 """
+    return template.replace("__WORDGO_TOKEN__", json.dumps(token)).replace("__WORDGO_PAYLOAD__", data)
 
 
 def clasp(repo: Path, *arguments: str) -> None:
@@ -110,8 +172,11 @@ def deploy(repo: Path, deployment: str, description: str) -> None:
     clasp(repo, "deploy", "--deploymentId", deployment, "--description", description)
 
 
-def request_json(deployment: str, token: str, mode: str) -> dict:
-    query = urllib.parse.urlencode({"action": ACTION, "token": token, "mode": mode})
+def request_json(deployment: str, token: str, mode: str, parameters: dict | None = None) -> dict:
+    query_values = {"action": ACTION, "token": token, "mode": mode}
+    if parameters:
+        query_values.update(parameters)
+    query = urllib.parse.urlencode(query_values)
     url = f"https://script.google.com/macros/s/{deployment}/exec?{query}"
     last = None
     for attempt in range(6):
@@ -166,8 +231,28 @@ def main() -> int:
         deploy(repo, args.deployment_id, "Temporary WordGo media worksheet maintenance")
         backup = request_json(args.deployment_id, token, "backup")
         backup_path.write_text(json.dumps(backup, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        request_json(args.deployment_id, token, "write")
-        result = request_json(args.deployment_id, token, "verify")
+        old_values = backup.get("values", [])
+        previous_row_count = int(backup.get("previousRowCount", max(0, len(old_values) - 1)))
+        previous_hash = str(backup.get("previousHash", ""))
+        if not re.fullmatch(r"[0-9a-f]{64}", previous_hash):
+            raise RuntimeError("Backup did not return a valid existing-row hash")
+        append_state = {"previousRowCount": previous_row_count, "previousHash": previous_hash}
+        request_json(args.deployment_id, token, "write", append_state)
+        result = request_json(args.deployment_id, token, "verify", append_state)
+        expected_total = previous_row_count + len(payload["rows"])
+        expected_fields = {
+            "appendVerified": True,
+            "rowCount": expected_total,
+            "previousRowCount": previous_row_count,
+            "appendedRowCount": len(payload["rows"]),
+            "a1Count": expected_total,
+            "englishCount": len(payload["rows"]),
+            "imageUrlCount": len(payload["rows"]),
+            "audioUrlCount": len(payload["rows"]),
+        }
+        mismatches = [f"{key}: {result.get(key)!r} != {value!r}" for key, value in expected_fields.items() if result.get(key) != value]
+        if mismatches:
+            raise RuntimeError("Sheet append verification metadata failed: " + "; ".join(mismatches))
     except Exception as exc:
         primary_error = exc
     cleanup_error = None
