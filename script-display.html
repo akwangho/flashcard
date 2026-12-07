@@ -40,6 +40,11 @@
     // 暫停進度條
     this.pauseProgressBar();
 
+    // 聽力卡過半後，B 暫停可暫時取回播放控制；只改顯示，不停止音檔。
+    if (typeof this._syncListeningReviewControlsVisibility === 'function') {
+      this._syncListeningReviewControlsVisibility();
+    }
+
     // ★ 使用者主動暫停時（含開啟選單/Modal），同步暫停持續靜音音頻，
     //   讓 iOS 釋放音訊焦點，避免 Safari 分頁顯示喇叭符號 / YouTube 被擠掉。
     if (this.userPaused && typeof this._pausePersistentAudio === 'function') {
@@ -101,6 +106,9 @@
     
     // 更新UI狀態
     this.updatePauseButtonState();
+    if (typeof this._syncListeningReviewControlsVisibility === 'function') {
+      this._syncListeningReviewControlsVisibility();
+    }
 
   };
 

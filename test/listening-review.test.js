@@ -53,9 +53,14 @@ beforeEach(function() {
   originalAudio = global.Audio;
   global.Audio = jest.fn(function() {
     return {
-      src: '', playbackRate: 1, defaultPlaybackRate: 1,
-      play: jest.fn(function() { return Promise.resolve(); }),
-      pause: jest.fn(), onerror: null, onended: null, onplaying: null
+      src: '', playbackRate: 1, defaultPlaybackRate: 1, paused: true, ended: false,
+      play: jest.fn(function() {
+        this.paused = false;
+        this.ended = false;
+        return Promise.resolve();
+      }),
+      pause: jest.fn(function() { this.paused = true; }),
+      onerror: null, onended: null, onplaying: null
     };
   });
 });
@@ -223,6 +228,75 @@ describe('real-audio card display and controls', function() {
     expect(document.getElementById('chinese-word').textContent).toBe(app.currentWords[0].chinese);
     expect(app.showingChinese).toBe(true);
     expect(document.getElementById('flashcard').style.backgroundImage).toContain('.webp');
+  });
+
+  test('halfway reveal hides controls and queues normal replay until the current recording ends', function() {
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
+    app._displayListeningReviewWord(app.currentWords[0]);
+    var audio = app._listeningAudioPlayer;
+    expect(audio.playbackRate).toBe(0.5);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+
+    app._revealSecondPart(app.currentWords[0]);
+
+    expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(app._listeningHalfwayReplay.word).toBe(app.currentWords[0]);
+    expect(app._listeningHalfwayReplay.generation).toBe(app._listeningAudioGeneration);
+
+    audio.paused = true;
+    audio.ended = true;
+    audio.onended();
+
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(audio.playbackRate).toBe(1);
+    expect(app._listeningPlaybackRate).toBe(1);
+    expect(app._listeningHalfwayReplay).toBeNull();
+    expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+  });
+
+  test('halfway reveal immediately replays at normal speed when the first recording already ended', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+    var audio = app._listeningAudioPlayer;
+    audio.paused = true;
+    audio.ended = true;
+
+    app._revealSecondPart(app.currentWords[0]);
+
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(audio.playbackRate).toBe(1);
+    expect(app._listeningHalfwayReplay).toBeNull();
+    expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+  });
+
+  test('B pause temporarily restores hidden halfway controls and resume hides them without stopping audio', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+    var audio = app._listeningAudioPlayer;
+    app._revealSecondPart(app.currentWords[0]);
+    expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+
+    app.togglePause();
+    expect(app.userPaused).toBe(true);
+    expect(document.getElementById('listening-review-controls').style.display).toBe('flex');
+    expect(audio.pause).not.toHaveBeenCalled();
+
+    app.togglePause();
+    expect(app.userPaused).toBe(false);
+    expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+    expect(audio.pause).not.toHaveBeenCalled();
+  });
+
+  test('manual replay cancels a queued halfway replay', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+    var audio = app._listeningAudioPlayer;
+    app._revealSecondPart(app.currentWords[0]);
+    expect(app._listeningHalfwayReplay).not.toBeNull();
+
+    app.replayCurrentWordAudio();
+
+    expect(app._listeningHalfwayReplay).toBeNull();
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(audio.pause).toHaveBeenCalledTimes(1);
   });
 
   test('P replays at the last selected speed without ordinary TTS alternation', function() {

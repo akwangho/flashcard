@@ -119,8 +119,20 @@
     this.stopListeningReviewAudio();
   };
 
+  /** 過半後隱藏控制列；只有使用者主動暫停時暫時恢復，且不影響音檔播放。 */
+  FlashcardApp.prototype._syncListeningReviewControlsVisibility = function() {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word)) return;
+    var controls = document.getElementById('listening-review-controls');
+    if (!controls) return;
+    var shouldShow = !this.showingChinese || !!this.userPaused;
+    controls.style.display = shouldShow ? 'flex' : 'none';
+    if (shouldShow) this._updateListeningPlaybackButtons();
+  };
+
   FlashcardApp.prototype.stopListeningReviewAudio = function() {
     this._listeningAudioGeneration = (this._listeningAudioGeneration || 0) + 1;
+    this._listeningHalfwayReplay = null;
     var audio = this._listeningAudioPlayer;
     if (audio) {
       try { audio.pause(); } catch (error) { /* 音檔停止不影響卡片 */ }
@@ -169,6 +181,12 @@
     audio.onended = function() {
       if (generation !== self._listeningAudioGeneration) return;
       if (speaker) speaker.classList.remove('playing');
+      var queuedReplay = self._listeningHalfwayReplay;
+      self._listeningHalfwayReplay = null;
+      if (!queuedReplay || queuedReplay.generation !== generation) return;
+      var currentWord = self.currentWords && self.currentWords[self.currentIndex];
+      if (currentWord !== queuedReplay.word) return;
+      self.playListeningReviewAudio(queuedReplay.word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
     };
 
     function start(url) {
@@ -201,6 +219,25 @@
     audio.onerror = handleFailure;
     start(sourceUrl);
     return true;
+  };
+
+  /**
+   * 過半揭示時重播正常速度；若原句仍在播放，只排入該世代的 ended 接續播放。
+   * 同一張卡只請求一次；手動重播與換卡會經由 stopListeningReviewAudio 清除排隊。
+   */
+  FlashcardApp.prototype.playListeningReviewAudioAtHalfway = function(word) {
+    if (!isListeningReviewWord(word) || this._listeningHalfwayReplayRequested) return false;
+    this._listeningHalfwayReplayRequested = true;
+    var audio = this._listeningAudioPlayer;
+    if (audio && audio.paused === false && audio.ended !== true) {
+      this._listeningHalfwayReplay = {
+        word: word,
+        generation: this._listeningAudioGeneration
+      };
+      return true;
+    }
+    this._listeningHalfwayReplay = null;
+    return this.playListeningReviewAudio(word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
   };
 
   /** 文法與聽力是否由使用者在開頭工作表清單明確勾選。 */
@@ -298,6 +335,7 @@
     this.setCardText(chineseElement, '');
     englishElement.classList.add('show');
     chineseElement.classList.add('show');
+    this._listeningHalfwayReplayRequested = false;
     this.showListeningReviewControls();
     this.playListeningReviewAudio(currentWord);
 
@@ -318,6 +356,8 @@
     englishElement.classList.add('show');
     chineseElement.classList.add('show');
     this.showingChinese = true;
+    this._syncListeningReviewControlsVisibility();
+    this.playListeningReviewAudioAtHalfway(currentWord);
     if (currentWord.image) this.setFlashcardImage(currentWord.image);
     else this.clearFlashcardImage();
   };
