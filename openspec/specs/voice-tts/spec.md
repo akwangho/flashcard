@@ -86,9 +86,9 @@ The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spe
 - **THEN** the new utterance waits for the engine to actually stop (iOS `cancel()` is asynchronous; a same-tick `speak()` gets swallowed) with a bounded max wait, instead of playing silence
 - **AND** the EN→ZH hand-off polls for completion with a bounded deadline (10 s), so a stuck `speaking` state cannot block the Chinese voice or card navigation forever
 
-### Requirement: Two-Step Audio Volume Boost
+### Requirement: Listening Mastering and Two-Step Audio Volume Boost
 
-Audible playback SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). Listening-review recordings SHALL receive this increase once during media mastering and SHALL NOT receive a second playback gain, as specified in `listening-review`. KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
+Listening-review recordings SHALL receive a clearly audible `+6 dB` increase once during media mastering and SHALL NOT receive a second playback gain, as specified in `listening-review`. KK recordings and SpeechSynthesis SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
 
 #### Scenario: Recorded and synthesized playback
 

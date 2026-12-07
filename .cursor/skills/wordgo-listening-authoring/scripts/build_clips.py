@@ -3,15 +3,17 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-DEFAULT_VOLUME_GAIN = 1.125
+DEFAULT_VOLUME_GAIN = 1.995262  # 10 ** (6 / 20): clearly audible +6 dB mastering.
+DEFAULT_VOLUME_GAIN_DB = 6.0
 
 
 def volume_filter(gain: float) -> str:
-    """Apply two macOS volume steps once, with a safety limiter for future louder sources."""
+    """Apply the selected source-WAV gain once, with a safety limiter."""
     return f"volume={gain:.6f}:precision=double,alimiter=limit=0.999:level=false:latency=true"
 
 
@@ -57,7 +59,7 @@ def cut_one(row: dict, wav: Path, audio_dir: Path, include_m4a: bool = True, vol
     ]
     if include_m4a:
         commands.append(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ss", f"{start:.4f}", "-to", f"{end:.4f}",
-                         "-af", filters, "-vn", "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k", str(base.with_suffix(".m4a"))])
+                         "-af", filters, "-vn", "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", str(base.with_suffix(".m4a"))])
     for command in commands:
         subprocess.run(command, check=True)
 
@@ -70,7 +72,7 @@ def main() -> int:
     parser.add_argument("--title", default="YouTube Speaking Practice")
     parser.add_argument("--source-url", default="")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 1.125 (two macOS steps)")
+    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 1.995262 (+6 dB)")
     parser.add_argument("--no-m4a", action="store_true", help="Write only Opus/WebM, without the Safari fallback")
     args = parser.parse_args()
     if not 1.0 <= args.volume_gain <= 2.0:
@@ -106,7 +108,8 @@ def main() -> int:
         "audioVolume": {
             "gain": args.volume_gain,
             "boost": round(args.volume_gain - 1.0, 6),
-            "macOSVolumeSteps": 2 if args.volume_gain == DEFAULT_VOLUME_GAIN else None,
+            "gainDb": round(20 * math.log10(args.volume_gain), 6),
+            "targetDecibels": DEFAULT_VOLUME_GAIN_DB if args.volume_gain == DEFAULT_VOLUME_GAIN else None,
             "filter": volume_filter(args.volume_gain),
             "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again",
         },

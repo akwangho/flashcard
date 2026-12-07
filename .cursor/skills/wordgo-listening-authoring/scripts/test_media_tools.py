@@ -73,7 +73,8 @@ class ListeningToolsTest(unittest.TestCase):
             wav = root / "source.wav"
             rate = 16000
             time = np.arange(rate * 4, dtype=np.float32) / rate
-            samples = (np.sin(2 * np.pi * 440 * time) * 12000).astype(np.int16)
+            # Leave decoder headroom: high-level pure tones can overshoot after AAC even when input does not clip.
+            samples = (np.sin(2 * np.pi * 440 * time) * 6000).astype(np.int16)
             with wave.open(str(wav), "wb") as output:
                 output.setnchannels(1); output.setsampwidth(2); output.setframerate(rate)
                 output.writeframes(samples.tobytes())
@@ -84,11 +85,11 @@ class ListeningToolsTest(unittest.TestCase):
             selection.write_text(json.dumps({"selection": rows}))
             media = root / "media"
             run("build_clips.py", "--wav", wav, "--selection", selection, "--out-dir", media, "--title", "test")
-            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a", "--require-volume-gain", 1.125)
+            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a", "--require-volume-gain", 1.995262)
             self.assertTrue(json.loads(validated.stdout)["ok"])
             volume = run("validate_volume.py", "--wav", wav, "--manifest", media / "sentences.json", "--report", root / "volume-validation.json")
             self.assertTrue(json.loads((root / "volume-validation.json").read_text())["ok"])
-            self.assertEqual(json.loads((media / "sentences.json").read_text())["audioVolume"]["gain"], 1.125)
+            self.assertEqual(json.loads((media / "sentences.json").read_text())["audioVolume"]["gain"], 1.995262)
             noise = np.random.default_rng(42).integers(0, 255, (960, 1280, 3), dtype=np.uint8)
             source_image = root / "noise.png"
             Image.fromarray(noise).save(source_image)

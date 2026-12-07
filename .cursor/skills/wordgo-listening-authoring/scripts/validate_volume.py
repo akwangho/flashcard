@@ -34,7 +34,7 @@ def main() -> int:
     parser.add_argument("--wav", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--audio-root", type=Path)
-    parser.add_argument("--expected-gain", type=float, default=1.125)
+    parser.add_argument("--expected-gain", type=float, default=1.995262)
     parser.add_argument("--tolerance", type=float, default=0.08, help="Allowed absolute RMS-ratio difference; lossy codecs need a small tolerance")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
