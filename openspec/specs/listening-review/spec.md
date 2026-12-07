@@ -54,7 +54,7 @@ The existing `grammarReviewRatio` setting SHALL define the combined number of ex
 
 ### Requirement: Audio-First Flashcard Display
 
-A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. Changing cards or manually replaying SHALL cancel a queued halfway replay.
+A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. When the phase-2 delay expires, automatic navigation SHALL wait for the current recording and any queued halfway replay to finish, using the existing speech-wait safety timeout rather than cancelling unfinished audio. Changing cards through another navigation action or manually replaying SHALL cancel a queued halfway replay. The automatic normal-speed replay SHALL NOT replace the user's last manually selected playback rate for `P` or subsequent cards.
 
 #### Scenario: Halfway reveal
 
@@ -63,7 +63,8 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 - **THEN** no sentence or translation is visible, the speaker controls are visible, and the real recording plays automatically
 - **WHEN** phase 1 completes
 - **THEN** the English sentence and Chinese translation are both visible and the timer continues through phase 2
-- **AND** normal-speed playback starts immediately if the first recording has ended, or is queued until the still-playing recording ends.
+- **AND** normal-speed playback starts immediately if the first recording has ended, or is queued until the still-playing recording ends
+- **AND** the card remains displayed after its phase-2 delay until both recordings finish, while `P` still uses the last manually selected turtle rate.
 
 ### Requirement: Halfway Playback Control Visibility
 

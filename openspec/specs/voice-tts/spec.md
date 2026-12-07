@@ -73,7 +73,7 @@ The system SHALL optionally spell out letters (a–z/A–Z; spaces and hyphens s
 
 ### Requirement: Voice Wait Mechanism
 
-The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spell-out) is still playing (max 60 s), tracking `_speechSequenceActive` so the gap between the last letter and the full word is not treated as "speech complete". Manual next/previous bypasses the wait and cancels in-progress voice.
+The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spell-out) is still playing (max 60 s), tracking `_speechSequenceActive` so the gap between the last letter and the full word is not treated as "speech complete". A listening-review card in phase 2 SHALL also hold automatic advancement while its current recording or queued halfway replay is active, even when TTS voices are muted or unavailable; phase-1 reveal remains on schedule. Manual next/previous bypasses the wait and cancels in-progress voice.
 
 #### Scenario: Wait and bypass
 

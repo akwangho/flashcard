@@ -818,20 +818,26 @@
     // 檢查是否有任何語音功能啟用（英日文發音或中文發音）
     var hasVoice = this.voiceSettings.enabled;
     var hasChinese = this.voiceSettings.chineseEnabled;
+    // 聽力卡第一面仍按時揭示；第二面則連真人音檔與過半排隊一起等待。
+    var hasListeningAudio = typeof this._isListeningReviewAudioBusy === 'function' &&
+      this._isListeningReviewAudioBusy();
     
-    if (!hasVoice && !hasChinese) {
+    if (!hasVoice && !hasChinese && !hasListeningAudio) {
       callback();
       return;
     }
     
     // 檢查是否有語音正在播放或等待中
-    var isSpeaking = false;
+    var isSpeaking = hasListeningAudio;
     try {
-      isSpeaking = this.speechSynthesis.speaking || !!this.chineseWaitInterval || this._speechSequenceActive;
+      isSpeaking = this.speechSynthesis.speaking || !!this.chineseWaitInterval ||
+        this._speechSequenceActive || hasListeningAudio;
     } catch (e) {
-      // 語音 API 不可用時直接執行回調
-      callback();
-      return;
+      // 語音 API 不可用時，仍須等待獨立的真人音檔。
+      if (!hasListeningAudio) {
+        callback();
+        return;
+      }
     }
     
     if (!isSpeaking) {
@@ -848,6 +854,9 @@
         stillSpeaking = self.speechSynthesis.speaking || !!self.chineseWaitInterval || self._speechSequenceActive;
       } catch (e) {
         stillSpeaking = false;
+      }
+      if (typeof self._isListeningReviewAudioBusy === 'function') {
+        stillSpeaking = self._isListeningReviewAudioBusy() || stillSpeaking;
       }
       
       if (!stillSpeaking) {

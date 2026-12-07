@@ -152,7 +152,7 @@
    * 播放欄 I 的真人音檔。WebM 失敗時只退回同路徑 M4A；絕不以 TTS 代替真人錄音。
    * autoplay 被瀏覽器阻擋時保留喇叭供使用者主動播放，計時器仍照常運作。
    */
-  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate) {
+  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate, preserveSelectedRate) {
     if (!isListeningReviewWord(word) || !word.audioUrl || typeof Audio === 'undefined') return false;
     this.stopListeningReviewAudio();
     var generation = this._listeningAudioGeneration;
@@ -168,7 +168,8 @@
     var rate = requestedRate;
     if (allowedRates.indexOf(rate) === -1) rate = this._listeningPlaybackRate;
     if (allowedRates.indexOf(rate) === -1) rate = rates.NORMAL;
-    this._listeningPlaybackRate = rate;
+    // 自動過半重播固定 1.0，但不得覆寫使用者手動選定供 P／下一張沿用的速度。
+    if (!preserveSelectedRate) this._listeningPlaybackRate = rate;
     this._updateListeningPlaybackButtons();
 
     audio.preload = 'auto';
@@ -186,7 +187,7 @@
       if (!queuedReplay || queuedReplay.generation !== generation) return;
       var currentWord = self.currentWords && self.currentWords[self.currentIndex];
       if (currentWord !== queuedReplay.word) return;
-      self.playListeningReviewAudio(queuedReplay.word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
+      self.playListeningReviewAudio(queuedReplay.word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true);
     };
 
     function start(url) {
@@ -237,7 +238,16 @@
       return true;
     }
     this._listeningHalfwayReplay = null;
-    return this.playListeningReviewAudio(word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
+    return this.playListeningReviewAudio(word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true);
+  };
+
+  /** 第二面倒數到期時，目前音檔或過半排隊未完成都必須讓自動換卡等待。 */
+  FlashcardApp.prototype._isListeningReviewAudioBusy = function() {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word) || !this.showingChinese) return false;
+    if (this._listeningHalfwayReplay) return true;
+    var audio = this._listeningAudioPlayer;
+    return !!(audio && audio.paused === false && audio.ended !== true);
   };
 
   /** 文法與聽力是否由使用者在開頭工作表清單明確勾選。 */

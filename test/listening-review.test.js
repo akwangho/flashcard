@@ -250,9 +250,51 @@ describe('real-audio card display and controls', function() {
 
     expect(audio.play).toHaveBeenCalledTimes(2);
     expect(audio.playbackRate).toBe(1);
-    expect(app._listeningPlaybackRate).toBe(1);
+    expect(app._listeningPlaybackRate).toBe(0.5);
+    expect(document.getElementById('listening-review-turtle-large').getAttribute('aria-pressed')).toBe('true');
     expect(app._listeningHalfwayReplay).toBeNull();
     expect(document.getElementById('listening-review-controls').style.display).toBe('none');
+
+    app.replayCurrentWordAudio();
+    expect(audio.play).toHaveBeenCalledTimes(3);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningPlaybackRate).toBe(0.5);
+
+    app.currentWords.push(makeListening(2));
+    app.currentIndex = 1;
+    app.showingChinese = false;
+    app._displayListeningReviewWord(app.currentWords[1]);
+    expect(audio.play).toHaveBeenCalledTimes(4);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningPlaybackRate).toBe(0.5);
+  });
+
+  test('phase 2 timer waits for both the current recording and queued normal replay before advancing', function() {
+    app.waitForSpeechThenExecute = FlashcardApp.prototype.waitForSpeechThenExecute;
+    app.voiceSettings.enabled = false;
+    app.voiceSettings.chineseEnabled = false;
+    app.nextWord = jest.fn();
+    app._displayListeningReviewWord(app.currentWords[0]);
+    var audio = app._listeningAudioPlayer;
+
+    app.showSecondPartAndScheduleNext();
+    var phase2Callback = app._setDisplayTimer.mock.calls[app._setDisplayTimer.mock.calls.length - 1][0];
+    phase2Callback();
+    expect(app.nextWord).not.toHaveBeenCalled();
+
+    audio.paused = true;
+    audio.ended = true;
+    audio.onended();
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(audio.playbackRate).toBe(1);
+    jest.advanceTimersByTime(APP_CONSTANTS.SPEECH_WAIT_POLL_MS);
+    expect(app.nextWord).not.toHaveBeenCalled();
+
+    audio.paused = true;
+    audio.ended = true;
+    audio.onended();
+    jest.advanceTimersByTime(APP_CONSTANTS.SPEECH_WAIT_POLL_MS + APP_CONSTANTS.TRANSITION_DELAY_MS);
+    expect(app.nextWord).toHaveBeenCalledTimes(1);
   });
 
   test('halfway reveal immediately replays at normal speed when the first recording already ended', function() {
