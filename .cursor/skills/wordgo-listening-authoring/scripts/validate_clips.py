@@ -63,7 +63,7 @@ def main() -> int:
     parser.add_argument("--expected", type=int, default=100)
     parser.add_argument("--asr", action="store_true", help="Transcribe every Opus clip with large-v3")
     parser.add_argument("--require-m4a", action="store_true", help="Fail if an AAC/M4A fallback is missing")
-    parser.add_argument("--require-volume-gain", type=float, help="Require each row's source-mastered volumeGain metadata (normally 1.995262 for +6 dB)")
+    parser.add_argument("--require-volume-gain", type=float, help="Require each row's source-mastered volumeGain metadata (normally 5.623413 for +15 dB)")
     parser.add_argument("--model", default="large-v3")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()

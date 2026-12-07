@@ -20,7 +20,7 @@ description: Creates complete WordGo real-audio listening worksheets from only a
 7. Sheet 先備份，臨時 Apps Script 入口必須有隨機權杖，完成後還原 `code.gs`、刪除臨時 `.gs`、重新部署並確認入口消失。
 8. 保存 progress／manifest 在 `artifacts/listening-authoring/<slug>/`，中斷後從已有檔案接續，不重複提交相同 Comfy prompt。
 9. 播放介面不得退回單一 0.5 倍速 toggle：喇叭固定以 `1.0` 播放，`P` 鍵沿用上次選擇的播放速度；大、中、小烏龜分別以 `0.5`、`0.675`、`0.85` 立即重播（烏龜越大速度越慢），由左至右排列為喇叭、小烏龜、中烏龜、大烏龜，重複點同一烏龜不得恢復正常速度。速度由播放器即時設定，不另存慢速音檔。
-10. `聽力*` 工作表的實際交付音檔必須從原始 WAV 以 **`+6 dB`（`1.995262×`）** 單次編碼（預設 filter 另加峰值保護），WebM／M4A 都適用；不得拿已壓縮音檔二次壓縮，也不得在播放端再套用第二次增益。KK 錄音與 TTS 則維持 macOS 兩次音量鍵的 `+0.125`（2/16）：KK 在 Web Audio 可用時以 `1.125` gain 播放且 media volume 為 `1`，重播不得重複叠加；TTS 在原音量上加 `0.125` 並以瀏覽器上限 `1` 為限。防止休眠的靜音音訊不放大。既有 `聽力1` 與新建教材都須重建，並以 `validate_volume.py` 比較交付音檔與原 WAV 的實際解碼 RMS，不可只檢查 manifest 數字。
+10. `聽力*` 工作表的實際交付音檔必須從原始 WAV 以 **`+15 dB`（`5.623413×`）** 單次編碼（預設 filter 另以 `limit=0.5` 預留 lossy 解碼 headroom），WebM／M4A 都適用；不得拿已壓縮音檔二次壓縮，也不得在播放端再套用第二次增益。KK 錄音與 TTS 則維持 macOS 兩次音量鍵的 `+0.125`（2/16）：KK 在 Web Audio 可用時以 `1.125` gain 播放且 media volume 為 `1`，重播不得重複叠加；TTS 在原音量上加 `0.125` 並以瀏覽器上限 `1` 為限。防止休眠的靜音音訊不放大。既有 `聽力1` 與新建教材都須重建；`validate_volume.py` 必須將交付音檔與原 WAV 經同一 +15 dB／limiter 後的未壓縮參考 PCM 比較，並記錄實際有效增幅，不可只檢查 manifest 數字或強求限幅後仍等於 5.623413×。
 
 ## 環境
 
@@ -96,17 +96,17 @@ export WAV="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["w
 "$PIL_PY" "$SKILL/scripts/build_clips.py" \
   --wav "$WAV" \
   --selection "$WORK/selection.json" --out-dir "$WORK/media" \
-  --title "$SLUG" --source-url "$URL" --volume-gain 1.995262
+  --title "$SLUG" --source-url "$URL" --volume-gain 5.623413
 "$MEDIA_PY" "$SKILL/scripts/validate_clips.py" \
   --manifest "$WORK/media/sentences.json" --expected 100 \
-  --asr --require-m4a --require-volume-gain 1.995262 \
+  --asr --require-m4a --require-volume-gain 5.623413 \
   --report "$WORK/clip-validation.json"
 "$MEDIA_PY" "$SKILL/scripts/validate_volume.py" \
   --wav "$WAV" --manifest "$WORK/media/sentences.json" \
-  --expected-gain 1.995262 --report "$WORK/volume-validation.json"
+  --expected-gain 5.623413 --report "$WORK/volume-validation.json"
 ```
 
-每個 WebM 必須是 32k Opus、M4A 必須是 128k AAC（避免低音量短句在較低 bitrate 產生過大 RMS 偏差）；每句 `volumeGain=1.995262`，並通過實際解碼 RMS 檢查（預設 ratio 與 1.995262 的絕對誤差 ≤ 0.08，峰值 ≤ 1.001）；獨立 ASR similarity ≥ 0.90 且額外詞 ≤ 1。至少抽查最短、最長、最小間隔與專有名詞句；若環境無法人工聽音，明確記錄此限制，不可宣稱人工抽聽通過。
+每個 WebM 必須是 32k Opus、M4A 必須是 128k AAC（避免低音量短句在較低 bitrate 產生過大 RMS 偏差）；每句 `volumeGain=5.623413`，並通過 limiter-aware 實際解碼檢查（交付檔 vs 同 filter 未壓縮參考 PCM 的 codec ratio 與 1.0 的絕對誤差 ≤ 0.08，峰值 ≤ 1.001，另記錄相對原 WAV 的有效增幅）；獨立 ASR similarity ≥ 0.90 且額外詞 ≤ 1。至少抽查最短、最長、最小間隔與專有名詞句；若環境無法人工聽音，明確記錄此限制，不可宣稱人工抽聽通過。
 
 ### 4. 本機 Comfy 產生 4:3 圖片並壓縮
 

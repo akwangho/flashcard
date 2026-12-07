@@ -8,13 +8,13 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-DEFAULT_VOLUME_GAIN = 1.995262  # 10 ** (6 / 20): clearly audible +6 dB mastering.
-DEFAULT_VOLUME_GAIN_DB = 6.0
+DEFAULT_VOLUME_GAIN = 5.623413  # 10 ** (15 / 20): +6 dB plus the user-approved additional +9 dB.
+DEFAULT_VOLUME_GAIN_DB = 15.0
 
 
 def volume_filter(gain: float) -> str:
     """Apply the selected source-WAV gain once, with a safety limiter."""
-    return f"volume={gain:.6f}:precision=double,alimiter=limit=0.999:level=false:latency=true"
+    return f"volume={gain:.6f}:precision=double,alimiter=limit=0.5:level=false:latency=true"
 
 
 def timestamp(seconds: float) -> str:
@@ -72,11 +72,11 @@ def main() -> int:
     parser.add_argument("--title", default="YouTube Speaking Practice")
     parser.add_argument("--source-url", default="")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 1.995262 (+6 dB)")
+    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 5.623413 (+15 dB)")
     parser.add_argument("--no-m4a", action="store_true", help="Write only Opus/WebM, without the Safari fallback")
     args = parser.parse_args()
-    if not 1.0 <= args.volume_gain <= 2.0:
-        raise ValueError("--volume-gain must be between 1.0 and 2.0")
+    if not 1.0 <= args.volume_gain <= 6.0:
+        raise ValueError("--volume-gain must be between 1.0 and 6.0")
     selected = rows_from(args.selection)
     if not selected:
         raise ValueError("Selection is empty")

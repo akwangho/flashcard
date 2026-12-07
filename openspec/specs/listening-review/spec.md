@@ -54,7 +54,7 @@ The existing `grammarReviewRatio` setting SHALL define the combined number of ex
 
 ### Requirement: Audio-First Flashcard Display
 
-A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour.
+A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. Changing cards or manually replaying SHALL cancel a queued halfway replay.
 
 #### Scenario: Halfway reveal
 
@@ -62,7 +62,20 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 - **WHEN** the card starts
 - **THEN** no sentence or translation is visible, the speaker controls are visible, and the real recording plays automatically
 - **WHEN** phase 1 completes
-- **THEN** the English sentence and Chinese translation are both visible and the timer continues through phase 2.
+- **THEN** the English sentence and Chinese translation are both visible and the timer continues through phase 2
+- **AND** normal-speed playback starts immediately if the first recording has ended, or is queued until the still-playing recording ends.
+
+### Requirement: Halfway Playback Control Visibility
+
+The speaker and all turtle buttons SHALL be hidden when the English sentence and Chinese translation appear at the halfway point. Hiding the controls SHALL NOT stop the current recording or cancel its queued normal-speed replay. When the user presses `B` to pause during phase 2, the controls SHALL reappear for manual replay; resuming SHALL hide them again. Pausing during phase 1 SHALL leave the controls visible.
+
+#### Scenario: Pause after the halfway reveal
+
+- **GIVEN** a listening card has revealed its sentence and translation and its playback controls are hidden
+- **WHEN** the user presses `B`
+- **THEN** the timer pauses and the speaker and turtle controls reappear without restarting the recording
+- **WHEN** the user presses `B` again
+- **THEN** the timer resumes and the controls are hidden again.
 
 ### Requirement: Recorded Audio Playback Controls
 
@@ -80,15 +93,15 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 - **WHEN** the user clicks the speaker
 - **THEN** the recording restarts at `1.0` and no slow turtle remains selected.
 
-### Requirement: Mastered Six-Decibel Recording Volume
+### Requirement: Mastered Fifteen-Decibel Recording Volume
 
-Listening-review recordings SHALL be mastered from their original source audio with `1.995262` amplitude gain (`+6 dB`) before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate two-step macOS boost behaviour in `voice-tts`.
+Listening-review recordings SHALL be mastered from their original source audio with `5.623413` amplitude gain (`+15 dB`) before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate two-step macOS boost behaviour in `voice-tts`.
 
 #### Scenario: Mastered listening audio without double gain
 
-- **GIVEN** published audio for `聽力1` or `聽力2` was rebuilt from its original WAV with `1.995262` (`+6 dB`) gain
+- **GIVEN** published audio for `聽力1` or `聽力2` was rebuilt from its original WAV with `5.623413` (`+15 dB`) gain
 - **WHEN** the recording plays normally, replays, or switches to a turtle rate
-- **THEN** the mastered file supplies the `+6 dB` increase and the player does not apply another recording gain.
+- **THEN** the mastered file supplies the `+15 dB` increase and the player does not apply another recording gain.
 
 ### Requirement: Audio Format Fallback and Lifecycle
 
