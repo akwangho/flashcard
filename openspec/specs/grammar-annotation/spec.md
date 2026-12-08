@@ -111,6 +111,8 @@ Classification SHALL use sentence context so predicate adjectives after BE or li
 
 - **WHEN** the English text is `Check the schedule for our video call.`
 - **THEN** `Check` is coloured as a main verb and `call` is not coloured as a verb because `video call` is a compound noun.
+- **WHEN** the English text is `The tour guide leads a tour in Paris.`
+- **THEN** `guide` is not coloured as a verb because `tour guide` is a compound noun, while `leads` is coloured as a main verb.
 
 #### Scenario: Participial adjective before a noun
 

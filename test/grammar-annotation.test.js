@@ -205,8 +205,13 @@ describe('grammar annotation', function() {
     expect(annotationFor('I watched our video call recording.', 'call')).toBeNull();
     expect(annotationFor('Our very important video call starts at noon.', 'call')).toBeNull();
 
+    var tourSentence = 'The tour guide leads a tour in Paris.';
+    expect(annotationFor(tourSentence, 'guide')).toBeNull();
+    expect(annotationFor(tourSentence, 'leads').role).toBe('verb');
+
     // 真正的動詞用法不受複合名詞規則影響。
     expect(annotationFor('Call the doctor tomorrow.', 'Call').role).toBe('verb');
+    expect(annotationFor('They guide visitors through Paris.', 'guide').role).toBe('verb');
   });
 
   test('does not mark participial adjectives before nouns as verbs', function() {
