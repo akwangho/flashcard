@@ -88,7 +88,7 @@ The system SHALL hold the carousel at timer expiry while any voice (EN/JA/ZH/spe
 
 ### Requirement: Listening Mastering and Two-Step Audio Volume Boost
 
-Listening-review recordings SHALL receive a `+15 dB` increase once during media mastering and SHALL NOT receive a second playback gain, as specified in `listening-review`. KK recordings and SpeechSynthesis SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
+Listening-review recordings SHALL receive a `+18 dB` increase once during media mastering and SHALL NOT receive a second playback gain, as specified in `listening-review`. KK recordings and SpeechSynthesis SHALL apply the equivalent of two standard macOS volume-key increments (`2/16 = +0.125`). KK recordings SHALL use a shared Web Audio gain of `1.125` with media-element volume `1` when Web Audio is available, falling back to media-element volume `1` without interrupting playback when unavailable. SpeechSynthesis utterances SHALL add `0.125` to their configured volume and clamp to the browser maximum of `1`. Intentionally silent keep-alive audio SHALL NOT be amplified.
 
 #### Scenario: Recorded and synthesized playback
 

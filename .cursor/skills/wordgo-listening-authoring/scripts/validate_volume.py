@@ -50,12 +50,12 @@ def main() -> int:
     parser.add_argument("--wav", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--audio-root", type=Path)
-    parser.add_argument("--expected-gain", type=float, default=5.623413)
+    parser.add_argument("--expected-gain", type=float, default=7.943282)
     parser.add_argument("--tolerance", type=float, default=0.08, help="Allowed codec RMS-ratio difference from the uncompressed mastered reference")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    if not 1.0 <= args.expected_gain <= 6.0 or not 0 < args.tolerance <= 0.5:
-        raise ValueError("Expected gain must be 1.0–6.0 and tolerance must be 0–0.5")
+    if not 1.0 <= args.expected_gain <= 8.0 or not 0 < args.tolerance <= 0.5:
+        raise ValueError("Expected gain must be 1.0–8.0 and tolerance must be 0–0.5")
     with wave.open(str(args.wav), "rb") as source_wav:
         if (source_wav.getframerate(), source_wav.getnchannels(), source_wav.getsampwidth()) != (SR, 1, 2):
             raise ValueError("Source WAV must be mono 16-bit 16 kHz PCM")

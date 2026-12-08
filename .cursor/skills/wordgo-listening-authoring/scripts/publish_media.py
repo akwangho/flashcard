@@ -20,14 +20,18 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def copy_guarded(source: Path, target: Path) -> str:
+def copy_guarded(source: Path, target: Path, allow_overwrite: bool = False) -> str:
     if target.exists():
-        if sha256(source) != sha256(target):
+        if sha256(source) == sha256(target):
+            return "IDENTICAL"
+        if not allow_overwrite:
             raise RuntimeError(f"Refusing to overwrite different file: {target}")
-        return "IDENTICAL"
+        action = "OVERWRITE"
+    else:
+        action = "COPY"
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, target)
-    return "COPY"
+    return action
 
 
 def run(command: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
@@ -68,6 +72,7 @@ def main() -> int:
     parser.add_argument("--public-base", default="https://akwangho.github.io")
     parser.add_argument("--max-bytes", type=int, default=600000)
     parser.add_argument("--push", action="store_true")
+    parser.add_argument("--allow-overwrite", action="store_true", help="Explicitly replace different existing files for a user-authorized same-slug media revision")
     parser.add_argument("--verify-online", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.slug):
@@ -95,13 +100,13 @@ def main() -> int:
             target = site / "assets" / args.slug / "audio" / f"{ident:03d}.{ 'webm' if kind == 'opus' else 'm4a'}"
             if not source.is_file():
                 raise FileNotFoundError(source)
-            actions.append(f"{copy_guarded(source, target)} {target.relative_to(site)}")
+            actions.append(f"{copy_guarded(source, target, args.allow_overwrite)} {target.relative_to(site)}")
             public_items.append({"kind": kind, "url": f"{args.public_base}/assets/{args.slug}/audio/{target.name}", "bytes": source.stat().st_size})
         image = args.images_dir / f"{ident:03d}.webp"
         if not image.is_file() or image.stat().st_size >= args.max_bytes:
             raise RuntimeError(f"Missing or oversized image {image}: {image.stat().st_size if image.exists() else 'missing'} bytes")
         image_target = site / "images" / args.slug / image.name
-        actions.append(f"{copy_guarded(image, image_target)} {image_target.relative_to(site)}")
+        actions.append(f"{copy_guarded(image, image_target, args.allow_overwrite)} {image_target.relative_to(site)}")
         image_url = f"{args.public_base}/images/{args.slug}/{image.name}"
         public_items.append({"kind": "image", "url": image_url, "bytes": image.stat().st_size})
         audio_url = f"{args.public_base}/assets/{args.slug}/audio/{ident:03d}.webm"
@@ -110,7 +115,7 @@ def main() -> int:
     for name in ("sentences.json", "subtitles.srt"):
         source = args.manifest.parent / name
         if source.is_file():
-            actions.append(f"{copy_guarded(source, site / 'assets' / args.slug / name)} assets/{args.slug}/{name}")
+            actions.append(f"{copy_guarded(source, site / 'assets' / args.slug / name, args.allow_overwrite)} assets/{args.slug}/{name}")
     sheet_payload = {
         "spreadsheetId": SPREADSHEET_ID, "spreadsheetName": "WordGo Data Sheet",
         "worksheet": args.worksheet.strip(), "slug": args.slug,

@@ -85,11 +85,11 @@ class ListeningToolsTest(unittest.TestCase):
             selection.write_text(json.dumps({"selection": rows}))
             media = root / "media"
             run("build_clips.py", "--wav", wav, "--selection", selection, "--out-dir", media, "--title", "test")
-            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a", "--require-volume-gain", 5.623413)
+            validated = run("validate_clips.py", "--manifest", media / "sentences.json", "--expected", 2, "--require-m4a", "--require-volume-gain", 7.943282)
             self.assertTrue(json.loads(validated.stdout)["ok"])
             volume = run("validate_volume.py", "--wav", wav, "--manifest", media / "sentences.json", "--report", root / "volume-validation.json")
             self.assertTrue(json.loads((root / "volume-validation.json").read_text())["ok"])
-            self.assertEqual(json.loads((media / "sentences.json").read_text())["audioVolume"]["gain"], 5.623413)
+            self.assertEqual(json.loads((media / "sentences.json").read_text())["audioVolume"]["gain"], 7.943282)
             noise = np.random.default_rng(42).integers(0, 255, (960, 1280, 3), dtype=np.uint8)
             source_image = root / "noise.png"
             Image.fromarray(noise).save(source_image)
@@ -139,6 +139,11 @@ class ListeningToolsTest(unittest.TestCase):
             code.write_text(original_code)
             dry = run("sheet_bridge.py", "--payload", payload_path, "--repo", root, "--dry-run")
             self.assertTrue(json.loads(dry.stdout)["dryRun"])
+            revised = site / "assets/offline-test/audio/001.webm"
+            original_bytes = revised.read_bytes()
+            revised.write_bytes(b"user-authorized-revision-test")
+            run("publish_media.py", "--manifest", media / "sentences.json", "--images-dir", images, "--worksheet", "聽力測試", "--slug", "offline-test", "--site-repo", site, "--allow-overwrite")
+            self.assertEqual(revised.read_bytes(), original_bytes)
 
     def test_sheet_bridge_mocked_lifecycle_cleans_up(self):
         with tempfile.TemporaryDirectory() as temporary:

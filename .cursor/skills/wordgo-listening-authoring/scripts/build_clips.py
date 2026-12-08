@@ -8,8 +8,8 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-DEFAULT_VOLUME_GAIN = 5.623413  # 10 ** (15 / 20): +6 dB plus the user-approved additional +9 dB.
-DEFAULT_VOLUME_GAIN_DB = 15.0
+DEFAULT_VOLUME_GAIN = 7.943282  # 10 ** (18 / 20): +15 dB plus the user-approved additional +3 dB.
+DEFAULT_VOLUME_GAIN_DB = 18.0
 
 
 def volume_filter(gain: float) -> str:
@@ -72,11 +72,11 @@ def main() -> int:
     parser.add_argument("--title", default="YouTube Speaking Practice")
     parser.add_argument("--source-url", default="")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 5.623413 (+15 dB)")
+    parser.add_argument("--volume-gain", type=float, default=DEFAULT_VOLUME_GAIN, help="Source-WAV gain before the single encode; default 7.943282 (+18 dB)")
     parser.add_argument("--no-m4a", action="store_true", help="Write only Opus/WebM, without the Safari fallback")
     args = parser.parse_args()
-    if not 1.0 <= args.volume_gain <= 6.0:
-        raise ValueError("--volume-gain must be between 1.0 and 6.0")
+    if not 1.0 <= args.volume_gain <= 8.0:
+        raise ValueError("--volume-gain must be between 1.0 and 8.0")
     selected = rows_from(args.selection)
     if not selected:
         raise ValueError("Selection is empty")

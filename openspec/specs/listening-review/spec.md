@@ -94,15 +94,15 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 - **WHEN** the user clicks the speaker
 - **THEN** the recording restarts at `1.0` and no slow turtle remains selected.
 
-### Requirement: Mastered Fifteen-Decibel Recording Volume
+### Requirement: Mastered Eighteen-Decibel Recording Volume
 
-Listening-review recordings SHALL be mastered from their original source audio with `5.623413` amplitude gain (`+15 dB`) before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate two-step macOS boost behaviour in `voice-tts`.
+Listening-review recordings SHALL be mastered from their original source audio with `7.943282` amplitude gain (`+18 dB`) before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate two-step macOS boost behaviour in `voice-tts`.
 
 #### Scenario: Mastered listening audio without double gain
 
-- **GIVEN** published audio for `聽力1` or `聽力2` was rebuilt from its original WAV with `5.623413` (`+15 dB`) gain
+- **GIVEN** published audio for `聽力1` or `聽力2` was rebuilt from its original WAV with `7.943282` (`+18 dB`) gain
 - **WHEN** the recording plays normally, replays, or switches to a turtle rate
-- **THEN** the mastered file supplies the `+15 dB` increase and the player does not apply another recording gain.
+- **THEN** the mastered file supplies the `+18 dB` increase and the player does not apply another recording gain.
 
 ### Requirement: Audio Format Fallback and Lifecycle
 

@@ -89,7 +89,7 @@ CTC 就必須把全部文字依序對齊，目標句尾不能無限延伸。錨�
 - 來源 WAV、模型、emission 與測試影片放 `scripts/.cache/`，不要提交。
 - 提交 selection manifest、100 句資料、實際 Opus／M4A、SRT、重建與驗證腳本。
 - 保存最終 ASR report，記錄每句 expected、heard、ratio、missing、extra、clip bounds；另存 `volume-validation.json`，記錄同 filter 未壓縮參考 PCM／交付檔的 codec ratio、相對原 WAV 的有效增幅與峰值。
-- 重建一律從原 WAV 開始，單次套用 `+15 dB`（`5.623413×`）音量增益與峰值保護後編碼，不從舊 Opus／M4A 二次壓縮；`聽力*` 播放端不再加第二次增益。
+- 重建一律從原 WAV 開始，單次套用 `+18 dB`（`7.943282×`）音量增益與峰值保護後編碼，不從舊 Opus／M4A 二次壓縮；`聽力*` 播放端不再加第二次增益。
 - 未完成全量驗證，不得寫「100 句皆通過」或推送。
 
 ## 9. 圖片壓縮與驗證
