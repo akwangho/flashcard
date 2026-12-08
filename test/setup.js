@@ -179,6 +179,7 @@ function createDOMElements() {
     'special-review-count-overlay', 'special-review-grammar-item', 'special-review-grammar-count',
     'special-review-listening-item', 'special-review-listening-count',
     'special-review-kk-review-item', 'special-review-kk-review-count',
+    'special-review-kk-forced-count', 'special-review-kk-included-count',
     'special-review-phonetic-only-item', 'special-review-phonetic-only-count',
     'special-review-count-pause', 'special-review-count-skip', 'special-review-count-start',
     // Timer progress bar

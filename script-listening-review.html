@@ -278,19 +278,23 @@
     };
   };
 
-  /** 套用比例並建池後，統計本回合實際要出現的特殊題數。 */
+  /** 套用比例並建池後，統計額外特殊題與原本內含的 KK／音標題。 */
   FlashcardApp.prototype.getSpecialReviewRoundCounts = function(words) {
-    var counts = { grammar: 0, listening: 0, kkReview: 0, phoneticOnly: 0 };
+    var counts = { grammar: 0, listening: 0, kkForced: 0, kkIncluded: 0, kkReview: 0, phoneticOnly: 0 };
     words = words || [];
     for (var i = 0; i < words.length; i++) {
       if (this.isListeningReviewWord(words[i])) counts.listening++;
       else if (this.isGrammarTransformationWord(words[i])) counts.grammar++;
 
       if (isKKPhoneticFlashcardWord(words[i]) && !isKKPhoneticFamiliarWord(words[i])) {
-        counts.kkReview++;
+        var kkDifficulty = Number(words[i].difficultyLevel);
+        if (!isFinite(kkDifficulty)) kkDifficulty = 0;
+        if (kkDifficulty === APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW) counts.kkForced++;
+        else if (kkDifficulty >= APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR && kkDifficulty <= 10) counts.kkIncluded++;
       }
       if (this._isKKPhoneticLearningWord(words[i])) counts.phoneticOnly++;
     }
+    counts.kkReview = counts.kkForced + counts.kkIncluded;
     return counts;
   };
 
@@ -300,7 +304,7 @@
     if (pauseButton) {
       pauseButton.textContent = paused ? '▶ 繼續' : '⏸ 暫停';
       pauseButton.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      pauseButton.title = paused ? '繼續預告倒數（B 鍵）' : '暫停預告倒數（B 鍵）';
+      pauseButton.title = paused ? '繼續預告倒數' : '暫停預告倒數';
     }
     var status = document.getElementById('special-review-count-start');
     if (status) status.textContent = paused ? '已暫停' : '即將開始';
@@ -390,6 +394,8 @@
     var grammarCount = document.getElementById('special-review-grammar-count');
     var listeningCount = document.getElementById('special-review-listening-count');
     var kkReviewCount = document.getElementById('special-review-kk-review-count');
+    var kkForcedCount = document.getElementById('special-review-kk-forced-count');
+    var kkIncludedCount = document.getElementById('special-review-kk-included-count');
     var phoneticOnlyCount = document.getElementById('special-review-phonetic-only-count');
     if (grammarItem) grammarItem.style.display = selection.grammar ? 'flex' : 'none';
     if (listeningItem) listeningItem.style.display = selection.listening ? 'flex' : 'none';
@@ -397,7 +403,11 @@
     if (phoneticOnlyItem) phoneticOnlyItem.style.display = 'flex';
     if (grammarCount) grammarCount.textContent = String(counts.grammar);
     if (listeningCount) listeningCount.textContent = String(counts.listening);
-    if (kkReviewCount) kkReviewCount.textContent = String(counts.kkReview);
+    if (kkForcedCount) kkForcedCount.textContent = String(counts.kkForced);
+    if (kkIncludedCount) kkIncludedCount.textContent = String(counts.kkIncluded);
+    if (kkReviewCount) {
+      kkReviewCount.setAttribute('aria-label', 'KK 音標複習：額外 ' + counts.kkForced + ' 題、內含 ' + counts.kkIncluded + ' 題');
+    }
     if (phoneticOnlyCount) phoneticOnlyCount.textContent = String(counts.phoneticOnly);
 
     this._specialReviewCountActive = true;

@@ -207,7 +207,18 @@
   #special-review-grammar-count { color: #ffd166; }
   #special-review-listening-count { color: #4fc3f7; }
   #special-review-kk-review-count { color: #81c784; }
-  #special-review-phonetic-only-count { color: #f48fb1; }
+  .special-review-count-kk-composite {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.5vw, 20px);
+  }
+  #special-review-phonetic-only-item,
+  #special-review-phonetic-only-item .special-review-count-unit,
+  #special-review-phonetic-only-count,
+  #special-review-kk-included-count {
+    color: #999;
+  }
   .special-review-count-unit,
   .special-review-count-start {
     font-size: clamp(22px, 3vw, 40px);
@@ -240,11 +251,6 @@
   .special-review-count-button.special-review-count-skip {
     border-color: #4fc3f7;
     background: #12384a;
-  }
-  .special-review-count-keyboard-hint {
-    margin-top: 12px;
-    color: #aaa;
-    font-size: clamp(14px, 1.5vw, 20px);
   }
   @media (max-height: 520px) {
     .special-review-count-panel { padding: 12px; }

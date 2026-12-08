@@ -66,7 +66,8 @@ test('shows actual grammar and listening counts before calling the first-card ca
   expect(document.getElementById('special-review-listening-count').textContent).toBe('2');
   expect(document.getElementById('special-review-kk-review-item').style.display).toBe('flex');
   expect(document.getElementById('special-review-phonetic-only-item').style.display).toBe('flex');
-  expect(document.getElementById('special-review-kk-review-count').textContent).toBe('0');
+  expect(document.getElementById('special-review-kk-forced-count').textContent).toBe('0');
+  expect(document.getElementById('special-review-kk-included-count').textContent).toBe('0');
   expect(document.getElementById('special-review-phonetic-only-count').textContent).toBe('0');
   expect(complete).not.toHaveBeenCalled();
 
@@ -185,28 +186,36 @@ test('quick review uses the same count preview before its first card', function(
   expect(app.displayCurrentWord).toHaveBeenCalledTimes(1);
 });
 
-test('counts KK review and phonetic-only cards and triggers a preview without grammar or listening', function() {
-  var kkReview = {
-    id: 20, english: '/m/', chinese: '音標', difficultyLevel: 100,
-    sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
-  };
-  var familiar = {
-    id: 21, english: '/p/', chinese: '音標', difficultyLevel: -100,
-    sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
-  };
+test('splits KK counts into extra 100 and included -999 through 10 while excluding familiar -100', function() {
+  function kkCard(id, difficultyLevel) {
+    return {
+      id: id, english: '/m/', chinese: '音標', difficultyLevel: difficultyLevel,
+      sheetName: APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME, tags: []
+    };
+  }
   var phoneticOnly = normal(1);
   app.sheetSettings.selectedSheets = ['Vocabulary'];
-  app.currentWords = [kkReview, familiar, phoneticOnly];
+  app.currentWords = [
+    kkCard(20, 100),
+    kkCard(21, -100),
+    kkCard(22, -999),
+    kkCard(23, 0),
+    kkCard(24, 10),
+    kkCard(25, 11),
+    phoneticOnly
+  ];
   app._kkPhoneticLearningIds = { 1: true };
   var complete = jest.fn();
 
   expect(app.getSpecialReviewRoundCounts(app.currentWords)).toEqual({
-    grammar: 0, listening: 0, kkReview: 1, phoneticOnly: 1
+    grammar: 0, listening: 0, kkForced: 1, kkIncluded: 3, kkReview: 4, phoneticOnly: 1
   });
   expect(app.showSpecialReviewCountBeforeFirstWord(complete)).toBe(true);
   expect(document.getElementById('special-review-grammar-item').style.display).toBe('none');
   expect(document.getElementById('special-review-listening-item').style.display).toBe('none');
-  expect(document.getElementById('special-review-kk-review-count').textContent).toBe('1');
+  expect(document.getElementById('special-review-kk-forced-count').textContent).toBe('1');
+  expect(document.getElementById('special-review-kk-included-count').textContent).toBe('3');
+  expect(document.getElementById('special-review-kk-review-count').getAttribute('aria-label')).toBe('KK 音標複習：額外 1 題、內含 3 題');
   expect(document.getElementById('special-review-phonetic-only-count').textContent).toBe('1');
   expect(complete).not.toHaveBeenCalled();
 });
@@ -219,21 +228,26 @@ test('uses three-fifths of the former special-count numeral sizes', function() {
   expect(css).toContain('font-size: clamp(48px, 15vh, 90px)');
 });
 
-test('uses a different high-contrast colour for every special-count numeral', function() {
+test('uses grey for included KK and phonetic-only counts while keeping extra counts distinct', function() {
   var fs = require('fs');
   var path = require('path');
   var css = fs.readFileSync(path.join(__dirname, '..', 'style-base.html'), 'utf8');
-  var ids = [
-    'special-review-grammar-count',
-    'special-review-listening-count',
-    'special-review-kk-review-count',
-    'special-review-phonetic-only-count'
-  ];
-  var colors = ids.map(function(id) {
-    var match = css.match(new RegExp('#' + id + '\\s*\\{\\s*color:\\s*(#[0-9a-f]{6})', 'i'));
-    expect(match).not.toBeNull();
-    return match[1].toLowerCase();
-  });
-  expect(new Set(colors).size).toBe(4);
-  expect(colors).toEqual(['#ffd166', '#4fc3f7', '#81c784', '#f48fb1']);
+  expect(css).toContain('#special-review-grammar-count { color: #ffd166; }');
+  expect(css).toContain('#special-review-listening-count { color: #4fc3f7; }');
+  expect(css).toContain('#special-review-kk-review-count { color: #81c784; }');
+  var greyGroup = css.match(/#special-review-phonetic-only-item,[\s\S]*?#special-review-kk-included-count\s*\{\s*color:\s*(#[0-9a-f]{3,6});/i);
+  expect(greyGroup).not.toBeNull();
+  expect(greyGroup[1].toLowerCase()).toBe('#999');
+  expect(css).not.toContain('#special-review-phonetic-only-count { color: #f48fb1; }');
+});
+
+test('removes keyboard shortcut instructions from the preview while keeping its controls', function() {
+  var fs = require('fs');
+  var path = require('path');
+  var markup = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  expect(markup).not.toContain('special-review-count-keyboard-hint');
+  expect(markup).not.toContain('B 鍵也可暫停／繼續');
+  expect(markup).not.toContain('（B 鍵）');
+  expect(markup).toContain('id="special-review-count-pause"');
+  expect(markup).toContain('id="special-review-count-skip"');
 });
