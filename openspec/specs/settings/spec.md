@@ -35,13 +35,15 @@ Defines the general and voice settings modals and the LocalStorage models persis
 
 ### Requirement: General Settings Modal
 
-The system SHALL provide a modal for configuring core carousel behaviour.
+The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `閃卡比例設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `閃卡比例設定` SHALL group `forcedReviewRatio`, `grammarReviewRatio`, `grammarSpecialShare`, and `kkPhoneticLearningRatio`.
 
 #### Scenario: Available controls
 
 - **WHEN** the general settings modal is open
 - **THEN** it offers a delay time slider (1–10 s, step 0.5), font size slider (20–120 px, step 4, live preview), font family dropdown (9 fonts, live preview), display mode radio (English first / Chinese first / Mixed), sprint must-spell force-Chinese-first toggle (visible only in Mixed mode), smart timer toggle, KK phonetic toggle, phonetic-first learning ratio input (0–100%, default 5%), grammar-role annotation toggle, forced-review ratio input (0–100%, default 10%), combined grammar + listening review ratio input (0–100%, default 5%), a horizontal grammar share slider (0–100%, default 50%) with live 文法／聽力 percentage labels, timer progress bar toggle, and progress bar top offset input (0–2000 px, visible only when the bar is enabled)
-- **AND** ratio inputs SHALL display the percentage value directly without equivalent fraction descriptions such as `1/10`.
+- **AND** ratio inputs SHALL display the percentage value directly without equivalent fraction descriptions such as `1/10`
+- **WHEN** any control in `閃卡比例設定` differs from its saved value
+- **THEN** a nearby hint SHALL explain that saving will reload words to apply the new allocation; cancelling or returning the control to its saved value SHALL clear the hint.
 
 ### Requirement: Voice Settings Modal
 
@@ -78,7 +80,7 @@ The system SHALL persist all settings to LocalStorage and apply them on startup.
 
 - **WHEN** the user changes any setting and presses 儲存設定
 - **THEN** the settings are written to their LocalStorage key and applied; closing or canceling the modal discards unsaved changes; on startup saved settings are read and applied before the carousel begins
-- **AND** changing `forcedReviewRatio` SHALL immediately rebuild the active carousel or quick-review pool and update the visible total review count without a page reload; quick review SHALL remain active and preserve its selected normal-word quantity, and the rebuilt pool SHALL interleave forced-review words at randomised positions
-- **AND** changing `grammarReviewRatio` or `grammarSpecialShare` SHALL immediately rebuild the same pool, preserve the selected normal-word quantity in quick review, and interleave a combined grammar/listening quota calculated independently from that original normal-word quantity and divided by the selected grammar share
-- **AND** changing `kkPhoneticLearningRatio` SHALL immediately replace the phonetic-first selection within the same normal cards without changing the pool size or adding cards
+- **WHEN** any of `forcedReviewRatio`, `grammarReviewRatio`, `grammarSpecialShare`, or `kkPhoneticLearningRatio` changes and the user presses 儲存設定
+- **THEN** the system SHALL invoke the same word-reload flow as 重新載入單字, fetching the selected worksheets again and rebuilding the round with all newly saved ratios rather than merely rearranging the currently loaded pool
+- **AND** saving with none of those four ratios changed SHALL NOT trigger this word reload; unrelated appearance or functional settings SHALL retain their existing apply behaviour
 - **AND** a legacy `reverseMode` boolean is silently migrated on load: `true` → `chinese-first`, `false` → `english-first`

@@ -97,6 +97,7 @@ describe('KK phonetic learning ratio configuration', function() {
   });
 
   test('reads, applies, and persists the setting', function() {
+    app.restart = jest.fn();
     var input = document.getElementById('kk-phonetic-learning-ratio-setting');
     expect(input).not.toBeNull();
     app.applySettings();
@@ -107,6 +108,7 @@ describe('KK phonetic learning ratio configuration', function() {
     expect(app.settings.kkPhoneticLearningRatio).toBe(7);
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
     expect(stored.kkPhoneticLearningRatio).toBe(7);
+    expect(app.restart).toHaveBeenCalledTimes(1);
   });
 
   test('repairs invalid persisted values on load', function() {

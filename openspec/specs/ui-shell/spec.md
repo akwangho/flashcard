@@ -17,7 +17,7 @@ The system SHALL show a loading screen during startup and word reload.
 
 ### Requirement: Large Special-Review Count Preview
 
-Before the first card of each new carousel or quick-review round starts, the system SHALL display a three-second large-number preview when the user has selected `文法句型轉換` or any `聽力*` worksheet, or when the round contains KK-phonetic review or phonetic-only cards. The preview SHALL show actual post-selection counts for selected grammar/listening types plus `KK 音標複習` (dedicated KK worksheet cards, excluding relatively familiar -100) and `只顯示音標` (ordinary cards selected for phonetic-first display). Both KK categories SHALL be included whenever the preview appears, including zero when appropriate; unselected grammar/listening types SHALL be omitted. Numerals SHALL be 60% (three-fifths) of their former size. Each category's numeral SHALL use a different high-contrast colour so grammar, listening, KK review, and phonetic-only counts can be distinguished at a glance. Card display, audio playback, and the card timer SHALL begin only after the preview ends. With no selected grammar/listening source and no KK-review or phonetic-only cards, the round SHALL begin without this preview.
+Before the first card of each new carousel or quick-review round starts, the system SHALL display a three-second large-number preview when the user has selected `文法句型轉換` or any `聽力*` worksheet, or when the round contains KK-phonetic review or phonetic-only cards. The preview SHALL show actual post-selection counts for selected grammar/listening types plus `KK 音標複習` (dedicated KK worksheet cards, excluding relatively familiar -100) and `只顯示音標` (ordinary cards selected for phonetic-first display). Both KK categories SHALL be included whenever the preview appears, including zero when appropriate; unselected grammar/listening types SHALL be omitted. Numerals SHALL be 60% (three-fifths) of their former size. Each category's numeral SHALL use a different high-contrast colour so grammar, listening, KK review, and phonetic-only counts can be distinguished at a glance. Card display, audio playback, and the card timer SHALL begin only after the preview ends. The preview SHALL provide a skip button that immediately hides it and starts the first card exactly once. It SHALL also provide a pause/resume button, with `B` as the equivalent keyboard shortcut; pausing SHALL preserve the remaining preview time indefinitely, and resuming SHALL continue from that remaining time rather than restarting the full three seconds. With no selected grammar/listening source and no KK-review or phonetic-only cards, the round SHALL begin without this preview.
 
 #### Scenario: Grammar and listening counts on a television
 
@@ -25,7 +25,11 @@ Before the first card of each new carousel or quick-review round starts, the sys
 - **WHEN** the first card is about to start
 - **THEN** large `3`, `2`, `4`, and `5` values identify 文法句型轉換, 聽力, KK 音標複習, and 只顯示音標 in four different colours for three seconds before any card audio or timer starts
 - **AND** a round without selected grammar/listening sources but with KK-review or phonetic-only cards still shows those KK categories
-- **AND** a round with only 聽力1 selected shows its listening count and both KK counts while omitting grammar.
+- **AND** a round with only 聽力1 selected shows its listening count and both KK counts while omitting grammar
+- **WHEN** the user pauses with the preview button or `B`, waits, and then resumes
+- **THEN** the preview remains visible without starting a card and continues from its preserved remaining time
+- **WHEN** the user clicks skip while running or paused
+- **THEN** the preview closes immediately and its first-card callback runs exactly once.
 
 ### Requirement: Visual Theme and Responsive Layout
 

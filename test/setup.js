@@ -111,6 +111,8 @@ function createDOMElements() {
     'forced-review-ratio-setting',
     // Grammar-review ratio setting
     'grammar-review-ratio-setting', 'grammar-special-share-setting', 'grammar-special-share-value',
+    'forced-review-ratio-reload-hint', 'grammar-review-ratio-reload-hint',
+    'grammar-special-share-reload-hint', 'kk-phonetic-learning-ratio-reload-hint',
     // Search word modal
     'search-word-modal', 'close-search-word', 'search-word-form', 'search-word-input', 'search-word-run',
     'search-word-summary', 'search-word-results', 'close-search-word-footer',
@@ -178,6 +180,7 @@ function createDOMElements() {
     'special-review-listening-item', 'special-review-listening-count',
     'special-review-kk-review-item', 'special-review-kk-review-count',
     'special-review-phonetic-only-item', 'special-review-phonetic-only-count',
+    'special-review-count-pause', 'special-review-count-skip', 'special-review-count-start',
     // Timer progress bar
     'timer-progress-bar',
     // Very familiar toast
@@ -308,7 +311,7 @@ function createDOMElements() {
       el = document.createElement('img');
       el.id = id;
     }
-    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id.indexOf('listening-review-turtle-') === 0) {
+    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id.indexOf('listening-review-turtle-') === 0 || id === 'special-review-count-pause' || id === 'special-review-count-skip') {
       el = document.createElement('button');
       el.id = id;
     }

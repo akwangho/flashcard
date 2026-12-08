@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.49.0',
+    APP_VERSION: '1.50.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-08 12:49',
+    APP_BUILD_TIME: '2026-12-08 14:50',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -507,6 +507,12 @@
     this.currentWordReversed = false;
     this.listenersSetup = false;
     this._vfSavedTimer = null;
+    this._specialReviewCountTimer = null;
+    this._specialReviewCountActive = false;
+    this._specialReviewCountPaused = false;
+    this._specialReviewCountRemainingMs = 0;
+    this._specialReviewCountStartedAt = 0;
+    this._specialReviewCountOnComplete = null;
   };
 
   /** 語音相關狀態 */
@@ -1450,6 +1456,10 @@
       timerOffsetGroup.style.display = this.settings.showTimerProgressBar ? '' : 'none';
     }
     
+    if (typeof this._updateRatioReloadHints === 'function') {
+      this._updateRatioReloadHints();
+    }
+
     // 更新字型預覽
     this.updateFontPreview();
     

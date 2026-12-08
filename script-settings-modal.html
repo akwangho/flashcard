@@ -156,6 +156,31 @@
     if (slider) slider.setAttribute('aria-valuetext', text);
   };
 
+  /** 比例與已儲存值不同時，在該欄位旁提示儲存後會重新載入單字。 */
+  FlashcardApp.prototype._updateRatioReloadHints = function() {
+    var configs = [
+      { input: 'forced-review-ratio-setting', hint: 'forced-review-ratio-reload-hint', getter: 'getForcedReviewRatio' },
+      { input: 'grammar-review-ratio-setting', hint: 'grammar-review-ratio-reload-hint', getter: 'getGrammarReviewRatio' },
+      { input: 'grammar-special-share-setting', hint: 'grammar-special-share-reload-hint', getter: 'getGrammarSpecialShare' },
+      { input: 'kk-phonetic-learning-ratio-setting', hint: 'kk-phonetic-learning-ratio-reload-hint', getter: 'getKKPhoneticLearningRatio' }
+    ];
+    for (var i = 0; i < configs.length; i++) {
+      var config = configs[i];
+      var input = document.getElementById(config.input);
+      var hint = document.getElementById(config.hint);
+      if (!input || !hint) continue;
+      var value = parseFloat(input.value);
+      if (!isFinite(value)) value = this[config.getter]();
+      var min = parseFloat(input.min);
+      var max = parseFloat(input.max);
+      if (isFinite(min)) value = Math.max(min, value);
+      if (isFinite(max)) value = Math.min(max, value);
+      var changed = value !== this[config.getter]();
+      hint.style.display = changed ? 'inline-flex' : 'none';
+      hint.setAttribute('aria-hidden', changed ? 'false' : 'true');
+    }
+  };
+
   // 儲存設定並關閉
   FlashcardApp.prototype.saveSettingsAndClose = function() {
     var delaySlider = document.getElementById('delay-setting');
@@ -268,7 +293,8 @@
 
     // 複習比例會影響實際複習池，儲存後立即重算，不需重新整理瀏覽器。
     if (forcedReviewRatioChanged || grammarReviewRatioChanged || grammarSpecialShareChanged || kkPhoneticLearningRatioChanged) {
-      this._refreshReviewPoolForRatioChange();
+      // 比例必須重新取得 Sheet 最新資料後重建，而不只是重排目前已載入的卡片。
+      this.restart();
     } else if (oldDisplayMode !== this.settings.displayMode ||
                oldFontFamily !== this.settings.fontFamily ||
                oldGrammarAnnotationEnabled !== (this.settings.grammarAnnotationEnabled !== false)) {

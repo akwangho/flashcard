@@ -78,6 +78,23 @@
         });
       })(speedButtons[i]);
     }
+
+    var previewPause = document.getElementById('special-review-count-pause');
+    if (previewPause) {
+      previewPause.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        self.toggleSpecialReviewCountPause();
+      });
+    }
+    var previewSkip = document.getElementById('special-review-count-skip');
+    if (previewSkip) {
+      previewSkip.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        self.skipSpecialReviewCount();
+      });
+    }
     this._listeningReviewListenersSetup = true;
   };
 
@@ -277,6 +294,77 @@
     return counts;
   };
 
+  FlashcardApp.prototype._updateSpecialReviewCountControls = function() {
+    var paused = this._specialReviewCountActive && this._specialReviewCountPaused;
+    var pauseButton = document.getElementById('special-review-count-pause');
+    if (pauseButton) {
+      pauseButton.textContent = paused ? '▶ 繼續' : '⏸ 暫停';
+      pauseButton.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseButton.title = paused ? '繼續預告倒數（B 鍵）' : '暫停預告倒數（B 鍵）';
+    }
+    var status = document.getElementById('special-review-count-start');
+    if (status) status.textContent = paused ? '已暫停' : '即將開始';
+  };
+
+  FlashcardApp.prototype._scheduleSpecialReviewCountTimer = function() {
+    if (!this._specialReviewCountActive || this._specialReviewCountPaused) return;
+    if (this._specialReviewCountTimer) clearTimeout(this._specialReviewCountTimer);
+    this._specialReviewCountStartedAt = Date.now();
+    var self = this;
+    this._specialReviewCountTimer = setTimeout(function() {
+      self._finishSpecialReviewCount();
+    }, this._specialReviewCountRemainingMs);
+  };
+
+  FlashcardApp.prototype._cancelSpecialReviewCount = function() {
+    if (this._specialReviewCountTimer) clearTimeout(this._specialReviewCountTimer);
+    this._specialReviewCountTimer = null;
+    this._specialReviewCountActive = false;
+    this._specialReviewCountPaused = false;
+    this._specialReviewCountRemainingMs = 0;
+    this._specialReviewCountStartedAt = 0;
+    this._specialReviewCountOnComplete = null;
+    var overlay = document.getElementById('special-review-count-overlay');
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    this._updateSpecialReviewCountControls();
+  };
+
+  FlashcardApp.prototype._finishSpecialReviewCount = function() {
+    if (!this._specialReviewCountActive) return;
+    var onComplete = this._specialReviewCountOnComplete;
+    this._cancelSpecialReviewCount();
+    if (onComplete) onComplete();
+  };
+
+  FlashcardApp.prototype.pauseSpecialReviewCount = function() {
+    if (!this._specialReviewCountActive || this._specialReviewCountPaused) return;
+    var elapsed = Date.now() - this._specialReviewCountStartedAt;
+    this._specialReviewCountRemainingMs = Math.max(0, this._specialReviewCountRemainingMs - elapsed);
+    if (this._specialReviewCountTimer) clearTimeout(this._specialReviewCountTimer);
+    this._specialReviewCountTimer = null;
+    this._specialReviewCountPaused = true;
+    this._updateSpecialReviewCountControls();
+  };
+
+  FlashcardApp.prototype.resumeSpecialReviewCount = function() {
+    if (!this._specialReviewCountActive || !this._specialReviewCountPaused) return;
+    this._specialReviewCountPaused = false;
+    this._updateSpecialReviewCountControls();
+    this._scheduleSpecialReviewCountTimer();
+  };
+
+  FlashcardApp.prototype.toggleSpecialReviewCountPause = function() {
+    if (this._specialReviewCountPaused) this.resumeSpecialReviewCount();
+    else this.pauseSpecialReviewCount();
+  };
+
+  FlashcardApp.prototype.skipSpecialReviewCount = function() {
+    this._finishSpecialReviewCount();
+  };
+
   /**
    * 第一張卡片前以三秒大數字預告實際題數。
    * 回呼負責第一張卡片顯示，因此預告期間不會先播音或啟動卡片計時。
@@ -284,17 +372,9 @@
    */
   FlashcardApp.prototype.showSpecialReviewCountBeforeFirstWord = function(onComplete) {
     onComplete = typeof onComplete === 'function' ? onComplete : function() {};
-    if (this._specialReviewCountTimer) {
-      clearTimeout(this._specialReviewCountTimer);
-      this._specialReviewCountTimer = null;
-    }
+    this._cancelSpecialReviewCount();
 
     var overlay = document.getElementById('special-review-count-overlay');
-    if (overlay) {
-      overlay.style.display = 'none';
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-
     var selection = this.getSpecialReviewSelection();
     var counts = this.getSpecialReviewRoundCounts(this.currentWords);
     var hasKkCards = counts.kkReview > 0 || counts.phoneticOnly > 0;
@@ -320,14 +400,14 @@
     if (kkReviewCount) kkReviewCount.textContent = String(counts.kkReview);
     if (phoneticOnlyCount) phoneticOnlyCount.textContent = String(counts.phoneticOnly);
 
+    this._specialReviewCountActive = true;
+    this._specialReviewCountPaused = false;
+    this._specialReviewCountRemainingMs = APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS;
+    this._specialReviewCountOnComplete = onComplete;
     overlay.style.display = 'flex';
     overlay.setAttribute('aria-hidden', 'false');
-    this._specialReviewCountTimer = setTimeout(function() {
-      this._specialReviewCountTimer = null;
-      overlay.style.display = 'none';
-      overlay.setAttribute('aria-hidden', 'true');
-      onComplete();
-    }.bind(this), APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+    this._updateSpecialReviewCountControls();
+    this._scheduleSpecialReviewCountTimer();
     return true;
   };
 

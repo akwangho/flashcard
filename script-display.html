@@ -1327,6 +1327,11 @@
   };
 
   FlashcardApp.prototype.togglePause = function() {
+    // 特殊題預告使用獨立倒數；B 只暫停預告，不改變第一張卡的暫停狀態。
+    if (this._specialReviewCountActive && typeof this.toggleSpecialReviewCountPause === 'function') {
+      this.toggleSpecialReviewCountPause();
+      return;
+    }
     if (this.userPaused) {
       this.userPaused = false;
       this.resumeTimer();

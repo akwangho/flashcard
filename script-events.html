@@ -1011,9 +1011,22 @@
       this.enhanceSliderInteraction(fontSizeSlider, 'font-size-value', 'px');
     }
 
+    var ratioSettingIds = [
+      'forced-review-ratio-setting',
+      'grammar-review-ratio-setting',
+      'kk-phonetic-learning-ratio-setting'
+    ];
+    for (var ratioIndex = 0; ratioIndex < ratioSettingIds.length; ratioIndex++) {
+      var ratioInput = document.getElementById(ratioSettingIds[ratioIndex]);
+      if (ratioInput) ratioInput.addEventListener('input', function() {
+        self._updateRatioReloadHints();
+      });
+    }
+
     if (grammarSpecialShareSlider) {
       grammarSpecialShareSlider.addEventListener('input', function(e) {
         self._updateGrammarSpecialShareDisplay(e.target.value);
+        self._updateRatioReloadHints();
       });
     }
     

@@ -165,6 +165,7 @@ describe('saveSettingsAndClose', function() {
     app.settings.displayMode = 'english-first';
     app.settings.fontFamily = 'system-default';
     app.redisplayCurrentWord = jest.fn();
+    app.restart = jest.fn();
   });
 
   test('reads delay from slider', function() {

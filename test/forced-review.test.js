@@ -386,12 +386,13 @@ describe('changing the forced-review ratio from settings', function() {
     app.displayCurrentWord = jest.fn();
     app.updateActiveFilterDisplay = jest.fn();
     app.showNotification = jest.fn();
+    app.restart = jest.fn();
 
     var input = document.getElementById('forced-review-ratio-setting');
     input.value = '10';
   });
 
-  test('immediately rebuilds the active carousel review count', function() {
+  test('reloads words instead of merely rebuilding the loaded pool when the ratio changes', function() {
     expect(app.currentWords.length).toBe(110);
 
     var input = document.getElementById('forced-review-ratio-setting');
@@ -399,43 +400,55 @@ describe('changing the forced-review ratio from settings', function() {
     app.saveSettingsAndClose();
 
     expect(app.settings.forcedReviewRatio).toBe(20);
-    expect(app.currentWords.length).toBe(120);
-    expect(document.getElementById('progress-text').textContent).toMatch(/\/120$/);
-    expect(app.displayCurrentWord).toHaveBeenCalled();
+    expect(app.restart).toHaveBeenCalledTimes(1);
+    expect(app.currentWords.length).toBe(110);
+    expect(app.displayCurrentWord).not.toHaveBeenCalled();
   });
 
-  test('immediately rebuilds quick review without leaving SRS mode', function() {
+  test('uses the same word-reload flow when quick review is active', function() {
     app.srsReviewActive = true;
 
     var input = document.getElementById('forced-review-ratio-setting');
     input.value = '20';
     app.saveSettingsAndClose();
 
-    expect(app.currentWords.length).toBe(120);
+    expect(app.settings.forcedReviewRatio).toBe(20);
+    expect(app.restart).toHaveBeenCalledTimes(1);
     expect(app.srsReviewActive).toBe(true);
   });
 
-  test('immediately removes extra forced-review words when the ratio becomes zero', function() {
+  test('persists a zero ratio and reloads words to remove extra forced-review cards', function() {
     var input = document.getElementById('forced-review-ratio-setting');
     input.value = '0';
     app.saveSettingsAndClose();
 
-    expect(app.currentWords.length).toBe(100);
-    var forcedCount = app.currentWords.filter(function(w) {
-      return w.difficultyLevel === 100;
-    }).length;
-    expect(forcedCount).toBe(0);
-    expect(document.getElementById('progress-text').textContent).toMatch(/\/100$/);
+    expect(app.settings.forcedReviewRatio).toBe(0);
+    expect(app.restart).toHaveBeenCalledTimes(1);
   });
 
-  test('does not rebuild the review pool when the ratio is unchanged', function() {
-    app._refreshReviewPoolForRatioChange = jest.fn();
+  test('shows a nearby reload hint only while the forced-review ratio differs from its saved value', function() {
+    app._setupSettingsModalListeners();
+    var input = document.getElementById('forced-review-ratio-setting');
+    var hint = document.getElementById('forced-review-ratio-reload-hint');
 
+    input.value = '20';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(hint.style.display).toBe('inline-flex');
+    expect(hint.getAttribute('aria-hidden')).toBe('false');
+
+    input.value = '10';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(hint.style.display).toBe('none');
+    expect(hint.getAttribute('aria-hidden')).toBe('true');
+    expect(app.restart).not.toHaveBeenCalled();
+  });
+
+  test('does not reload words when every ratio is unchanged', function() {
     var input = document.getElementById('forced-review-ratio-setting');
     input.value = '10';
     app.saveSettingsAndClose();
 
-    expect(app._refreshReviewPoolForRatioChange).not.toHaveBeenCalled();
+    expect(app.restart).not.toHaveBeenCalled();
   });
 });
 

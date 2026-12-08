@@ -23,6 +23,7 @@ beforeEach(function() {
   app.removedWords = [];
   app.currentWords = [];
   app.currentIndex = 0;
+  app.restart = jest.fn();
 });
 
 function makeNormalWord(id) {
@@ -365,21 +366,24 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(stored.grammarReviewRatio).toBe(25);
   });
 
-  test('persists the horizontal grammar share slider and refreshes the active review pool', function() {
+  test('persists the horizontal grammar share slider and reloads words for the new allocation', function() {
     app.applySettings();
     app._setupSettingsModalListeners();
     var slider = document.getElementById('grammar-special-share-setting');
-    var refresh = jest.spyOn(app, '_refreshReviewPoolForRatioChange').mockImplementation(function() {});
     expect(slider.type).toBe('range');
+    var hint = document.getElementById('grammar-special-share-reload-hint');
+    expect(hint.style.display).toBe('none');
 
     slider.value = '80';
     slider.dispatchEvent(new Event('input', { bubbles: true }));
     expect(document.getElementById('grammar-special-share-value').textContent).toBe('文法 80%／聽力 20%');
     expect(slider.getAttribute('aria-valuetext')).toBe('文法 80%／聽力 20%');
+    expect(hint.style.display).toBe('inline-flex');
 
     app.saveSettingsAndClose();
+    expect(hint.style.display).toBe('none');
     expect(app.settings.grammarSpecialShare).toBe(80);
-    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(app.restart).toHaveBeenCalledTimes(1);
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
     expect(stored.grammarSpecialShare).toBe(80);
 
@@ -425,6 +429,11 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(markup).toContain('id="grammar-review-ratio-setting" min="0" max="100" value="5"');
     expect(markup).toContain('type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1"');
     expect(markup).toContain('id="grammar-special-share-value"');
+    expect(markup).toContain('id="appearance-settings"');
+    expect(markup).toContain('id="functional-settings"');
+    expect(markup).toContain('id="ratio-settings"');
+    expect(markup.indexOf('id="appearance-settings"')).toBeLessThan(markup.indexOf('id="functional-settings"'));
+    expect(markup.indexOf('id="functional-settings"')).toBeLessThan(markup.indexOf('id="ratio-settings"'));
   });
 
   test('clamps the grammar-review ratio to 0-100', function() {

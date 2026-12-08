@@ -149,7 +149,12 @@
               <span class="special-review-count-unit">題</span>
             </div>
           </div>
-          <div class="special-review-count-start">即將開始</div>
+          <div class="special-review-count-start" id="special-review-count-start">即將開始</div>
+          <div class="special-review-count-actions" aria-label="特殊題數預告控制">
+            <button type="button" id="special-review-count-pause" class="special-review-count-button" aria-pressed="false" title="暫停預告倒數（B 鍵）">⏸ 暫停</button>
+            <button type="button" id="special-review-count-skip" class="special-review-count-button special-review-count-skip" title="略過預告，直接開始">略過並開始 ›</button>
+          </div>
+          <div class="special-review-count-keyboard-hint">B 鍵也可暫停／繼續</div>
         </div>
       </div>
 
@@ -383,14 +388,8 @@
         </div>
         
         <div class="modal-body">
-          <div class="setting-group">
-            <label for="delay-setting">單字卡延遲時間 (秒)</label>
-            <div class="setting-control">
-              <input type="range" id="delay-setting" min="1" max="10" value="4.5" step="0.5">
-              <span id="delay-value">3</span>
-            </div>
-          </div>
-          
+          <fieldset class="settings-category" id="appearance-settings">
+            <legend>外觀設定</legend>
           <div class="setting-group">
             <label for="font-size-setting">字體大小</label>
             <div class="setting-control">
@@ -425,7 +424,62 @@
               </div>
             </div>
           </div>
+
+          <div class="setting-group">
+            <label for="kk-phonetic-setting">🔤 KK 音標</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="kk-phonetic-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，單字與片語（不含句子）會顯示 KK 音標於畫面中央；缺音標的單字會自動從線上字典查詢並寫回單字檔 I 欄</small>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="grammar-annotation-setting">🎨 自動標注動詞</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="grammar-annotation-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>以不同顏色標示 <span class="grammar-verb">動詞</span>、<span class="grammar-auxiliary">助動詞</span> 與 <span class="grammar-be">BE 動詞</span>。先顯示英文時會等中文出現才標注；先顯示中文時，英文一出現就已完成標注</small>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="show-timer-progress-setting">⏱️ 顯示計時進度條</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="show-timer-progress-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
           
+          <div class="setting-group" id="timer-offset-group">
+            <label for="timer-offset-setting">⏱️ 進度條頂部偏移 (px)</label>
+            <div class="setting-control">
+              <input type="number" id="timer-offset-setting" min="0" max="2000" value="0" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
+              <span style="color: #888; font-size: 12px; margin-left: 6px;">投影到電視時可調整</span>
+            </div>
+          </div>
+          </fieldset>
+
+          <fieldset class="settings-category" id="functional-settings">
+            <legend>功能設定</legend>
+          <div class="setting-group">
+            <label for="delay-setting">單字卡延遲時間 (秒)</label>
+            <div class="setting-control">
+              <input type="range" id="delay-setting" min="1" max="10" value="4.5" step="0.5">
+              <span id="delay-value">4.5</span>
+            </div>
+          </div>
+
           <div class="setting-group">
             <label>🔄 顯示模式</label>
             <div class="setting-control" style="flex-direction: column; align-items: flex-start; gap: 8px;">
@@ -466,24 +520,16 @@
               <small>啟用後，根據翻譯文字長度自動縮短等待時間；要會拼且不熟程度大於0、或不熟程度≥3時不加速</small>
             </div>
           </div>
+          </fieldset>
 
-          <div class="setting-group">
-            <label for="kk-phonetic-setting">🔤 KK 音標</label>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" id="kk-phonetic-setting">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-help">
-              <small>啟用後，單字與片語（不含句子）會顯示 KK 音標於畫面中央；缺音標的單字會自動從線上字典查詢並寫回單字檔 I 欄</small>
-            </div>
-          </div>
-
+          <fieldset class="settings-category" id="ratio-settings">
+            <legend>閃卡比例設定</legend>
+            <p class="settings-category-help">這些比例變更會在按下「儲存設定」後重新載入單字，以最新資料重新分配卡片。</p>
           <div class="setting-group">
             <label for="kk-phonetic-learning-ratio-setting">🔈 音標拼音學習比例 (%)</label>
-            <div class="setting-control">
+            <div class="setting-control ratio-setting-control">
               <input type="number" id="kk-phonetic-learning-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
+              <span class="ratio-reload-hint" id="kk-phonetic-learning-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </div>
             <div class="setting-help">
               <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。一般單字只有不熟程度為 -999 才不列入挑選；整個音標的每個 KK 音標也必須在「猴猴教你KK音標」中不是 -999 才會入選。-100 表示比較熟，KK 卡本身不會出現，但仍可作為音標練習題的已學依據。重新載入單字時會重新確認 -999 並重新挑選；合格單字不足時不補其他卡。設為 0% 可停用</small>
@@ -491,66 +537,40 @@
           </div>
 
           <div class="setting-group">
-            <label for="grammar-annotation-setting">🎨 自動標注動詞</label>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" id="grammar-annotation-setting">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-help">
-              <small>以不同顏色標示 <span class="grammar-verb">動詞</span>、<span class="grammar-auxiliary">助動詞</span> 與 <span class="grammar-be">BE 動詞</span>。先顯示英文時會等中文出現才標注；先顯示中文時，英文一出現就已完成標注</small>
-            </div>
-          </div>
-
-          <div class="setting-group">
             <label for="forced-review-ratio-setting">⭐ 強制複習比例 (%)</label>
-            <div class="setting-control">
+            <div class="setting-control ratio-setting-control">
               <input type="number" id="forced-review-ratio-setting" min="0" max="100" value="10" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
+              <span class="ratio-reload-hint" id="forced-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </div>
             <div class="setting-help">
-              <small>一般每複習 100 個單字，額外加入設定比例的不熟程度 100 單字；優先選擇較久沒複習的，並隨機穿插在本次複習清單中。設為 0% 可停用額外強制複習。儲存後會立即重新計算目前的實際複習數量</small>
+              <small>一般每複習 100 個單字，額外加入設定比例的不熟程度 100 單字；優先選擇較久沒複習的，並隨機穿插在本次複習清單中。設為 0% 可停用額外強制複習。儲存後會重新載入單字並重新計算目前的實際複習數量</small>
             </div>
           </div>
 
           <div class="setting-group">
             <label for="grammar-review-ratio-setting">📝🎧 文法＋聽力複習比例 (%)</label>
-            <div class="setting-control">
+            <div class="setting-control ratio-setting-control">
               <input type="number" id="grammar-review-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
+              <span class="ratio-reload-hint" id="grammar-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </div>
             <div class="setting-help">
-              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後立即重新計算</small>
+              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後重新載入單字並重新計算</small>
             </div>
           </div>
 
           <div class="setting-group">
             <label for="grammar-special-share-setting">📝🎧 特殊題文法／聽力配置</label>
-            <div class="setting-control">
+            <div class="setting-control ratio-setting-control">
               <input type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1" aria-describedby="grammar-special-share-value">
               <span id="grammar-special-share-value" class="special-share-value" aria-live="polite">文法 50%／聽力 50%</span>
+              <span class="ratio-reload-hint" id="grammar-special-share-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </div>
             <div class="setting-help">
-              <small>向右增加文法、向左增加聽力；0% 全部先配聽力，100% 全部先配文法。某類來源不足時仍由另一類補滿。儲存後立即重新分配目前特殊題</small>
+              <small>向右增加文法、向左增加聽力；0% 全部先配聽力，100% 全部先配文法。某類來源不足時仍由另一類補滿。儲存後重新載入單字並重新分配特殊題</small>
             </div>
           </div>
+          </fieldset>
 
-          <div class="setting-group">
-            <label for="show-timer-progress-setting">⏱️ 顯示計時進度條</label>
-            <div class="setting-control">
-              <label class="switch">
-                <input type="checkbox" id="show-timer-progress-setting">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-          
-          <div class="setting-group" id="timer-offset-group">
-            <label for="timer-offset-setting">⏱️ 進度條頂部偏移 (px)</label>
-            <div class="setting-control">
-              <input type="number" id="timer-offset-setting" min="0" max="2000" value="0" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
-              <span style="color: #888; font-size: 12px; margin-left: 6px;">投影到電視時可調整</span>
-            </div>
-          </div>
         </div>
         
         <div class="modal-footer">

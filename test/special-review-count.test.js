@@ -78,6 +78,70 @@ test('shows actual grammar and listening counts before calling the first-card ca
   expect(overlay.getAttribute('aria-hidden')).toBe('true');
 });
 
+test('pause button freezes the remaining preview time and resumes from it', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1'];
+  app.currentWords = [normal(1), listening(2)];
+  app.setupListeningReviewListeners();
+  var complete = jest.fn();
+  app.showSpecialReviewCountBeforeFirstWord(complete);
+  var pauseButton = document.getElementById('special-review-count-pause');
+
+  jest.advanceTimersByTime(1000);
+  pauseButton.click();
+  expect(app._specialReviewCountPaused).toBe(true);
+  expect(app._specialReviewCountRemainingMs).toBe(2000);
+  expect(pauseButton.textContent).toBe('▶ 繼續');
+  expect(document.getElementById('special-review-count-start').textContent).toBe('已暫停');
+
+  jest.advanceTimersByTime(10000);
+  expect(complete).not.toHaveBeenCalled();
+  expect(document.getElementById('special-review-count-overlay').style.display).toBe('flex');
+
+  pauseButton.click();
+  jest.advanceTimersByTime(1999);
+  expect(complete).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(1);
+  expect(complete).toHaveBeenCalledTimes(1);
+  expect(document.getElementById('special-review-count-overlay').style.display).toBe('none');
+});
+
+test('B pauses and resumes the preview without changing the card pause state', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1'];
+  app.currentWords = [normal(1), listening(2)];
+  var complete = jest.fn();
+  app.showSpecialReviewCountBeforeFirstWord(complete);
+
+  app.togglePause();
+  expect(app._specialReviewCountPaused).toBe(true);
+  expect(app.userPaused).toBe(false);
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+  expect(complete).not.toHaveBeenCalled();
+
+  app.togglePause();
+  expect(app._specialReviewCountPaused).toBe(false);
+  expect(app.userPaused).toBe(false);
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+  expect(complete).toHaveBeenCalledTimes(1);
+});
+
+test('skip button starts immediately while paused and never calls completion twice', function() {
+  app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1'];
+  app.currentWords = [normal(1), listening(2)];
+  app.setupListeningReviewListeners();
+  var complete = jest.fn();
+  app.showSpecialReviewCountBeforeFirstWord(complete);
+  app.togglePause();
+
+  document.getElementById('special-review-count-skip').click();
+  expect(complete).toHaveBeenCalledTimes(1);
+  expect(app._specialReviewCountActive).toBe(false);
+  expect(document.getElementById('special-review-count-overlay').style.display).toBe('none');
+
+  document.getElementById('special-review-count-skip').click();
+  jest.advanceTimersByTime(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_DISPLAY_MS);
+  expect(complete).toHaveBeenCalledTimes(1);
+});
+
 test('omits unselected types and still announces a selected type with zero cards', function() {
   app.sheetSettings.selectedSheets = ['Vocabulary', '聽力1'];
   app.currentWords = [normal(1)];
