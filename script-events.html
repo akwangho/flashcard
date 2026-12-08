@@ -959,6 +959,7 @@
     var cancelSettings = document.getElementById('cancel-settings');
     var delaySlider = document.getElementById('delay-setting');
     var fontSizeSlider = document.getElementById('font-size-setting');
+    var grammarSpecialShareSlider = document.getElementById('grammar-special-share-setting');
     
     if (closeSettings) {
       closeSettings.addEventListener('click', function() { self.closeSettings(); });
@@ -1008,6 +1009,12 @@
         if (previewChinese) previewChinese.style.fontSize = Math.max(14, e.target.value * 0.18) + 'px';
       });
       this.enhanceSliderInteraction(fontSizeSlider, 'font-size-value', 'px');
+    }
+
+    if (grammarSpecialShareSlider) {
+      grammarSpecialShareSlider.addEventListener('input', function(e) {
+        self._updateGrammarSpecialShareDisplay(e.target.value);
+      });
     }
     
     // 顯示模式 radio 切換時，即時顯示/隱藏「要會拼強制先中文」開關

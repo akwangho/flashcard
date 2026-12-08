@@ -154,3 +154,22 @@ test('uses three-fifths of the former special-count numeral sizes', function() {
   expect(css).toContain('font-size: clamp(57.6px, 12vw, 144px)');
   expect(css).toContain('font-size: clamp(48px, 15vh, 90px)');
 });
+
+test('uses a different high-contrast colour for every special-count numeral', function() {
+  var fs = require('fs');
+  var path = require('path');
+  var css = fs.readFileSync(path.join(__dirname, '..', 'style-base.html'), 'utf8');
+  var ids = [
+    'special-review-grammar-count',
+    'special-review-listening-count',
+    'special-review-kk-review-count',
+    'special-review-phonetic-only-count'
+  ];
+  var colors = ids.map(function(id) {
+    var match = css.match(new RegExp('#' + id + '\\s*\\{\\s*color:\\s*(#[0-9a-f]{6})', 'i'));
+    expect(match).not.toBeNull();
+    return match[1].toLowerCase();
+  });
+  expect(new Set(colors).size).toBe(4);
+  expect(colors).toEqual(['#ffd166', '#4fc3f7', '#81c784', '#f48fb1']);
+});

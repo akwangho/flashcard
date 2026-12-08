@@ -21,22 +21,17 @@
   };
 
   /**
-   * 文法與聽力共用原有文法比例所算出的總名額；盡量各半，奇數由亂數決定多一題的類型。
+   * 文法與聽力共用總名額，依 grammarSpecialShare 配置；聽力取得剩餘比例。
    * 某類來源不足時由另一類補滿，兩類內部仍依複習優先度選取。
    */
-  FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount, randomFn) {
+  FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount) {
     grammarWords = grammarWords || [];
     listeningWords = listeningWords || [];
     var total = this.getGrammarReviewQuota(normalWordCount, grammarWords.length + listeningWords.length);
     if (total <= 0) return [];
 
-    var random = typeof randomFn === 'function' ? randomFn : Math.random;
-    var grammarTarget = Math.floor(total / 2);
+    var grammarTarget = Math.round(total * this.getGrammarSpecialShare() / 100);
     var listeningTarget = total - grammarTarget;
-    if (total % 2 === 1 && random() < 0.5) {
-      grammarTarget = total - grammarTarget;
-      listeningTarget = total - grammarTarget;
-    }
 
     var grammarCount = Math.min(grammarTarget, grammarWords.length);
     var listeningCount = Math.min(listeningTarget, listeningWords.length);

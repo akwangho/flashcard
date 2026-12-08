@@ -68,7 +68,7 @@ The frontend targets Baseline Widely available browser features. Modern JavaScri
 | KK phonetic | **on** (`showKKPhonetic: true`) |
 | Grammar role annotation | **on** (`grammarAnnotationEnabled: true`) |
 | Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards (50 per direction; 25 per BE / Do-Does subtype) |
-| Combined grammar + listening review ratio | **5%** (`grammarReviewRatio: 5`; split as evenly as possible, odd extra 50/50 random) |
+| Combined grammar + listening review ratio / grammar share | **5%** total (`grammarReviewRatio: 5`) / **50%** grammar (`grammarSpecialShare: 50`; listening receives the remainder) |
 | Listening review sources / playback | Individually selected `聽力*` worksheets in `WordGo Data Sheet` · real WebM with M4A fallback · speaker 1.0 / large, medium, small turtles 0.5, 0.675, 0.85 (larger turtle = slower) · recorded-audio gain 1.125 |
 | Forced-review ratio | **10%** (`forcedReviewRatio: 10`) |
 | KK phonetic-first learning ratio | **5%** (`kkPhoneticLearningRatio: 5`; converted normal cards only, no extra cards) |

@@ -148,33 +148,43 @@ describe('listening worksheet identification and loading', function() {
 });
 
 describe('combined grammar/listening quota', function() {
-  test('five cards split 3 grammar + 2 listening for one random branch', function() {
+  test('five cards use the default 50 percent grammar share', function() {
     var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
     var listening = [11, 12, 13, 14, 15].map(makeListening);
-    var result = app.selectSpecialReviewWords(grammar, listening, 100, function() { return 0.1; });
+    var result = app.selectSpecialReviewWords(grammar, listening, 100);
     expect(result).toHaveLength(5);
     expect(countSpecial(result, 'grammar')).toBe(3);
     expect(countSpecial(result, 'listening')).toBe(2);
   });
 
-  test('five cards split 2 grammar + 3 listening for the other random branch', function() {
+  test('grammar share slider values redistribute the same five-card quota', function() {
     var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
     var listening = [11, 12, 13, 14, 15].map(makeListening);
-    var result = app.selectSpecialReviewWords(grammar, listening, 100, function() { return 0.9; });
-    expect(result).toHaveLength(5);
-    expect(countSpecial(result, 'grammar')).toBe(2);
-    expect(countSpecial(result, 'listening')).toBe(3);
+    var expectations = [
+      { share: 0, grammar: 0, listening: 5 },
+      { share: 20, grammar: 1, listening: 4 },
+      { share: 80, grammar: 4, listening: 1 },
+      { share: 100, grammar: 5, listening: 0 }
+    ];
+    expectations.forEach(function(expectation) {
+      app.settings.grammarSpecialShare = expectation.share;
+      var result = app.selectSpecialReviewWords(grammar, listening, 100);
+      expect(result).toHaveLength(5);
+      expect(countSpecial(result, 'grammar')).toBe(expectation.grammar);
+      expect(countSpecial(result, 'listening')).toBe(expectation.listening);
+    });
   });
 
   test('one type fills the quota when the other source is insufficient', function() {
-    var result = app.selectSpecialReviewWords([makeGrammar(1)], [11, 12, 13, 14, 15].map(makeListening), 100, function() { return 0.9; });
+    app.settings.grammarSpecialShare = 80;
+    var result = app.selectSpecialReviewWords([makeGrammar(1)], [11, 12, 13, 14, 15].map(makeListening), 100);
     expect(result).toHaveLength(5);
     expect(countSpecial(result, 'grammar')).toBe(1);
     expect(countSpecial(result, 'listening')).toBe(4);
   });
 
   test('no listening candidates preserves the old all-grammar behaviour', function() {
-    var result = app.selectSpecialReviewWords([1, 2, 3, 4, 5].map(makeGrammar), [], 100, function() { return 0.1; });
+    var result = app.selectSpecialReviewWords([1, 2, 3, 4, 5].map(makeGrammar), [], 100);
     expect(result).toHaveLength(5);
     expect(countSpecial(result, 'grammar')).toBe(5);
   });

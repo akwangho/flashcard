@@ -212,6 +212,16 @@
     );
   };
 
+  /** 取得特殊題總名額中的文法佔比；聽力使用 100% 減去此值。 */
+  FlashcardApp.prototype.getGrammarSpecialShare = function() {
+    var share = parseFloat(this.settings && this.settings.grammarSpecialShare);
+    if (!isFinite(share)) share = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
+    return Math.max(
+      APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
+      Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, share)
+    );
+  };
+
   /** 取得先顯示 KK 音標的一般卡比例（0～100%）。 */
   FlashcardApp.prototype.getKKPhoneticLearningRatio = function() {
     var ratio = parseFloat(this.settings && this.settings.kkPhoneticLearningRatio);

@@ -82,6 +82,18 @@ describe('grammar-review ratio configuration', function() {
     expect(app.getGrammarReviewRatio()).toBe(5);
   });
 
+  test('defaults the grammar share within special cards to 50 percent and clamps invalid values', function() {
+    expect(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT).toBe(50);
+    expect(app.settings.grammarSpecialShare).toBe(50);
+    expect(app.getGrammarSpecialShare()).toBe(50);
+    app.settings.grammarSpecialShare = 150;
+    expect(app.getGrammarSpecialShare()).toBe(100);
+    app.settings.grammarSpecialShare = -1;
+    expect(app.getGrammarSpecialShare()).toBe(0);
+    app.settings.grammarSpecialShare = 'broken';
+    expect(app.getGrammarSpecialShare()).toBe(50);
+  });
+
   test('clamps and repairs invalid saved values', function() {
     app.settings.grammarReviewRatio = 150;
     expect(app.getGrammarReviewRatio()).toBe(100);
@@ -353,6 +365,41 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(stored.grammarReviewRatio).toBe(25);
   });
 
+  test('persists the horizontal grammar share slider and refreshes the active review pool', function() {
+    app.applySettings();
+    app._setupSettingsModalListeners();
+    var slider = document.getElementById('grammar-special-share-setting');
+    var refresh = jest.spyOn(app, '_refreshReviewPoolForRatioChange').mockImplementation(function() {});
+    expect(slider.type).toBe('range');
+
+    slider.value = '80';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.getElementById('grammar-special-share-value').textContent).toBe('文法 80%／聽力 20%');
+    expect(slider.getAttribute('aria-valuetext')).toBe('文法 80%／聽力 20%');
+
+    app.saveSettingsAndClose();
+    expect(app.settings.grammarSpecialShare).toBe(80);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
+    expect(stored.grammarSpecialShare).toBe(80);
+
+    app.settings.grammarSpecialShare = 50;
+    app.loadSettings();
+    app.applySettings();
+    expect(app.settings.grammarSpecialShare).toBe(80);
+    expect(slider.value).toBe('80');
+  });
+
+  test('repairs an invalid persisted grammar share and keeps old installations at 50 percent', function() {
+    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({}));
+    app.loadSettings();
+    expect(app.settings.grammarSpecialShare).toBe(50);
+
+    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({ grammarSpecialShare: 150 }));
+    app.loadSettings();
+    expect(app.settings.grammarSpecialShare).toBe(50);
+  });
+
   test('migrates the old 10 percent default to 5 percent once', function() {
     localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({
       grammarReviewRatio: 10
@@ -376,6 +423,8 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(markup).not.toContain('1/10 = 10%');
     expect(markup).toContain('id="grammar-review-ratio-setting"');
     expect(markup).toContain('id="grammar-review-ratio-setting" min="0" max="100" value="5"');
+    expect(markup).toContain('type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1"');
+    expect(markup).toContain('id="grammar-special-share-value"');
   });
 
   test('clamps the grammar-review ratio to 0-100', function() {

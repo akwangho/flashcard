@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.48.0',
+    APP_VERSION: '1.49.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-08 10:43',
+    APP_BUILD_TIME: '2026-12-08 12:49',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -62,6 +62,10 @@
     GRAMMAR_REVIEW_RATIO_MIN: 0,        // 0% = 不安排特殊題
     GRAMMAR_REVIEW_RATIO_MAX: 100,      // 100% = 每 100 張原本一般卡加入 100 張特殊題
     GRAMMAR_REVIEW_RATIO_SETTING_VERSION: 2, // v1 的預設 10% 遷移為 v2 的預設 5%
+    // === 特殊題內部的文法配置；聽力取得 100% 減去文法的剩餘比例 ===
+    GRAMMAR_SPECIAL_SHARE_DEFAULT: 50,
+    GRAMMAR_SPECIAL_SHARE_MIN: 0,
+    GRAMMAR_SPECIAL_SHARE_MAX: 100,
 
     // === KK 音標拼音學習比例（只轉換一般卡，不增加總卡數） ===
     KK_PHONETIC_LEARNING_RATIO_DEFAULT: 5,
@@ -614,8 +618,9 @@
       kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT, // 先顯示 KK 的一般卡比例
       grammarAnnotationEnabled: true,  // 動詞／助動詞／BE 動詞自動標注（預設開啟）
       forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT, // 強制複習字比例（%，預設 10%）
-      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法題額外名額比例（%，預設 5%）
-      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION
+      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法＋聽力額外總名額比例（%，預設 5%）
+      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION,
+      grammarSpecialShare: APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT // 特殊題內文法佔比；聽力取得剩餘比例
     };
     this.fontFamilyMap = {
       'system-default': "'Microsoft JhengHei', 'PingFang TC', 'Helvetica Neue', Arial, sans-serif",
@@ -976,6 +981,15 @@
           grammarReviewRatio < APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN ||
           grammarReviewRatio > APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX) {
         this.settings.grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
+      }
+
+      // 舊設定沒有文法配置欄位時自然沿用 50%；損壞值也回復預設。
+      var grammarSpecialShare = this.settings.grammarSpecialShare;
+      if (typeof grammarSpecialShare !== 'number' ||
+          !isFinite(grammarSpecialShare) ||
+          grammarSpecialShare < APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN ||
+          grammarSpecialShare > APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX) {
+        this.settings.grammarSpecialShare = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
       }
       
       var savedVoiceSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.VOICE_SETTINGS) || '{}');
@@ -1386,6 +1400,14 @@
         grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
       }
       grammarReviewRatioInput.value = grammarReviewRatio;
+    }
+
+    var grammarSpecialShareInput = document.getElementById('grammar-special-share-setting');
+    if (grammarSpecialShareInput) {
+      grammarSpecialShareInput.value = this.getGrammarSpecialShare();
+      if (typeof this._updateGrammarSpecialShareDisplay === 'function') {
+        this._updateGrammarSpecialShareDisplay();
+      }
     }
 
     // 主畫面快速計時區（與 delay-setting / smart-timer-setting 同步）

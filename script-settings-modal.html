@@ -141,6 +141,21 @@
     }
   };
 
+  /** 同步特殊題配置滑桿的文法／聽力百分比與無障礙數值文字。 */
+  FlashcardApp.prototype._updateGrammarSpecialShareDisplay = function(rawValue) {
+    var share = rawValue === undefined ? this.getGrammarSpecialShare() : Number(rawValue);
+    if (!isFinite(share)) share = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
+    share = Math.max(
+      APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
+      Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, share)
+    );
+    var text = '文法 ' + share + '%／聽力 ' + (100 - share) + '%';
+    var value = document.getElementById('grammar-special-share-value');
+    if (value) value.textContent = text;
+    var slider = document.getElementById('grammar-special-share-setting');
+    if (slider) slider.setAttribute('aria-valuetext', text);
+  };
+
   // 儲存設定並關閉
   FlashcardApp.prototype.saveSettingsAndClose = function() {
     var delaySlider = document.getElementById('delay-setting');
@@ -152,6 +167,7 @@
     var oldGrammarAnnotationEnabled = this.settings.grammarAnnotationEnabled !== false;
     var oldForcedReviewRatio = this.getForcedReviewRatio();
     var oldGrammarReviewRatio = this.getGrammarReviewRatio();
+    var oldGrammarSpecialShare = this.getGrammarSpecialShare();
     var oldKKPhoneticLearningRatio = this.getKKPhoneticLearningRatio();
     
     if (delaySlider) this.settings.delayTime = parseFloat(delaySlider.value);
@@ -214,6 +230,19 @@
       );
     }
 
+    // 讀取特殊題內部的文法配置；聽力自動取得剩餘比例。
+    var grammarSpecialShareInput = document.getElementById('grammar-special-share-setting');
+    if (grammarSpecialShareInput) {
+      var grammarSpecialShare = parseFloat(grammarSpecialShareInput.value);
+      if (!isFinite(grammarSpecialShare)) {
+        grammarSpecialShare = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
+      }
+      this.settings.grammarSpecialShare = Math.max(
+        APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
+        Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, grammarSpecialShare)
+      );
+    }
+
     // 讀取音標拼音學習比例（只轉換一般卡，不增加總卡數）
     var kkPhoneticLearningRatioInput = document.getElementById('kk-phonetic-learning-ratio-setting');
     if (kkPhoneticLearningRatioInput) {
@@ -229,6 +258,7 @@
 
     var forcedReviewRatioChanged = this.getForcedReviewRatio() !== oldForcedReviewRatio;
     var grammarReviewRatioChanged = this.getGrammarReviewRatio() !== oldGrammarReviewRatio;
+    var grammarSpecialShareChanged = this.getGrammarSpecialShare() !== oldGrammarSpecialShare;
     var kkPhoneticLearningRatioChanged =
       this.getKKPhoneticLearningRatio() !== oldKKPhoneticLearningRatio;
 
@@ -237,7 +267,7 @@
     this.closeSettings();
 
     // 複習比例會影響實際複習池，儲存後立即重算，不需重新整理瀏覽器。
-    if (forcedReviewRatioChanged || grammarReviewRatioChanged || kkPhoneticLearningRatioChanged) {
+    if (forcedReviewRatioChanged || grammarReviewRatioChanged || grammarSpecialShareChanged || kkPhoneticLearningRatioChanged) {
       this._refreshReviewPoolForRatioChange();
     } else if (oldDisplayMode !== this.settings.displayMode ||
                oldFontFamily !== this.settings.fontFamily ||
@@ -266,8 +296,9 @@
       kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT,
       grammarAnnotationEnabled: true,  // 英文語法角色自動標注（預設開啟）
       forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT, // 強制複習字比例（%，預設 10%）
-      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法題額外名額比例（%，預設 5%）
-      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION
+      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法＋聽力額外總名額比例（%，預設 5%）
+      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION,
+      grammarSpecialShare: APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT
     };
     this.voiceSettings = {
       enabled: true,

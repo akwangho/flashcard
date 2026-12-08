@@ -519,7 +519,18 @@
               <input type="number" id="grammar-review-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
             </div>
             <div class="setting-help">
-              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題，兩類盡量各半；奇數題的多餘一題隨機分配，某類不足時由另一類補滿。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後立即重新計算</small>
+              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後立即重新計算</small>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="grammar-special-share-setting">📝🎧 特殊題文法／聽力配置</label>
+            <div class="setting-control">
+              <input type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1" aria-describedby="grammar-special-share-value">
+              <span id="grammar-special-share-value" class="special-share-value" aria-live="polite">文法 50%／聽力 50%</span>
+            </div>
+            <div class="setting-help">
+              <small>向右增加文法、向左增加聽力；0% 全部先配聽力，100% 全部先配文法。某類來源不足時仍由另一類補滿。儲存後立即重新分配目前特殊題</small>
             </div>
           </div>
 

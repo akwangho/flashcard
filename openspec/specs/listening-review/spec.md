@@ -37,14 +37,15 @@ The sheet-settings list SHALL show every `聽力`-prefixed worksheet from the cu
 
 ### Requirement: Combined Grammar and Listening Review Quota
 
-The existing `grammarReviewRatio` setting SHALL define the combined number of extra grammar-transformation plus real-audio listening cards, calculated independently from the original normal-card count. The system SHALL divide that total as evenly as possible between the two types. For an odd total, the extra card SHALL be assigned to grammar or listening with equal 50/50 probability. If one type has too few candidates, the other type SHALL fill the remaining quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards.
+The existing `grammarReviewRatio` setting SHALL define the combined number of extra grammar-transformation plus real-audio listening cards, calculated independently from the original normal-card count. A separate persisted horizontal slider SHALL set `grammarSpecialShare` from 0% to 100%, defaulting to 50%; listening receives the remaining percentage. The system SHALL calculate the grammar target by rounding the combined quota multiplied by `grammarSpecialShare`, with the remaining cards assigned to listening. At 0% the initial target is all listening, and at 100% it is all grammar. If one type has too few candidates, the other type SHALL fill the remaining quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards.
 
 #### Scenario: Five combined cards
 
 - **GIVEN** 100 normal cards, a 5% combined ratio, and at least five candidates of each special type
 - **WHEN** a review pool is built
-- **THEN** exactly five special cards are added, with either three grammar plus two listening cards or two grammar plus three listening cards
-- **AND** the odd-card assignment is random with equal probability rather than always favouring one type.
+- **THEN** exactly five special cards are added, with three grammar plus two listening cards at the default 50% grammar share
+- **WHEN** the slider is set to 20% grammar
+- **THEN** the same five-card quota becomes one grammar plus four listening cards when enough candidates are available.
 
 #### Scenario: No listening source is selected
 

@@ -110,7 +110,7 @@ function createDOMElements() {
     // Forced-review ratio setting
     'forced-review-ratio-setting',
     // Grammar-review ratio setting
-    'grammar-review-ratio-setting',
+    'grammar-review-ratio-setting', 'grammar-special-share-setting', 'grammar-special-share-value',
     // Search word modal
     'search-word-modal', 'close-search-word', 'search-word-form', 'search-word-input', 'search-word-run',
     'search-word-summary', 'search-word-results', 'close-search-word-footer',
@@ -316,6 +316,15 @@ function createDOMElements() {
       el = document.createElement('input');
       el.id = id;
       el.type = 'checkbox';
+    }
+    if (id === 'grammar-special-share-setting') {
+      el = document.createElement('input');
+      el.id = id;
+      el.type = 'range';
+      el.min = '0';
+      el.max = '100';
+      el.step = '1';
+      el.value = '50';
     }
     if (id === 'forced-review-ratio-setting' || id === 'grammar-review-ratio-setting' || id === 'kk-phonetic-learning-ratio-setting') {
       el = document.createElement('input');
