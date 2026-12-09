@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.51.1',
+    APP_VERSION: '1.52.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-08 21:26',
+    APP_BUILD_TIME: '2026-12-10 02:13',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -57,17 +57,24 @@
     FORCED_REVIEW_RATIO_MIN: 0,         // 0% = 不額外加入強制複習字
     FORCED_REVIEW_RATIO_MAX: 100,
 
-    // === 文法＋聽力特殊複習比例（依原本一般單字數計算的額外總名額） ===
-    GRAMMAR_REVIEW_RATIO_DEFAULT: 5,    // 預設每 100 張原本一般卡加入 5 張文法＋聽力特殊題
-    GRAMMAR_REVIEW_RATIO_MIN: 0,        // 0% = 不安排特殊題
-    GRAMMAR_REVIEW_RATIO_MAX: 100,      // 100% = 每 100 張原本一般卡加入 100 張特殊題
-    GRAMMAR_REVIEW_RATIO_SETTING_VERSION: 2, // v1 的預設 10% 遷移為 v2 的預設 5%
-    // === 特殊題內部的文法配置；聽力取得 100% 減去文法的剩餘比例 ===
+    // === 特殊題題數（音標轉換一般卡；文法／聽力額外加入） ===
+    SPECIAL_REVIEW_COUNTS_VERSION: 1,
+    SPECIAL_REVIEW_TOTAL_DEFAULT: 10,
+    SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT: 5,
+    SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT: 3,
+    SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT: 2,
+    SPECIAL_REVIEW_COUNT_MIN: 0,
+    SPECIAL_REVIEW_COUNT_MAX: 100000, // 單一類別直接輸入的安全上限；滑桿上限動態參考目前一般題數
+    SPECIAL_REVIEW_TOTAL_MAX: 300000,
+
+    // === 舊版百分比設定：僅供一次性遷移，不再提供百分比 UI ===
+    GRAMMAR_REVIEW_RATIO_DEFAULT: 5,
+    GRAMMAR_REVIEW_RATIO_MIN: 0,
+    GRAMMAR_REVIEW_RATIO_MAX: 100,
+    GRAMMAR_REVIEW_RATIO_SETTING_VERSION: 2,
     GRAMMAR_SPECIAL_SHARE_DEFAULT: 50,
     GRAMMAR_SPECIAL_SHARE_MIN: 0,
     GRAMMAR_SPECIAL_SHARE_MAX: 100,
-
-    // === KK 音標拼音學習比例（只轉換一般卡，不增加總卡數） ===
     KK_PHONETIC_LEARNING_RATIO_DEFAULT: 5,
     KK_PHONETIC_LEARNING_RATIO_MIN: 0,
     KK_PHONETIC_LEARNING_RATIO_MAX: 100,
@@ -108,8 +115,8 @@
     // === 文法句型轉換閃卡（WordGo Data Sheet 內的專用工作表） ===
     GRAMMAR_TRANSFORMATION_SHEET_NAME: '文法句型轉換',
     GRAMMAR_TRANSFORMATION_TAG: '文法轉換',
-    // B 欄題目尾端的轉換指示；語音朗讀時移除，避免中文指示被英文語音讀出
-    GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN: '\\s*\\((?:轉成否定句|轉成疑問句|轉成肯定句)\\)\\s*$',
+    // B 欄題目尾端的轉換／填空指示；語音朗讀時移除，避免中文指示被英文語音讀出
+    GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN: '\\s*\\((?:轉成否定句|轉成疑問句|轉成肯定句|填入正確的 BE 或助動詞|填入正確動詞形式)\\)\\s*$',
     KK_PHONETIC_FLASHCARD_SHEET_NAME: '猴猴教你KK音標',
 
     // === 真人音檔聽力閃卡（WordGo Data Sheet 內所有「聽力」前綴工作表） ===
@@ -329,15 +336,15 @@
   };
 
   /**
-   * 取得文法轉換題目中適合英文 TTS 朗讀的純句子文字。
-   * 畫面仍保留「(轉成否定句)」／「(轉成疑問句)」／「(轉成肯定句)」指示，只有語音會移除它。
+   * 取得文法轉換／填空題適合英文 TTS 朗讀的文字。
+   * 畫面保留中文指示與底線；語音移除中文指示，並把底線讀成 blank。
    * @param {Object} word - 文法轉換卡片
    * @returns {string}
    */
   FlashcardApp.prototype.grammarTransformationPromptSpeechText = function(word) {
     var text = this.displayTextFor(word, 'english');
     var pattern = new RegExp(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN);
-    return text.replace(pattern, '').trim();
+    return text.replace(pattern, '').replace(/___/g, 'blank').trim();
   };
 
   /**
@@ -621,13 +628,15 @@
       listeningMode: false,
       carouselMemoryMode: false,
       showKKPhonetic: true,            // KK 音標顯示開關（預設開啟；K 鍵可切換）
-      kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT, // 先顯示 KK 的一般卡比例
+      specialReviewCountsVersion: APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION,
+      specialReviewTotal: APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_DEFAULT,
+      specialReviewPhoneticCount: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT,
+      specialReviewGrammarCount: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT,
+      specialReviewListeningCount: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT,
       grammarAnnotationEnabled: true,  // 動詞／助動詞／BE 動詞自動標注（預設開啟）
-      forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT, // 強制複習字比例（%，預設 10%）
-      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法＋聽力額外總名額比例（%，預設 5%）
-      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION,
-      grammarSpecialShare: APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT // 特殊題內文法佔比；聽力取得剩餘比例
+      forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT // 強制複習字比例（%，預設 10%）
     };
+    this._legacySpecialReviewSettings = null;
     this.fontFamilyMap = {
       'system-default': "'Microsoft JhengHei', 'PingFang TC', 'Helvetica Neue', Arial, sans-serif",
       'microsoft-yahei': "'Microsoft JhengHei', 'Microsoft YaHei', 'SimHei', 'Arial Unicode MS', Arial, sans-serif",
@@ -948,13 +957,30 @@
         delete savedSettings.reverseMode;
       }
       
-      // v1.31 的文法比例預設是 10%；升級到 v2 時只遷移這個舊預設值。
-      // 已在 v2 使用者自行設定的 10% 會保留，不會每次啟動都被改回 5%。
-      if (savedSettings.grammarReviewRatioVersion !== APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION &&
-          Number(savedSettings.grammarReviewRatio) === 10) {
-        savedSettings.grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
+      // 舊版百分比只在這裡讀取；設定畫面與儲存模型一律使用整數題數。
+      var hasCountModel = savedSettings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION;
+      var hasLegacyModel = savedSettings.hasOwnProperty('kkPhoneticLearningRatio') ||
+        savedSettings.hasOwnProperty('grammarReviewRatio') ||
+        savedSettings.hasOwnProperty('grammarSpecialShare');
+      if (!hasCountModel && hasLegacyModel) {
+        var legacyGrammarRatio = savedSettings.grammarReviewRatio;
+        // 保留舊版 v1 預設 10% → v2 預設 5% 的一次性遷移語意。
+        if (savedSettings.grammarReviewRatioVersion !== APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION &&
+            Number(legacyGrammarRatio) === 10) {
+          legacyGrammarRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
+        }
+        var legacyKKRatio = savedSettings.kkPhoneticLearningRatio;
+        var legacyGrammarShare = savedSettings.grammarSpecialShare;
+        this.settings.specialReviewCountsVersion = 0;
+        this._legacySpecialReviewSettings = {
+          kkPhoneticLearningRatio: (typeof legacyKKRatio === 'number' && isFinite(legacyKKRatio) &&
+            legacyKKRatio >= 0 && legacyKKRatio <= 100) ? legacyKKRatio : APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT,
+          grammarReviewRatio: (typeof legacyGrammarRatio === 'number' && isFinite(legacyGrammarRatio) &&
+            legacyGrammarRatio >= 0 && legacyGrammarRatio <= 100) ? legacyGrammarRatio : APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT,
+          grammarSpecialShare: (typeof legacyGrammarShare === 'number' && isFinite(legacyGrammarShare) &&
+            legacyGrammarShare >= 0 && legacyGrammarShare <= 100) ? legacyGrammarShare : APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT
+        };
       }
-      savedSettings.grammarReviewRatioVersion = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION;
 
       for (var key in savedSettings) {
         if (savedSettings.hasOwnProperty(key) && this.settings.hasOwnProperty(key)) {
@@ -971,31 +997,22 @@
         this.settings.forcedReviewRatio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
       }
 
-      // KK 音標拼音學習比例只接受 0～100；舊資料或損壞值改用預設 5%。
-      var kkPhoneticLearningRatio = this.settings.kkPhoneticLearningRatio;
-      if (typeof kkPhoneticLearningRatio !== 'number' ||
-          !isFinite(kkPhoneticLearningRatio) ||
-          kkPhoneticLearningRatio < APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN ||
-          kkPhoneticLearningRatio > APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX) {
-        this.settings.kkPhoneticLearningRatio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
-      }
-
-      // 文法複習比例只接受 0～100 的數值；舊資料或損壞值改用預設 5%。
-      var grammarReviewRatio = this.settings.grammarReviewRatio;
-      if (typeof grammarReviewRatio !== 'number' ||
-          !isFinite(grammarReviewRatio) ||
-          grammarReviewRatio < APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN ||
-          grammarReviewRatio > APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX) {
-        this.settings.grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
-      }
-
-      // 舊設定沒有文法配置欄位時自然沿用 50%；損壞值也回復預設。
-      var grammarSpecialShare = this.settings.grammarSpecialShare;
-      if (typeof grammarSpecialShare !== 'number' ||
-          !isFinite(grammarSpecialShare) ||
-          grammarSpecialShare < APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN ||
-          grammarSpecialShare > APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX) {
-        this.settings.grammarSpecialShare = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
+      if (this.settings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION) {
+        var countFields = [
+          { key: 'specialReviewPhoneticCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT },
+          { key: 'specialReviewGrammarCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT },
+          { key: 'specialReviewListeningCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT }
+        ];
+        for (var cf = 0; cf < countFields.length; cf++) {
+          var field = countFields[cf];
+          var savedCount = this.settings[field.key];
+          if (typeof savedCount !== 'number' || !isFinite(savedCount) || savedCount < 0 ||
+              savedCount > APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX || Math.floor(savedCount) !== savedCount) {
+            this.settings[field.key] = field.fallback;
+          }
+        }
+        this.settings.specialReviewTotal = this.settings.specialReviewPhoneticCount +
+          this.settings.specialReviewGrammarCount + this.settings.specialReviewListeningCount;
       }
       
       var savedVoiceSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.VOICE_SETTINGS) || '{}');
@@ -1364,17 +1381,6 @@
     var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
     if (kkPhoneticToggle) kkPhoneticToggle.checked = !!this.settings.showKKPhonetic;
 
-    var kkPhoneticLearningRatioInput = document.getElementById('kk-phonetic-learning-ratio-setting');
-    if (kkPhoneticLearningRatioInput) {
-      var kkPhoneticLearningRatio = Number(this.settings.kkPhoneticLearningRatio);
-      if (!isFinite(kkPhoneticLearningRatio) ||
-          kkPhoneticLearningRatio < APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN ||
-          kkPhoneticLearningRatio > APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX) {
-        kkPhoneticLearningRatio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
-      }
-      kkPhoneticLearningRatioInput.value = kkPhoneticLearningRatio;
-    }
-
     // 設定英文語法角色自動標注開關
     var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
     if (grammarAnnotationToggle) {
@@ -1396,24 +1402,13 @@
       forcedReviewRatioInput.value = forcedReviewRatio;
     }
 
-    // 設定文法複習比例（依原本一般單字數計算的額外文法名額）
-    var grammarReviewRatioInput = document.getElementById('grammar-review-ratio-setting');
-    if (grammarReviewRatioInput) {
-      var grammarReviewRatio = Number(this.settings.grammarReviewRatio);
-      if (!isFinite(grammarReviewRatio) ||
-          grammarReviewRatio < APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN ||
-          grammarReviewRatio > APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX) {
-        grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
-      }
-      grammarReviewRatioInput.value = grammarReviewRatio;
-    }
-
-    var grammarSpecialShareInput = document.getElementById('grammar-special-share-setting');
-    if (grammarSpecialShareInput) {
-      grammarSpecialShareInput.value = this.getGrammarSpecialShare();
-      if (typeof this._updateGrammarSpecialShareDisplay === 'function') {
-        this._updateGrammarSpecialShareDisplay();
-      }
+    // 特殊題統一使用題數；舊百分比會依目前一般題數換算後顯示。
+    if (typeof this._syncSpecialReviewControls === 'function') {
+      var specialReviewReferenceCount = this.getSpecialReviewReferenceCount();
+      this._syncSpecialReviewControls(
+        this.getSpecialReviewCounts(specialReviewReferenceCount),
+        specialReviewReferenceCount
+      );
     }
 
     // 主畫面快速計時區（與 delay-setting / smart-timer-setting 同步）

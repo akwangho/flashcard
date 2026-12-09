@@ -37,15 +37,15 @@ The sheet-settings list SHALL show every `聽力`-prefixed worksheet from the cu
 
 ### Requirement: Combined Grammar and Listening Review Quota
 
-The existing `grammarReviewRatio` setting SHALL define the combined number of extra grammar-transformation plus real-audio listening cards, calculated independently from the original normal-card count. A separate persisted horizontal slider SHALL set `grammarSpecialShare` from 0% to 100%, defaulting to 50%; listening receives the remaining percentage. The system SHALL calculate the grammar target by rounding the combined quota multiplied by `grammarSpecialShare`, with the remaining cards assigned to listening. At 0% the initial target is all listening, and at 100% it is all grammar. If one type has too few candidates, the other type SHALL fill the remaining quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards.
+The persisted `specialReviewGrammarCount` and `specialReviewListeningCount` settings SHALL directly define the requested numbers of extra grammar-transformation and real-audio listening cards. Both counts SHALL be editable as integers through number inputs and paired draggable sliders in the unified special-review controls; no percentage control or percentage label SHALL be used. If one type has too few candidates, the other type SHALL fill the remaining combined grammar/listening quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards.
 
 #### Scenario: Five combined cards
 
-- **GIVEN** 100 normal cards, a 5% combined ratio, and at least five candidates of each special type
+- **GIVEN** at least five candidates of each special type and configured counts of three grammar plus two listening cards
 - **WHEN** a review pool is built
-- **THEN** exactly five special cards are added, with three grammar plus two listening cards at the default 50% grammar share
-- **WHEN** the slider is set to 20% grammar
-- **THEN** the same five-card quota becomes one grammar plus four listening cards when enough candidates are available.
+- **THEN** exactly three grammar and two listening cards are added
+- **WHEN** the counts are changed to one grammar plus four listening cards
+- **THEN** the next pool follows those exact targets when enough candidates are available.
 
 #### Scenario: No listening source is selected
 

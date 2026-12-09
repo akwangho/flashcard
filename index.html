@@ -521,53 +521,77 @@
           </div>
           </fieldset>
 
-          <fieldset class="settings-category" id="ratio-settings">
-            <legend>閃卡比例設定</legend>
-            <p class="settings-category-help">這些比例變更會在按下「儲存設定」後重新載入單字，以最新資料重新分配卡片。</p>
-          <div class="setting-group">
-            <label for="kk-phonetic-learning-ratio-setting">🔈 音標拼音學習比例 (%)</label>
-            <div class="setting-control ratio-setting-control">
-              <input type="number" id="kk-phonetic-learning-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
-              <span class="ratio-reload-hint" id="kk-phonetic-learning-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
-            </div>
-            <div class="setting-help">
-              <small>從原本一般單字中隨機轉換設定比例：第一階段只顯示 KK 音標，計時過半才同時顯示中文與英文，不會增加總卡數。一般單字只有不熟程度為 -999 才不列入挑選；整個音標的每個 KK 音標也必須在「猴猴教你KK音標」中不是 -999 才會入選。-100 表示比較熟，KK 卡本身不會出現，但仍可作為音標練習題的已學依據。重新載入單字時會重新確認 -999 並重新挑選；合格單字不足時不補其他卡。設為 0% 可停用</small>
-            </div>
-          </div>
+          <fieldset class="settings-category" id="review-count-settings">
+            <legend>複習題數設定</legend>
+            <p class="settings-category-help">直接設定要練幾題，不必再換算。儲存後會重新載入單字並套用新配置。</p>
 
-          <div class="setting-group">
-            <label for="forced-review-ratio-setting">⭐ 強制複習比例 (%)</label>
-            <div class="setting-control ratio-setting-control">
-              <input type="number" id="forced-review-ratio-setting" min="0" max="100" value="10" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
-              <span class="ratio-reload-hint" id="forced-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
-            </div>
-            <div class="setting-help">
-              <small>一般每複習 100 個單字，額外加入設定比例的不熟程度 100 單字；優先選擇較久沒複習的，並隨機穿插在本次複習清單中。設為 0% 可停用額外強制複習。儲存後會重新載入單字並重新計算目前的實際複習數量</small>
-            </div>
-          </div>
+            <section class="special-review-settings" aria-labelledby="special-review-settings-title">
+              <div class="special-review-heading">
+                <h3 id="special-review-settings-title">🎯 特殊題</h3>
+                <span class="special-review-reference">目前一般單字 <strong id="special-review-reference-count">0</strong> 題</span>
+              </div>
+              <p class="special-review-help" id="special-review-reference-help">音標從一般題轉換；文法與聽力額外加入。調整單類會自動加總，調整總數會依目前配置分配。拖拉刻度以目前一般題數為參考，直接輸入可超過。</p>
 
-          <div class="setting-group">
-            <label for="grammar-review-ratio-setting">📝🎧 文法＋聽力複習比例 (%)</label>
-            <div class="setting-control ratio-setting-control">
-              <input type="number" id="grammar-review-ratio-setting" min="0" max="100" value="5" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
-              <span class="ratio-reload-hint" id="grammar-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
-            </div>
-            <div class="setting-help">
-              <small>以原本一般複習數量為基準，額外加入設定比例的「文法＋真人音檔聽力」特殊題。與強制複習比例各自計算，例如 100 題、強制複習 10%、特殊題 5%，總數為 115 題。特殊題略過一般篩選並隨機穿插；設為 0% 可停用。儲存後重新載入單字並重新計算</small>
-            </div>
-          </div>
+              <div class="setting-group special-review-total-group">
+                <label for="special-review-total-setting">特殊題總數</label>
+                <div class="setting-control special-review-count-control">
+                  <input type="range" id="special-review-total-slider" min="0" max="100" value="10" step="1" aria-label="特殊題總數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                  <div class="special-review-number-control">
+                    <input type="number" id="special-review-total-setting" min="0" max="300000" value="10" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                    <span>題</span>
+                  </div>
+                </div>
+              </div>
 
-          <div class="setting-group">
-            <label for="grammar-special-share-setting">📝🎧 特殊題文法／聽力配置</label>
-            <div class="setting-control ratio-setting-control">
-              <input type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1" aria-describedby="grammar-special-share-value">
-              <span id="grammar-special-share-value" class="special-share-value" aria-live="polite">文法 50%／聽力 50%</span>
-              <span class="ratio-reload-hint" id="grammar-special-share-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
+              <div class="special-review-type-list">
+                <div class="setting-group special-review-type-row special-review-phonetic-row">
+                  <label for="special-review-phonetic-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🔈</span>音標</label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-phonetic-count-slider" min="0" max="100" value="5" step="1" aria-label="音標特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-phonetic-count-setting" min="0" max="100000" value="5" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-group special-review-type-row special-review-grammar-row">
+                  <label for="special-review-grammar-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">📝</span>文法</label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-grammar-count-slider" min="0" max="100" value="3" step="1" aria-label="文法特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-grammar-count-setting" min="0" max="100000" value="3" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-group special-review-type-row special-review-listening-row">
+                  <label for="special-review-listening-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🎧</span>聽力</label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-listening-count-slider" min="0" max="100" value="2" step="1" aria-label="聽力特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-listening-count-setting" min="0" max="100000" value="2" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <output id="special-review-formula" class="special-review-formula" aria-live="polite">🔈 5 ＋ 📝 3 ＋ 🎧 2 ＝ 10 題</output>
+              <span class="ratio-reload-hint special-review-reload-hint" id="special-review-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
+            </section>
+
+            <div class="setting-group forced-review-setting-group">
+              <label for="forced-review-ratio-setting">⭐ 強制複習比例 (%)</label>
+              <div class="setting-control ratio-setting-control">
+                <input type="number" id="forced-review-ratio-setting" min="0" max="100" value="10" step="1" class="forced-review-number-input">
+                <span class="ratio-reload-hint" id="forced-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
+              </div>
+              <div class="setting-help">
+                <small>一般每複習 100 個單字，額外加入設定比例的不熟程度 100 單字；優先選擇較久沒複習的，並隨機穿插在本次複習清單中。設為 0 可停用額外強制複習</small>
+              </div>
             </div>
-            <div class="setting-help">
-              <small>向右增加文法、向左增加聽力；0% 全部先配聽力，100% 全部先配文法。某類來源不足時仍由另一類補滿。儲存後重新載入單字並重新分配特殊題</small>
-            </div>
-          </div>
           </fieldset>
 
         </div>

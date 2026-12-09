@@ -250,7 +250,10 @@ describe('resetSettings', function() {
     expect(app.settings.fontSize).toBe(96);
     expect(app.settings.smartTimerEnabled).toBe(false);
     expect(app.settings.forcedReviewRatio).toBe(10);
-    expect(app.settings.grammarReviewRatio).toBe(5);
+    expect(app.settings.specialReviewTotal).toBe(10);
+    expect(app.settings.specialReviewPhoneticCount).toBe(5);
+    expect(app.settings.specialReviewGrammarCount).toBe(3);
+    expect(app.settings.specialReviewListeningCount).toBe(2);
     expect(app.voiceSettings.chineseEnabled).toBe(false);
     expect(app.voiceSettings.spellOutLetters).toBe(false);
   });

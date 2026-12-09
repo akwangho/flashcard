@@ -67,8 +67,8 @@ The frontend targets Baseline Widely available browser features. Modern JavaScri
 | Smart timer / carousel memory mode | off (`smartTimerEnabled: false`) / off (`carouselMemoryMode: false`) |
 | KK phonetic | **on** (`showKKPhonetic: true`) |
 | Grammar role annotation | **on** (`grammarAnnotationEnabled: true`) |
-| Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards (50 per direction; 25 per BE / Do-Does subtype) |
-| Combined grammar + listening review ratio / grammar share | **5%** total (`grammarReviewRatio: 5`) / **50%** grammar (`grammarSpecialShare: 50`; listening receives the remainder) |
+| Grammar transformation worksheet | `文法句型轉換` in `WordGo Data Sheet` · 200 cards: 100 transformations + 100 fill-ins across 50 image scenarios · cleared difficulty/review dates on reseed |
+| Special-review counts (phonetic / grammar / listening) | **5 / 3 / 2 questions** (`specialReviewPhoneticCount: 5`, `specialReviewGrammarCount: 3`, `specialReviewListeningCount: 2`; total 10) |
 | Listening review sources / playback | Individually selected `聽力*` worksheets in `WordGo Data Sheet` · real WebM with M4A fallback · speaker 1.0 / large, medium, small turtles 0.5, 0.675, 0.85 (larger turtle = slower) · recorded-audio gain 1.125 |
 | Forced-review ratio | **10%** (`forcedReviewRatio: 10`) |
-| KK phonetic-first learning ratio | **5%** (`kkPhoneticLearningRatio: 5`; converted normal cards only, no extra cards) |
+| KK phonetic-first learning | **5 questions** (included in the special-review total above; converted normal cards only, no extra cards) |

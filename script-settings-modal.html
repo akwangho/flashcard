@@ -133,52 +133,154 @@
     this.updateActiveFilterDisplay();
 
     if (typeof this.showNotification === 'function') {
+      var counts = this.getSpecialReviewCounts(grammarBaseCount);
       this.showNotification(
-        '複習比例已更新，共 ' + this.currentWords.length + ' 個單字（文法＋聽力 ' +
-          this.getGrammarReviewRatio() + '%、音標拼音 ' + this.getKKPhoneticLearningRatio() + '%）',
+        '複習題數已更新，共 ' + this.currentWords.length + ' 個單字（🔈 ' + counts.phonetic +
+          '、📝 ' + counts.grammar + '、🎧 ' + counts.listening + '）',
         'success'
       );
     }
   };
 
-  /** 同步特殊題配置滑桿的文法／聽力百分比與無障礙數值文字。 */
-  FlashcardApp.prototype._updateGrammarSpecialShareDisplay = function(rawValue) {
-    var share = rawValue === undefined ? this.getGrammarSpecialShare() : Number(rawValue);
-    if (!isFinite(share)) share = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
-    share = Math.max(
-      APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
-      Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, share)
-    );
-    var text = '文法 ' + share + '%／聽力 ' + (100 - share) + '%';
-    var value = document.getElementById('grammar-special-share-value');
-    if (value) value.textContent = text;
-    var slider = document.getElementById('grammar-special-share-setting');
-    if (slider) slider.setAttribute('aria-valuetext', text);
+  /** 目前一般題數是特殊題滑桿的刻度參考，不限制直接輸入更大的題數。 */
+  FlashcardApp.prototype.getSpecialReviewReferenceCount = function() {
+    var source = (this.currentWords && this.currentWords.length > 0) ? this.currentWords : (this.words || []);
+    var count = 0;
+    for (var i = 0; i < source.length; i++) {
+      var word = source[i];
+      if (!isForcedReviewWord(word) &&
+          !this.isGrammarTransformationWord(word) &&
+          !this.isListeningReviewWord(word) &&
+          !isKKPhoneticFlashcardWord(word)) {
+        count++;
+      }
+    }
+    return count;
   };
 
-  /** 比例與已儲存值不同時，在該欄位旁提示儲存後會重新載入單字。 */
-  FlashcardApp.prototype._updateRatioReloadHints = function() {
+  FlashcardApp.prototype._readSpecialReviewCountInput = function(id, fallback) {
+    var input = document.getElementById(id);
+    if (!input || input.value === '') return fallback;
+    return this._normalizeSpecialReviewCount(input.value, fallback);
+  };
+
+  /** 讀取三類題數；總數永遠由三類加總，避免畫面出現不一致。 */
+  FlashcardApp.prototype._readSpecialReviewCountsFromControls = function(fallbackCounts) {
+    fallbackCounts = fallbackCounts || this.getSpecialReviewCounts(this.getSpecialReviewReferenceCount());
+    var counts = {
+      phonetic: this._readSpecialReviewCountInput('special-review-phonetic-count-setting', fallbackCounts.phonetic),
+      grammar: this._readSpecialReviewCountInput('special-review-grammar-count-setting', fallbackCounts.grammar),
+      listening: this._readSpecialReviewCountInput('special-review-listening-count-setting', fallbackCounts.listening)
+    };
+    counts.total = counts.phonetic + counts.grammar + counts.listening;
+    return counts;
+  };
+
+  /** 依原本配置等比分配總題數，以最大餘數法保證整數加總完全相等。 */
+  FlashcardApp.prototype._distributeSpecialReviewTotal = function(rawTotal, currentCounts) {
+    var total = Number(rawTotal);
+    if (!isFinite(total) || total < 0) total = 0;
+    total = Math.min(APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_MAX, Math.round(total));
+    currentCounts = currentCounts || { phonetic: 0, grammar: 0, listening: 0 };
+    var keys = ['phonetic', 'grammar', 'listening'];
+    var currentTotal = keys.reduce(function(sum, key) {
+      return sum + Math.max(0, Number(currentCounts[key]) || 0);
+    }, 0);
+    var result = { phonetic: 0, grammar: 0, listening: 0 };
+    if (total === 0) {
+      result.total = 0;
+      return result;
+    }
+
+    var fractions = [];
+    var assigned = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var rawValue = currentTotal > 0
+        ? (Math.max(0, Number(currentCounts[key]) || 0) * total / currentTotal)
+        : total / keys.length;
+      var value = Math.min(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX, Math.floor(rawValue));
+      result[key] = value;
+      assigned += value;
+      fractions.push({ key: key, fraction: rawValue - value, index: i });
+    }
+    fractions.sort(function(a, b) {
+      return b.fraction - a.fraction || a.index - b.index;
+    });
+    var remaining = total - assigned;
+    var cursor = 0;
+    while (remaining > 0 && cursor < APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_MAX * 2) {
+      var remainderKey = fractions[cursor % fractions.length].key;
+      if (result[remainderKey] < APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX) {
+        result[remainderKey]++;
+        remaining--;
+      }
+      cursor++;
+    }
+    result.total = total;
+    return result;
+  };
+
+  /** 同步總數／三類的滑桿、數字欄、公式與無障礙文字。 */
+  FlashcardApp.prototype._syncSpecialReviewControls = function(rawCounts, referenceCount, preserveInputId) {
+    var counts = {
+      phonetic: this._normalizeSpecialReviewCount(rawCounts && rawCounts.phonetic, 0),
+      grammar: this._normalizeSpecialReviewCount(rawCounts && rawCounts.grammar, 0),
+      listening: this._normalizeSpecialReviewCount(rawCounts && rawCounts.listening, 0)
+    };
+    counts.total = counts.phonetic + counts.grammar + counts.listening;
+    var reference = Number(referenceCount);
+    if (!isFinite(reference) || reference < 0) reference = this.getSpecialReviewReferenceCount();
+    reference = Math.floor(reference);
+    var sliderMax = Math.max(1, reference, counts.total, counts.phonetic, counts.grammar, counts.listening);
     var configs = [
-      { input: 'forced-review-ratio-setting', hint: 'forced-review-ratio-reload-hint', getter: 'getForcedReviewRatio' },
-      { input: 'grammar-review-ratio-setting', hint: 'grammar-review-ratio-reload-hint', getter: 'getGrammarReviewRatio' },
-      { input: 'grammar-special-share-setting', hint: 'grammar-special-share-reload-hint', getter: 'getGrammarSpecialShare' },
-      { input: 'kk-phonetic-learning-ratio-setting', hint: 'kk-phonetic-learning-ratio-reload-hint', getter: 'getKKPhoneticLearningRatio' }
+      { key: 'total', numberId: 'special-review-total-setting', sliderId: 'special-review-total-slider' },
+      { key: 'phonetic', numberId: 'special-review-phonetic-count-setting', sliderId: 'special-review-phonetic-count-slider' },
+      { key: 'grammar', numberId: 'special-review-grammar-count-setting', sliderId: 'special-review-grammar-count-slider' },
+      { key: 'listening', numberId: 'special-review-listening-count-setting', sliderId: 'special-review-listening-count-slider' }
     ];
     for (var i = 0; i < configs.length; i++) {
       var config = configs[i];
-      var input = document.getElementById(config.input);
-      var hint = document.getElementById(config.hint);
-      if (!input || !hint) continue;
-      var value = parseFloat(input.value);
-      if (!isFinite(value)) value = this[config.getter]();
-      var min = parseFloat(input.min);
-      var max = parseFloat(input.max);
-      if (isFinite(min)) value = Math.max(min, value);
-      if (isFinite(max)) value = Math.min(max, value);
-      var changed = value !== this[config.getter]();
-      hint.style.display = changed ? 'inline-flex' : 'none';
-      hint.setAttribute('aria-hidden', changed ? 'false' : 'true');
+      var numberInput = document.getElementById(config.numberId);
+      var slider = document.getElementById(config.sliderId);
+      if (numberInput && numberInput.id !== preserveInputId) numberInput.value = counts[config.key];
+      if (slider) {
+        slider.max = sliderMax;
+        if (slider.id !== preserveInputId) slider.value = counts[config.key];
+        slider.setAttribute('aria-valuetext', counts[config.key] + ' 題');
+      }
     }
+    var referenceElement = document.getElementById('special-review-reference-count');
+    if (referenceElement) referenceElement.textContent = reference;
+    var formula = document.getElementById('special-review-formula');
+    if (formula) {
+      formula.textContent = '🔈 ' + counts.phonetic + ' ＋ 📝 ' + counts.grammar +
+        ' ＋ 🎧 ' + counts.listening + ' ＝ ' + counts.total + ' 題';
+    }
+  };
+
+  /** 題數或強制複習比例與已儲存值不同時，提示儲存後會重新載入單字。 */
+  FlashcardApp.prototype._updateRatioReloadHints = function() {
+    var forcedInput = document.getElementById('forced-review-ratio-setting');
+    var forcedHint = document.getElementById('forced-review-ratio-reload-hint');
+    if (forcedInput && forcedHint) {
+      var forcedValue = parseFloat(forcedInput.value);
+      if (!isFinite(forcedValue)) forcedValue = this.getForcedReviewRatio();
+      forcedValue = Math.max(0, Math.min(100, forcedValue));
+      var forcedChanged = forcedValue !== this.getForcedReviewRatio();
+      forcedHint.style.display = forcedChanged ? 'inline-flex' : 'none';
+      forcedHint.setAttribute('aria-hidden', forcedChanged ? 'false' : 'true');
+    }
+
+    var specialHint = document.getElementById('special-review-reload-hint');
+    if (!specialHint) return;
+    var referenceCount = this.getSpecialReviewReferenceCount();
+    var savedCounts = this.getSpecialReviewCounts(referenceCount);
+    var currentCounts = this._readSpecialReviewCountsFromControls(savedCounts);
+    var specialChanged = currentCounts.phonetic !== savedCounts.phonetic ||
+      currentCounts.grammar !== savedCounts.grammar || currentCounts.listening !== savedCounts.listening;
+    specialHint.style.display = specialChanged ? 'inline-flex' : 'none';
+    specialHint.setAttribute('aria-hidden', specialChanged ? 'false' : 'true');
   };
 
   // 儲存設定並關閉
@@ -191,9 +293,7 @@
     var oldFontFamily = this.settings.fontFamily;
     var oldGrammarAnnotationEnabled = this.settings.grammarAnnotationEnabled !== false;
     var oldForcedReviewRatio = this.getForcedReviewRatio();
-    var oldGrammarReviewRatio = this.getGrammarReviewRatio();
-    var oldGrammarSpecialShare = this.getGrammarSpecialShare();
-    var oldKKPhoneticLearningRatio = this.getKKPhoneticLearningRatio();
+    var oldSpecialReviewCounts = this.getSpecialReviewCounts(this.getSpecialReviewReferenceCount());
     
     if (delaySlider) this.settings.delayTime = parseFloat(delaySlider.value);
     if (fontSizeSlider) this.settings.fontSize = parseInt(fontSizeSlider.value);
@@ -242,58 +342,27 @@
       );
     }
     
-    // 讀取文法＋聽力特殊複習比例（依原本一般單字數計算的額外總名額）
-    var grammarReviewRatioInput = document.getElementById('grammar-review-ratio-setting');
-    if (grammarReviewRatioInput) {
-      var grammarReviewRatio = parseFloat(grammarReviewRatioInput.value);
-      if (!isFinite(grammarReviewRatio)) {
-        grammarReviewRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
-      }
-      this.settings.grammarReviewRatio = Math.max(
-        APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN,
-        Math.min(APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX, grammarReviewRatio)
-      );
-    }
-
-    // 讀取特殊題內部的文法配置；聽力自動取得剩餘比例。
-    var grammarSpecialShareInput = document.getElementById('grammar-special-share-setting');
-    if (grammarSpecialShareInput) {
-      var grammarSpecialShare = parseFloat(grammarSpecialShareInput.value);
-      if (!isFinite(grammarSpecialShare)) {
-        grammarSpecialShare = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
-      }
-      this.settings.grammarSpecialShare = Math.max(
-        APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
-        Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, grammarSpecialShare)
-      );
-    }
-
-    // 讀取音標拼音學習比例（只轉換一般卡，不增加總卡數）
-    var kkPhoneticLearningRatioInput = document.getElementById('kk-phonetic-learning-ratio-setting');
-    if (kkPhoneticLearningRatioInput) {
-      var kkPhoneticLearningRatio = parseFloat(kkPhoneticLearningRatioInput.value);
-      if (!isFinite(kkPhoneticLearningRatio)) {
-        kkPhoneticLearningRatio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
-      }
-      this.settings.kkPhoneticLearningRatio = Math.max(
-        APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN,
-        Math.min(APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX, kkPhoneticLearningRatio)
-      );
-    }
+    // 三類題數為唯一儲存來源；總數自動加總，舊百分比欄位不再寫回。
+    var newSpecialReviewCounts = this._readSpecialReviewCountsFromControls(oldSpecialReviewCounts);
+    this.settings.specialReviewCountsVersion = APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION;
+    this.settings.specialReviewPhoneticCount = newSpecialReviewCounts.phonetic;
+    this.settings.specialReviewGrammarCount = newSpecialReviewCounts.grammar;
+    this.settings.specialReviewListeningCount = newSpecialReviewCounts.listening;
+    this.settings.specialReviewTotal = newSpecialReviewCounts.total;
+    this._legacySpecialReviewSettings = null;
 
     var forcedReviewRatioChanged = this.getForcedReviewRatio() !== oldForcedReviewRatio;
-    var grammarReviewRatioChanged = this.getGrammarReviewRatio() !== oldGrammarReviewRatio;
-    var grammarSpecialShareChanged = this.getGrammarSpecialShare() !== oldGrammarSpecialShare;
-    var kkPhoneticLearningRatioChanged =
-      this.getKKPhoneticLearningRatio() !== oldKKPhoneticLearningRatio;
+    var specialReviewCountsChanged = newSpecialReviewCounts.phonetic !== oldSpecialReviewCounts.phonetic ||
+      newSpecialReviewCounts.grammar !== oldSpecialReviewCounts.grammar ||
+      newSpecialReviewCounts.listening !== oldSpecialReviewCounts.listening;
 
     this.saveSettings();
     this.applySettings();
     this.closeSettings();
 
-    // 複習比例會影響實際複習池，儲存後立即重算，不需重新整理瀏覽器。
-    if (forcedReviewRatioChanged || grammarReviewRatioChanged || grammarSpecialShareChanged || kkPhoneticLearningRatioChanged) {
-      // 比例必須重新取得 Sheet 最新資料後重建，而不只是重排目前已載入的卡片。
+    // 題數與強制複習比例會影響實際複習池，儲存後立即重算，不需重新整理瀏覽器。
+    if (forcedReviewRatioChanged || specialReviewCountsChanged) {
+      // 必須重新取得 Sheet 最新資料後重建，而不只是重排目前已載入的卡片。
       this.restart();
     } else if (oldDisplayMode !== this.settings.displayMode ||
                oldFontFamily !== this.settings.fontFamily ||
@@ -319,13 +388,15 @@
       listeningMode: false,
       carouselMemoryMode: false,
       showKKPhonetic: true,            // KK 音標顯示開關（預設開啟）
-      kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT,
+      specialReviewCountsVersion: APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION,
+      specialReviewTotal: APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_DEFAULT,
+      specialReviewPhoneticCount: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT,
+      specialReviewGrammarCount: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT,
+      specialReviewListeningCount: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT,
       grammarAnnotationEnabled: true,  // 英文語法角色自動標注（預設開啟）
-      forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT, // 強制複習字比例（%，預設 10%）
-      grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT, // 文法＋聽力額外總名額比例（%，預設 5%）
-      grammarReviewRatioVersion: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION,
-      grammarSpecialShare: APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT
+      forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT // 強制複習字比例（%，預設 10%）
     };
+    this._legacySpecialReviewSettings = null;
     this.voiceSettings = {
       enabled: true,
       rate: 0.8,

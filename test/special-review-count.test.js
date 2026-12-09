@@ -35,7 +35,6 @@ beforeEach(function() {
   app.removedWords = [];
   app.currentWords = [];
   app.currentIndex = 0;
-  app.settings.grammarReviewRatio = 5;
 });
 
 afterEach(function() {

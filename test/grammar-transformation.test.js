@@ -46,97 +46,85 @@ describe('grammar transformation dataset', function() {
     data = loadCardData();
   });
 
-  test('contains exactly 200 cards with 25 cards in each of eight categories', function() {
-    expect(data.schemaVersion).toBe(2);
+  test('contains 100 transformations and 100 fill-ins across BE and Do/Does', function() {
+    expect(data.schemaVersion).toBe(3);
     expect(data.cards).toHaveLength(200);
-    expect(countBy(data.cards, 'category')).toEqual({
-      'be-affirmative-to-negative': 25,
-      'be-affirmative-to-question': 25,
-      'be-negative-to-question': 25,
-      'be-question-to-affirmative': 25,
-      'do-affirmative-to-negative': 25,
-      'do-affirmative-to-question': 25,
-      'do-negative-to-question': 25,
-      'do-question-to-affirmative': 25
-    });
-  });
-
-  test('mixes four transformation directions equally across BE and Do/Does', function() {
+    expect(countBy(data.cards, 'exerciseType')).toEqual({ transformation: 100, 'fill-blank': 100 });
+    expect(countBy(data.cards, 'grammarFamily')).toEqual({ be: 100, do: 100 });
     expect(countBy(data.cards, 'transformation')).toEqual({
-      'affirmative-to-negative': 50,
-      'affirmative-to-question': 50,
-      'negative-to-question': 50,
-      'question-to-affirmative': 50
-    });
-    expect(countBy(data.cards, 'grammarFamily')).toEqual({
-      be: 100,
-      do: 100
-    });
-    expect(countBy(data.cards, 'promptType')).toEqual({
-      affirmative: 100,
-      negative: 50,
-      question: 50
-    });
-    expect(countBy(data.cards, 'answerType')).toEqual({
-      question: 100,
-      negative: 50,
-      affirmative: 50
+      'affirmative-to-negative': 25,
+      'affirmative-to-question': 25,
+      'negative-to-question': 25,
+      'question-to-affirmative': 25,
+      'fill-auxiliary': 50,
+      'fill-verb-form': 50
     });
   });
 
-  test('uses one answer per card and mixes contracted and expanded negatives', function() {
-    var answerForms = { contracted: 0, expanded: 0 };
-    data.cards.forEach(function(card) {
-      expect(card.answer).not.toMatch(/\s\/\s/);
-      expect(card.answer).toMatch(/[.?!]$/);
-      if (card.answerContraction) answerForms[card.answerContraction] += 1;
-    });
-    expect(answerForms).toEqual({ contracted: 25, expanded: 25 });
-  });
-
-  test('has unique ids and complete prompts while allowing related answers', function() {
+  test('has unique prompts and two transformations plus both fill types per scenario', function() {
     expect(new Set(data.cards.map(function(card) { return card.id; })).size).toBe(200);
-    var completePrompts = data.cards.map(function(card) {
-      return card.prompt + ' (' + card.instruction + ')';
-    });
-    expect(new Set(completePrompts).size).toBe(200);
-    expect(new Set(data.cards.map(function(card) { return card.baseId; })).size).toBe(50);
-  });
-
-  test('keeps each base sentence internally consistent across four directions', function() {
+    expect(new Set(data.cards.map(function(card) { return card.prompt + ' (' + card.instruction + ')'; })).size).toBe(200);
     var baseSets = {};
     data.cards.forEach(function(card) {
-      if (!baseSets[card.baseId]) baseSets[card.baseId] = {};
-      baseSets[card.baseId][card.transformation] = card;
+      if (!baseSets[card.baseId]) baseSets[card.baseId] = [];
+      baseSets[card.baseId].push(card);
+      expect(card.answer).not.toMatch(/\s\/\s/);
+      if (card.exerciseType === 'fill-blank') {
+        expect(card.prompt).toContain('___');
+        expect(card.answer).not.toContain('___');
+        expect(card.blankAnswer).toBeTruthy();
+      }
     });
-    Object.keys(baseSets).forEach(function(baseId) {
-      var set = baseSets[baseId];
-      expect(Object.keys(set)).toHaveLength(4);
-      expect(set['question-to-affirmative'].prompt).toBe(set['affirmative-to-question'].answer);
-      expect(set['question-to-affirmative'].answer).toBe(set['affirmative-to-question'].prompt);
-      expect(set['negative-to-question'].answer).toBe(set['affirmative-to-question'].answer);
+    expect(Object.keys(baseSets)).toHaveLength(50);
+    Object.keys(baseSets).forEach(function(id) {
+      var set = baseSets[id];
+      expect(set).toHaveLength(4);
+      expect(set.filter(function(card) { return card.exerciseType === 'transformation'; })).toHaveLength(2);
+      expect(set.filter(function(card) { return card.transformation === 'fill-auxiliary'; })).toHaveLength(1);
+      expect(set.filter(function(card) { return card.transformation === 'fill-verb-form'; })).toHaveLength(1);
+    });
+  });
+
+  test('targets the observed BE-versus-does error and varied verb forms', function() {
+    var auxiliary = data.cards.find(function(card) { return card.prompt === 'She ___ not like carrots.'; });
+    expect(auxiliary.answer).toBe('She does not like carrots.');
+    expect(auxiliary.blankAnswer).toBe('does');
+    var thirdPerson = data.cards.find(function(card) { return card.prompt === 'She ___ (like) carrots.'; });
+    expect(thirdPerson.answer).toBe('She likes carrots.');
+    expect(thirdPerson.blankAnswer).toBe('likes');
+    ['He goes to school.', 'She has a dog.', 'The children play soccer.', 'Tom and Amy watch birds.'].forEach(function(answer) {
+      expect(data.cards.some(function(card) { return card.answer === answer; })).toBe(true);
+    });
+  });
+
+  test('uses 50 distinct public scenario images, each shared by four related cards', function() {
+    var imageCounts = countBy(data.cards, 'imageUrl');
+    expect(Object.keys(imageCounts)).toHaveLength(50);
+    Object.keys(imageCounts).forEach(function(url) {
+      expect(url).toMatch(/^https:\/\//);
+      expect(url).not.toContain('drive.google.com');
+      expect(imageCounts[url]).toBe(4);
     });
   });
 
   test('keeps the generated Apps Script module in sync with the JSON source', function() {
-    var sandbox = loadSeedModule();
-    expect(sandbox.__cards).toEqual(data.cards);
+    expect(loadSeedModule().__cards).toEqual(data.cards);
   });
 
-  test('builds worksheet rows compatible with the existing A-I vocabulary schema', function() {
-    var sandbox = loadSeedModule();
-    var rows = sandbox.__rows;
+  test('builds 200 image-bearing rows and clears every difficulty and review date', function() {
+    var rows = loadSeedModule().__rows;
     expect(rows).toHaveLength(200);
-
     rows.forEach(function(row, index) {
       var card = data.cards[index];
-      expect(row[0]).toBe(0); // 不啟用拼字標記
+      expect(row[0]).toBe(0);
       expect(row[1]).toBe(card.prompt + ' (' + card.instruction + ')');
       expect(row[2]).toBe(card.answer);
-      expect(row[2]).not.toMatch(/\s\/\s/);
+      expect(row[3]).toBe('');
+      expect(row[4]).toBe(card.imageUrl);
+      expect(row[6]).toBe('');
       expect(row[7]).toContain(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_TAG);
       expect(row[9]).toBe(card.sourceWords.join(', '));
-      expect(row[10]).toContain('→');
+      expect(row[10]).toBeTruthy();
       expect(row[11]).toBe(card.rule);
     });
   });
@@ -191,14 +179,17 @@ describe('grammar transformation flashcard behavior', function() {
     })).toBe(false);
   });
 
-  test('removes every Chinese transformation instruction from prompt speech text', function() {
+  test('removes Chinese instructions and speaks fill blanks as blank', function() {
     expect(app.grammarTransformationPromptSpeechText(card)).toBe('Are you angry?');
     expect(app.grammarTransformationPromptSpeechText({
       english: 'He is not tired. (轉成疑問句)'
     })).toBe('He is not tired.');
     expect(app.grammarTransformationPromptSpeechText({
-      english: 'He is tired. (轉成否定句)'
-    })).toBe('He is tired.');
+      english: 'She ___ not like carrots. (填入正確的 BE 或助動詞)'
+    })).toBe('She blank not like carrots.');
+    expect(app.grammarTransformationPromptSpeechText({
+      english: 'She ___ (like) carrots. (填入正確動詞形式)'
+    })).toBe('She blank (like) carrots.');
   });
 
   test('classifies affirmative, negative, and question prompts as sentences', function() {

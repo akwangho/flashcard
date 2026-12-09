@@ -21,17 +21,18 @@
   };
 
   /**
-   * 文法與聽力共用總名額，依 grammarSpecialShare 配置；聽力取得剩餘比例。
-   * 某類來源不足時由另一類補滿，兩類內部仍依複習優先度選取。
+   * 文法與聽力直接使用各自設定的題數；某類來源不足時由另一類補滿，
+   * 兩類內部仍依複習優先度選取。
    */
   FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount) {
     grammarWords = grammarWords || [];
     listeningWords = listeningWords || [];
-    var total = this.getGrammarReviewQuota(normalWordCount, grammarWords.length + listeningWords.length);
+    var counts = this.getSpecialReviewCounts(normalWordCount);
+    var total = Math.min(counts.grammar + counts.listening, grammarWords.length + listeningWords.length);
     if (total <= 0) return [];
 
-    var grammarTarget = Math.round(total * this.getGrammarSpecialShare() / 100);
-    var listeningTarget = total - grammarTarget;
+    var grammarTarget = counts.grammar;
+    var listeningTarget = counts.listening;
 
     var grammarCount = Math.min(grammarTarget, grammarWords.length);
     var listeningCount = Math.min(listeningTarget, listeningWords.length);

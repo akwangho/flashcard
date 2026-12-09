@@ -1,0 +1,402 @@
+[
+  {
+    "sentence": "Amy jumps on Sunday.",
+    "query": "girl jumping trampoline",
+    "title": "File:Girl on Trampoline.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Girl_on_Trampoline.JPG/960px-Girl_on_Trampoline.JPG",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Girl_on_Trampoline.JPG",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "He catches the rabbit.",
+    "query": "person catching rabbit",
+    "title": "File:Konijnenjacht Coney catching (titel op object) Jachtpartijen (serietitel) Severall Wayes of Hunting, Hawking, and Fishing, According to the English Manner (serietitel), RP-P-1954-62.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Konijnenjacht_Coney_catching_%28titel_op_object%29_Jachtpartijen_%28serietitel%29_Severall_Wayes_of_Hunting%2C_Hawking%2C_and_Fishing%2C_According_to_the_English_Manner_%28serietitel%29%2C_RP-P-1954-62.jpg/960px-thumbnail.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Konijnenjacht_Coney_catching_(titel_op_object)_Jachtpartijen_(serietitel)_Severall_Wayes_of_Hunting,_Hawking,_and_Fishing,_According_to_the_English_Manner_(serietitel),_RP-P-1954-62.jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "He goes to school.",
+    "query": "boy walking to school backpack",
+    "title": "File:Pashtu Abad school 130420-A-SL739-174.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Pashtu_Abad_school_130420-A-SL739-174.jpg/960px-Pashtu_Abad_school_130420-A-SL739-174.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Pashtu_Abad_school_130420-A-SL739-174.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "He is angry.",
+    "query": "angry man face",
+    "title": "File:A frightened and an angry face, left and right respectively. Wellcome V0009326.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/A_frightened_and_an_angry_face%2C_left_and_right_respectively._Wellcome_V0009326.jpg/960px-A_frightened_and_an_angry_face%2C_left_and_right_respectively._Wellcome_V0009326.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:A_frightened_and_an_angry_face,_left_and_right_respectively._Wellcome_V0009326.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "sentence": "He pushes the heavy door.",
+    "query": "person pushing door",
+    "title": "File:Blast door minot AFB, ND.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Blast_door_minot_AFB%2C_ND.JPG/960px-Blast_door_minot_AFB%2C_ND.JPG",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Blast_door_minot_AFB,_ND.JPG",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "He studies math.",
+    "query": "intitle:teaching mathematics",
+    "title": "File:Woman teaching geometry.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Woman_teaching_geometry.jpg/960px-Woman_teaching_geometry.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Woman_teaching_geometry.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "He walks to the library.",
+    "query": "intitle:person walking",
+    "title": "File:Person walking in a snowstorm in Quebec City.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Person_walking_in_a_snowstorm_in_Quebec_City.jpg/960px-Person_walking_in_a_snowstorm_in_Quebec_City.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Person_walking_in_a_snowstorm_in_Quebec_City.jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "I am tired.",
+    "query": "intitle:tired man",
+    "title": "File:Tired man in the subway (51062538518).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tired_man_in_the_subway_%2851062538518%29.jpg/960px-Tired_man_in_the_subway_%2851062538518%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Tired_man_in_the_subway_(51062538518).jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "I pay for the camera.",
+    "query": "intitle:cash register",
+    "title": "File:2022-12-19 Cash register Oka.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/2022-12-19_Cash_register_Oka.jpg/960px-2022-12-19_Cash_register_Oka.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:2022-12-19_Cash_register_Oka.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "I study Chinese.",
+    "query": "intitle:Chinese language",
+    "title": "File:Language variants menu on Chinese Wikipedia.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Language_variants_menu_on_Chinese_Wikipedia.png/960px-Language_variants_menu_on_Chinese_Wikipedia.png",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Language_variants_menu_on_Chinese_Wikipedia.png",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "It is sunny.",
+    "query": "sunny day blue sky sunlight",
+    "title": "File:Aracaceae under the sunlight.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Aracaceae_under_the_sunlight.JPG/960px-Aracaceae_under_the_sunlight.JPG",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Aracaceae_under_the_sunlight.JPG",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "sentence": "My brother is tall.",
+    "query": "intitle:tall man",
+    "title": "File:Clu Gulager \"The Tall Man\" (1960 NBC press photo).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Clu_Gulager_%22The_Tall_Man%22_%281960_NBC_press_photo%29.jpg/960px-Clu_Gulager_%22The_Tall_Man%22_%281960_NBC_press_photo%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Clu_Gulager_%22The_Tall_Man%22_(1960_NBC_press_photo).jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "My clothes are clean.",
+    "query": "clean folded clothes",
+    "title": "File:Joint Task Force Guantanamo Trooper Cleans Clothes DVIDS94008.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Joint_Task_Force_Guantanamo_Trooper_Cleans_Clothes_DVIDS94008.jpg/960px-Joint_Task_Force_Guantanamo_Trooper_Cleans_Clothes_DVIDS94008.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Joint_Task_Force_Guantanamo_Trooper_Cleans_Clothes_DVIDS94008.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "My grandma is sick.",
+    "query": "intitle:elderly woman",
+    "title": "File:Elderly woman and girl.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Elderly_woman_and_girl.jpg/960px-Elderly_woman_and_girl.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Elderly_woman_and_girl.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "My shoes are dirty.",
+    "query": "intitle:muddy shoes",
+    "title": "File:Muddy shoes.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Muddy_shoes.jpg/960px-Muddy_shoes.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Muddy_shoes.jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "My sister reads stories.",
+    "query": "girl reading story book",
+    "title": "File:Girl reading story book on chair and teddy bear (21304670255).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Girl_reading_story_book_on_chair_and_teddy_bear_%2821304670255%29.jpg/960px-Girl_reading_story_book_on_chair_and_teddy_bear_%2821304670255%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Girl_reading_story_book_on_chair_and_teddy_bear_(21304670255).jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "She calls her grandma.",
+    "query": "intitle:telephone call",
+    "title": "File:No call for telephones (geograph 5705015).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/No_call_for_telephones_%28geograph_5705015%29.jpg/960px-No_call_for_telephones_%28geograph_5705015%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:No_call_for_telephones_(geograph_5705015).jpg",
+    "license": "CC BY-SA 2.0"
+  },
+  {
+    "sentence": "She feels sick today.",
+    "query": "intitle:sick woman",
+    "title": "File:A woman in bed in a sick-room, attended by a physician Wellcome L0075264.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/A_woman_in_bed_in_a_sick-room%2C_attended_by_a_physician_Wellcome_L0075264.jpg/960px-A_woman_in_bed_in_a_sick-room%2C_attended_by_a_physician_Wellcome_L0075264.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:A_woman_in_bed_in_a_sick-room,_attended_by_a_physician_Wellcome_L0075264.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "sentence": "She has a dog.",
+    "query": "girl with pet dog",
+    "title": "File:City of London, girl petting dog in the street, July 1999.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/City_of_London%2C_girl_petting_dog_in_the_street%2C_July_1999.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:City_of_London,_girl_petting_dog_in_the_street,_July_1999.jpg",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "sentence": "She is a nurse.",
+    "query": "nurse hospital portrait",
+    "title": "File:Capt. Della H. Raney, Army Nurse Corps, who now heads the nursing staff at the station hospital at Camp Beale, CA - NARA - 535942.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Capt._Della_H._Raney%2C_Army_Nurse_Corps%2C_who_now_heads_the_nursing_staff_at_the_station_hospital_at_Camp_Beale%2C_CA_-_NARA_-_535942.jpg/960px-Capt._Della_H._Raney%2C_Army_Nurse_Corps%2C_who_now_heads_the_nursing_staff_at_the_station_hospital_at_Camp_Beale%2C_CA_-_NARA_-_535942.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Capt._Della_H._Raney,_Army_Nurse_Corps,_who_now_heads_the_nursing_staff_at_the_station_hospital_at_Camp_Beale,_CA_-_NARA_-_535942.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "She likes carrots.",
+    "query": "intitle:carrots",
+    "title": "File:Carrots with stems.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Carrots_with_stems.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Carrots_with_stems.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "She stays in the library tonight.",
+    "query": "intitle:library night",
+    "title": "File:Sias Library, Night, 2017.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sias_Library%2C_Night%2C_2017.jpg/960px-Sias_Library%2C_Night%2C_2017.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Sias_Library,_Night,_2017.jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "The bike is old.",
+    "query": "old vintage bicycle",
+    "title": "File:Old Bicycle (121133229).jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Old_Bicycle_%28121133229%29.jpeg/960px-Old_Bicycle_%28121133229%29.jpeg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Old_Bicycle_(121133229).jpeg",
+    "license": "CC BY 3.0"
+  },
+  {
+    "sentence": "The camera is heavy.",
+    "query": "intitle:professional camera",
+    "title": "File:Private Collection - Fuji G617 Professional 6x17 120 Panoramic Camera with 105mm f8 Fujinon lens (5116353477).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Private_Collection_-_Fuji_G617_Professional_6x17_120_Panoramic_Camera_with_105mm_f8_Fujinon_lens_%285116353477%29.jpg/960px-Private_Collection_-_Fuji_G617_Professional_6x17_120_Panoramic_Camera_with_105mm_f8_Fujinon_lens_%285116353477%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Private_Collection_-_Fuji_G617_Professional_6x17_120_Panoramic_Camera_with_105mm_f8_Fujinon_lens_(5116353477).jpg",
+    "license": "CC BY-SA 2.0"
+  },
+  {
+    "sentence": "The cat catches mice.",
+    "query": "cat catching mouse",
+    "title": "File:Siamese cat catching a mouse.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Siamese_cat_catching_a_mouse.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Siamese_cat_catching_a_mouse.jpg",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "sentence": "The children play soccer.",
+    "query": "children playing soccer football",
+    "title": "File:Boys playing soccer 1 (OSCAL19 trip).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Boys_playing_soccer_1_%28OSCAL19_trip%29.jpg/960px-Boys_playing_soccer_1_%28OSCAL19_trip%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Boys_playing_soccer_1_(OSCAL19_trip).jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "The computer is slow.",
+    "query": "intitle:old computer",
+    "title": "File:Old computer 4.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Old_computer_4.jpg/960px-Old_computer_4.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Old_computer_4.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "The doctor is tired.",
+    "query": "intitle:doctor hospital",
+    "title": "File:Doctor and a nurse in a Hospital room Cameroun.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Doctor_and_a_nurse_in_a_Hospital_room_Cameroun.jpg/960px-Doctor_and_a_nurse_in_a_Hospital_room_Cameroun.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Doctor_and_a_nurse_in_a_Hospital_room_Cameroun.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "The duck is angry.",
+    "query": "angry duck bird",
+    "title": "File:Angry Goose (26906155166).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Angry_Goose_%2826906155166%29.jpg/960px-Angry_Goose_%2826906155166%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Angry_Goose_(26906155166).jpg",
+    "license": "CC BY-SA 2.0"
+  },
+  {
+    "sentence": "The eggs are fresh.",
+    "query": "fresh eggs basket",
+    "title": "File:Fresh Eggs (Unsplash).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Fresh_Eggs_%28Unsplash%29.jpg/960px-Fresh_Eggs_%28Unsplash%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Fresh_Eggs_(Unsplash).jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "The game is wonderful.",
+    "query": "people playing wonderful board game",
+    "title": "File:Cuban American men playing dominoes in Little Havana Miami, Florida.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Cuban_American_men_playing_dominoes_in_Little_Havana_Miami%2C_Florida.jpg/330px-Cuban_American_men_playing_dominoes_in_Little_Havana_Miami%2C_Florida.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Cuban_American_men_playing_dominoes_in_Little_Havana_Miami,_Florida.jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "The juice is delicious.",
+    "query": "glass of fruit juice",
+    "title": "File:Freshly squeezed orange juice served in a glass and pitcher next to a notebook and a bowl of fruits.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Freshly_squeezed_orange_juice_served_in_a_glass_and_pitcher_next_to_a_notebook_and_a_bowl_of_fruits.jpg/960px-Freshly_squeezed_orange_juice_served_in_a_glass_and_pitcher_next_to_a_notebook_and_a_bowl_of_fruits.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Freshly_squeezed_orange_juice_served_in_a_glass_and_pitcher_next_to_a_notebook_and_a_bowl_of_fruits.jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "The music is loud.",
+    "query": "intitle:loudspeaker",
+    "title": "File:Loudspeaker red.svg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Loudspeaker_red.svg/960px-Loudspeaker_red.svg.png",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Loudspeaker_red.svg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "The picture is beautiful.",
+    "query": "intitle:famous painting",
+    "title": "File:Vincent van Gogh’s famous painting, digitally enhanced by rawpixel-com 28.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Vincent_van_Gogh%E2%80%99s_famous_painting%2C_digitally_enhanced_by_rawpixel-com_28.jpg/960px-Vincent_van_Gogh%E2%80%99s_famous_painting%2C_digitally_enhanced_by_rawpixel-com_28.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh%E2%80%99s_famous_painting,_digitally_enhanced_by_rawpixel-com_28.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "The robot is friendly.",
+    "query": "friendly robot toy",
+    "title": "File:Antique friendly robot (25395309126).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Antique_friendly_robot_%2825395309126%29.jpg/960px-Antique_friendly_robot_%2825395309126%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Antique_friendly_robot_(25395309126).jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "The story is sad.",
+    "query": "intitle:sad person",
+    "title": "File:Sadness at the beach.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Sadness_at_the_beach.jpg/960px-Sadness_at_the_beach.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Sadness_at_the_beach.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "The vegetable is raw.",
+    "query": "raw vegetables carrot",
+    "title": "File:Crudites Platter.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Crudites_Platter.JPG/960px-Crudites_Platter.JPG",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Crudites_Platter.JPG",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "sentence": "The weather is wet.",
+    "query": "wet weather rain street",
+    "title": "File:Wet & Wild Main Street, Buffalo, New York - 20220926.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Wet_%26_Wild_Main_Street%2C_Buffalo%2C_New_York_-_20220926.jpg/960px-Wet_%26_Wild_Main_Street%2C_Buffalo%2C_New_York_-_20220926.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Wet_%26_Wild_Main_Street,_Buffalo,_New_York_-_20220926.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "They are free.",
+    "query": "free people relaxed freedom",
+    "title": "File:Freedom Monument Latvia 01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Freedom_Monument_Latvia_01.jpg/960px-Freedom_Monument_Latvia_01.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Freedom_Monument_Latvia_01.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "They draw a robot.",
+    "query": "intitle:robot drawing",
+    "title": "File:Ink and Marker Robot Illustration 08.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Ink_and_Marker_Robot_Illustration_08.jpg/960px-Ink_and_Marker_Robot_Illustration_08.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Ink_and_Marker_Robot_Illustration_08.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "They move the heavy rock.",
+    "query": "intitle:heavy rock",
+    "title": "File:Heavily eroded boulder, Barmore Island - geograph.org.uk - 3729699.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Heavily_eroded_boulder%2C_Barmore_Island_-_geograph.org.uk_-_3729699.jpg/960px-Heavily_eroded_boulder%2C_Barmore_Island_-_geograph.org.uk_-_3729699.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Heavily_eroded_boulder,_Barmore_Island_-_geograph.org.uk_-_3729699.jpg",
+    "license": "CC BY-SA 2.0"
+  },
+  {
+    "sentence": "Tom and Amy watch birds.",
+    "query": "children bird watching binoculars",
+    "title": "File:Boys and Girls Club Birding (8792520253).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Boys_and_Girls_Club_Birding_%288792520253%29.jpg/960px-Boys_and_Girls_Club_Birding_%288792520253%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Boys_and_Girls_Club_Birding_(8792520253).jpg",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "Tom swims on Monday.",
+    "query": "boy swimming pool swimming",
+    "title": "File:Boy getting out from swimming pool.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Boy_getting_out_from_swimming_pool.jpg/960px-Boy_getting_out_from_swimming_pool.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Boy_getting_out_from_swimming_pool.jpg",
+    "license": "CC BY 2.0"
+  },
+  {
+    "sentence": "We are busy.",
+    "query": "intitle:busy market",
+    "title": "File:Busy Open Market Scene in okigwe (Eke okigwe market).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Busy_Open_Market_Scene_in_okigwe_%28Eke_okigwe_market%29.jpg/960px-Busy_Open_Market_Scene_in_okigwe_%28Eke_okigwe_market%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Busy_Open_Market_Scene_in_okigwe_(Eke_okigwe_market).jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "sentence": "We dance at the party.",
+    "query": "people dancing party",
+    "title": "File:Chiang Mai, Thailand, Party, People dancing.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Chiang_Mai%2C_Thailand%2C_Party%2C_People_dancing.jpg/960px-Chiang_Mai%2C_Thailand%2C_Party%2C_People_dancing.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Chiang_Mai,_Thailand,_Party,_People_dancing.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "sentence": "We keep the computer clean.",
+    "query": "cleaning computer keyboard",
+    "title": "File:Keyboard Cleaning.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Keyboard_Cleaning.jpg/960px-Keyboard_Cleaning.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Keyboard_Cleaning.jpg",
+    "license": "CC BY 2.5"
+  },
+  {
+    "sentence": "We talk about the game.",
+    "query": "intitle:board game",
+    "title": "File:The Balderdash board game and pieces 01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/The_Balderdash_board_game_and_pieces_01.jpg/960px-The_Balderdash_board_game_and_pieces_01.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:The_Balderdash_board_game_and_pieces_01.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "sentence": "You are hungry.",
+    "query": "intitle:hungry person",
+    "title": "File:Wikimania 2015-Thursday-Food for hungry Hackathon people (15).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Wikimania_2015-Thursday-Food_for_hungry_Hackathon_people_%2815%29.jpg/960px-Wikimania_2015-Thursday-Food_for_hungry_Hackathon_people_%2815%29.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Wikimania_2015-Thursday-Food_for_hungry_Hackathon_people_(15).jpg",
+    "license": "CC0"
+  },
+  {
+    "sentence": "You clean your bedroom.",
+    "query": "cleaning bedroom house",
+    "title": "File:Northwest bedroom, northwest corner - Caldwell-Hutchison Farm, County Road 93, Lowndesville, Abbeville County, SC HABS SC,1-LOWN.V,4-11.tif",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Northwest_bedroom%2C_northwest_corner_-_Caldwell-Hutchison_Farm%2C_County_Road_93%2C_Lowndesville%2C_Abbeville_County%2C_SC_HABS_SC%2C1-LOWN.V%2C4-11.tif/lossy-page1-960px-Northwest_bedroom%2C_northwest_corner_-_Caldwell-Hutchison_Farm%2C_County_Road_93%2C_Lowndesville%2C_Abbeville_County%2C_SC_HABS_SC%2C1-LOWN.V%2C4-11.tif.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Northwest_bedroom,_northwest_corner_-_Caldwell-Hutchison_Farm,_County_Road_93,_Lowndesville,_Abbeville_County,_SC_HABS_SC,1-LOWN.V,4-11.tif",
+    "license": "Public domain"
+  },
+  {
+    "sentence": "You pick the fruit.",
+    "query": "person picking fruit orchard",
+    "title": "File:\"Picking cherries on an Oklahoma Fruit Ranch.\" A baby in a stroller watches the busy family at work, ca. 1900. Copy of h - NARA - 516436.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/%22Picking_cherries_on_an_Oklahoma_Fruit_Ranch.%22_A_baby_in_a_stroller_watches_the_busy_family_at_work%2C_ca._1900._Copy_of_h_-_NARA_-_516436.jpg/960px-%22Picking_cherries_on_an_Oklahoma_Fruit_Ranch.%22_A_baby_in_a_stroller_watches_the_busy_family_at_work%2C_ca._1900._Copy_of_h_-_NARA_-_516436.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:%22Picking_cherries_on_an_Oklahoma_Fruit_Ranch.%22_A_baby_in_a_stroller_watches_the_busy_family_at_work,_ca._1900._Copy_of_h_-_NARA_-_516436.jpg",
+    "license": "Public domain"
+  }
+]

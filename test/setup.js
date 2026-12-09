@@ -105,14 +105,14 @@ function createDOMElements() {
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
     'grammar-annotation-setting',
-    // Phonetic-first learning ratio setting
-    'kk-phonetic-learning-ratio-setting',
+    // Unified special-review question-count controls
+    'special-review-total-setting', 'special-review-total-slider',
+    'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
+    'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
+    'special-review-listening-count-setting', 'special-review-listening-count-slider',
+    'special-review-reference-count', 'special-review-formula', 'special-review-reload-hint',
     // Forced-review ratio setting
-    'forced-review-ratio-setting',
-    // Grammar-review ratio setting
-    'grammar-review-ratio-setting', 'grammar-special-share-setting', 'grammar-special-share-value',
-    'forced-review-ratio-reload-hint', 'grammar-review-ratio-reload-hint',
-    'grammar-special-share-reload-hint', 'kk-phonetic-learning-ratio-reload-hint',
+    'forced-review-ratio-setting', 'forced-review-ratio-reload-hint',
     // Search word modal
     'search-word-modal', 'close-search-word', 'search-word-form', 'search-word-input', 'search-word-run',
     'search-word-summary', 'search-word-results', 'close-search-word-footer',
@@ -299,6 +299,21 @@ function createDOMElements() {
       el.id = id;
       el.type = 'checkbox';
     }
+    if (/^special-review-(?:total|phonetic-count|grammar-count|listening-count)-setting$/.test(id) ||
+        id === 'forced-review-ratio-setting') {
+      el = document.createElement('input');
+      el.id = id;
+      el.type = 'number';
+      el.min = '0';
+      el.step = '1';
+    }
+    if (/^special-review-(?:total|phonetic-count|grammar-count|listening-count)-slider$/.test(id)) {
+      el = document.createElement('input');
+      el.id = id;
+      el.type = 'range';
+      el.min = '0';
+      el.step = '1';
+    }
     if (id === 'edit-word-must-spell') {
       el = document.createElement('select');
       el.id = id;
@@ -321,23 +336,9 @@ function createDOMElements() {
       el.id = id;
       el.type = 'checkbox';
     }
-    if (id === 'grammar-special-share-setting') {
-      el = document.createElement('input');
-      el.id = id;
-      el.type = 'range';
-      el.min = '0';
+    if (id === 'forced-review-ratio-setting') {
       el.max = '100';
-      el.step = '1';
-      el.value = '50';
-    }
-    if (id === 'forced-review-ratio-setting' || id === 'grammar-review-ratio-setting' || id === 'kk-phonetic-learning-ratio-setting') {
-      el = document.createElement('input');
-      el.id = id;
-      el.type = 'number';
-      el.min = '0';
-      el.max = '100';
-      el.step = '1';
-      el.value = id === 'forced-review-ratio-setting' ? '10' : '5';
+      el.value = '10';
     }
     if (id === 'save-sheet-settings') {
       el = document.createElement('button');

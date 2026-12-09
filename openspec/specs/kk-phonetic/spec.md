@@ -57,13 +57,13 @@ The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet a
 
 ### Requirement: Phonetic-First Learning Quota
 
-The system SHALL provide `kkPhoneticLearningRatio` (default 5%, configurable 0–100%; 0 disables the feature). For each normal carousel or quick-review pool, it SHALL randomly convert `floor(original normal-card count × ratio / 100)` eligible normal cards, capped by eligible availability, without changing card order, total count, or forced/grammar quotas. Quiz and listening question pools SHALL NOT receive this conversion.
+The system SHALL provide `specialReviewPhoneticCount`, a direct non-negative question-count input with a paired draggable slider in the unified special-review controls; 0 disables the feature. For each normal carousel or quick-review pool, it SHALL randomly convert up to that exact number of eligible normal cards, capped by the original normal-card count and eligible availability, without changing card order, total count, or forced/grammar/listening quotas. Quiz and listening question pools SHALL NOT receive this conversion. The phonetic count is part of `specialReviewTotal`, even though these are converted cards rather than extra cards.
 
 Eligibility SHALL require an already-resolved column-I or cached phonetic and content eligible under the existing word/phrase rules. The difficulty criterion SHALL exclude a normal target card only when its own difficulty is exactly `-999`. The phonetic SHALL be segmented using the complete KK inventory with multi-character symbols matched as units (for example `tʃ` and `aɪ`); stress marks and whitespace are ignored. Every segmented symbol SHALL occur on a `猴猴教你KK音標` row whose difficulty is not `-999`. Missing phonetics, unknown symbols, or any `-999` symbol make the card ineligible.
 
 #### Scenario: Combined quotas do not increase total
 
-- **WHEN** 100 normal cards are reviewed with 10% forced review, 5% grammar review, and 5% phonetic-first learning, and at least 5 normal cards are eligible
+- **WHEN** 100 normal cards are reviewed with 10% forced review, three grammar plus two listening counts, a phonetic-first count of 5, and at least 5 eligible normal cards
 - **THEN** exactly 5 of the original normal cards are marked phonetic-first and the total remains 100 + 10 + 5 = 115
 
 #### Scenario: Insufficient eligible cards or unlearned combination
@@ -76,7 +76,7 @@ Eligibility SHALL require an already-resolved column-I or cached phonetic and co
 
 - **WHEN** the user chooses 「重新載入單字」 and the Sheet data or KK-symbol difficulties have changed
 - **THEN** stale phonetic-first selections SHALL be cleared, the loaded difficulty values SHALL be re-evaluated to identify exactly which target cards and KK symbols are `-999`, and the normal or quick-review pool SHALL be rebuilt with a fresh phonetic-first selection
-- **AND** the quota SHALL be recalculated from the newly loaded normal-card count
+- **AND** the configured count SHALL be applied again to the newly loaded eligible normal-card pool
 
 ### Requirement: Phonetic-First Card Display
 

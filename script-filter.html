@@ -9,7 +9,7 @@
    * @provides FlashcardApp.prototype: getTodayDateString, markWordAsReviewed,
    *   syncReviewDates, getForcedReviewRatio, getForcedReviewQuota,
    *   selectForcedReviewWords, interleaveForcedReviewWords,
-   *   getGrammarReviewRatio, getGrammarReviewQuota, selectGrammarReviewWords, applyAllFilters,
+   *   getSpecialReviewCounts, getGrammarReviewQuota, selectGrammarReviewWords, applyAllFilters,
    *   getFilterCutoffDate, countWordsForFilter,
    *   openReviewFilterModal, openDifficultyFilterModal, toggleMustSpellFilter,
    *   openTypeFilterModal, openTagFilterModal, updateActiveFilterDisplay, clearAllFilters ...
@@ -197,65 +197,67 @@
     );
   };
 
+  /** 將特殊題設定正規化為非負整數；損壞值使用對應預設題數。 */
+  FlashcardApp.prototype._normalizeSpecialReviewCount = function(value, fallback) {
+    var count = Number(value);
+    if (!isFinite(count) || count < 0) count = fallback;
+    count = Math.round(count);
+    return Math.max(
+      APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MIN,
+      Math.min(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX, count)
+    );
+  };
+
   /**
-   * 取得依原本一般單字數計算的文法＋聽力特殊題總名額比例（百分比）。
-   * @returns {number} 0～100；無效值使用預設 5。
+   * 取得三種特殊題的直接題數。舊版百分比只在尚未儲存新版設定時，
+   * 依本次一般題數換算；使用者儲存後即成為固定題數，不再隨比例重算。
    */
-  FlashcardApp.prototype.getGrammarReviewRatio = function() {
-    var ratio = parseFloat(this.settings && this.settings.grammarReviewRatio);
-    if (!isFinite(ratio)) {
-      ratio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
+  FlashcardApp.prototype.getSpecialReviewCounts = function(normalWordCount) {
+    var counts;
+    if (this.settings && this.settings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION) {
+      counts = {
+        phonetic: this._normalizeSpecialReviewCount(
+          this.settings.specialReviewPhoneticCount,
+          APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT
+        ),
+        grammar: this._normalizeSpecialReviewCount(
+          this.settings.specialReviewGrammarCount,
+          APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT
+        ),
+        listening: this._normalizeSpecialReviewCount(
+          this.settings.specialReviewListeningCount,
+          APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT
+        )
+      };
+    } else {
+      var legacy = this._legacySpecialReviewSettings || {
+        kkPhoneticLearningRatio: APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT,
+        grammarReviewRatio: APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT,
+        grammarSpecialShare: APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT
+      };
+      var normalCount = Number(normalWordCount);
+      if (!isFinite(normalCount) || normalCount < 0) normalCount = 0;
+      normalCount = Math.floor(normalCount);
+      var legacyExtraBase = normalCount === 0 ? 1 : normalCount;
+      var extraTotal = legacy.grammarReviewRatio > 0
+        ? Math.max(1, Math.ceil(legacyExtraBase * legacy.grammarReviewRatio / 100))
+        : 0;
+      var grammarCount = Math.round(extraTotal * legacy.grammarSpecialShare / 100);
+      counts = {
+        phonetic: Math.floor(normalCount * legacy.kkPhoneticLearningRatio / 100),
+        grammar: grammarCount,
+        listening: extraTotal - grammarCount
+      };
     }
-    return Math.max(
-      APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN,
-      Math.min(APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX, ratio)
-    );
+    counts.total = counts.phonetic + counts.grammar + counts.listening;
+    return counts;
   };
 
-  /** 取得特殊題總名額中的文法佔比；聽力使用 100% 減去此值。 */
-  FlashcardApp.prototype.getGrammarSpecialShare = function() {
-    var share = parseFloat(this.settings && this.settings.grammarSpecialShare);
-    if (!isFinite(share)) share = APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT;
-    return Math.max(
-      APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MIN,
-      Math.min(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_MAX, share)
-    );
-  };
-
-  /** 取得先顯示 KK 音標的一般卡比例（0～100%）。 */
-  FlashcardApp.prototype.getKKPhoneticLearningRatio = function() {
-    var ratio = parseFloat(this.settings && this.settings.kkPhoneticLearningRatio);
-    if (!isFinite(ratio)) ratio = APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT;
-    return Math.max(
-      APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MIN,
-      Math.min(APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_MAX, ratio)
-    );
-  };
-
-  /**
-   * 計算文法＋聽力特殊題應佔用的總名額。
-   * 特殊題與強制複習名額各自依「原本一般單字數」計算，不互相加入計算基準。
-   * 例如一般 100 題、強制複習 10%、特殊題 5%，結果為 100 + 10 + 5 = 115 題。
-   * 候選不足時以實際可用數量為準。
-   * @param {number} normalWordCount - 原本一般會出現的單字數（不含任何額外名額）
-   * @param {number} availableGrammarCount - 可用文法＋聽力特殊題總數（沿用舊參數名）
-   * @returns {number} 特殊題總名額
-   */
+  /** 文法題保留原方法名供其他流程使用，但名額現在直接來自題數設定。 */
   FlashcardApp.prototype.getGrammarReviewQuota = function(normalWordCount, availableGrammarCount) {
     var available = Number(availableGrammarCount);
     if (!isFinite(available) || available <= 0) return 0;
-
-    var ratio = this.getGrammarReviewRatio();
-    if (ratio <= 0) return 0;
-
-    var count = Number(normalWordCount);
-    if (!isFinite(count) || count < 0) count = 0;
-    if (count === 0) count = 1;
-
-    // 與強制複習相同：名額 = 原本一般單字數 × 比例，並一律向上取整。
-    var quota = Math.ceil(count * ratio / 100);
-    if (quota < 1) quota = 1;
-    return Math.min(available, quota);
+    return Math.min(available, this.getSpecialReviewCounts(normalWordCount).grammar);
   };
 
   /**
@@ -279,7 +281,7 @@
   };
 
   /**
-   * 音標拼音學習名額只從原本一般卡轉換，使用 floor 保證不超過設定比例。
+   * 音標拼音學習名額只從原本一般卡轉換，直接採用設定的題數。
    * @param {number} normalWordCount - 原本一般卡數（不含強制／文法額外卡）
    * @param {number} eligibleCount - 全部音標皆已學過的候選數
    * @returns {number}
@@ -287,11 +289,9 @@
   FlashcardApp.prototype.getKKPhoneticLearningQuota = function(normalWordCount, eligibleCount) {
     var available = Number(eligibleCount);
     if (!isFinite(available) || available <= 0) return 0;
-    var ratio = this.getKKPhoneticLearningRatio();
-    if (ratio <= 0) return 0;
     var count = Number(normalWordCount);
     if (!isFinite(count) || count <= 0) return 0;
-    return Math.min(available, Math.floor(count * ratio / 100));
+    return Math.min(available, Math.floor(count), this.getSpecialReviewCounts(count).phonetic);
   };
 
   /**

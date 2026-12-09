@@ -13,9 +13,10 @@ Defines the general and voice settings modals and the LocalStorage models persis
 - `showTimerProgressBar: Boolean`, `timerProgressBarOffset: Number` (0–2000 px), `smartTimerEnabled: Boolean`, `showKKPhonetic: Boolean` (see `kk-phonetic` spec)
 - `grammarAnnotationEnabled: Boolean` (automatic main-verb / auxiliary-verb / BE-verb colouring; see `grammar-annotation/spec.md`)
 - `forcedReviewRatio: Number` (0–100 percent; extra difficulty-100 review words relative to the normal review count; see `review-filter/spec.md`)
-- `grammarReviewRatio: Number` (0–100 percent; combined extra grammar-card and real-audio listening-card quota calculated independently from the original normal-card count; see `grammar-transformation/spec.md` and `listening-review/spec.md`)
-- `grammarSpecialShare: Number` (0–100 percent, default 50; grammar share of that combined quota, with listening receiving the remainder; configured by a horizontal slider with live percentage labels)
-- `kkPhoneticLearningRatio: Number` (0–100 percent; normal cards converted to phonetic-first practice without increasing the pool size; see `kk-phonetic/spec.md`)
+- `specialReviewTotal: Number` (non-negative integer; sum of the three configured special-review counts)
+- `specialReviewPhoneticCount: Number` (non-negative integer; normal cards converted to phonetic-first practice without increasing the pool size; see `kk-phonetic/spec.md`)
+- `specialReviewGrammarCount: Number` and `specialReviewListeningCount: Number` (non-negative integers; extra grammar and real-audio listening cards; see `grammar-transformation/spec.md` and `listening-review/spec.md`)
+- `specialReviewCountsVersion: Number` (count-based settings schema version; legacy percentage fields are read only for migration and are no longer displayed or edited)
 
 ### Voice Settings (`flashcard-voice-settings`)
 
@@ -35,14 +36,21 @@ Defines the general and voice settings modals and the LocalStorage models persis
 
 ### Requirement: General Settings Modal
 
-The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `閃卡比例設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `閃卡比例設定` SHALL group `forcedReviewRatio`, `grammarReviewRatio`, `grammarSpecialShare`, and `kkPhoneticLearningRatio`.
+The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `複習題數設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `複習題數設定` SHALL group forced review and one unified special-review panel containing the total, phonetic, grammar, and listening counts.
 
 #### Scenario: Available controls
 
 - **WHEN** the general settings modal is open
-- **THEN** it offers a delay time slider (1–10 s, step 0.5), font size slider (20–120 px, step 4, live preview), font family dropdown (9 fonts, live preview), display mode radio (English first / Chinese first / Mixed), sprint must-spell force-Chinese-first toggle (visible only in Mixed mode), smart timer toggle, KK phonetic toggle, phonetic-first learning ratio input (0–100%, default 5%), grammar-role annotation toggle, forced-review ratio input (0–100%, default 10%), combined grammar + listening review ratio input (0–100%, default 5%), a horizontal grammar share slider (0–100%, default 50%) with live 文法／聽力 percentage labels, timer progress bar toggle, and progress bar top offset input (0–2000 px, visible only when the bar is enabled)
-- **AND** ratio inputs SHALL display the percentage value directly without equivalent fraction descriptions such as `1/10`
-- **WHEN** any control in `閃卡比例設定` differs from its saved value
+- **THEN** it offers the existing appearance and functional controls, a forced-review ratio input, and direct non-negative integer inputs plus paired draggable sliders for special-review total, phonetic, grammar, and listening question counts
+- **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔈, 📝, and 🎧 icons respectively
+- **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the currently loaded normal-card count as its reference while direct number entry MAY exceed that scale
+- **WHEN** the user changes a phonetic, grammar, or listening count
+- **THEN** the total SHALL immediately become the sum of those three counts
+- **WHEN** the user changes the total
+- **THEN** the three counts SHALL be recalculated proportionally with integer largest-remainder rounding, or equally when all three previous counts are zero
+- **WHEN** legacy percentage settings exist without count-based settings
+- **THEN** opening the panel SHALL show equivalent integer counts calculated from the current normal-card count, and saving SHALL persist only the count-based model
+- **WHEN** any control in `複習題數設定` differs from its saved value
 - **THEN** a nearby hint SHALL explain that saving will reload words to apply the new allocation; cancelling or returning the control to its saved value SHALL clear the hint.
 
 ### Requirement: Voice Settings Modal
@@ -80,7 +88,7 @@ The system SHALL persist all settings to LocalStorage and apply them on startup.
 
 - **WHEN** the user changes any setting and presses 儲存設定
 - **THEN** the settings are written to their LocalStorage key and applied; closing or canceling the modal discards unsaved changes; on startup saved settings are read and applied before the carousel begins
-- **WHEN** any of `forcedReviewRatio`, `grammarReviewRatio`, `grammarSpecialShare`, or `kkPhoneticLearningRatio` changes and the user presses 儲存設定
-- **THEN** the system SHALL invoke the same word-reload flow as 重新載入單字, fetching the selected worksheets again and rebuilding the round with all newly saved ratios rather than merely rearranging the currently loaded pool
-- **AND** saving with none of those four ratios changed SHALL NOT trigger this word reload; unrelated appearance or functional settings SHALL retain their existing apply behaviour
+- **WHEN** `forcedReviewRatio` or any of the three special-review counts changes and the user presses 儲存設定
+- **THEN** the system SHALL invoke the same word-reload flow as 重新載入單字, fetching the selected worksheets again and rebuilding the round with all newly saved values rather than merely rearranging the currently loaded pool
+- **AND** saving with none of those values changed SHALL NOT trigger this word reload; unrelated appearance or functional settings SHALL retain their existing apply behaviour
 - **AND** a legacy `reverseMode` boolean is silently migrated on load: `true` → `chinese-first`, `false` → `english-first`

@@ -49,7 +49,6 @@ beforeEach(function() {
   app.removedWords = [];
   app.currentWords = [];
   app.currentIndex = 0;
-  app.settings.grammarReviewRatio = 5;
   originalAudio = global.Audio;
   global.Audio = jest.fn(function() {
     return {
@@ -148,7 +147,7 @@ describe('listening worksheet identification and loading', function() {
 });
 
 describe('combined grammar/listening quota', function() {
-  test('five cards use the default 50 percent grammar share', function() {
+  test('five cards use the default three grammar and two listening counts', function() {
     var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
     var listening = [11, 12, 13, 14, 15].map(makeListening);
     var result = app.selectSpecialReviewWords(grammar, listening, 100);
@@ -157,17 +156,18 @@ describe('combined grammar/listening quota', function() {
     expect(countSpecial(result, 'listening')).toBe(2);
   });
 
-  test('grammar share slider values redistribute the same five-card quota', function() {
+  test('direct counts redistribute the same five-card quota', function() {
     var grammar = [1, 2, 3, 4, 5].map(makeGrammar);
     var listening = [11, 12, 13, 14, 15].map(makeListening);
     var expectations = [
-      { share: 0, grammar: 0, listening: 5 },
-      { share: 20, grammar: 1, listening: 4 },
-      { share: 80, grammar: 4, listening: 1 },
-      { share: 100, grammar: 5, listening: 0 }
+      { grammar: 0, listening: 5 },
+      { grammar: 1, listening: 4 },
+      { grammar: 4, listening: 1 },
+      { grammar: 5, listening: 0 }
     ];
     expectations.forEach(function(expectation) {
-      app.settings.grammarSpecialShare = expectation.share;
+      app.settings.specialReviewGrammarCount = expectation.grammar;
+      app.settings.specialReviewListeningCount = expectation.listening;
       var result = app.selectSpecialReviewWords(grammar, listening, 100);
       expect(result).toHaveLength(5);
       expect(countSpecial(result, 'grammar')).toBe(expectation.grammar);
@@ -176,7 +176,8 @@ describe('combined grammar/listening quota', function() {
   });
 
   test('one type fills the quota when the other source is insufficient', function() {
-    app.settings.grammarSpecialShare = 80;
+    app.settings.specialReviewGrammarCount = 4;
+    app.settings.specialReviewListeningCount = 1;
     var result = app.selectSpecialReviewWords([makeGrammar(1)], [11, 12, 13, 14, 15].map(makeListening), 100);
     expect(result).toHaveLength(5);
     expect(countSpecial(result, 'grammar')).toBe(1);

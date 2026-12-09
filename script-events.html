@@ -959,7 +959,6 @@
     var cancelSettings = document.getElementById('cancel-settings');
     var delaySlider = document.getElementById('delay-setting');
     var fontSizeSlider = document.getElementById('font-size-setting');
-    var grammarSpecialShareSlider = document.getElementById('grammar-special-share-setting');
     
     if (closeSettings) {
       closeSettings.addEventListener('click', function() { self.closeSettings(); });
@@ -1011,23 +1010,54 @@
       this.enhanceSliderInteraction(fontSizeSlider, 'font-size-value', 'px');
     }
 
-    var ratioSettingIds = [
-      'forced-review-ratio-setting',
-      'grammar-review-ratio-setting',
-      'kk-phonetic-learning-ratio-setting'
-    ];
-    for (var ratioIndex = 0; ratioIndex < ratioSettingIds.length; ratioIndex++) {
-      var ratioInput = document.getElementById(ratioSettingIds[ratioIndex]);
-      if (ratioInput) ratioInput.addEventListener('input', function() {
-        self._updateRatioReloadHints();
-      });
-    }
+    var forcedReviewRatioInput = document.getElementById('forced-review-ratio-setting');
+    if (forcedReviewRatioInput) forcedReviewRatioInput.addEventListener('input', function() {
+      self._updateRatioReloadHints();
+    });
 
-    if (grammarSpecialShareSlider) {
-      grammarSpecialShareSlider.addEventListener('input', function(e) {
-        self._updateGrammarSpecialShareDisplay(e.target.value);
-        self._updateRatioReloadHints();
-      });
+    // 特殊題所有控制都用原生 range／number：滑鼠拖拉、鍵盤與直接輸入同步連動。
+    var specialControlIds = [
+      'special-review-total-setting', 'special-review-total-slider',
+      'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
+      'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
+      'special-review-listening-count-setting', 'special-review-listening-count-slider'
+    ];
+    function handleSpecialReviewInput(event) {
+      var target = event.target;
+      if (target.value === '') return;
+      var referenceCount = self.getSpecialReviewReferenceCount();
+      var savedCounts = self.getSpecialReviewCounts(referenceCount);
+      var currentCounts = self._readSpecialReviewCountsFromControls(savedCounts);
+      var sliderKeys = {
+        'special-review-phonetic-count-slider': 'phonetic',
+        'special-review-grammar-count-slider': 'grammar',
+        'special-review-listening-count-slider': 'listening'
+      };
+      var changedKey = sliderKeys[target.id];
+      if (changedKey) {
+        currentCounts[changedKey] = self._normalizeSpecialReviewCount(target.value, currentCounts[changedKey]);
+        currentCounts.total = currentCounts.phonetic + currentCounts.grammar + currentCounts.listening;
+      }
+      var nextCounts = target.id.indexOf('special-review-total-') === 0
+        ? self._distributeSpecialReviewTotal(target.value, currentCounts)
+        : currentCounts;
+      self._syncSpecialReviewControls(nextCounts, referenceCount, target.id);
+      self._updateRatioReloadHints();
+    }
+    function handleSpecialReviewChange() {
+      var referenceCount = self.getSpecialReviewReferenceCount();
+      var savedCounts = self.getSpecialReviewCounts(referenceCount);
+      self._syncSpecialReviewControls(
+        self._readSpecialReviewCountsFromControls(savedCounts),
+        referenceCount
+      );
+      self._updateRatioReloadHints();
+    }
+    for (var specialIndex = 0; specialIndex < specialControlIds.length; specialIndex++) {
+      var specialControl = document.getElementById(specialControlIds[specialIndex]);
+      if (!specialControl) continue;
+      specialControl.addEventListener('input', handleSpecialReviewInput);
+      specialControl.addEventListener('change', handleSpecialReviewChange);
     }
     
     // 顯示模式 radio 切換時，即時顯示/隱藏「要會拼強制先中文」開關

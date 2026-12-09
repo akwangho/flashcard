@@ -69,54 +69,60 @@ beforeEach(function() {
   app.mustSpellFilter = false;
   app.typeFilter = ['word', 'phrase', 'sentence'];
   app.tagFilter = [];
-  app.settings.kkPhoneticLearningRatio = 5;
+  app.settings.specialReviewPhoneticCount = 5;
+  app.settings.specialReviewGrammarCount = 3;
+  app.settings.specialReviewListeningCount = 2;
+  app.settings.specialReviewTotal = 10;
   app.settings.forcedReviewRatio = 10;
-  app.settings.grammarReviewRatio = 5;
   app._kkPhoneticLearningIds = {};
 });
 
-describe('KK phonetic learning ratio configuration', function() {
-  test('defaults to 5 percent and clamps values to 0-100', function() {
-    expect(APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT).toBe(5);
-    expect(app.getKKPhoneticLearningRatio()).toBe(5);
-    app.settings.kkPhoneticLearningRatio = 150;
-    expect(app.getKKPhoneticLearningRatio()).toBe(100);
-    app.settings.kkPhoneticLearningRatio = -1;
-    expect(app.getKKPhoneticLearningRatio()).toBe(0);
-    app.settings.kkPhoneticLearningRatio = 'broken';
-    expect(app.getKKPhoneticLearningRatio()).toBe(5);
+describe('KK phonetic learning question-count configuration', function() {
+  test('defaults to five questions and repairs invalid values', function() {
+    expect(APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT).toBe(5);
+    expect(app.getSpecialReviewCounts(100).phonetic).toBe(5);
+    app.settings.specialReviewPhoneticCount = -1;
+    expect(app.getSpecialReviewCounts(100).phonetic).toBe(5);
+    app.settings.specialReviewPhoneticCount = 'broken';
+    expect(app.getSpecialReviewCounts(100).phonetic).toBe(5);
   });
 
-  test('uses floor so the selected count never exceeds the configured percentage', function() {
-    expect(app.getKKPhoneticLearningQuota(19, 100)).toBe(0);
-    expect(app.getKKPhoneticLearningQuota(20, 100)).toBe(1);
-    expect(app.getKKPhoneticLearningQuota(100, 100)).toBe(5);
+  test('uses the exact configured count, capped by normal and eligible cards', function() {
+    app.settings.specialReviewPhoneticCount = 7;
+    expect(app.getKKPhoneticLearningQuota(19, 100)).toBe(7);
+    expect(app.getKKPhoneticLearningQuota(3, 100)).toBe(3);
     expect(app.getKKPhoneticLearningQuota(100, 2)).toBe(2);
-    app.settings.kkPhoneticLearningRatio = 0;
+    app.settings.specialReviewPhoneticCount = 0;
     expect(app.getKKPhoneticLearningQuota(100, 100)).toBe(0);
   });
 
-  test('reads, applies, and persists the setting', function() {
+  test('reads, applies, and persists the count without legacy percentage fields', function() {
     app.restart = jest.fn();
-    var input = document.getElementById('kk-phonetic-learning-ratio-setting');
+    var input = document.getElementById('special-review-phonetic-count-setting');
     expect(input).not.toBeNull();
     app.applySettings();
     expect(input.value).toBe('5');
 
     input.value = '7';
     app.saveSettingsAndClose();
-    expect(app.settings.kkPhoneticLearningRatio).toBe(7);
+    expect(app.settings.specialReviewPhoneticCount).toBe(7);
+    expect(app.settings.specialReviewTotal).toBe(12);
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
-    expect(stored.kkPhoneticLearningRatio).toBe(7);
+    expect(stored.specialReviewPhoneticCount).toBe(7);
+    expect(stored.kkPhoneticLearningRatio).toBeUndefined();
     expect(app.restart).toHaveBeenCalledTimes(1);
   });
 
-  test('repairs invalid persisted values on load', function() {
+  test('repairs invalid persisted count values on load', function() {
     localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({
-      kkPhoneticLearningRatio: 'invalid'
+      specialReviewCountsVersion: 1,
+      specialReviewPhoneticCount: 'invalid',
+      specialReviewGrammarCount: 3,
+      specialReviewListeningCount: 2
     }));
     app.loadSettings();
-    expect(app.settings.kkPhoneticLearningRatio).toBe(5);
+    expect(app.settings.specialReviewPhoneticCount).toBe(5);
+    expect(app.settings.specialReviewTotal).toBe(10);
   });
 });
 
@@ -153,7 +159,7 @@ describe('KK worksheet difficulty -100 and source loading', function() {
     var normal = makeWord(1, { english: 'tap', kkPhonetic: 'p' });
     var familiar = makeSymbol('p', -100);
     app.words = [normal, familiar];
-    app.settings.kkPhoneticLearningRatio = 100;
+    app.settings.specialReviewPhoneticCount = 100;
 
     var result = app._selectSrsReviewWords(app.words, 1);
     expect(result).toEqual([normal]);
@@ -301,6 +307,7 @@ describe('learned-symbol eligibility', function() {
     }
     normal[0].kkPhonetic = 'unknown';
     app.words = normal.concat([makeSymbol('p', 100)]);
+    app.settings.specialReviewPhoneticCount = 1;
     var originalIds = normal.map(function(word) { return word.id; });
 
     var selected = app.selectKKPhoneticLearningWords(normal, function() { return 0.2; });
@@ -349,14 +356,14 @@ describe('phonetic-first review pool construction', function() {
     assertCombinedPool(result);
   });
 
-  test('rebuilding pools replaces selection and zero percent clears it', function() {
+  test('rebuilding pools replaces selection and zero count clears it', function() {
     app.words = buildSource();
     app.applyAllFilters(app.words);
     expect(Object.keys(app._kkPhoneticLearningIds).length).toBe(5);
     app.applyAllFilters(app.words);
     expect(Object.keys(app._kkPhoneticLearningIds).length).toBe(5);
 
-    app.settings.kkPhoneticLearningRatio = 0;
+    app.settings.specialReviewPhoneticCount = 0;
     app.applyAllFilters(app.words);
     expect(Object.keys(app._kkPhoneticLearningIds).length).toBe(0);
   });
@@ -365,7 +372,7 @@ describe('phonetic-first review pool construction', function() {
     var excluded = makeWord(1, { english: 'tap', kkPhonetic: 'p', difficultyLevel: -999 });
     var included = makeWord(2, { english: 'tip', kkPhonetic: 'p', difficultyLevel: -998 });
     app.words = [excluded, included, makeSymbol('p', 100)];
-    app.settings.kkPhoneticLearningRatio = 100;
+    app.settings.specialReviewPhoneticCount = 100;
 
     var selected = app.selectKKPhoneticLearningWords([excluded, included]);
     expect(selected).toEqual([included]);
@@ -384,7 +391,7 @@ describe('phonetic-first review pool construction', function() {
 
 describe('phonetic-first selection after reloading words', function() {
   beforeEach(function() {
-    app.settings.kkPhoneticLearningRatio = 100;
+    app.settings.specialReviewPhoneticCount = 100;
     app.sheetSettings = { sheetId: 'sheet-id', selectedSheets: ['Vocabulary'] };
     app.checkForAppUpdate = jest.fn();
     app.displayCurrentWord = jest.fn();

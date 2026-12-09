@@ -177,6 +177,153 @@
     text-align: left;
     white-space: nowrap;
   }
+  .forced-review-setting-group { margin: 22px 2px 12px; }
+  .forced-review-number-input,
+  .special-review-number-control input[type="number"] {
+    width: 76px;
+    min-height: 40px;
+    padding: 7px 8px;
+    border: 1px solid #666;
+    border-radius: 8px;
+    background: #2b2b2b;
+    color: #fff;
+    font: 700 16px/1.2 inherit;
+    text-align: center;
+  }
+  .forced-review-number-input:focus,
+  .special-review-number-control input[type="number"]:focus {
+    border-color: var(--primary-color);
+    outline: 2px solid rgba(255, 255, 0, 0.25);
+    outline-offset: 1px;
+  }
+  .special-review-settings {
+    --special-accent: var(--primary-color);
+    padding: 16px;
+    border: 1px solid #555;
+    border-radius: 12px;
+    background: #191919;
+  }
+  .special-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .special-review-heading h3 {
+    margin: 0;
+    color: var(--primary-color);
+    font-size: var(--font-lg);
+  }
+  .setting-control .special-review-reference,
+  .special-review-reference {
+    min-width: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #2c2c2c;
+    color: #ddd;
+    font-size: 12px;
+    text-align: center;
+  }
+  .special-review-reference strong { color: #fff; }
+  .special-review-help {
+    margin: 0 0 18px;
+    color: #ccc;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .special-review-settings .setting-group { margin-bottom: 18px; }
+  .special-review-settings .special-review-total-group {
+    padding-bottom: 18px;
+    border-bottom: 1px solid #444;
+  }
+  .special-review-type-list {
+    display: grid;
+    gap: 4px;
+  }
+  .special-review-type-row {
+    --special-accent: #82cfff;
+    margin: 0;
+    padding: 10px 10px 4px;
+    border-radius: 9px;
+    background: #222;
+  }
+  .special-review-grammar-row { --special-accent: #ffd166; }
+  .special-review-listening-row { --special-accent: #80ed99; }
+  .special-review-settings .special-review-type-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: var(--special-accent);
+  }
+  .special-review-type-icon {
+    min-width: 24px;
+    font-size: 20px;
+    line-height: 1;
+    text-align: center;
+  }
+  .special-review-count-control {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) auto;
+    gap: 14px;
+    width: 100%;
+  }
+  .special-review-count-control input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--special-accent);
+  }
+  .special-review-count-control input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--special-accent);
+    border: 2px solid #111;
+    box-shadow: 0 0 0 1px var(--special-accent);
+  }
+  .special-review-count-control input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--special-accent);
+    border: 2px solid #111;
+    box-shadow: 0 0 0 1px var(--special-accent);
+  }
+  .special-review-count-control input[type="range"]:focus-visible {
+    outline: 2px solid var(--special-accent);
+    outline-offset: 6px;
+  }
+  .special-review-number-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .setting-control .special-review-number-control span {
+    min-width: 1em;
+    color: #ddd;
+    font-size: 13px;
+    text-align: left;
+  }
+  .special-review-formula {
+    display: block;
+    margin-top: 14px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: #101010;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .special-review-reload-hint {
+    display: inline-flex;
+    margin-top: 10px;
+  }
+  @media (max-width: 420px) {
+    .special-review-settings { padding: 12px; }
+    .special-review-count-control { gap: 9px; }
+    .special-review-number-control input[type="number"] { width: 66px; }
+  }
   
   /* Input text styles */
   input[type="text"], input[type="email"], input[type="password"], input[type="url"] {

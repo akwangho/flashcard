@@ -74,53 +74,36 @@ function countGrammar(words) {
   }).length;
 }
 
-describe('grammar-review ratio configuration', function() {
-  test('defaults to 5 percent', function() {
-    expect(APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT).toBe(5);
-    expect(APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MIN).toBe(0);
-    expect(APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_MAX).toBe(100);
-    expect(app.settings.grammarReviewRatio).toBe(5);
-    expect(app.getGrammarReviewRatio()).toBe(5);
+describe('special-review question-count configuration', function() {
+  test('defaults to ten configured questions split into phonetic, grammar, and listening', function() {
+    expect(app.settings.specialReviewCountsVersion).toBe(1);
+    expect(app.settings.specialReviewTotal).toBe(10);
+    expect(app.getSpecialReviewCounts(100)).toEqual({
+      phonetic: 5, grammar: 3, listening: 2, total: 10
+    });
   });
 
-  test('defaults the grammar share within special cards to 50 percent and clamps invalid values', function() {
-    expect(APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT).toBe(50);
-    expect(app.settings.grammarSpecialShare).toBe(50);
-    expect(app.getGrammarSpecialShare()).toBe(50);
-    app.settings.grammarSpecialShare = 150;
-    expect(app.getGrammarSpecialShare()).toBe(100);
-    app.settings.grammarSpecialShare = -1;
-    expect(app.getGrammarSpecialShare()).toBe(0);
-    app.settings.grammarSpecialShare = 'broken';
-    expect(app.getGrammarSpecialShare()).toBe(50);
+  test('repairs invalid saved counts and always derives the total', function() {
+    app.settings.specialReviewPhoneticCount = -1;
+    app.settings.specialReviewGrammarCount = 'broken';
+    app.settings.specialReviewListeningCount = 4.6;
+    expect(app.getSpecialReviewCounts(100)).toEqual({
+      phonetic: 5, grammar: 3, listening: 5, total: 13
+    });
   });
 
-  test('clamps and repairs invalid saved values', function() {
-    app.settings.grammarReviewRatio = 150;
-    expect(app.getGrammarReviewRatio()).toBe(100);
-    app.settings.grammarReviewRatio = -1;
-    expect(app.getGrammarReviewRatio()).toBe(0);
-    app.settings.grammarReviewRatio = 'broken';
-    expect(app.getGrammarReviewRatio()).toBe(5);
-  });
-
-  test('calculates grammar quota from the original normal-word count', function() {
-    app.settings.grammarReviewRatio = 10;
-    expect(app.getGrammarReviewQuota(100, 200)).toBe(10);
-    expect(app.getGrammarReviewQuota(1000, 200)).toBe(100);
-
-    app.settings.grammarReviewRatio = 50;
-    expect(app.getGrammarReviewQuota(100, 200)).toBe(50);
-
-    app.settings.grammarReviewRatio = 0;
+  test('uses an exact grammar count regardless of the normal-word count', function() {
+    app.settings.specialReviewGrammarCount = 10;
+    expect(app.getGrammarReviewQuota(1, 200)).toBe(10);
+    expect(app.getGrammarReviewQuota(1000, 200)).toBe(10);
+    app.settings.specialReviewGrammarCount = 0;
     expect(app.getGrammarReviewQuota(100, 200)).toBe(0);
-
-    app.settings.grammarReviewRatio = 100;
+    app.settings.specialReviewGrammarCount = 100;
     expect(app.getGrammarReviewQuota(100, 37)).toBe(37);
   });
 
   test('never requests more grammar cards than are available', function() {
-    app.settings.grammarReviewRatio = 50;
+    app.settings.specialReviewGrammarCount = 50;
     expect(app.getGrammarReviewQuota(100, 3)).toBe(3);
     expect(app.getGrammarReviewQuota(100, 0)).toBe(0);
   });
@@ -140,24 +123,27 @@ describe('grammar-review pool construction', function() {
     expect(result.length).toBe(105);
   });
 
-  test('a zero ratio removes grammar cards from the review pool', function() {
+  test('zero grammar and listening counts remove special cards from the review pool', function() {
     var words = [makeNormalWord(0), makeGrammarWord(1)];
-    app.settings.grammarReviewRatio = 0;
+    app.settings.specialReviewGrammarCount = 0;
+    app.settings.specialReviewListeningCount = 0;
     var result = app.applyAllFilters(words);
     expect(result.length).toBe(1);
     expect(countGrammar(result)).toBe(0);
   });
 
-  test('a 100 percent ratio adds one grammar card per original normal card', function() {
+  test('an exact one-card grammar setting adds one special card', function() {
     var words = [makeNormalWord(0), makeGrammarWord(1), makeGrammarWord(2)];
-    app.settings.grammarReviewRatio = 100;
+    app.settings.specialReviewGrammarCount = 1;
+    app.settings.specialReviewListeningCount = 0;
     var result = app.applyAllFilters(words);
     expect(result.length).toBe(2);
     expect(countGrammar(result)).toBe(1);
   });
 
   test('keeps normal cards when no grammar source is available', function() {
-    app.settings.grammarReviewRatio = 100;
+    app.settings.specialReviewGrammarCount = 3;
+    app.settings.specialReviewListeningCount = 2;
     var result = app.applyAllFilters([makeNormalWord(0)]);
     expect(result.length).toBe(1);
     expect(countGrammar(result)).toBe(0);
@@ -172,7 +158,7 @@ describe('grammar-review pool construction', function() {
     expect(result.filter(function(word) {
       return !app.isGrammarTransformationWord(word);
     }).length).toBe(10);
-    expect(countGrammar(result)).toBe(1);
+    expect(countGrammar(result)).toBe(5);
   });
 
   test('forced-review and grammar quotas both use the original 100 normal cards', function() {
@@ -182,7 +168,8 @@ describe('grammar-review pool construction', function() {
     for (var g = 0; g < 20; g++) source.push(makeGrammarWord(2000 + g));
 
     app.settings.forcedReviewRatio = 10;
-    app.settings.grammarReviewRatio = 5;
+    app.settings.specialReviewGrammarCount = 3;
+    app.settings.specialReviewListeningCount = 2;
 
     var result = app._selectSrsReviewWords(source, 100);
     var forcedCount = result.filter(function(word) {
@@ -201,7 +188,8 @@ describe('grammar-review pool construction', function() {
     for (var g = 0; g < 20; g++) words.push(makeGrammarWord(2000 + g));
 
     app.settings.forcedReviewRatio = 10;
-    app.settings.grammarReviewRatio = 5;
+    app.settings.specialReviewGrammarCount = 3;
+    app.settings.specialReviewListeningCount = 2;
 
     var result = app.applyAllFilters(words);
     var forcedCount = result.filter(function(word) {
@@ -222,7 +210,7 @@ describe('grammar-review pool construction', function() {
     expect(countGrammar(quizPool)).toBe(0);
 
     var reviewPool = app.getFilteredWordsExcludingRemoved(true);
-    expect(countGrammar(reviewPool)).toBe(1);
+    expect(countGrammar(reviewPool)).toBe(2);
   });
 
   test('grammar cards are interleaved instead of forming one leading block', function() {
@@ -249,7 +237,8 @@ describe('grammar-review pool construction', function() {
 
 describe('grammar-review priority selection', function() {
   test('picks the least familiar cards instead of sampling randomly', function() {
-    app.settings.grammarReviewRatio = 20; // 10 normal cards → quota 2
+    app.settings.specialReviewGrammarCount = 2;
+    app.settings.specialReviewListeningCount = 0; // 10 normal cards → quota 2
 
     var grammar = [
       makeGrammarWord(1, 0, '2026-01-01', 'A is here. (轉成疑問句)'),
@@ -272,7 +261,8 @@ describe('grammar-review priority selection', function() {
   });
 
   test('uses the older last-review date when difficulty is equal', function() {
-    app.settings.grammarReviewRatio = 20;
+    app.settings.specialReviewGrammarCount = 2;
+    app.settings.specialReviewListeningCount = 0;
 
     var grammar = [
       makeGrammarWord(1, 1, '2026-12-05', 'Newest is here. (轉成疑問句)'),
@@ -285,7 +275,8 @@ describe('grammar-review priority selection', function() {
   });
 
   test('is deterministic across repeated reloads', function() {
-    app.settings.grammarReviewRatio = 20;
+    app.settings.specialReviewGrammarCount = 2;
+    app.settings.specialReviewListeningCount = 0;
 
     var grammar = [];
     for (var i = 0; i < 10; i++) {
@@ -356,91 +347,121 @@ describe('review-date sync before reloading the worksheet', function() {
 });
 
 describe('grammar-review settings persistence and source loading', function() {
-  test('reads and persists the grammar-review ratio', function() {
-    var input = document.getElementById('grammar-review-ratio-setting');
-    input.value = '25';
+  test('reads and persists all three direct counts and their derived total', function() {
+    app.applySettings();
+    document.getElementById('special-review-phonetic-count-setting').value = '8';
+    document.getElementById('special-review-grammar-count-setting').value = '4';
+    document.getElementById('special-review-listening-count-setting').value = '1';
     app.saveSettingsAndClose();
-    expect(app.settings.grammarReviewRatio).toBe(25);
+    expect(app.settings.specialReviewTotal).toBe(13);
+    expect(app.restart).toHaveBeenCalledTimes(1);
 
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
-    expect(stored.grammarReviewRatio).toBe(25);
+    expect(stored.specialReviewPhoneticCount).toBe(8);
+    expect(stored.specialReviewGrammarCount).toBe(4);
+    expect(stored.specialReviewListeningCount).toBe(1);
+    expect(stored.grammarReviewRatio).toBeUndefined();
+    expect(stored.grammarSpecialShare).toBeUndefined();
+    expect(stored.kkPhoneticLearningRatio).toBeUndefined();
   });
 
-  test('persists the horizontal grammar share slider and reloads words for the new allocation', function() {
+  test('links draggable sliders, numeric inputs, formula, and reload hint', function() {
+    for (var i = 0; i < 20; i++) app.currentWords.push(makeNormalWord(i));
     app.applySettings();
     app._setupSettingsModalListeners();
-    var slider = document.getElementById('grammar-special-share-setting');
-    expect(slider.type).toBe('range');
-    var hint = document.getElementById('grammar-special-share-reload-hint');
+    var totalSlider = document.getElementById('special-review-total-slider');
+    var hint = document.getElementById('special-review-reload-hint');
+    expect(totalSlider.type).toBe('range');
+    expect(totalSlider.max).toBe('20');
     expect(hint.style.display).toBe('none');
 
-    slider.value = '80';
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.getElementById('grammar-special-share-value').textContent).toBe('文法 80%／聽力 20%');
-    expect(slider.getAttribute('aria-valuetext')).toBe('文法 80%／聽力 20%');
+    totalSlider.value = '20';
+    totalSlider.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.getElementById('special-review-phonetic-count-setting').value).toBe('10');
+    expect(document.getElementById('special-review-grammar-count-setting').value).toBe('6');
+    expect(document.getElementById('special-review-listening-count-setting').value).toBe('4');
+    expect(document.getElementById('special-review-formula').textContent).toBe('🔈 10 ＋ 📝 6 ＋ 🎧 4 ＝ 20 題');
+    expect(totalSlider.getAttribute('aria-valuetext')).toBe('20 題');
     expect(hint.style.display).toBe('inline-flex');
 
+    var grammarSlider = document.getElementById('special-review-grammar-count-slider');
+    grammarSlider.value = '10';
+    grammarSlider.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.getElementById('special-review-total-setting').value).toBe('24');
+
     app.saveSettingsAndClose();
     expect(hint.style.display).toBe('none');
-    expect(app.settings.grammarSpecialShare).toBe(80);
+    expect(app.settings.specialReviewTotal).toBe(24);
+    expect(app.settings.specialReviewGrammarCount).toBe(10);
     expect(app.restart).toHaveBeenCalledTimes(1);
-    var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
-    expect(stored.grammarSpecialShare).toBe(80);
+  });
 
-    app.settings.grammarSpecialShare = 50;
+  test('uses largest-remainder rounding and equal distribution from zero', function() {
+    expect(app._distributeSpecialReviewTotal(11, { phonetic: 5, grammar: 3, listening: 2 }))
+      .toEqual({ phonetic: 6, grammar: 3, listening: 2, total: 11 });
+    expect(app._distributeSpecialReviewTotal(8, { phonetic: 0, grammar: 0, listening: 0 }))
+      .toEqual({ phonetic: 3, grammar: 3, listening: 2, total: 8 });
+    expect(app._distributeSpecialReviewTotal(300000, { phonetic: 1, grammar: 0, listening: 0 }))
+      .toEqual({ phonetic: 100000, grammar: 100000, listening: 100000, total: 300000 });
+  });
+
+  test('migrates legacy percentages against the currently loaded normal-word count', function() {
+    for (var i = 0; i < 100; i++) app.currentWords.push(makeNormalWord(i));
+    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({
+      kkPhoneticLearningRatio: 5,
+      grammarReviewRatio: 5,
+      grammarSpecialShare: 50
+    }));
     app.loadSettings();
     app.applySettings();
-    expect(app.settings.grammarSpecialShare).toBe(80);
-    expect(slider.value).toBe('80');
+    expect(app.getSpecialReviewCounts(100)).toEqual({ phonetic: 5, grammar: 3, listening: 2, total: 10 });
+    expect(document.getElementById('special-review-phonetic-count-setting').value).toBe('5');
+
+    app.saveSettingsAndClose();
+    var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
+    expect(stored.specialReviewCountsVersion).toBe(1);
+    expect(stored.grammarReviewRatio).toBeUndefined();
   });
 
-  test('repairs an invalid persisted grammar share and keeps old installations at 50 percent', function() {
-    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({}));
+  test('preserves the earlier default migration and a user-selected legacy value', function() {
+    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({ grammarReviewRatio: 10 }));
     app.loadSettings();
-    expect(app.settings.grammarSpecialShare).toBe(50);
+    expect(app.getSpecialReviewCounts(100).grammar + app.getSpecialReviewCounts(100).listening).toBe(5);
 
-    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({ grammarSpecialShare: 150 }));
-    app.loadSettings();
-    expect(app.settings.grammarSpecialShare).toBe(50);
-  });
-
-  test('migrates the old 10 percent default to 5 percent once', function() {
-    localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({
-      grammarReviewRatio: 10
-    }));
-    app.loadSettings();
-    expect(app.settings.grammarReviewRatio).toBe(5);
-    expect(app.settings.grammarReviewRatioVersion).toBe(2);
-  });
-
-  test('keeps a user-selected 10 percent after the default migration version', function() {
     localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify({
       grammarReviewRatio: 10,
-      grammarReviewRatioVersion: 2
+      grammarReviewRatioVersion: 2,
+      grammarSpecialShare: 50
     }));
     app.loadSettings();
-    expect(app.settings.grammarReviewRatio).toBe(10);
+    expect(app.getSpecialReviewCounts(100).grammar + app.getSpecialReviewCounts(100).listening).toBe(10);
   });
 
-  test('settings markup shows percentages without fraction descriptions', function() {
+  test('settings markup uses icons and count controls without legacy percentage fields', function() {
     var markup = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-    expect(markup).not.toContain('1/10 = 10%');
-    expect(markup).toContain('id="grammar-review-ratio-setting"');
-    expect(markup).toContain('id="grammar-review-ratio-setting" min="0" max="100" value="5"');
-    expect(markup).toContain('type="range" id="grammar-special-share-setting" min="0" max="100" value="50" step="1"');
-    expect(markup).toContain('id="grammar-special-share-value"');
-    expect(markup).toContain('id="appearance-settings"');
-    expect(markup).toContain('id="functional-settings"');
-    expect(markup).toContain('id="ratio-settings"');
+    expect(markup).not.toContain('id="grammar-review-ratio-setting"');
+    expect(markup).not.toContain('id="grammar-special-share-setting"');
+    expect(markup).not.toContain('id="kk-phonetic-learning-ratio-setting"');
+    expect(markup).toContain('id="special-review-reference-count"');
+    expect(markup).toContain('>🔈</span>音標');
+    expect(markup).toContain('>📝</span>文法');
+    expect(markup).toContain('>🎧</span>聽力');
+    expect(markup).toContain('id="review-count-settings"');
     expect(markup.indexOf('id="appearance-settings"')).toBeLessThan(markup.indexOf('id="functional-settings"'));
-    expect(markup.indexOf('id="functional-settings"')).toBeLessThan(markup.indexOf('id="ratio-settings"'));
+    expect(markup.indexOf('id="functional-settings"')).toBeLessThan(markup.indexOf('id="review-count-settings"'));
   });
 
-  test('clamps the grammar-review ratio to 0-100', function() {
-    var input = document.getElementById('grammar-review-ratio-setting');
-    input.value = '150';
+  test('direct entry can exceed the loaded-word slider reference', function() {
+    for (var i = 0; i < 5; i++) app.currentWords.push(makeNormalWord(i));
+    app.applySettings();
+    app._setupSettingsModalListeners();
+    var totalInput = document.getElementById('special-review-total-setting');
+    totalInput.value = '20';
+    totalInput.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.getElementById('special-review-reference-count').textContent).toBe('5');
+    expect(document.getElementById('special-review-total-slider').max).toBe('20');
     app.saveSettingsAndClose();
-    expect(app.settings.grammarReviewRatio).toBe(100);
+    expect(app.settings.specialReviewTotal).toBe(20);
   });
 
   test('loads the grammar worksheet only when explicitly selected', function() {
