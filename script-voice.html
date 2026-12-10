@@ -337,44 +337,8 @@
     }
   };
 
-  /**
-   * 找出本次英文朗讀所屬的字卡，讓整字發音可使用該卡已確認的 KK。
-   * 測驗／聽力播放時目前題目不一定等於輪播 currentIndex，因此優先使用活動中的題目。
-   * 文字不相符時不借用其他卡片的音標（例如文法題只朗讀句子的一部分）。
-   */
-  FlashcardApp.prototype._findKKWordForSpeech = function(text) {
-    var target = String(text || '').trim();
-    if (!target) return null;
-    function matches(word) {
-      return !!(word && String(word.english || '').trim() === target);
-    }
-
-    var state = this.quizState;
-    if (state && state.isActive && state.questions) {
-      var quizQuestion = state.questions[state.currentQuestionIndex];
-      if (quizQuestion && matches(quizQuestion.word)) return quizQuestion.word;
-    }
-    state = this.listeningState;
-    if (state && state.isActive && state.questions) {
-      var listeningQuestion = state.questions[state.currentQuestionIndex];
-      if (listeningQuestion && matches(listeningQuestion.word)) return listeningQuestion.word;
-    }
-    var currentWord = this.currentWords && this.currentWords[this.currentIndex];
-    return matches(currentWord) ? currentWord : null;
-  };
-
-  /** 有可用 KK 時，以音節近音拼法取代整字 TTS 文字；失敗則保留原文。 */
-  FlashcardApp.prototype._kkGuidedEnglishText = function(text) {
-    var word = this._findKKWordForSpeech(text);
-    if (!word || !word.kkPhonetic) return text;
-    var inner = String(word.kkPhonetic).trim().replace(/^\/+/, '').replace(/\/+$/, '').trim();
-    if (!inner) return text;
-    var speakable = this._kkToSpeakableText(inner);
-    return speakable || text;
-  };
-
   // 只唸英文單字（不拼讀字母）
-  FlashcardApp.prototype.speakEnglishWordOnly = function(text, skipKKOverride) {
+  FlashcardApp.prototype.speakEnglishWordOnly = function(text) {
     if (!this.voiceSettings.enabled) return;
     if (!text) return;
 
@@ -385,10 +349,8 @@
     }
 
     try {
-      var spokenText = skipKKOverride ? text : this._kkGuidedEnglishText(text);
-      if (spokenText !== text) console.log('依 KK 音標覆寫英文發音:', text, '→', spokenText);
-      console.log('播放英文語音:', spokenText);
-      var utterance = new SpeechSynthesisUtterance(spokenText);
+      console.log('播放英文語音:', text);
+      var utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = (this._speechRateOverride !== null && this._speechRateOverride !== undefined)
         ? this._speechRateOverride
         : this.voiceSettings.rate;
@@ -433,7 +395,7 @@
       };
       
       utterance.onstart = function() {
-        console.log('英文語音開始播放:', spokenText);
+        console.log('英文語音開始播放:', text);
       };
       
       utterance.onend = function() {
@@ -694,7 +656,7 @@
     if (!speakable) return;
 
     console.log('播放 KK 音標（TTS 近音後備）:', text, '→', speakable);
-    this.speakEnglishWordOnly(speakable, true);
+    this.speakEnglishWordOnly(speakable);
   };
 
   /**
@@ -746,7 +708,7 @@
       }
       audio.onerror = null;
       var speakable = self._kkToSpeakableText(inner);
-      if (speakable) self.speakEnglishWordOnly(speakable, true);
+      if (speakable) self.speakEnglishWordOnly(speakable);
     }
     audio.onerror = handleKKAudioError;
     audio.src = this._kkAudioUrl(inner);
@@ -758,86 +720,49 @@
   };
 
   /**
-   * KK → 可發音英文拼法。單一符號維持真人音檔失敗時的教學用讀法；
-   * 多符號則先完整切分音素，再按母音組成音節，避免舊版逐音素加空白後
-   * 被 TTS 當成英文字母朗讀（例如 lid → l ee d）。
+   * IPA → 可發音英文拼法轉換（與 code.gs 的字庫轉換規則對應的 KK 符號集）。
    *
-   * Web Speech 不接受 IPA／SSML phoneme，因此這是 best-effort 近音拼法；
-   * 遇到未支援符號時回傳空字串，呼叫端必須保留原文，不可只播部分音標。
+   * 兩種模式：
+   *   1. 單一音標（41 張 KK 音標卡的實際使用場景）：
+   *      子音用「老師唸單音」的拼法（b → buh、θ → thuh），
+   *      母音用獨立字拼法（aɪ → eye、i → ee、e → ay）——TTS 唸出來最接近單獨的音。
+   *   2. 多音標組合（如 ˋtwɛntiˏfaɪv）：單次掃描（single-pass）逐符號換成 in-word 拼法
+   *      （dʒ→j、aɪ→y、ɪ→i、ʌ→u...），品質為近似。
+   *
+   * 品質說明：瀏覽器 TTS 不支援直接輸入 IPA，此為「近似發音」策略，
+   * 目標是讓孩子聽到可辨識的近似音。
    * @param {string} inner - 音標內容（不含斜線）
    * @returns {string} 可交給英文 TTS 的近似音文字
    */
   FlashcardApp.prototype._kkToSpeakableText = function(inner) {
     if (!inner) return '';
-    var source = String(inner).trim();
-    if (!source) return '';
-    if (FlashcardApp.KK_SINGLE_SYMBOL_MAP[source]) {
-      return FlashcardApp.KK_SINGLE_SYMBOL_MAP[source];
+    var s = String(inner).trim();
+    if (!s) return '';
+
+    // 單一音標：查專用對照表（41 張卡片的場景，品質最好）
+    if (FlashcardApp.KK_SINGLE_SYMBOL_MAP[s]) {
+      return FlashcardApp.KK_SINGLE_SYMBOL_MAP[s];
     }
 
-    // ˋ/ˈ 為主重音、ˏ/ˌ 為次重音；長音符移除、音節點視為分隔。
-    source = source.replace(/[ˈˌˏˋ]/g, '').replace(/ː/g, '').replace(/\./g, ' ');
+    // 多音標組合：先正規化（重音→空白、長音清除），再單次掃描替換
+    s = s.replace(/[ˈˌˏ]/g, ' ').replace(/ː/g, '');
+
+    var keys = Object.keys(FlashcardApp.KK_INWORD_MAP).sort(function(a, b) {
+      return b.length - a.length;
+    });
+    var combined = new RegExp('(' + keys.map(function(k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') + ')', 'g');
     var map = FlashcardApp.KK_INWORD_MAP;
-    var vowels = FlashcardApp.KK_VOWEL_SYMBOLS;
-    var keys = Object.keys(map).sort(function(a, b) { return b.length - a.length; });
-    var words = source.split(/\s+/);
-    var output = [];
+    var PLACE = '\u0001';
+    s = s.replace(combined, function(m) { return PLACE + map[m] + PLACE; });
 
-    for (var w = 0; w < words.length; w++) {
-      var part = words[w];
-      if (!part) continue;
-      // 詞組中的單一母音也使用獨立讀法（aɪ aʊ → eye ow）。
-      if (FlashcardApp.KK_SINGLE_SYMBOL_MAP[part]) {
-        output.push(FlashcardApp.KK_SINGLE_SYMBOL_MAP[part]);
-        continue;
-      }
+    // 清理：佔位符→空白（避免相鄰轉換結果黏成怪字）、壓縮空白、移除殘留非英文字元
+    s = s.split(PLACE).join(' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    s = s.replace(/[^a-zA-Z ]/g, '');
 
-      var tokens = [];
-      var position = 0;
-      while (position < part.length) {
-        var matched = '';
-        for (var k = 0; k < keys.length; k++) {
-          if (part.substr(position, keys[k].length) === keys[k]) {
-            matched = keys[k];
-            break;
-          }
-        }
-        if (!matched) return '';
-        tokens.push(matched);
-        position += matched.length;
-      }
-
-      var syllables = [];
-      var pending = '';
-      var current = null;
-      for (var t = 0; t < tokens.length; t++) {
-        var symbol = tokens[t];
-        if (vowels[symbol]) {
-          if (current) syllables.push(current);
-          current = { onset: pending, vowel: map[symbol], symbol: symbol, coda: '' };
-          pending = '';
-        } else {
-          pending += map[symbol];
-        }
-      }
-      if (!current) return '';
-      current.coda = pending;
-      syllables.push(current);
-
-      for (var s = 0; s < syllables.length; s++) {
-        var syllable = syllables[s];
-        var spoken = syllable.onset + syllable.vowel + syllable.coda;
-        // 長母音／雙母音在「子音＋母音＋單子音」結尾用 silent-e，
-        // 讓系統 TTS 採正確母音（taɪm → time，而非 tighm）。
-        if (syllable.onset && syllable.coda.length === 1) {
-          if (syllable.symbol === 'aɪ') spoken = syllable.onset + 'i' + syllable.coda + 'e';
-          if (syllable.symbol === 'o') spoken = syllable.onset + 'o' + syllable.coda + 'e';
-          if (syllable.symbol === 'e') spoken = syllable.onset + 'a' + syllable.coda + 'e';
-        }
-        output.push(spoken);
-      }
-    }
-    return output.join(' ').trim();
+    return s.trim();
   };
 
   /** 單一音標 → 獨立發音拼法（子音「+uh」模仿老師唸單音；母音用讀音最接近的獨立字） */
@@ -855,25 +780,16 @@
     'aɪ': 'eye', 'aʊ': 'ow', 'ɔɪ': 'oy'
   };
 
-  /** 多音標組合用：保留子音銜接，母音轉為可預測的英文近音拼法。 */
+  /** 多音標組合用：in-word 近似拼法（單次掃描，不回掃輸出） */
   FlashcardApp.KK_INWORD_MAP = {
-    'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'g', 'ɡ': 'g',
-    'f': 'f', 'v': 'v', 'm': 'm', 'n': 'n', 'l': 'l', 'r': 'r',
-    's': 's', 'z': 'z', 'h': 'h', 'w': 'w', 'x': 'ks',
-    'dʒ': 'j', 'tʃ': 'ch', 'ŋ': 'ng', 'θ': 'th', 'ð': 'th',
-    'ʃ': 'sh', 'ʒ': 'zh', 'j': 'y',
-    'aɪ': 'igh', 'aʊ': 'ow', 'ɔɪ': 'oy', 'eɪ': 'ay', 'oʊ': 'oh',
-    'ɚ': 'er', 'ɝ': 'er', 'ḷ': 'ul',
+    'dʒ': 'j', 'tʃ': 'ch',
+    'aɪ': 'y', 'aʊ': 'ow', 'ɔɪ': 'oy',
+    'ɚ': 'er', 'ɝ': 'er',
     'i': 'ee', 'ɪ': 'i', 'e': 'ay', 'ɛ': 'e',
-    'æ': 'a', 'ɑ': 'ah', 'ʌ': 'uh', 'ə': 'uh',
-    'ɔ': 'aw', 'o': 'oh', 'ʊ': 'oo', 'u': 'oo'
-  };
-
-  FlashcardApp.KK_VOWEL_SYMBOLS = {
-    'aɪ': true, 'aʊ': true, 'ɔɪ': true, 'eɪ': true, 'oʊ': true,
-    'ɚ': true, 'ɝ': true, 'ḷ': true, 'i': true, 'ɪ': true, 'e': true, 'ɛ': true,
-    'æ': true, 'ɑ': true, 'ʌ': true, 'ə': true, 'ɔ': true, 'o': true,
-    'ʊ': true, 'u': true
+    'æ': 'a', 'ɑ': 'o', 'ʌ': 'u', 'ə': 'a',
+    'ɔ': 'aw', 'o': 'oh', 'ʊ': 'oo', 'u': 'oo',
+    'ŋ': 'ng', 'θ': 'th', 'ð': 'th', 'ʃ': 'sh', 'ʒ': 'zh',
+    'ɡ': 'g', 'j': 'y'
   };
   
   // 清除語音等待計時器

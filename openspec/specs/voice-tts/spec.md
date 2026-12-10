@@ -15,17 +15,6 @@ The system SHALL read English words aloud via SpeechSynthesis when the English t
 - **WHEN** the user opens voice settings
 - **THEN** a dropdown lists all system English voices (default locale `en-US`)
 
-### Requirement: KK-Guided English Pronunciation
-
-When an English flashcard has a confirmed `kkPhonetic` value, whole-word TTS SHALL use a speakable English respelling derived from that value instead of submitting the original spelling to the speech engine. This SHALL apply consistently to carousel playback, listening practice, quiz feedback, and P-key replay. Letter spell-out SHALL continue to use the original spelling. Since Web Speech does not accept KK/IPA directly, the result is a best-effort pronunciation guide whose exact realization MAY vary by browser and selected voice.
-
-#### Scenario: Annotated and unannotated words
-
-- **WHEN** a word has KK annotation (for example `lead` with `lid`, or `pomelo` with `ˋpɑməlo`)
-- **THEN** the whole-word utterance uses the KK-derived respelling (for example `leed`, or `pah muh loh`) rather than the original spelling
-- **WHEN** a word has no usable KK annotation or its symbols cannot be converted
-- **THEN** whole-word TTS falls back to the original English text without throwing or blocking playback
-
 ### Requirement: KK Phonetic TTS
 
 When `speakWord` receives a KK phonetic string (`/.../`), the system SHALL stream a real human recording from `https://akwangho.github.io/kk-audio/<symbol>.mp3` or `.ogg` (41 symbols, one dedicated clip each) instead of TTS.
@@ -47,7 +36,7 @@ When `speakWord` receives a KK phonetic string (`/.../`), the system SHALL strea
 
 - **WHEN** a clip errors (offline, CDN down)
 - **THEN** a single symbol converts via `KK_SINGLE_SYMBOL_MAP` (teacher-style: `m`→"muh", `aɪ`→"eye", `θ`→"thuh") and is spoken via `speakEnglishWordOnly` with the user's voice/rate
-- **AND** multi-symbol content uses longest-match-first tokenization and syllable-based respellings via `KK_INWORD_MAP` (`ŋ`→"ng", `ɪ`→"i", `ʌ`→"uh"); unsupported symbols or empty results are skipped silently; plain English (`hello`, `a/b/c`) never matches `isKKPhoneticText`
+- **AND** multi-symbol content converts in one longest-match-first pass via `KK_INWORD_MAP` (`ŋ`→"ng", `ɪ`→"i", `ʌ`→"u"); empty results are skipped silently; plain English (`hello`, `a/b/c`) never matches `isKKPhoneticText`
 
 ### Requirement: Japanese TTS
 
