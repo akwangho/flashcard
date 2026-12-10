@@ -286,9 +286,24 @@ describe('_kkToSpeakableText', function() {
     }
   });
 
-  test('multi-symbol strings use in-word approximations', function() {
-    expect(app._kkToSpeakableText('sɪŋ')).toContain('ng');
-    expect(app._kkToSpeakableText('aɪ aʊ')).toContain('y');
+  test('multi-symbol strings use syllable-based in-word approximations', function() {
+    expect(app._kkToSpeakableText('sɪŋ')).toBe('sing');
+    expect(app._kkToSpeakableText('aɪ aʊ')).toBe('eye ow');
+    expect(app._kkToSpeakableText('taɪm')).toBe('time');
+  });
+
+  test('builds whole-word respellings for lead and pomelo', function() {
+    expect(app._kkToSpeakableText('lid')).toBe('leed');
+    expect(app._kkToSpeakableText('ˋpɑməlo')).toBe('pah muh loh');
+  });
+
+  test('supports dictionary long-vowel marks and syllabic l', function() {
+    expect(app._kkToSpeakableText('dɔːg')).toBe('dawg');
+    expect(app._kkToSpeakableText('ˋæpḷ')).toBe('a pul');
+  });
+
+  test('rejects unsupported symbols instead of returning a partial pronunciation', function() {
+    expect(app._kkToSpeakableText('li?d')).toBe('');
   });
 
   test('returns empty for empty input', function() {
@@ -546,6 +561,70 @@ describe('speakEnglishWord', function() {
     var utterance = global.speechSynthesis.speak.mock.calls[0][0];
     expect(utterance.rate).toBe(0.5);
     expect(app._speechRateOverride).toBeNull();
+  });
+
+  test('uses current card KK for lead and pomelo whole-word pronunciation', function() {
+    app.voiceSettings.enabled = true;
+    app.currentWords = [
+      { english: 'lead', kkPhonetic: 'lid' },
+      { english: 'pomelo', kkPhonetic: 'ˋpɑməlo' }
+    ];
+
+    app.currentIndex = 0;
+    app.speakEnglishWordOnly('lead');
+    expect(global.speechSynthesis.speak.mock.calls[0][0].text).toBe('leed');
+
+    app.currentIndex = 1;
+    app.speakEnglishWordOnly('pomelo');
+    expect(global.speechSynthesis.speak.mock.calls[1][0].text).toBe('pah muh loh');
+  });
+
+  test('keeps original text when KK is missing or unsupported', function() {
+    app.voiceSettings.enabled = true;
+    app.currentWords = [{ english: 'lead', kkPhonetic: 'li?d' }];
+    app.currentIndex = 0;
+    app.speakEnglishWordOnly('lead');
+    expect(global.speechSynthesis.speak.mock.calls[0][0].text).toBe('lead');
+
+    app.currentWords[0].kkPhonetic = '';
+    app.speakEnglishWordOnly('lead');
+    expect(global.speechSynthesis.speak.mock.calls[1][0].text).toBe('lead');
+  });
+
+  test('uses active quiz and listening question KK instead of carousel card', function() {
+    app.voiceSettings.enabled = true;
+    app.currentWords = [{ english: 'lead', kkPhonetic: 'lɛd' }];
+    app.currentIndex = 0;
+    app.quizState = {
+      isActive: true,
+      currentQuestionIndex: 0,
+      questions: [{ word: { english: 'lead', kkPhonetic: 'lid' } }]
+    };
+    app.speakEnglishWordOnly('lead');
+    expect(global.speechSynthesis.speak.mock.calls[0][0].text).toBe('leed');
+
+    app.quizState.isActive = false;
+    app.listeningState = {
+      isActive: true,
+      currentQuestionIndex: 0,
+      questions: [{ word: { english: 'pomelo', kkPhonetic: 'ˋpɑməlo' } }]
+    };
+    app.speakEnglishWordOnly('pomelo');
+    expect(global.speechSynthesis.speak.mock.calls[1][0].text).toBe('pah muh loh');
+  });
+
+  test('spell-out keeps original spelling before KK-guided whole-word speech', function() {
+    app.voiceSettings.enabled = true;
+    app.voiceSettings.spellOutLetters = true;
+    app.voiceSettings.spellOutScope = 'all';
+    app.currentWords = [{ english: 'lead', kkPhonetic: 'lid', mustSpell: 0 }];
+    app.currentIndex = 0;
+    jest.spyOn(app, 'speakEnglishLetters').mockImplementation(function(text, callback) {
+      expect(text).toBe('lead');
+      callback();
+    });
+    app.speakEnglishWord('lead');
+    expect(global.speechSynthesis.speak.mock.calls[0][0].text).toBe('leed');
   });
 });
 
