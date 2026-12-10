@@ -20,7 +20,7 @@ Row 1 is a header row; data starts from row 2.
 | F | `圖片` | Image display formula | No |
 | G | `最後複習日期` | Last review date `YYYY-MM-DD` (empty = never reviewed) | No |
 | H | `標籤` | Tags separated by half-width `,` or full-width `，` | No |
-| I | `KK音標` | User-selected KK phonetic (written by the app; see `kk-phonetic` spec); in every worksheet whose name starts with `聽力`, this is instead the direct real-recorded audio URL (see `listening-review/spec.md`) | No |
+| I | `KK音標` | User-selected KK phonetic, optionally `<phonetic>,<HTTP(S) word-audio URL>` (written by the app; see `kk-phonetic` and `voice-tts` specs); in every worksheet whose name starts with `聽力`, this is instead the direct real-recorded audio URL (see `listening-review/spec.md`) | No |
 
 ## Requirements
 

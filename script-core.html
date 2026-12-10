@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.52.2',
+    APP_VERSION: '1.53.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-10 10:06',
+    APP_BUILD_TIME: '2026-12-10 22:36',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -801,6 +801,13 @@
         console.warn('暫停 KK 音檔失敗:', kkErr);
       }
       this._kkAudioPlayer.onerror = null;
+    }
+    // I 欄自訂單字音檔同樣獨立於 speechSynthesis；換代避免過期 error 觸發 TTS。
+    this._wordAudioGen = (this._wordAudioGen || 0) + 1;
+    if (this._wordAudioPlayer) {
+      try { this._wordAudioPlayer.pause(); } catch (wordAudioErr) {}
+      this._wordAudioPlayer.onerror = null;
+      this._wordAudioPlayer.onended = null;
     }
     if (typeof this.stopListeningReviewAudio === 'function') {
       this.stopListeningReviewAudio();

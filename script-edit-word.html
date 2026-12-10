@@ -462,8 +462,11 @@
     } else if (englishChanged) {
       newKKPhonetic = '';
     } else {
-      newKKPhonetic = word.kkPhonetic || '';
+      newKKPhonetic = this._getKKPhoneticStorageValue(word);
     }
+    var kkParsedValue = this._parseKKPhoneticValue(newKKPhonetic);
+    var newKKDisplayPhonetic = kkParsedValue.phonetic;
+    var newKKAudioUrl = kkParsedValue.audioUrl;
 
     // I 欄寫入值：多候選（待確認、本次未選定）→ 保留完整候選清單（逗號分隔），
     // 之後開啟編輯仍可直接選擇；其餘（手動輸入／已選定／已確認／清除）→ newKKPhonetic 原值
@@ -510,7 +513,8 @@
     word.image = newImage;
     word.mustSpell = newMustSpell;
     word.tags = newTags;
-    word.kkPhonetic = newKKPhonetic;
+    word.kkPhonetic = newKKDisplayPhonetic;
+    word.kkAudioUrl = newKKAudioUrl;
     // KK 音標已由人為確定（kkConfirmed）或英文變更重置 → 清除「多候選待確認」
     // 標記（kkCandidates），顯示不再以特殊顏色標示；
     // 維持原值（本次編輯未動 KK）→ 保留原標記狀態（暫定值仍待確認）
@@ -527,7 +531,8 @@
         this.currentWords[j].image = newImage;
         this.currentWords[j].mustSpell = newMustSpell;
         this.currentWords[j].tags = newTags;
-        this.currentWords[j].kkPhonetic = newKKPhonetic;
+        this.currentWords[j].kkPhonetic = newKKDisplayPhonetic;
+        this.currentWords[j].kkAudioUrl = newKKAudioUrl;
         if (kkConfirmed) {
           this.currentWords[j].kkCandidates = null;
         }

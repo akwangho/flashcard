@@ -19,12 +19,17 @@ The system SHALL control the feature with the `showKKPhonetic` setting, **enable
 
 ### Requirement: Column I Storage
 
-The system SHALL store each word's phonetic in column I (`KK音標`): a single value is human-confirmed; comma-joined values (`KK_PHONETIC_DELIMITER`, half-width comma) are unconfirmed candidates whose first entry is the tentative display value.
+The system SHALL store each word's phonetic in column I (`KK音標`): a single value is human-confirmed; comma-joined values (`KK_PHONETIC_DELIMITER`, half-width comma) are unconfirmed candidates whose first entry is the tentative display value. As an exception, when the text after a comma is an HTTP(S) URL, the cell SHALL be interpreted as `<display phonetic>,<word audio URL>` rather than as candidates. The URL SHALL remain intact, including any commas in its query or fragment.
 
 #### Scenario: Column I already has a value
 
 - **WHEN** a word is displayed and column I is non-empty
 - **THEN** the stored phonetic (first candidate if comma-joined) is displayed immediately with no GAS API call
+
+#### Scenario: Column I has a custom word-audio URL
+
+- **WHEN** column I contains `ˋæpḷ,https://example.com/apple.mp3`
+- **THEN** only `ˋæpḷ` is displayed, the cell is not marked as a multi-candidate result, and the full URL remains available for pronunciation, editing, saving, reloading, and export
 
 #### Scenario: Column I is empty
 
@@ -111,6 +116,11 @@ The system SHALL display the phonetic centred on the card — exactly midway bet
 - **WHEN** column I holds a single confirmed phonetic
 - **THEN** it renders in the normal colour even if a stale candidate list remains cached
 
+#### Scenario: Custom-audio colour
+
+- **WHEN** the displayed phonetic has a custom HTTP(S) word-audio URL after the comma
+- **THEN** it renders in the distinct custom-audio colour (`kk-has-audio`, teal) rather than the normal amber or needs-review blue, and that state clears when the card is hidden or the URL is removed
+
 ### Requirement: Fetching and Pre-Cache
 
 The system SHALL fetch phonetics through a GAS endpoint without disturbing the flashcard flow: concurrent requests for the same word are deduplicated (one GAS call), failures are logged only, cached results (including "not found") are reused, and current + upcoming words are pre-fetched in the background, skipping sentences and already-resolved words. A response arriving after the user moved on is never shown on the wrong card but is still written back keyed to the original word (word object, cache, and column I — comma-joined for multi-candidate results).
@@ -145,4 +155,5 @@ The system SHALL treat multi-candidate results as tentative until the user confi
 
 - **WHEN** the user clicks 重新抓取 KK 音標
 - **THEN** the API is queried bypassing cache and column I; results (multiple candidates: selectable buttons, first pre-selected) fill the manual-entry field and are stored only on save; a typed value always wins
+- **AND** refetching or selecting a candidate for the same English word preserves its custom audio URL, while changing the English word drops the old URL; manually deleting the URL also removes it
 - **AND** saving an empty field clears the phonetic in column I, the word object, and the cache entry (so the card cannot resurrect it); changing the English word without a valid refetch or typed value clears column I and the old word's cached phonetic, so the new word cannot inherit it

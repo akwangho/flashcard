@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.52.2';
+  var SERVER_VERSION = '1.53.0';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-10 10:06';
+  var SERVER_BUILD_TIME = '2026-12-10 22:36';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -258,27 +258,38 @@ function countValidWords(sheet) {
 
   /**
   * 解析 I 欄 KK 音標原始值。
-  * 多候選格式：查詢自動寫回時把所有候選以逗號存入（第一候選為暫定顯示值，待人為選定）。
+  * 自訂發音格式：<顯示音標>,<HTTP(S) 音檔網址>；其他逗號格式仍為多候選。
   * 同時容忍全形逗號／頓號（手動編輯試算表的常見輸入）。
   * @param {*} rawValue - I 欄儲存格原始值
-  * @returns {Object} { phonetic: 第一候選（顯示值）, candidates: 全部候選陣列 }
+  * @returns {Object} { phonetic: 顯示值, candidates: 全部候選陣列, audioUrl: 自訂音檔網址 }
   */
   function parseKKPhoneticCell(rawValue) {
     const raw = (rawValue === undefined || rawValue === null) ? '' : rawValue.toString().trim();
-    if (!raw) return { phonetic: '', candidates: [] };
+    if (!raw) return { phonetic: '', candidates: [], audioUrl: '' };
+    const audioMatch = raw.match(/^(.*?)\s*[,，、]\s*(https?:\/\/\S+)$/i);
+    if (audioMatch) {
+      const phonetic = audioMatch[1].trim();
+      return {
+        phonetic: phonetic,
+        candidates: phonetic ? [phonetic] : [],
+        audioUrl: audioMatch[2].trim()
+      };
+    }
     const parts = raw.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
-    return { phonetic: parts[0] || '', candidates: parts };
+    return { phonetic: parts[0] || '', candidates: parts, audioUrl: '' };
   }
 
   /**
   * 單字物件 → I 欄儲存值：多候選（待確認）保留完整候選清單（逗號分隔），
-  * 其餘回傳單一音標（已確認或僅單一候選）。
+  * 自訂音檔會組回完整 <音標>,<網址>；其餘回傳單一音標。
   */
   function kkPhoneticCellFromWord(w) {
     if (w && w.kkCandidates && w.kkCandidates.length > 1) {
       return w.kkCandidates.join(KK_PHONETIC_DELIMITER);
     }
-    return (w && w.kkPhonetic) || '';
+    const phonetic = (w && w.kkPhonetic) || '';
+    if (w && w.kkAudioUrl) return phonetic + KK_PHONETIC_DELIMITER + w.kkAudioUrl;
+    return phonetic;
   }
 
   /**
@@ -357,6 +368,7 @@ function countValidWords(sheet) {
       tags: tags,
       kkPhonetic: kkParsed.phonetic,
       kkCandidates: kkParsed.candidates.length > 1 ? kkParsed.candidates : [],
+      kkAudioUrl: kkParsed.audioUrl || '',
       audioUrl: isListeningReview && rawColumnI ? rawColumnI.toString().trim() : '',
       sheetName: sheetName,
       originalRowIndex: rowIndex

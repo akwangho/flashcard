@@ -328,8 +328,9 @@ FlashcardApp.prototype.processBatch = function() {
         imageFormula: w.imageFormula || '', // F 欄：圖片顯示公式
         mustSpell: w.mustSpell || 0,        // A 欄：要會拼標記（0 → 後端寫空字串）
         tags: w.tags || [],                 // H 欄：標籤（後端以逗號 join）
-        kkPhonetic: w.kkPhonetic || '',     // I 欄：KK 音標
-        kkCandidates: w.kkCandidates || null // I 欄：多候選待確認清單（>1 時後端保留完整清單）
+        kkPhonetic: w.kkPhonetic || '',     // I 欄：KK 音標（不含自訂音檔網址）
+        kkCandidates: w.kkCandidates || null, // I 欄：多候選待確認清單（>1 時後端保留完整清單）
+        kkAudioUrl: w.kkAudioUrl || ''      // I 欄：逗號後的自訂發音音檔網址
       });
     }
       

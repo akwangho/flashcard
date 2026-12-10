@@ -38,6 +38,19 @@ When `speakWord` receives a KK phonetic string (`/.../`), the system SHALL strea
 - **THEN** a single symbol converts via `KK_SINGLE_SYMBOL_MAP` (teacher-style: `m`→"muh", `aɪ`→"eye", `θ`→"thuh") and is spoken via `speakEnglishWordOnly` with the user's voice/rate
 - **AND** multi-symbol content converts in one longest-match-first pass via `KK_INWORD_MAP` (`ŋ`→"ng", `ɪ`→"i", `ʌ`→"u"); empty results are skipped silently; plain English (`hello`, `a/b/c`) never matches `isKKPhoneticText`
 
+### Requirement: Custom Word Audio from Column I
+
+When the current English word's column-I value contains a comma followed by an HTTP(S) URL, automatic English pronunciation and manual P-key replay SHALL play that recording instead of English SpeechSynthesis or letter spell-out. The displayed phonetic SHALL exclude the URL. Only the matching current English word SHALL use this routing; arbitrary text passed to the speech helpers SHALL NOT inherit the current card's recording.
+
+#### Scenario: Playback, replay, and fallback
+
+- **WHEN** a current word with a custom recording appears or the user presses P
+- **THEN** its URL plays through an `Audio` element, with normal/slow replay rates where supported, and no English TTS or spelling sequence starts
+- **WHEN** the recording cannot load or `Audio` is unavailable
+- **THEN** ordinary English TTS remains available as a fallback; autoplay-policy rejection remains silent instead of starting overlapping TTS
+- **WHEN** the card changes or voice is muted
+- **THEN** the recording stops and stale media events cannot trigger speech on the next card
+
 ### Requirement: Japanese TTS
 
 The system SHALL detect Japanese content (English field matching `[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\u3000-\u303F]`) and read it with a Japanese voice.

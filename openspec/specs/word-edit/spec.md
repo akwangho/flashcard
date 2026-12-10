@@ -27,7 +27,7 @@ The system SHALL allow editing the following word properties.
 | Difficulty level | Slider (-1~10) + number input (-999~10 or 100) | Bidirectional sync; ≤ -999 shows "✓ 已掌握" (green), -1~-998 shows ★0, 0–10 shows ★N, 100 shows "★- 強制複習"; values ≥100 normalise to 100, while `猴猴教你KK音標` shows -100 as "✓ 比較熟" |
 | Must-spell | Four-option select | `0` 不需 / `1` 衝刺要會拼單字 / `0.5` 隨機要會拼單字 / `-1` 看懂就好（先英文，不用中翻英）; mixed-mode ordering per `flashcard-core/spec.md` |
 | Image URL | Text input | May be empty; live preview (below) |
-| KK phonetic | Display + manual text input + 重新抓取 refetch | Chooser and refetch rules per `kk-phonetic/spec.md` |
+| KK phonetic | Display + manual text input + 重新抓取 refetch | Chooser and refetch rules per `kk-phonetic/spec.md`; accepts `<phonetic>,<HTTP(S) audio URL>` and explains the teal custom-audio display |
 | Tags | Text input | Comma-separated (`,` or `，`) |
 | Source sheet name | Read-only display | — |
 

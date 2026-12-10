@@ -301,6 +301,61 @@
     }
   };
 
+  /** 只允許與目前卡片英文完全相符的文字使用其自訂音檔。 */
+  FlashcardApp.prototype._getCurrentWordCustomAudioUrl = function(text) {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!word || String(text || '').trim() !== String(word.english || '').trim()) return '';
+    return this.getKKPhoneticAudioUrl ? this.getKKPhoneticAudioUrl(word) : '';
+  };
+
+  /**
+   * 播放 I 欄指定的單字網路音檔。不在這裡套用 Web Audio 增益：
+   * 任意跨來源音檔若未提供 CORS，MediaElementSource 可能因此靜音。
+   * @returns {boolean} 是否已交給 Audio 處理；false 時呼叫端改用 TTS。
+   */
+  FlashcardApp.prototype._playCustomWordAudio = function(url, text) {
+    if (!url || typeof Audio === 'undefined') return false;
+    var audio = this._wordAudioPlayer || (this._wordAudioPlayer = new Audio());
+    var self = this;
+    var gen = this._wordAudioGen = (this._wordAudioGen || 0) + 1;
+    var rate = (this._speechRateOverride !== null && this._speechRateOverride !== undefined)
+      ? this._speechRateOverride : 1;
+    this._speechRateOverride = null;
+
+    try {
+      if (!audio.paused) audio.pause();
+      audio.onended = function() {
+        if (gen === self._wordAudioGen) self._speechSequenceActive = false;
+      };
+      audio.onerror = function() {
+        if (gen !== self._wordAudioGen) return;
+        audio.onerror = null;
+        self._speechSequenceActive = false;
+        console.warn('自訂單字音檔載入失敗，改用英文 TTS:', url);
+        self.speakEnglishWordOnly(text, true);
+      };
+      audio.preload = 'auto';
+      audio.src = url;
+      audio.playbackRate = rate;
+      this._speechSequenceActive = true;
+      var playResult = audio.play();
+      if (playResult && typeof playResult.catch === 'function') {
+        playResult.catch(function() {
+          if (gen !== self._wordAudioGen) return;
+          audio.onerror = null;
+          self._speechSequenceActive = false; // 自動播放被攔：不另起 TTS 混音
+        });
+      }
+      console.log('播放自訂單字音檔:', url);
+      return true;
+    } catch (error) {
+      if (gen === this._wordAudioGen) this._speechSequenceActive = false;
+      audio.onerror = null;
+      console.warn('自訂單字音檔播放失敗，改用英文 TTS:', error);
+      return false;
+    }
+  };
+
   // 語音播放（英文單字）
   FlashcardApp.prototype.speakEnglishWord = function(text) {
     if (!this.voiceSettings.enabled) return;
@@ -312,6 +367,9 @@
       this._speechSequenceActive = false;
       return;
     }
+
+    var customAudioUrl = this._getCurrentWordCustomAudioUrl(text);
+    if (customAudioUrl && this._playCustomWordAudio(customAudioUrl, text)) return;
 
     var self = this;
     var playId = this._speechPlayId || 0;
@@ -338,7 +396,7 @@
   };
 
   // 只唸英文單字（不拼讀字母）
-  FlashcardApp.prototype.speakEnglishWordOnly = function(text) {
+  FlashcardApp.prototype.speakEnglishWordOnly = function(text, skipCustomAudio) {
     if (!this.voiceSettings.enabled) return;
     if (!text) return;
 
@@ -347,6 +405,9 @@
       console.log('英文語音略過：使用者尚未產生第一個手勢 (iPad)');
       return;
     }
+
+    var customAudioUrl = skipCustomAudio ? '' : this._getCurrentWordCustomAudioUrl(text);
+    if (customAudioUrl && this._playCustomWordAudio(customAudioUrl, text)) return;
 
     try {
       console.log('播放英文語音:', text);

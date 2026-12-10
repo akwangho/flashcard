@@ -52,6 +52,7 @@
     // 顯示時機同步：音標在 Phase 2（第二語言出現）才顯示，與 .word 的 0.5s 淡入一致
     this._kkPendingResult = null;   // 已取得但尚未到顯示時機的音標
     this._kkPendingNeedsReview = false; // 音標是否為多候選暫定值（待確認 → 顯示特殊顏色）
+    this._kkPendingHasAudio = false;   // 是否使用 I 欄逗號後的自訂網路音檔
     this._kkFirstPartShown = false; // Phase 2 顯示時機是否已到（_maybeShowKKPhonetic 設定）
     this._kkPendingShown = false;   // 本卡片音標是否已顯示（防重複）
     // 本回合被抽為「先顯示 KK 拼音」的一般卡 ID 集合；每次建池完整重建
@@ -61,6 +62,7 @@
     this._kkEditSelectedPhonetic = undefined; // 使用者選定的音標（儲存時寫入 I 欄）
     this._kkEditFetchedEnglish = undefined;   // 候選音標所屬的英文（防止修改單字後沿用舊音標）
     this._kkEditManualInput = false;    // 使用者是否在「手動輸入」欄位自行輸入（優先於候選選擇）
+    this._kkEditAudioUrl = '';          // 編輯中保留的自訂音檔 URL（手動移除才清空）
 
     this.loadKKPhoneticCache();
   };
@@ -115,11 +117,14 @@
   };
 
   /** 寫入單筆快取 */
-  FlashcardApp.prototype._setCachedKKPhonetic = function(english, phonetic, candidates) {
+  FlashcardApp.prototype._setCachedKKPhonetic = function(english, phonetic, candidates, cachedAudioUrl) {
     var key = this._kkNormalizeWord(english);
     if (!key) return;
-    this.kkPhoneticCache[key] = { p: phonetic || '', ts: Date.now() };
-    if (candidates && candidates.length > 1) {
+    var parsed = this._parseKKPhoneticValue(phonetic);
+    var audioUrl = parsed.audioUrl || cachedAudioUrl || '';
+    this.kkPhoneticCache[key] = { p: parsed.phonetic, ts: Date.now() };
+    if (audioUrl) this.kkPhoneticCache[key].a = audioUrl;
+    if (!audioUrl && candidates && candidates.length > 1) {
       this.kkPhoneticCache[key].c = candidates;
     }
     this.saveKKPhoneticCache();
@@ -130,13 +135,52 @@
     var key = this._kkNormalizeWord(english);
     if (!key) return null;
     var entry = this.kkPhoneticCache[key];
-    if (entry && entry.p && entry.p !== '') return entry.p;
+    if (entry && entry.p && entry.p !== '') return this._parseKKPhoneticValue(entry.p).phonetic;
     return null;
   };
 
   /** 正規化單字為快取 key（小寫、去空白） */
   FlashcardApp.prototype._kkNormalizeWord = function(english) {
     return (english || '').toString().trim().toLowerCase();
+  };
+
+  /**
+   * 解析 I 欄／手動輸入值。只有逗號後為 HTTP(S) URL 時才是自訂音檔格式；
+   * 其他逗號值仍沿用多候選音標規則。URL 取第一個逗號後的完整字串。
+   * @returns {{phonetic: string, audioUrl: string}}
+   */
+  FlashcardApp.prototype._parseKKPhoneticValue = function(value) {
+    var raw = (value === undefined || value === null) ? '' : String(value).trim();
+    var match = raw.match(/^(.*?)\s*[,，、]\s*(https?:\/\/\S+)$/i);
+    if (match) {
+      return { phonetic: match[1].trim(), audioUrl: match[2].trim() };
+    }
+    return { phonetic: raw, audioUrl: '' };
+  };
+
+  /** 取得編輯／儲存用的完整 I 欄值（音標 + 可選音檔網址）。 */
+  FlashcardApp.prototype._getKKPhoneticStorageValue = function(word) {
+    if (!word) return '';
+    var parsed = this._parseKKPhoneticValue(word.kkPhonetic);
+    var audioUrl = parsed.audioUrl || word.kkAudioUrl || '';
+    return audioUrl ? parsed.phonetic + ',' + audioUrl : parsed.phonetic;
+  };
+
+  /**
+   * 取得目前單字的自訂發音 URL。後端載入的 kkAudioUrl（含空字串）是
+   * Sheet 的權威值；僅在舊資料／本機暫存沒有此屬性時才查看快取。
+   */
+  FlashcardApp.prototype.getKKPhoneticAudioUrl = function(word) {
+    if (!word) return '';
+    var parsed = this._parseKKPhoneticValue(word.kkPhonetic);
+    if (parsed.audioUrl) return parsed.audioUrl;
+    if (Object.prototype.hasOwnProperty.call(word, 'kkAudioUrl')) {
+      return word.kkAudioUrl || '';
+    }
+    var key = this._kkNormalizeWord(word.english);
+    var entry = key ? this.kkPhoneticCache[key] : null;
+    if (!entry) return '';
+    return entry.a || this._parseKKPhoneticValue(entry.p).audioUrl || '';
   };
 
   // ==========================================================================
@@ -151,7 +195,9 @@
    */
   FlashcardApp.prototype.resolveKKPhonetic = function(word) {
     if (!word) return null;
-    if (word.kkPhonetic && word.kkPhonetic !== '') return word.kkPhonetic;
+    if (word.kkPhonetic && word.kkPhonetic !== '') {
+      return this._parseKKPhoneticValue(word.kkPhonetic).phonetic;
+    }
     return this._getCachedKKPhonetic(word.english);
   };
 
@@ -168,15 +214,27 @@
    */
   FlashcardApp.prototype._resolveKKDisplayInfo = function(word) {
     if (!word) return null;
+    var audioUrl = this.getKKPhoneticAudioUrl(word);
     if (word.kkPhonetic && word.kkPhonetic !== '') {
-      var multi = word.kkCandidates && word.kkCandidates.length > 1;
-      return { phonetic: word.kkPhonetic, needsReview: !!multi };
+      var parsed = this._parseKKPhoneticValue(word.kkPhonetic);
+      var multi = !audioUrl && word.kkCandidates && word.kkCandidates.length > 1;
+      return { phonetic: parsed.phonetic, needsReview: !!multi, audioUrl: audioUrl };
     }
     var key = this._kkNormalizeWord(word.english);
     var entry = key ? this.kkPhoneticCache[key] : null;
     if (entry && entry.p && entry.p !== '') {
-      return { phonetic: entry.p, needsReview: !!(entry.c && entry.c.length > 1) };
+      var cached = this._parseKKPhoneticValue(entry.p);
+      var cachedAudioUrl = audioUrl;
+      if (!cachedAudioUrl && !Object.prototype.hasOwnProperty.call(word, 'kkAudioUrl')) {
+        cachedAudioUrl = entry.a || cached.audioUrl || '';
+      }
+      return {
+        phonetic: cached.phonetic,
+        needsReview: !cachedAudioUrl && !!(entry.c && entry.c.length > 1),
+        audioUrl: cachedAudioUrl
+      };
     }
+    if (audioUrl) return { phonetic: '', needsReview: false, audioUrl: audioUrl };
     return null;
   };
 
@@ -353,6 +411,7 @@
     if (resolved) {
       this._kkPendingResult = resolved.phonetic;
       this._kkPendingNeedsReview = !!resolved.needsReview;
+      this._kkPendingHasAudio = !!resolved.audioUrl;
       return;
     }
 
@@ -365,6 +424,7 @@
       self._kkPendingResult = result && result.phonetic ? result.phonetic : null;
       // 查到多個候選 → 第一候選僅為暫定值，以特殊顏色標示、等待人為選定
       self._kkPendingNeedsReview = !!(result && result.candidates && result.candidates.length > 1);
+      self._kkPendingHasAudio = false;
       // 若英文顯示時機已過（回應比 Phase 1 慢），立刻補上
       if (self._kkFirstPartShown) {
         self._maybeShowKKPhonetic();
@@ -383,10 +443,13 @@
       el.textContent = '';
       el.classList.remove('show');
       el.classList.remove('kk-needs-review');
+      el.classList.remove('kk-has-audio');
       el.classList.remove('kk-phonetic-long');
+      el.removeAttribute('title');
     }
     this._kkPendingResult = null;
     this._kkPendingNeedsReview = false;
+    this._kkPendingHasAudio = false;
     this._kkFirstPartShown = false;
     this._kkPendingShown = false;
   };
@@ -404,7 +467,7 @@
     this._kkFirstPartShown = true;
     if (!this._kkPendingResult || this._kkPendingShown) return;
     this._kkPendingShown = true;
-    this._showKKPhoneticText(this._kkPendingResult, this._kkPendingNeedsReview);
+    this._showKKPhoneticText(this._kkPendingResult, this._kkPendingNeedsReview, this._kkPendingHasAudio);
   };
 
   /**
@@ -416,7 +479,7 @@
    * @param {string} phonetic - 音標字串（不含斜線）
    * @param {boolean} [needsReview] - 是否為多候選待確認
    */
-  FlashcardApp.prototype._showKKPhoneticText = function(phonetic, needsReview) {
+  FlashcardApp.prototype._showKKPhoneticText = function(phonetic, needsReview, hasAudio) {
     var el = document.getElementById('kk-phonetic-display');
     if (!el) return;
     el.textContent = '/' + phonetic + '/';
@@ -430,6 +493,13 @@
       el.classList.add('kk-needs-review');
     } else {
       el.classList.remove('kk-needs-review');
+    }
+    if (hasAudio) {
+      el.classList.add('kk-has-audio');
+      el.title = '此單字使用網路音檔發音';
+    } else {
+      el.classList.remove('kk-has-audio');
+      el.removeAttribute('title');
     }
     el.style.display = 'flex';
     el.classList.add('show');
@@ -505,10 +575,18 @@
     // 1) 非強制查詢時：優先 Sheet I 欄，其次本機快取。
     //    快取以「有無紀錄」判斷（含查無音標的空結果），避免對同一單字反覆查詢。
     if (!opts.force) {
-      // I 欄已有音標（word.kkPhonetic）→ 直接回呼，不呼叫 GAS
-      if (word.kkPhonetic && word.kkPhonetic !== '') {
+      // I 欄已有音標或自訂音檔 → 直接回呼，不呼叫 GAS、不覆寫原 URL。
+      var storedAudioUrl = this.getKKPhoneticAudioUrl(word);
+      if ((word.kkPhonetic && word.kkPhonetic !== '') || storedAudioUrl) {
+        var stored = this._parseKKPhoneticValue(word.kkPhonetic);
         if (callback) {
-          callback({ english: english, phonetic: word.kkPhonetic, candidates: [word.kkPhonetic], source: 'sheet' });
+          callback({
+            english: english,
+            phonetic: stored.phonetic,
+            candidates: stored.phonetic ? [stored.phonetic] : [],
+            source: 'sheet',
+            audioUrl: storedAudioUrl
+          });
         }
         return;
       }
@@ -707,7 +785,7 @@
       var idx = (this.currentIndex + i) % total;
       var w = this.currentWords[idx];
       if (!this._isKKPhoneticEligible(w)) continue;  // sentence／超過兩個單元 → 不預抓
-      if (this.resolveKKPhonetic(w)) continue;           // I 欄或快取已有 → 不打 API
+      if (this.resolveKKPhonetic(w) || this.getKKPhoneticAudioUrl(w)) continue; // 已有資料／音檔 → 不打 API
       // fetchKKPhonetic 內建 in-flight dedupe，重複呼叫不會重複發送 request
       this.fetchKKPhonetic(w, {}, null);
     }
@@ -801,9 +879,11 @@
       candidatesEl.innerHTML = '';
     }
 
-    this._renderEditKKValue(word ? (word.kkPhonetic || '') : '');
-    // 「手動輸入」欄位帶入目前值（程式填入 → 尚未被使用者改寫）
-    this._setEditKKInput(word ? (word.kkPhonetic || '') : '');
+    var storedValue = word ? this._getKKPhoneticStorageValue(word) : '';
+    this._kkEditAudioUrl = this._parseKKPhoneticValue(storedValue).audioUrl;
+    this._renderEditKKValue(storedValue);
+    // 「手動輸入」欄位帶入完整 I 欄值，避免未更動儲存時遺失自訂音檔 URL。
+    this._setEditKKInput(storedValue);
 
     // I 欄已存多候選 → 直接渲染選擇清單（不預選：未點選而儲存 = 保留多候選待確認）
     var storedCandidates = (word && word.kkCandidates && word.kkCandidates.length > 1)
@@ -838,6 +918,13 @@
     if (inputEl) inputEl.value = (phonetic === undefined || phonetic === null) ? '' : phonetic;
   };
 
+  /** 重新抓取／候選選擇只替換音標，保留編輯中尚未移除的音檔 URL。 */
+  FlashcardApp.prototype._withEditKKAudio = function(phonetic) {
+    var parsed = this._parseKKPhoneticValue(phonetic);
+    var audioUrl = parsed.audioUrl || this._kkEditAudioUrl || '';
+    return audioUrl ? parsed.phonetic + ',' + audioUrl : parsed.phonetic;
+  };
+
   /**
    * 編輯 modal：使用者在「手動輸入」欄位自行輸入音標。
    * 儲存時此值優先於候選選擇（使用者明確指定，不受「候選須屬於本次英文」的驗證限制）；
@@ -849,9 +936,12 @@
     this._kkEditManualInput = true;
     this._kkEditSelectedPhonetic = undefined;
     this._renderEditKKValue(text);
-    this._syncEditKKCandidateSelection(text);
+    var parsed = this._parseKKPhoneticValue(text);
+    this._kkEditAudioUrl = parsed.audioUrl;
+    this._syncEditKKCandidateSelection(parsed.phonetic);
+    var hasAudio = !!parsed.audioUrl;
     this._setEditKKStatus(
-      text ? '已輸入音標（儲存後寫入 I 欄）' : '已清空輸入（儲存後清除 I 欄）',
+      text ? (hasAudio ? '已設定網路音檔（儲存後優先以此網址發音）' : '已輸入音標（儲存後寫入 I 欄）') : '已清空輸入（儲存後清除 I 欄）',
       false
     );
   };
@@ -917,6 +1007,10 @@
       this._setEditKKStatus('句子或三個以上單字的內容不提供 KK 音標（可自行輸入，儲存後將寫入 I 欄）', false);
       return;
     }
+    // 英文已換字時，舊單字的音檔不可沿用；同字重新抓取則只更新音標。
+    if (english.trim().toLowerCase() !== String(word.english || '').trim().toLowerCase()) {
+      this._kkEditAudioUrl = '';
+    }
 
     var refetchBtn = document.getElementById('edit-word-kk-refetch');
     if (refetchBtn) refetchBtn.disabled = true;
@@ -949,28 +1043,31 @@
 
       var candidates = result.candidates || [];
       if (candidates.length === 0) {
+        var emptyValue = self._withEditKKAudio('');
         self._kkEditCandidates = null;
-        self._kkEditSelectedPhonetic = '';
-        self._renderEditKKValue('');
-        self._setEditKKInput('');
+        self._kkEditSelectedPhonetic = emptyValue;
+        self._renderEditKKValue(emptyValue);
+        self._setEditKKInput(emptyValue);
         self._setEditKKStatus('查無 KK 音標（可自行輸入，儲存後將寫入 I 欄）', false);
         return;
       }
 
       if (candidates.length === 1) {
+        var singleValue = self._withEditKKAudio(candidates[0]);
         self._kkEditCandidates = null;
-        self._kkEditSelectedPhonetic = candidates[0];
-        self._renderEditKKValue(candidates[0]);
-        self._setEditKKInput(candidates[0]);
+        self._kkEditSelectedPhonetic = singleValue;
+        self._renderEditKKValue(singleValue);
+        self._setEditKKInput(singleValue);
         self._setEditKKStatus('已取得 KK 音標（儲存後寫入 I 欄）', false);
         return;
       }
 
       // 多筆候選：顯示選擇清單，預選第一筆
+      var firstValue = self._withEditKKAudio(candidates[0]);
       self._kkEditCandidates = candidates;
-      self._kkEditSelectedPhonetic = candidates[0];
-      self._renderEditKKValue(candidates[0]);
-      self._setEditKKInput(candidates[0]);
+      self._kkEditSelectedPhonetic = firstValue;
+      self._renderEditKKValue(firstValue);
+      self._setEditKKInput(firstValue);
       self._renderEditKKCandidates(candidates, candidates[0]);
       self._setEditKKStatus('找到 ' + candidates.length + ' 筆候選音標，請點選要使用的音標（或自行輸入）', false);
     });
@@ -1005,9 +1102,10 @@
    * @param {string} phonetic - 選定的音標
    */
   FlashcardApp.prototype.selectKKPhoneticForEdit = function(phonetic) {
-    this._kkEditSelectedPhonetic = phonetic;
-    this._renderEditKKValue(phonetic);
-    this._setEditKKInput(phonetic);
+    var value = this._withEditKKAudio(phonetic);
+    this._kkEditSelectedPhonetic = value;
+    this._renderEditKKValue(value);
+    this._setEditKKInput(value);
     this._syncEditKKCandidateSelection(phonetic);
     this._setEditKKStatus('已選定音標（儲存後寫入 I 欄）', false);
   };
