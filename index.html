@@ -530,18 +530,7 @@
                 <h3 id="special-review-settings-title">🎯 特殊題</h3>
                 <span class="special-review-reference">目前一般單字 <strong id="special-review-reference-count">0</strong> 題</span>
               </div>
-              <p class="special-review-help" id="special-review-reference-help">音標從一般題轉換；文法與聽力額外加入。調整單類會自動加總，調整總數會依目前配置分配。拖拉刻度以目前一般題數為參考，直接輸入可超過。</p>
-
-              <div class="setting-group special-review-total-group">
-                <label for="special-review-total-setting">特殊題總數</label>
-                <div class="setting-control special-review-count-control">
-                  <input type="range" id="special-review-total-slider" min="0" max="100" value="10" step="1" aria-label="特殊題總數滑桿" aria-describedby="special-review-reference-help special-review-formula">
-                  <div class="special-review-number-control">
-                    <input type="number" id="special-review-total-setting" min="0" max="300000" value="10" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
-                    <span>題</span>
-                  </div>
-                </div>
-              </div>
+              <p class="special-review-help" id="special-review-reference-help">音標從一般題轉換；文法與聽力額外加入。三類題數會自動加總，拖拉刻度以目前一般題數為參考，直接輸入可超過。</p>
 
               <div class="special-review-type-list">
                 <div class="setting-group special-review-type-row special-review-phonetic-row">
@@ -578,7 +567,7 @@
                 </div>
               </div>
 
-              <output id="special-review-formula" class="special-review-formula" aria-live="polite">🔤 5 ＋ 📝 3 ＋ 🎧 2 ＝ 10 題</output>
+              <output id="special-review-formula" class="special-review-formula" aria-live="polite" aria-label="特殊題合計與三類明細">特殊題合計 10 題（🔤 5 ＋ 📝 3 ＋ 🎧 2）</output>
               <span class="ratio-reload-hint special-review-reload-hint" id="special-review-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </section>
 

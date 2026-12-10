@@ -36,18 +36,16 @@ Defines the general and voice settings modals and the LocalStorage models persis
 
 ### Requirement: General Settings Modal
 
-The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `複習題數設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `複習題數設定` SHALL group forced review and one unified special-review panel containing the total, phonetic, grammar, and listening counts.
+The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `複習題數設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `複習題數設定` SHALL group forced review and one unified special-review panel containing phonetic, grammar, and listening count controls plus a read-only derived total.
 
 #### Scenario: Available controls
 
 - **WHEN** the general settings modal is open
-- **THEN** it offers the existing appearance and functional controls, a forced-review ratio input, and direct non-negative integer inputs plus paired draggable sliders for special-review total, phonetic, grammar, and listening question counts
+- **THEN** it offers the existing appearance and functional controls, a forced-review ratio input, and direct non-negative integer inputs plus paired draggable sliders for phonetic, grammar, and listening question counts
 - **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔤, 📝, and 🎧 icons respectively
 - **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the currently loaded normal-card count as its reference while direct number entry MAY exceed that scale
 - **WHEN** the user changes a phonetic, grammar, or listening count
-- **THEN** the total SHALL immediately become the sum of those three counts
-- **WHEN** the user changes the total
-- **THEN** the three counts SHALL be recalculated proportionally with integer largest-remainder rounding, or equally when all three previous counts are zero
+- **THEN** a read-only summary SHALL immediately show the sum of those three counts and their breakdown; there SHALL be no total-count input or slider
 - **WHEN** legacy percentage settings exist without count-based settings
 - **THEN** opening the panel SHALL show equivalent integer counts calculated from the current normal-card count, and saving SHALL persist only the count-based model
 - **WHEN** any control in `複習題數設定` differs from its saved value

@@ -176,52 +176,7 @@
     return counts;
   };
 
-  /** 依原本配置等比分配總題數，以最大餘數法保證整數加總完全相等。 */
-  FlashcardApp.prototype._distributeSpecialReviewTotal = function(rawTotal, currentCounts) {
-    var total = Number(rawTotal);
-    if (!isFinite(total) || total < 0) total = 0;
-    total = Math.min(APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_MAX, Math.round(total));
-    currentCounts = currentCounts || { phonetic: 0, grammar: 0, listening: 0 };
-    var keys = ['phonetic', 'grammar', 'listening'];
-    var currentTotal = keys.reduce(function(sum, key) {
-      return sum + Math.max(0, Number(currentCounts[key]) || 0);
-    }, 0);
-    var result = { phonetic: 0, grammar: 0, listening: 0 };
-    if (total === 0) {
-      result.total = 0;
-      return result;
-    }
-
-    var fractions = [];
-    var assigned = 0;
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var rawValue = currentTotal > 0
-        ? (Math.max(0, Number(currentCounts[key]) || 0) * total / currentTotal)
-        : total / keys.length;
-      var value = Math.min(APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX, Math.floor(rawValue));
-      result[key] = value;
-      assigned += value;
-      fractions.push({ key: key, fraction: rawValue - value, index: i });
-    }
-    fractions.sort(function(a, b) {
-      return b.fraction - a.fraction || a.index - b.index;
-    });
-    var remaining = total - assigned;
-    var cursor = 0;
-    while (remaining > 0 && cursor < APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_MAX * 2) {
-      var remainderKey = fractions[cursor % fractions.length].key;
-      if (result[remainderKey] < APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX) {
-        result[remainderKey]++;
-        remaining--;
-      }
-      cursor++;
-    }
-    result.total = total;
-    return result;
-  };
-
-  /** 同步總數／三類的滑桿、數字欄、公式與無障礙文字。 */
+  /** 同步三類的滑桿、數字欄與自動加總的唯讀合計。 */
   FlashcardApp.prototype._syncSpecialReviewControls = function(rawCounts, referenceCount, preserveInputId) {
     var counts = {
       phonetic: this._normalizeSpecialReviewCount(rawCounts && rawCounts.phonetic, 0),
@@ -232,9 +187,8 @@
     var reference = Number(referenceCount);
     if (!isFinite(reference) || reference < 0) reference = this.getSpecialReviewReferenceCount();
     reference = Math.floor(reference);
-    var sliderMax = Math.max(1, reference, counts.total, counts.phonetic, counts.grammar, counts.listening);
+    var sliderMax = Math.max(1, reference, counts.phonetic, counts.grammar, counts.listening);
     var configs = [
-      { key: 'total', numberId: 'special-review-total-setting', sliderId: 'special-review-total-slider' },
       { key: 'phonetic', numberId: 'special-review-phonetic-count-setting', sliderId: 'special-review-phonetic-count-slider' },
       { key: 'grammar', numberId: 'special-review-grammar-count-setting', sliderId: 'special-review-grammar-count-slider' },
       { key: 'listening', numberId: 'special-review-listening-count-setting', sliderId: 'special-review-listening-count-slider' }
@@ -254,8 +208,8 @@
     if (referenceElement) referenceElement.textContent = reference;
     var formula = document.getElementById('special-review-formula');
     if (formula) {
-      formula.textContent = '🔤 ' + counts.phonetic + ' ＋ 📝 ' + counts.grammar +
-        ' ＋ 🎧 ' + counts.listening + ' ＝ ' + counts.total + ' 題';
+      formula.textContent = '特殊題合計 ' + counts.total + ' 題（🔤 ' + counts.phonetic +
+        ' ＋ 📝 ' + counts.grammar + ' ＋ 🎧 ' + counts.listening + '）';
     }
   };
 

@@ -1017,7 +1017,6 @@
 
     // 特殊題所有控制都用原生 range／number：滑鼠拖拉、鍵盤與直接輸入同步連動。
     var specialControlIds = [
-      'special-review-total-setting', 'special-review-total-slider',
       'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
       'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
       'special-review-listening-count-setting', 'special-review-listening-count-slider'
@@ -1038,10 +1037,7 @@
         currentCounts[changedKey] = self._normalizeSpecialReviewCount(target.value, currentCounts[changedKey]);
         currentCounts.total = currentCounts.phonetic + currentCounts.grammar + currentCounts.listening;
       }
-      var nextCounts = target.id.indexOf('special-review-total-') === 0
-        ? self._distributeSpecialReviewTotal(target.value, currentCounts)
-        : currentCounts;
-      self._syncSpecialReviewControls(nextCounts, referenceCount, target.id);
+      self._syncSpecialReviewControls(currentCounts, referenceCount, target.id);
       self._updateRatioReloadHints();
     }
     function handleSpecialReviewChange() {

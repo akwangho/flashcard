@@ -106,7 +106,6 @@ function createDOMElements() {
     // Grammar role annotation setting toggle
     'grammar-annotation-setting',
     // Unified special-review question-count controls
-    'special-review-total-setting', 'special-review-total-slider',
     'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
     'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
     'special-review-listening-count-setting', 'special-review-listening-count-slider',
@@ -299,7 +298,7 @@ function createDOMElements() {
       el.id = id;
       el.type = 'checkbox';
     }
-    if (/^special-review-(?:total|phonetic-count|grammar-count|listening-count)-setting$/.test(id) ||
+    if (/^special-review-(?:phonetic-count|grammar-count|listening-count)-setting$/.test(id) ||
         id === 'forced-review-ratio-setting') {
       el = document.createElement('input');
       el.id = id;
@@ -307,7 +306,7 @@ function createDOMElements() {
       el.min = '0';
       el.step = '1';
     }
-    if (/^special-review-(?:total|phonetic-count|grammar-count|listening-count)-slider$/.test(id)) {
+    if (/^special-review-(?:phonetic-count|grammar-count|listening-count)-slider$/.test(id)) {
       el = document.createElement('input');
       el.id = id;
       el.type = 'range';

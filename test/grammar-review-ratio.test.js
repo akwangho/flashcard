@@ -365,44 +365,34 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(stored.kkPhoneticLearningRatio).toBeUndefined();
   });
 
-  test('links draggable sliders, numeric inputs, formula, and reload hint', function() {
+  test('links the three controls to a read-only derived total and reload hint', function() {
     for (var i = 0; i < 20; i++) app.currentWords.push(makeNormalWord(i));
     app.applySettings();
     app._setupSettingsModalListeners();
-    var totalSlider = document.getElementById('special-review-total-slider');
     var hint = document.getElementById('special-review-reload-hint');
-    expect(totalSlider.type).toBe('range');
-    expect(totalSlider.max).toBe('20');
+    var grammarSlider = document.getElementById('special-review-grammar-count-slider');
+    expect(document.getElementById('special-review-total-setting')).toBeNull();
+    expect(document.getElementById('special-review-total-slider')).toBeNull();
+    expect(grammarSlider.type).toBe('range');
+    expect(grammarSlider.max).toBe('20');
     expect(hint.style.display).toBe('none');
 
-    totalSlider.value = '20';
-    totalSlider.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.getElementById('special-review-phonetic-count-setting').value).toBe('10');
-    expect(document.getElementById('special-review-grammar-count-setting').value).toBe('6');
-    expect(document.getElementById('special-review-listening-count-setting').value).toBe('4');
-    expect(document.getElementById('special-review-formula').textContent).toBe('🔤 10 ＋ 📝 6 ＋ 🎧 4 ＝ 20 題');
-    expect(totalSlider.getAttribute('aria-valuetext')).toBe('20 題');
-    expect(hint.style.display).toBe('inline-flex');
-
-    var grammarSlider = document.getElementById('special-review-grammar-count-slider');
     grammarSlider.value = '10';
     grammarSlider.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.getElementById('special-review-total-setting').value).toBe('24');
+    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 17 題（🔤 5 ＋ 📝 10 ＋ 🎧 2）');
+    expect(grammarSlider.getAttribute('aria-valuetext')).toBe('10 題');
+    expect(hint.style.display).toBe('inline-flex');
+
+    var phoneticInput = document.getElementById('special-review-phonetic-count-setting');
+    phoneticInput.value = '8';
+    phoneticInput.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 20 題（🔤 8 ＋ 📝 10 ＋ 🎧 2）');
 
     app.saveSettingsAndClose();
     expect(hint.style.display).toBe('none');
-    expect(app.settings.specialReviewTotal).toBe(24);
+    expect(app.settings.specialReviewTotal).toBe(20);
     expect(app.settings.specialReviewGrammarCount).toBe(10);
     expect(app.restart).toHaveBeenCalledTimes(1);
-  });
-
-  test('uses largest-remainder rounding and equal distribution from zero', function() {
-    expect(app._distributeSpecialReviewTotal(11, { phonetic: 5, grammar: 3, listening: 2 }))
-      .toEqual({ phonetic: 6, grammar: 3, listening: 2, total: 11 });
-    expect(app._distributeSpecialReviewTotal(8, { phonetic: 0, grammar: 0, listening: 0 }))
-      .toEqual({ phonetic: 3, grammar: 3, listening: 2, total: 8 });
-    expect(app._distributeSpecialReviewTotal(300000, { phonetic: 1, grammar: 0, listening: 0 }))
-      .toEqual({ phonetic: 100000, grammar: 100000, listening: 100000, total: 300000 });
   });
 
   test('migrates legacy percentages against the currently loaded normal-word count', function() {
@@ -442,6 +432,10 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(markup).not.toContain('id="grammar-review-ratio-setting"');
     expect(markup).not.toContain('id="grammar-special-share-setting"');
     expect(markup).not.toContain('id="kk-phonetic-learning-ratio-setting"');
+    expect(markup).not.toContain('id="special-review-total-setting"');
+    expect(markup).not.toContain('id="special-review-total-slider"');
+    expect(markup).toContain('id="special-review-formula"');
+    expect(markup).toContain('特殊題合計 10 題（🔤 5 ＋ 📝 3 ＋ 🎧 2）');
     expect(markup).toContain('id="special-review-reference-count"');
     expect(markup).toContain('>🔤</span>音標');
     expect(markup).toContain('>📝</span>文法');
@@ -455,13 +449,14 @@ describe('grammar-review settings persistence and source loading', function() {
     for (var i = 0; i < 5; i++) app.currentWords.push(makeNormalWord(i));
     app.applySettings();
     app._setupSettingsModalListeners();
-    var totalInput = document.getElementById('special-review-total-setting');
-    totalInput.value = '20';
-    totalInput.dispatchEvent(new Event('input', { bubbles: true }));
+    var grammarInput = document.getElementById('special-review-grammar-count-setting');
+    grammarInput.value = '20';
+    grammarInput.dispatchEvent(new Event('input', { bubbles: true }));
     expect(document.getElementById('special-review-reference-count').textContent).toBe('5');
-    expect(document.getElementById('special-review-total-slider').max).toBe('20');
+    expect(document.getElementById('special-review-grammar-count-slider').max).toBe('20');
+    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 27 題（🔤 5 ＋ 📝 20 ＋ 🎧 2）');
     app.saveSettingsAndClose();
-    expect(app.settings.specialReviewTotal).toBe(20);
+    expect(app.settings.specialReviewTotal).toBe(27);
   });
 
   test('loads the grammar worksheet only when explicitly selected', function() {
