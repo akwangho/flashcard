@@ -380,7 +380,7 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(document.getElementById('special-review-phonetic-count-setting').value).toBe('10');
     expect(document.getElementById('special-review-grammar-count-setting').value).toBe('6');
     expect(document.getElementById('special-review-listening-count-setting').value).toBe('4');
-    expect(document.getElementById('special-review-formula').textContent).toBe('🔈 10 ＋ 📝 6 ＋ 🎧 4 ＝ 20 題');
+    expect(document.getElementById('special-review-formula').textContent).toBe('🔤 10 ＋ 📝 6 ＋ 🎧 4 ＝ 20 題');
     expect(totalSlider.getAttribute('aria-valuetext')).toBe('20 題');
     expect(hint.style.display).toBe('inline-flex');
 
@@ -443,7 +443,7 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(markup).not.toContain('id="grammar-special-share-setting"');
     expect(markup).not.toContain('id="kk-phonetic-learning-ratio-setting"');
     expect(markup).toContain('id="special-review-reference-count"');
-    expect(markup).toContain('>🔈</span>音標');
+    expect(markup).toContain('>🔤</span>音標');
     expect(markup).toContain('>📝</span>文法');
     expect(markup).toContain('>🎧</span>聽力');
     expect(markup).toContain('id="review-count-settings"');

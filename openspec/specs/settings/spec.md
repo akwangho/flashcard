@@ -42,7 +42,7 @@ The system SHALL provide a modal for configuring core carousel behaviour, groupe
 
 - **WHEN** the general settings modal is open
 - **THEN** it offers the existing appearance and functional controls, a forced-review ratio input, and direct non-negative integer inputs plus paired draggable sliders for special-review total, phonetic, grammar, and listening question counts
-- **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔈, 📝, and 🎧 icons respectively
+- **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔤, 📝, and 🎧 icons respectively
 - **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the currently loaded normal-card count as its reference while direct number entry MAY exceed that scale
 - **WHEN** the user changes a phonetic, grammar, or listening count
 - **THEN** the total SHALL immediately become the sum of those three counts

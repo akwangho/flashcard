@@ -135,7 +135,7 @@
     if (typeof this.showNotification === 'function') {
       var counts = this.getSpecialReviewCounts(grammarBaseCount);
       this.showNotification(
-        '複習題數已更新，共 ' + this.currentWords.length + ' 個單字（🔈 ' + counts.phonetic +
+        '複習題數已更新，共 ' + this.currentWords.length + ' 個單字（🔤 ' + counts.phonetic +
           '、📝 ' + counts.grammar + '、🎧 ' + counts.listening + '）',
         'success'
       );
@@ -254,7 +254,7 @@
     if (referenceElement) referenceElement.textContent = reference;
     var formula = document.getElementById('special-review-formula');
     if (formula) {
-      formula.textContent = '🔈 ' + counts.phonetic + ' ＋ 📝 ' + counts.grammar +
+      formula.textContent = '🔤 ' + counts.phonetic + ' ＋ 📝 ' + counts.grammar +
         ' ＋ 🎧 ' + counts.listening + ' ＝ ' + counts.total + ' 題';
     }
   };
