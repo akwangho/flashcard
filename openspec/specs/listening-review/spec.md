@@ -55,7 +55,7 @@ The persisted `specialReviewGrammarCount` and `specialReviewListeningCount` sett
 
 ### Requirement: Audio-First Flashcard Display
 
-A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. The card SHALL automatically play its recorded audio on entry. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. When the phase-2 delay expires, automatic navigation SHALL wait for the current recording and any queued halfway replay to finish, using the existing speech-wait safety timeout rather than cancelling unfinished audio. Changing cards through another navigation action or manually replaying SHALL cancel a queued halfway replay. The automatic normal-speed replay SHALL NOT replace the user's last manually selected playback rate for `P` or subsequent cards.
+A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. Each newly displayed listening-review card SHALL reset the selected playback rate to normal (`1.0`), mark the normal-speed control as selected, and automatically play its recorded audio at that normal rate. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. When the phase-2 delay expires, automatic navigation SHALL wait for the current recording and any queued halfway replay to finish, using the existing speech-wait safety timeout rather than cancelling unfinished audio. Changing cards through another navigation action or manually replaying SHALL cancel a queued halfway replay. The automatic normal-speed replay SHALL NOT replace the user's manually selected playback rate for `P` on the same card.
 
 #### Scenario: Halfway reveal
 
@@ -65,7 +65,14 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 - **WHEN** phase 1 completes
 - **THEN** the English sentence and Chinese translation are both visible and the timer continues through phase 2
 - **AND** normal-speed playback starts immediately if the first recording has ended, or is queued until the still-playing recording ends
-- **AND** the card remains displayed after its phase-2 delay until both recordings finish, while `P` still uses the last manually selected turtle rate.
+- **AND** the card remains displayed after its phase-2 delay until both recordings finish, while `P` still uses the turtle rate manually selected on that same card.
+
+#### Scenario: Slow speed resets on the next card
+
+- **GIVEN** the user selected the large turtle on one listening card
+- **WHEN** the user switches to a new listening card
+- **THEN** the new card's recording starts automatically at normal speed (`1.0`)
+- **AND** the normal-speed control is selected while no turtle remains selected.
 
 ### Requirement: Halfway Playback Control Visibility
 
@@ -81,7 +88,7 @@ The speaker and all turtle buttons SHALL be hidden when the English sentence and
 
 ### Requirement: Recorded Audio Playback Controls
 
-The speaker button SHALL select normal (`1.0`) playback and immediately replay the current card's recording. The large, medium, and small turtle buttons SHALL respectively select `0.5`, `0.675`, and `0.85` playback and immediately replay at that rate. They are direct speed actions, not a normal/slow toggle: clicking the same turtle again SHALL replay at the same slow rate. The selected slow rate MAY persist across cards until the speaker is used. Pressing `P` on a listening-review card SHALL replay at the last selected playback rate without changing it or applying the ordinary TTS alternating-rate behaviour; only clicking the speaker explicitly restores `1.0`. Playback controls SHALL NOT trigger the word-card removal click. From left to right, the controls SHALL be the speaker, small turtle (`0.85`), medium turtle (`0.675`), and large turtle (`0.5`).
+The speaker button SHALL select normal (`1.0`) playback and immediately replay the current card's recording. The large, medium, and small turtle buttons SHALL respectively select `0.5`, `0.675`, and `0.85` playback and immediately replay at that rate. They are direct speed actions, not a normal/slow toggle: clicking the same turtle again SHALL replay at the same slow rate. A manually selected slow rate MAY persist for manual replay within the current card, but SHALL NOT carry over to the next card; every new listening-review card SHALL automatically select and play at normal speed. Pressing `P` on a listening-review card SHALL replay at the rate selected on that card without changing it or applying the ordinary TTS alternating-rate behaviour. Playback controls SHALL NOT trigger the word-card removal click. From left to right, the controls SHALL be the speaker, small turtle (`0.85`), medium turtle (`0.675`), and large turtle (`0.5`).
 
 #### Scenario: Three slow speeds and selected-speed keyboard replay
 
@@ -93,7 +100,9 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 - **WHEN** the user presses `P` after selecting the large turtle
 - **THEN** the recording restarts at the last selected `0.5` rate and that turtle remains selected
 - **WHEN** the user clicks the speaker
-- **THEN** the recording restarts at `1.0` and no slow turtle remains selected.
+- **THEN** the recording restarts at `1.0` and no slow turtle remains selected
+- **WHEN** the user then switches to a new listening card
+- **THEN** that card also starts at `1.0` with the normal-speed control selected.
 
 ### Requirement: Mastered Eighteen-Decibel Recording Volume
 

@@ -232,6 +232,29 @@ describe('real-audio card display and controls', function() {
     expect(app._listeningAudioPlayer.play).toHaveBeenCalled();
   });
 
+  test('every new listening card starts at normal speed and selects the normal-speed control', function() {
+    app.setupListeningReviewListeners();
+    var large = document.getElementById('listening-review-turtle-large');
+    var speaker = document.getElementById('listening-review-speaker');
+
+    app._displayListeningReviewWord(app.currentWords[0]);
+    large.click();
+    expect(app._listeningAudioPlayer.playbackRate).toBe(0.5);
+    expect(large.getAttribute('aria-pressed')).toBe('true');
+    expect(speaker.getAttribute('aria-pressed')).toBe('false');
+
+    app.currentWords.push(makeListening(2));
+    app.currentIndex = 1;
+    app._displayListeningReviewWord(app.currentWords[1]);
+
+    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+    expect(app._listeningPlaybackRate).toBe(1);
+    expect(speaker.getAttribute('aria-pressed')).toBe('true');
+    expect(speaker.classList.contains('active')).toBe(true);
+    expect(large.getAttribute('aria-pressed')).toBe('false');
+    expect(large.classList.contains('active')).toBe(false);
+  });
+
   test('phase 2 reveals English above and Chinese below with image', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
     app._revealSecondPart(app.currentWords[0]);
@@ -241,13 +264,15 @@ describe('real-audio card display and controls', function() {
     expect(document.getElementById('flashcard').style.backgroundImage).toContain('.webp');
   });
 
-  test('halfway reveal hides controls and queues normal replay until the current recording ends', function() {
-    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
+  test('halfway reveal preserves the same-card slow selection, then the next card resets to normal', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
     var audio = app._listeningAudioPlayer;
-    expect(audio.playbackRate).toBe(0.5);
+    expect(audio.playbackRate).toBe(1);
     expect(audio.play).toHaveBeenCalledTimes(1);
 
+    // 使用者在同一張卡手動選慢速；過半重播仍固定正常速度，但保留本卡選速供 P 使用。
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
+    app._updateListeningPlaybackButtons();
     app._revealSecondPart(app.currentWords[0]);
 
     expect(document.getElementById('listening-review-controls').style.display).toBe('none');
@@ -276,8 +301,10 @@ describe('real-audio card display and controls', function() {
     app.showingChinese = false;
     app._displayListeningReviewWord(app.currentWords[1]);
     expect(audio.play).toHaveBeenCalledTimes(4);
-    expect(audio.playbackRate).toBe(0.5);
-    expect(app._listeningPlaybackRate).toBe(0.5);
+    expect(audio.playbackRate).toBe(1);
+    expect(app._listeningPlaybackRate).toBe(1);
+    expect(document.getElementById('listening-review-speaker').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('listening-review-turtle-large').getAttribute('aria-pressed')).toBe('false');
   });
 
   test('phase 2 timer waits for both the current recording and queued normal replay before advancing', function() {

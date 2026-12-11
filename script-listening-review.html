@@ -101,6 +101,12 @@
 
   FlashcardApp.prototype._updateListeningPlaybackButtons = function() {
     var rates = APP_CONSTANTS.LISTENING_REVIEW_RATES;
+    var speaker = document.getElementById('listening-review-speaker');
+    if (speaker) {
+      var normalSelected = this._listeningPlaybackRate === rates.NORMAL;
+      speaker.setAttribute('aria-pressed', normalSelected ? 'true' : 'false');
+      speaker.classList.toggle('active', normalSelected);
+    }
     var buttons = [
       { id: 'listening-review-turtle-small', rate: rates.SMALL_TURTLE },
       { id: 'listening-review-turtle-medium', rate: rates.MEDIUM_TURTLE },
@@ -113,6 +119,12 @@
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       button.classList.toggle('active', selected);
     }
+  };
+
+  /** 每張新聽力卡都從正常速度開始，不沿用上一張選用的烏龜慢速。 */
+  FlashcardApp.prototype.resetListeningReviewPlaybackRate = function() {
+    this._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL;
+    this._updateListeningPlaybackButtons();
   };
 
   FlashcardApp.prototype.showListeningReviewControls = function() {
@@ -181,7 +193,7 @@
     var rate = requestedRate;
     if (allowedRates.indexOf(rate) === -1) rate = this._listeningPlaybackRate;
     if (allowedRates.indexOf(rate) === -1) rate = rates.NORMAL;
-    // 自動過半重播固定 1.0，但不得覆寫使用者手動選定供 P／下一張沿用的速度。
+    // 自動過半重播固定 1.0，但不得覆寫使用者手動選定供同一張卡的 P 沿用的速度。
     if (!preserveSelectedRate) this._listeningPlaybackRate = rate;
     this._updateListeningPlaybackButtons();
 
@@ -432,8 +444,10 @@
     englishElement.classList.add('show');
     chineseElement.classList.add('show');
     this._listeningHalfwayReplayRequested = false;
+    // 換到新卡時先重設速度與控制選取狀態，確保自動播放一定使用正常速度。
+    this.resetListeningReviewPlaybackRate();
     this.showListeningReviewControls();
-    this.playListeningReviewAudio(currentWord);
+    this.playListeningReviewAudio(currentWord, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL);
 
     this._setDisplayTimer(function() {
       self.waitForSpeechThenExecute(function() {
