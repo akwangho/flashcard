@@ -1,0 +1,436 @@
+{
+  "sourceSheet": "單字庫",
+  "exportedAt": "2026-07-14",
+  "hardWords": [
+    {
+      "sheetRow": 32,
+      "text": "cab",
+      "translation": "計程車 (不是taxi)"
+    },
+    {
+      "sheetRow": 59,
+      "text": "kit",
+      "translation": "工具箱"
+    },
+    {
+      "sheetRow": 138,
+      "text": "mole",
+      "translation": "鼴鼠"
+    },
+    {
+      "sheetRow": 139,
+      "text": "goat",
+      "translation": "山羊"
+    },
+    {
+      "sheetRow": 145,
+      "text": "flute",
+      "translation": "長笛"
+    },
+    {
+      "sheetRow": 147,
+      "text": "tube",
+      "translation": "管子、軟管"
+    },
+    {
+      "sheetRow": 148,
+      "text": "glue",
+      "translation": "膠水"
+    },
+    {
+      "sheetRow": 200,
+      "text": "Let me see.",
+      "translation": "讓我想想"
+    },
+    {
+      "sheetRow": 223,
+      "text": "May I help you?",
+      "translation": "需要我幫忙嗎？"
+    },
+    {
+      "sheetRow": 520,
+      "text": "barn",
+      "translation": "穀倉、畜舍"
+    },
+    {
+      "sheetRow": 672,
+      "text": "bark",
+      "translation": "狗吠、吼叫"
+    },
+    {
+      "sheetRow": 693,
+      "text": "get around",
+      "translation": "到處走走"
+    },
+    {
+      "sheetRow": 708,
+      "text": "deck",
+      "translation": "層；甲板"
+    },
+    {
+      "sheetRow": 722,
+      "text": "behind",
+      "translation": "在...後面(b...)"
+    },
+    {
+      "sheetRow": 741,
+      "text": "cozy",
+      "translation": "(氛圍)溫暖舒適的"
+    },
+    {
+      "sheetRow": 895,
+      "text": "perm",
+      "translation": "燙髮、捲髮"
+    },
+    {
+      "sheetRow": 904,
+      "text": "shout",
+      "translation": "喊叫"
+    },
+    {
+      "sheetRow": 922,
+      "text": "look for",
+      "translation": "尋找、尋覓(片語)"
+    },
+    {
+      "sheetRow": 923,
+      "text": "pile",
+      "translation": "一堆、一疊"
+    },
+    {
+      "sheetRow": 928,
+      "text": "frown",
+      "translation": "皺眉"
+    },
+    {
+      "sheetRow": 929,
+      "text": "shrug",
+      "translation": "聳肩"
+    },
+    {
+      "sheetRow": 934,
+      "text": "yell",
+      "translation": "叫喊"
+    },
+    {
+      "sheetRow": 942,
+      "text": "whisper",
+      "translation": "小聲說話、低語"
+    },
+    {
+      "sheetRow": 943,
+      "text": "log",
+      "translation": "圓木、木材"
+    },
+    {
+      "sheetRow": 953,
+      "text": "hollow",
+      "translation": "空心的"
+    },
+    {
+      "sheetRow": 955,
+      "text": "bend; bent; bent",
+      "translation": "彎曲; (過去式; 過去分詞)"
+    },
+    {
+      "sheetRow": 956,
+      "text": "lick",
+      "translation": "舔"
+    },
+    {
+      "sheetRow": 957,
+      "text": "lips",
+      "translation": "嘴唇"
+    },
+    {
+      "sheetRow": 959,
+      "text": "trap",
+      "translation": "v. 捕捉；n. 陷阱"
+    },
+    {
+      "sheetRow": 961,
+      "text": "rub",
+      "translation": "搓揉、摩擦"
+    },
+    {
+      "sheetRow": 966,
+      "text": "gasp",
+      "translation": "(驚訝後)倒抽一口氣"
+    },
+    {
+      "sheetRow": 967,
+      "text": "anymore",
+      "translation": "不再(副詞,通常放句尾)"
+    },
+    {
+      "sheetRow": 998,
+      "text": "head off",
+      "translation": "出發、前往(片語)"
+    },
+    {
+      "sheetRow": 1000,
+      "text": "crispy",
+      "translation": "a. 酥脆的"
+    },
+    {
+      "sheetRow": 1006,
+      "text": "leafy",
+      "translation": "(長滿)葉子的、葉狀的"
+    },
+    {
+      "sheetRow": 1013,
+      "text": "bush",
+      "translation": "灌木、灌木叢"
+    },
+    {
+      "sheetRow": 1014,
+      "text": "tale",
+      "translation": "民間故事、傳奇故事"
+    },
+    {
+      "sheetRow": 1016,
+      "text": "put on",
+      "translation": "穿上、戴上(take off的相反)(片語)"
+    },
+    {
+      "sheetRow": 1023,
+      "text": "wander",
+      "translation": "漫步"
+    },
+    {
+      "sheetRow": 1024,
+      "text": "radish",
+      "translation": "櫻桃蘿蔔"
+    },
+    {
+      "sheetRow": 1035,
+      "text": "swing; swung; swung",
+      "translation": "擺動; (過去式; 過去分詞)"
+    },
+    {
+      "sheetRow": 1036,
+      "text": "swing at someone",
+      "translation": "試圖打（某人）"
+    },
+    {
+      "sheetRow": 1038,
+      "text": "rake",
+      "translation": "(長柄的)耙子"
+    },
+    {
+      "sheetRow": 1052,
+      "text": "beat",
+      "translation": "拍打；跳動"
+    },
+    {
+      "sheetRow": 1080,
+      "text": "twist",
+      "translation": "扭轉"
+    },
+    {
+      "sheetRow": 1099,
+      "text": "cyclist",
+      "translation": "自行車騎士/選手🚴"
+    },
+    {
+      "sheetRow": 1115,
+      "text": "Russia",
+      "translation": "俄羅斯🇷🇺"
+    },
+    {
+      "sheetRow": 1123,
+      "text": "blur",
+      "translation": "模糊"
+    },
+    {
+      "sheetRow": 1124,
+      "text": "crush",
+      "translation": "壓碎、擠壓(c...)"
+    },
+    {
+      "sheetRow": 1126,
+      "text": "the Netherlands",
+      "translation": "荷蘭(尼德蘭)🇳🇱"
+    },
+    {
+      "sheetRow": 1127,
+      "text": "Brazil",
+      "translation": "巴西🇧🇷"
+    },
+    {
+      "sheetRow": 1134,
+      "text": "flushed",
+      "translation": "臉紅的"
+    },
+    {
+      "sheetRow": 1137,
+      "text": "You look flushed.",
+      "translation": "你看起來臉紅紅的。"
+    },
+    {
+      "sheetRow": 1160,
+      "text": "I know I have to eat more vegetables. How can I do that?",
+      "translation": "我知道我必須多吃點蔬菜。我該怎麼做呢？"
+    },
+    {
+      "sheetRow": 1164,
+      "text": "pomelo",
+      "translation": "柚子"
+    },
+    {
+      "sheetRow": 1174,
+      "text": "basil",
+      "translation": "羅勒"
+    },
+    {
+      "sheetRow": 1187,
+      "text": "steamed",
+      "translation": "a. 蒸(煮)的"
+    },
+    {
+      "sheetRow": 1188,
+      "text": "pear",
+      "translation": "n. 梨子"
+    },
+    {
+      "sheetRow": 1189,
+      "text": "steamed pear with rock sugar",
+      "translation": "冰糖燉雪梨"
+    },
+    {
+      "sheetRow": 1190,
+      "text": "sneeze",
+      "translation": "打噴嚏"
+    },
+    {
+      "sheetRow": 1200,
+      "text": "spread",
+      "translation": "鋪開、散佈"
+    },
+    {
+      "sheetRow": 1202,
+      "text": "dough",
+      "translation": "麵團"
+    },
+    {
+      "sheetRow": 1209,
+      "text": "broth",
+      "translation": "高湯"
+    },
+    {
+      "sheetRow": 1211,
+      "text": "aromatic",
+      "translation": "a. 芳香的"
+    },
+    {
+      "sheetRow": 1214,
+      "text": "Aromatic spices make the soup salty.",
+      "translation": "芳香的香料讓湯頭變鹹。"
+    },
+    {
+      "sheetRow": 1216,
+      "text": "spaghetti",
+      "translation": "義大利(直)麵"
+    },
+    {
+      "sheetRow": 1225,
+      "text": "broccoli",
+      "translation": "n. 花椰菜"
+    },
+    {
+      "sheetRow": 1226,
+      "text": "cousin",
+      "translation": "n. (堂/表)兄弟姐妹"
+    },
+    {
+      "sheetRow": 1238,
+      "text": "night owl",
+      "translation": "夜貓子"
+    },
+    {
+      "sheetRow": 1239,
+      "text": "fried",
+      "translation": "油炸的、油煎的、炒的"
+    },
+    {
+      "sheetRow": 1240,
+      "text": "vendor",
+      "translation": "攤販"
+    },
+    {
+      "sheetRow": 1258,
+      "text": "aloud",
+      "translation": "adv. 大聲地"
+    },
+    {
+      "sheetRow": 1264,
+      "text": "sausage",
+      "translation": "n. 香腸、臘腸"
+    },
+    {
+      "sheetRow": 1266,
+      "text": "mushroom",
+      "translation": "菇、蘑菇"
+    },
+    {
+      "sheetRow": 1273,
+      "text": "fit in",
+      "translation": "適應(片語)"
+    },
+    {
+      "sheetRow": 1275,
+      "text": "natto",
+      "translation": "納豆"
+    },
+    {
+      "sheetRow": 1276,
+      "text": "coconut",
+      "translation": "椰子"
+    },
+    {
+      "sheetRow": 1281,
+      "text": "object",
+      "translation": "物品、物件(o...)"
+    },
+    {
+      "sheetRow": 1282,
+      "text": "fold",
+      "translation": "摺、摺疊"
+    },
+    {
+      "sheetRow": 1283,
+      "text": "piece",
+      "translation": "(一)塊、張、片"
+    },
+    {
+      "sheetRow": 1284,
+      "text": "a piece of cake",
+      "translation": "一塊蛋糕（表示輕而易舉、小菜一碟）（形容非常簡單的事）"
+    },
+    {
+      "sheetRow": 1287,
+      "text": "stapler",
+      "translation": "n. 訂書機"
+    },
+    {
+      "sheetRow": 1290,
+      "text": "tour",
+      "translation": "n.v. 觀光"
+    },
+    {
+      "sheetRow": 1291,
+      "text": "Paris",
+      "translation": "n. 巴黎"
+    },
+    {
+      "sheetRow": 1305,
+      "text": "carbon",
+      "translation": "n. 碳"
+    },
+    {
+      "sheetRow": 1310,
+      "text": "known",
+      "translation": "a. 已知的"
+    }
+  ]
+}

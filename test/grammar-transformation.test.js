@@ -10,6 +10,8 @@ var setup = require('./setup');
 
 var ROOT = path.join(__dirname, '..');
 var DATA_PATH = path.join(ROOT, 'data', 'grammar-transformation-cards.json');
+var LIVE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-live-source-index.json');
+var HARD_WORDS_PATH = path.join(ROOT, 'data', 'grammar-hard-words.json');
 var SEED_PATH = path.join(ROOT, 'grammarFlashcards.gs');
 
 function loadCardData() {
@@ -46,16 +48,16 @@ describe('grammar transformation dataset', function() {
     data = loadCardData();
   });
 
-  test('contains 100 transformations and 100 fill-ins across BE and Do/Does', function() {
-    expect(data.schemaVersion).toBe(3);
+  test('contains 100 structural transformations and 100 Chinese-hinted fill-ins across BE and Do/Does', function() {
+    expect(data.schemaVersion).toBe(10);
     expect(data.cards).toHaveLength(200);
     expect(countBy(data.cards, 'exerciseType')).toEqual({ transformation: 100, 'fill-blank': 100 });
     expect(countBy(data.cards, 'grammarFamily')).toEqual({ be: 100, do: 100 });
     expect(countBy(data.cards, 'transformation')).toEqual({
-      'affirmative-to-negative': 25,
-      'affirmative-to-question': 25,
-      'negative-to-question': 25,
-      'question-to-affirmative': 25,
+      'present-to-continuous': 25,
+      'present-to-past': 25,
+      'present-to-future': 25,
+      'present-to-wh-question': 25,
       'fill-auxiliary': 50,
       'fill-verb-form': 50
     });
@@ -63,7 +65,10 @@ describe('grammar transformation dataset', function() {
 
   test('has unique prompts and two transformations plus both fill types per scenario', function() {
     expect(new Set(data.cards.map(function(card) { return card.id; })).size).toBe(200);
-    expect(new Set(data.cards.map(function(card) { return card.prompt + ' (' + card.instruction + ')'; })).size).toBe(200);
+    expect(new Set(data.cards.map(function(card) {
+      var hint = card.translationHint;
+      return card.prompt + (hint ? ' (' + hint + ')' : '') + ' (' + card.instruction + ')';
+    })).size).toBe(200);
     var baseSets = {};
     data.cards.forEach(function(card) {
       if (!baseSets[card.baseId]) baseSets[card.baseId] = [];
@@ -85,16 +90,156 @@ describe('grammar transformation dataset', function() {
     });
   });
 
-  test('targets the observed BE-versus-does error and varied verb forms', function() {
-    var auxiliary = data.cards.find(function(card) { return card.prompt === 'She ___ not like carrots.'; });
-    expect(auxiliary.answer).toBe('She does not like carrots.');
+  test('uses direct Chinese hints and requires structural transformations', function() {
+    var auxiliary = data.cards.find(function(card) { return card.prompt === 'A camel ___ (一隻駱駝不在晚上運水).'; });
+    expect(auxiliary.answer).toBe('does');
     expect(auxiliary.blankAnswer).toBe('does');
-    var thirdPerson = data.cards.find(function(card) { return card.prompt === 'She ___ (like) carrots.'; });
-    expect(thirdPerson.answer).toBe('She likes carrots.');
-    expect(thirdPerson.blankAnswer).toBe('likes');
-    ['He goes to school.', 'She has a dog.', 'The children play soccer.', 'Tom and Amy watch birds.'].forEach(function(answer) {
+    var thirdPerson = data.cards.find(function(card) { return card.prompt === 'A camel ___ (一隻駱駝在晚上運水).'; });
+    expect(thirdPerson.answer).toBe('carries');
+    expect(thirdPerson.blankAnswer).toBe('carries');
+    var beFill = data.cards.find(function(card) { return card.prompt === 'The sun ___ bright over the trees. (太陽在樹林上方很亮).'; });
+    expect(beFill.answer).toBe('is');
+    expect(beFill.blankAnswer).toBe('is');
+    data.cards.filter(function(card) { return card.exerciseType === 'fill-blank'; }).forEach(function(card) {
+      expect(card.chineseHint).toMatch(/[\u3400-\u9fff]/);
+      expect(card.targetTranslation).toBe(card.chineseHint);
+      expect(card.translationHint).toBeNull();
+      expect(card.needsTargetTranslation).toBe(false);
+      expect(card.translationDecisionReason).toBeNull();
+      expect(card.instruction).not.toContain('依中文提示');
+      var parenthetical = (card.prompt.match(/\(([^()]*)\)/g) || [''])[0];
+      expect(parenthetical).toMatch(/[\u3400-\u9fff]/);
+    });
+    var transformations = data.cards.filter(function(card) { return card.exerciseType === 'transformation'; });
+    data.cards.filter(function(card) { return card.exerciseType === 'fill-blank'; }).forEach(function(card) {
+      expect(card.answer).toBe(card.blankAnswer);
+      expect(card.answer).toMatch(/^[A-Za-z]+$/);
+      expect(card.answer).not.toContain(' ');
+    });
+    transformations.forEach(function(card) {
+      expect(card.promptType).not.toBe(card.answerType);
+      expect(card.prompt + ' ' + card.answer).not.toMatch(/\bnot\b/i);
+      expect(card).not.toHaveProperty('sourceTranslation');
+      expect(card.translationDecisionReason).toBeTruthy();
+      if (card.needsTargetTranslation) {
+        expect(card.targetTranslation).toMatch(/[\u3400-\u9fff]/);
+        expect(card.translationHint).toBe('改成：' + card.targetTranslation);
+      } else {
+        expect(card.transformation).toBe('present-to-continuous');
+        expect(card.targetTranslation).toBeNull();
+        expect(card.translationHint).toBeNull();
+      }
+    });
+    expect(transformations.filter(function(card) { return card.needsTargetTranslation; })).toHaveLength(75);
+    expect(transformations.filter(function(card) { return !card.needsTargetTranslation; })).toHaveLength(25);
+    [
+      'A camel is carrying water at night.',
+      'The sun was bright over the trees yesterday.',
+      'The cat is running through the open door.',
+      'Who is in my photo?',
+      'We are building a routine to break a habit.',
+      'My teammates were good at volleyball yesterday.',
+      'The writer will cook cabbage and carrots tomorrow.',
+      'Who waves at the gate?'
+    ].forEach(function(answer) {
       expect(data.cards.some(function(card) { return card.answer === answer; })).toBe(true);
     });
+  });
+
+  test('uses 72 單字庫 source rows with broad vocabulary coverage', function() {
+    var primarySourceRows = new Set(data.cards.map(function(card) { return card.sourceSheetRow; }));
+    var recombinedSourceRows = new Set();
+    var sourceWords = new Set();
+    data.cards.forEach(function(card) {
+      expect(card.sourceSheetRows).toHaveLength(2);
+      card.sourceSheetRows.forEach(function(row) { recombinedSourceRows.add(row); });
+      card.sourceWords.forEach(function(word) { sourceWords.add(word); });
+    });
+    expect(primarySourceRows.size).toBe(50);
+    expect(recombinedSourceRows.size).toBe(72);
+    expect(sourceWords.size).toBeGreaterThanOrEqual(140);
+    expect(data.generation.uniqueBaseSentences).toBe(50);
+    expect(data.generation.uniqueSourceRows).toBe(72);
+    expect(data.generation.uniqueSourceWords).toBeGreaterThanOrEqual(140);
+  });
+
+  test('keeps every visible sentence short, simple, and free of 要會認 vocabulary', function() {
+    var hardData = JSON.parse(fs.readFileSync(HARD_WORDS_PATH, 'utf8'));
+    function normalize(text) {
+      return String(text || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    var hardEntries = hardData.hardWords;
+    var hardPhrases = hardEntries.filter(function(entry) { return normalize(entry.text).indexOf(' ') >= 0; });
+    var hardSingle = new Set(hardEntries.filter(function(entry) { return normalize(entry.text).indexOf(' ') < 0; })
+      .map(function(entry) { return normalize(entry.text); }));
+    function wordCount(text) {
+      return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    }
+    function hardHits(text) {
+      var normalized = normalize(text);
+      var tokens = (String(text).toLowerCase().match(/[a-z]+(?:'[a-z]+)?|\d+/g) || []).map(normalize);
+      var hits = [];
+      hardSingle.forEach(function(word) { if (tokens.indexOf(word) >= 0) hits.push(word); });
+      hardPhrases.forEach(function(entry) { if (normalized.indexOf(normalize(entry.text)) >= 0) hits.push(entry.text); });
+      return hits;
+    }
+    expect(hardEntries.length).toBeGreaterThanOrEqual(50);
+
+    var baseSentences = new Set(data.cards.filter(function(card) {
+      return card.exerciseType === 'transformation';
+    }).map(function(card) { return card.prompt; }));
+    expect(baseSentences.size).toBe(50);
+    baseSentences.forEach(function(sentence) {
+      expect(wordCount(sentence)).toBeLessThanOrEqual(8);
+      expect(sentence).not.toMatch(/\b(?:that|which|who|whose|because|although|though|while|until|unless|if|when|where)\b/i);
+      expect(sentence).not.toContain(',');
+      expect(hardHits(sentence)).toEqual([]);
+    });
+    data.cards.forEach(function(card) {
+      expect(wordCount(card.prompt)).toBeLessThanOrEqual(11);
+      expect(wordCount(card.answer)).toBeLessThanOrEqual(11);
+      expect(hardHits(card.prompt)).toEqual([]);
+      expect(hardHits(card.answer)).toEqual([]);
+    });
+    expect(data.generation.maxBaseSentenceWords).toBeLessThanOrEqual(8);
+    expect(data.generation.maxTransformationAnswerWords).toBeLessThanOrEqual(11);
+  });
+
+  test('never copies a sentence directly from the complete 單字庫 index', function() {
+    var liveIndex = JSON.parse(fs.readFileSync(LIVE_INDEX_PATH, 'utf8'));
+    function normalize(text) {
+      return String(text || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    var liveSentences = new Set(liveIndex.entries.map(function(entry) { return normalize(entry.text); }));
+    var baseSentences = new Set(data.cards.filter(function(card) {
+      return card.exerciseType === 'transformation';
+    }).map(function(card) { return normalize(card.prompt); }));
+    expect(liveIndex.entries.length).toBeGreaterThanOrEqual(1300);
+    expect(baseSentences.size).toBe(50);
+    baseSentences.forEach(function(sentence) {
+      expect(liveSentences.has(sentence)).toBe(false);
+    });
+  });
+
+  test('keeps every base prompt and every exercise answer distinct', function() {
+    var basePrompts = new Set();
+    var transformationAnswers = new Set();
+    var fillPrompts = new Set();
+    data.cards.forEach(function(card) {
+      if (card.exerciseType === 'transformation') transformationAnswers.add(card.answer);
+      else fillPrompts.add(card.prompt);
+    });
+    var sets = {};
+    data.cards.forEach(function(card) {
+      if (!sets[card.baseId]) sets[card.baseId] = [];
+      sets[card.baseId].push(card);
+    });
+    Object.keys(sets).forEach(function(id) {
+      basePrompts.add(sets[id][0].prompt);
+    });
+    expect(basePrompts.size).toBe(50);
+    expect(transformationAnswers.size).toBe(100);
+    expect(fillPrompts.size).toBe(100);
   });
 
   test('uses 50 distinct public scenario images, each shared by four related cards', function() {
@@ -117,7 +262,8 @@ describe('grammar transformation dataset', function() {
     rows.forEach(function(row, index) {
       var card = data.cards[index];
       expect(row[0]).toBe(0);
-      expect(row[1]).toBe(card.prompt + ' (' + card.instruction + ')');
+      var hint = card.translationHint;
+      expect(row[1]).toBe(card.prompt + (hint ? ' (' + hint + ')' : '') + ' (' + card.instruction + ')');
       expect(row[2]).toBe(card.answer);
       expect(row[3]).toBe('');
       expect(row[4]).toBe(card.imageUrl);
@@ -126,6 +272,7 @@ describe('grammar transformation dataset', function() {
       expect(row[9]).toBe(card.sourceWords.join(', '));
       expect(row[10]).toBeTruthy();
       expect(row[11]).toBe(card.rule);
+      expect(row[12]).toBe(card.sourceSheetRows.join(', '));
     });
   });
 });
@@ -141,7 +288,7 @@ describe('grammar transformation flashcard behavior', function() {
 
     card = {
       id: 1,
-      english: 'Are you angry? (轉成肯定句)',
+      english: 'Are you angry? (改成：為什麼你會生氣？) (改成 WH 疑問句)',
       chinese: 'You are angry.',
       difficultyLevel: 0,
       mustSpell: 0,
@@ -179,23 +326,26 @@ describe('grammar transformation flashcard behavior', function() {
     })).toBe(false);
   });
 
-  test('removes Chinese instructions and speaks fill blanks as blank', function() {
+  test('removes Chinese instructions and hints while speaking fill blanks as blank', function() {
     expect(app.grammarTransformationPromptSpeechText(card)).toBe('Are you angry?');
     expect(app.grammarTransformationPromptSpeechText({
-      english: 'He is not tired. (轉成疑問句)'
-    })).toBe('He is not tired.');
+      english: 'He is angry. (改成：他昨天很生氣。) (改成過去式)'
+    })).toBe('He is angry.');
     expect(app.grammarTransformationPromptSpeechText({
-      english: 'She ___ not like carrots. (填入正確的 BE 或助動詞)'
-    })).toBe('She blank not like carrots.');
+      english: 'They are free. (改成：他們昨天有空。) (改成過去式)'
+    })).toBe('They are free.');
     expect(app.grammarTransformationPromptSpeechText({
-      english: 'She ___ (like) carrots. (填入正確動詞形式)'
-    })).toBe('She blank (like) carrots.');
+      english: 'She ___ (不挑選胡蘿蔔). (填入正確的 BE 或助動詞)'
+    })).toBe('She blank');
+    expect(app.grammarTransformationPromptSpeechText({
+      english: 'She ___ (挑選胡蘿蔔). (填入正確動詞形式)'
+    })).toBe('She blank');
   });
 
-  test('classifies affirmative, negative, and question prompts as sentences', function() {
-    expect(getWordType('I am tired. (轉成否定句)')).toBe('sentence');
-    expect(getWordType('I am not tired. (轉成疑問句)')).toBe('sentence');
-    expect(getWordType('Am I tired? (轉成肯定句)')).toBe('sentence');
+  test('classifies transformation and Chinese-hinted fill prompts as sentences', function() {
+    expect(getWordType('I am tired. (改成：我昨天很累。) (改成過去式)')).toBe('sentence');
+    expect(getWordType('He studies math. (改成現在進行式)')).toBe('sentence');
+    expect(getWordType('She ___ (挑選胡蘿蔔). (填入正確動詞形式)')).toBe('sentence');
   });
 
   test('always shows the prompt first, even in Chinese-first or mixed mode', function() {
@@ -280,7 +430,7 @@ describe('grammar transformation editing compatibility', function() {
     app = setup.createApp();
     card = {
       id: 1,
-      english: 'Are you angry? (轉成肯定句)',
+      english: 'Are you angry? (改成：為什麼你會生氣？) (改成 WH 疑問句)',
       chinese: 'You are angry.',
       difficultyLevel: 0,
       mustSpell: 0,
@@ -342,18 +492,18 @@ describe('grammar transformation editing compatibility', function() {
     google.script.run.updateWordProperties = updateSpy;
 
     app.openEditWordModal(card);
-    document.getElementById('edit-word-english').value = 'Is he happy? (轉成肯定句)';
+    document.getElementById('edit-word-english').value = 'Is he happy? (改成 WH 疑問句)';
     document.getElementById('edit-word-chinese').value = 'He is happy.';
     app.saveEditWord();
 
-    expect(card.english).toBe('Is he happy? (轉成肯定句)');
+    expect(card.english).toBe('Is he happy? (改成 WH 疑問句)');
     expect(card.chinese).toBe('He is happy.');
     expect(updateSpy).toHaveBeenCalledTimes(1);
     var args = updateSpy.mock.calls[0];
     expect(args[0]).toBe('sheet-id');
     expect(args[1]).toBe(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME);
     expect(args[2]).toBe(1);
-    expect(args[3].english).toBe('Is he happy? (轉成肯定句)');
+    expect(args[3].english).toBe('Is he happy? (改成 WH 疑問句)');
     expect(args[3].chinese).toBe('He is happy.');
   });
 });

@@ -502,7 +502,7 @@
     // 換卡會遞增 _speechPlayId；發音計時器觸發時比對，不一致代表已換卡 → 丟棄舊卡發音
     var phase2PlayId = this._speechPlayId || 0;
     if (isGrammarTransformation) {
-      // 文法轉換卡的第二面是英文否定句／疑問句，必須使用英文語音。
+      // 文法轉換卡的第二面是英文目標句型，必須使用英文語音。
       setTimeout(function() {
         if ((self._speechPlayId || 0) !== phase2PlayId) return;
         self.speakWord(currentWord.chinese);

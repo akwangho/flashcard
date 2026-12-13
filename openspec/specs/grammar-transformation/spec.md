@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the dedicated 200-card worksheet in `WordGo Data Sheet` for practising sentence-form transformations and fill-in-the-blank questions with BE verbs (`am/is/are`), auxiliary verbs (`do/does`), third-person verb endings, and base verbs after auxiliaries. Prompts may be affirmative, negative, interrogative, or contain a blank. The worksheet also supplies grammar cards to the configurable special-review counts in normal and quick-review pools.
+Defines the dedicated 200-card worksheet in `WordGo Data Sheet` for practising structurally demanding sentence transformations and fill-in-the-blank questions with BE verbs (`am/is/are`), auxiliary verbs (`do/does`), third-person verb endings, and base verbs after auxiliaries. The 50 base sentences SHALL be newly recombined from the vocabulary, sentence patterns, and images of live `單字庫` rows rather than copied from a source row. Every visible sentence SHALL stay short and simple (at most 8 words for a base sentence and 11 words for an answer) and SHALL NOT use vocabulary marked 「要會認」 (`單字庫` column A = `-1`). Transformations change tense, auxiliary structure, or interrogative form rather than merely adding/removing `not` or reordering the same words. Transformation prompts do not display a translation of the current English sentence. Each transformation is judged individually, and a `改成：…` target translation is displayed only when the English prompt and instruction cannot determine the expected answer uniquely. Fill-in prompts state their meaning directly and precisely in Chinese rather than revealing an English verb hint, and their instruction does not use the phrase `依中文提示`. A fill-in answer contains only the missing verb or auxiliary verb, so the learner fills in the verb form rather than rewriting the sentence. The worksheet also supplies grammar cards to the configurable special-review counts in normal and quick-review pools.
 
 ## Data Model
 
@@ -13,11 +13,11 @@ The worksheet lives in the built-in `WordGo Data Sheet` spreadsheet (`1jrpECEaDg
 | Column | Content |
 |--------|---------|
 | A | `0` (no must-spell marker; the dedicated mode always shows the prompt first) |
-| B | Affirmative, negative, question, or `___` fill-in prompt followed by its Chinese transformation/fill instruction |
-| C | One complete correct sentence; fill-in answers repeat the full sentence rather than showing only the missing word, and no paired alternatives are shown |
-| E | Public web image URL for each scenario; the four cards of a scenario share one of 50 distinct verified Commons image URLs, and images are never uploaded to Google Drive |
+| B | Simple-present transformation prompt, optionally followed by a parenthetical `改成：…` target translation only when individually required for disambiguation, then its Chinese target-form instruction; or a `___` fill-in prompt with one precise direct Chinese semantic hint followed by its fill instruction |
+| C | One complete correct target-form sentence for transformation cards; for fill-in cards only the missing verb or auxiliary verb itself (a single word such as `is`, `does`, `carries`), and no paired alternatives are shown |
+| E | Public web image URL for each scenario, inherited from one of its live `單字庫` source rows; the four cards of a scenario share one of 50 distinct source image URLs, and images are never uploaded to Google Drive |
 | H | Tags including `文法轉換` and the transformation category |
-| J–L | Source words from `單字庫`, transformation category, and grammar rule (teacher reference) |
+| J–M | Source vocabulary from `單字庫`, transformation category, grammar rule, and the two recombined source worksheet rows (teacher reference) |
 
 Cell A1 contains `200`.
 
@@ -25,9 +25,11 @@ Cell A1 contains `200`.
 
 ### Requirement: Canonical 200-Card Mixed Dataset
 
-The system SHALL provide exactly 200 teacher-curated cards across 50 visual scenarios, mixing retained `單字庫` scenarios with new scenarios needed for grammar contrast. Each scenario SHALL produce two sentence transformations, one BE/do/does auxiliary fill-in, and one BE/main-verb-form fill-in. The full set SHALL contain 100 transformation cards plus 100 fill-in cards, 100 BE-family plus 100 Do/Does-family cards, and 25 cards in each of the four transformation directions. Complete prompts, including their instructions, SHALL be unique. Each fill-in answer SHALL be a complete correct sentence, and each answer SHALL contain exactly one grammatical form.
+The system SHALL provide exactly 200 teacher-curated cards across 50 visual scenarios. Every base sentence SHALL be a new recombination of the vocabulary and sentence patterns from two live `單字庫` worksheet rows and SHALL NOT equal any entry in the complete live `單字庫` sentence index. Each scenario SHALL retain its two source row numbers, source vocabulary tokens, and public source image URL. Each scenario SHALL produce two sentence transformations, one BE/do/does auxiliary fill-in, and one BE/main-verb-form fill-in. The full set SHALL contain 100 transformation cards plus 100 fill-in cards, 100 BE-family plus 100 Do/Does-family cards, and 25 cards in each present-to-present-continuous, present-to-simple-past, present-to-future, and present-to-WH-question direction. Complete prompts, including their instructions, SHALL be unique. Each fill-in answer SHALL contain only the missing verb or auxiliary verb as a single word, and each answer SHALL contain exactly one grammatical form.
 
-The worksheet SHALL target confusion between BE and do/does, when third-person singular main verbs take `-s`/`-es` or irregular `has`, and when auxiliaries require the base verb. It SHALL include varied pronoun, singular-noun, plural-noun, and coordinated subjects. Every scenario SHALL have a direct public image URL; the canonical set SHALL use 50 distinct scenario images, each shared by its four related cards. Reseeding SHALL clear every data row's column-D difficulty and column-G last-review date.
+The 50 scenarios SHALL draw from 72 distinct source rows and cover at least 140 distinct source vocabulary words. Canonical generation SHALL reject a base sentence copied from the live source index, a base that does not use vocabulary from both of its declared source rows, less than two overlapping source-vocabulary stems per base, a base longer than 8 words, a base containing a subordinate clause, a base or answer containing 「要會認」 vocabulary, duplicate base prompts, duplicate transformation answers, duplicate fill prompts, a vocabulary concentration ratio above 1.8, or a source vocabulary word repeated more than eight times.
+
+Transformation cards SHALL change tense, auxiliary structure, or interrogative form. They SHALL NOT be exercises whose only change is adding/removing `not`, or whose answer is the same words in a different order and punctuation. No transformation prompt SHALL display a translation of its current English sentence. Every transformation SHALL be judged individually: a `改成：…` target translation SHALL be present only when the answer would otherwise be underspecified or ambiguous, and SHALL use that exact label rather than `目標`. Fill-in prompts SHALL contain exactly one precise direct Chinese semantic hint and SHALL NOT contain a parenthesized English verb hint; their instructions SHALL NOT contain `依中文提示`. BE past answers SHALL use `was` with singular subjects and `were` with plural subjects. The worksheet SHALL target confusion between BE and do/does, when third-person singular main verbs take `-s`/`-es`, and when auxiliaries require the base verb. It SHALL include varied pronoun, singular-noun, plural-noun, and coordinated subjects. Every scenario SHALL have a direct public image URL; the canonical set SHALL use 50 distinct scenario images, each shared by its four related cards. Reseeding SHALL clear every data row's column-D difficulty and column-G last-review date.
 
 #### Scenario: Worksheet creation and verification
 
@@ -35,13 +37,17 @@ The worksheet SHALL target confusion between BE and do/does, when third-person s
 - **THEN** it creates or replaces `文法句型轉換` inside `WordGo Data Sheet`, writes the canonical 200 rows with image URLs, clears difficulty and review dates, and sets A1 to `200`
 - **AND** `getGrammarTransformationSheetStatus_()` reports the worksheet name, data-row count, and A1 count for verification.
 
-#### Scenario: Auxiliary choice and verb form are both required
+#### Scenario: Only ambiguous transformations receive target translations
 
-- **GIVEN** the observed error of choosing `is` in `She ___ not like carrots.`
+- **GIVEN** 100 transformation cards whose current English sentences must not be translated in the prompt
 - **WHEN** the canonical worksheet is generated
-- **THEN** that prompt SHALL have the complete answer `She does not like carrots.`
-- **AND** a related `She ___ (like) carrots.` prompt SHALL have the complete answer `She likes carrots.`
-- **AND** question/negative fill-ins after `do` or `does` SHALL require `like`, not `likes`.
+- **THEN** `The sun is bright over the trees. (改成：昨天，太陽在樹林上方很亮。) (改成過去式)` SHALL have the answer `The sun was bright over the trees yesterday.`
+- **AND** `My brother's hair is long. (改成：我哥哥的頭髮有多長？) (改成 WH 疑問句)` SHALL have the answer `How long is my brother's hair?`
+- **AND** `A camel carries water at night. (改成現在進行式)` SHALL have the answer `A camel is carrying water at night.` without a target translation because the transformation is unique
+- **AND** `A camel ___ (一隻駱駝不在晚上運水). (填入正確的 BE 或助動詞)` SHALL have the answer `does`
+- **AND** `A camel ___ (一隻駱駝在晚上運水). (填入正確動詞形式)` SHALL have the answer `carries`
+- **AND** no prompt SHALL contain `原文：`, `目標：`, or `依中文提示`
+- **AND** every transformation SHALL change tense, auxiliary structure, or interrogative form rather than only changing `not`, word order, or punctuation.
 
 ### Requirement: Prompt-First Timed Reveal
 
@@ -49,20 +55,20 @@ The system SHALL treat grammar transformation cards as a dedicated two-phase fla
 
 #### Scenario: Timer crosses the halfway point
 
-- **GIVEN** a grammar transformation card such as `Is he from the USA? (轉成肯定句)`
+- **GIVEN** a grammar transformation card such as `He studies math. (改成現在進行式)`
 - **WHEN** the card starts
-- **THEN** the question prompt is shown while the progress bar advances from 0% to 50%
+- **THEN** the source prompt is shown while the progress bar advances from 0% to 50%
 - **WHEN** phase 1 completes
-- **THEN** `He is from the USA.` appears as the second side and the progress bar continues from 50% to 100%.
+- **THEN** `He is studying math.` appears as the second side and the progress bar continues from 50% to 100%.
 
 ### Requirement: English Prompt and Answer Speech
 
-The system SHALL read grammar transformation and fill-in prompts and answers with the English voice. Chinese transformation/fill instructions SHALL remain visible but SHALL be omitted from prompt speech. A `___` blank SHALL be spoken as `blank`; parenthesized English verb hints MAY remain audible.
+The system SHALL read grammar transformation and fill-in prompts and answers with the English voice. Chinese transformation/fill instructions, any necessary `改成：…` target translation, and precise direct Chinese fill hints SHALL remain visible but SHALL be omitted from prompt speech. A `___` blank SHALL be spoken as `blank`.
 
 #### Scenario: Speech content
 
 - **WHEN** a grammar transformation card enters phase 1
-- **THEN** only the supplied English sentence is spoken, without `(轉成否定句)`, `(轉成疑問句)`, or `(轉成肯定句)`
+- **THEN** only the supplied English sentence is spoken, without any `改成：…` target translation, transformation instruction, or parenthesized Chinese fill hint
 - **WHEN** the answer appears in phase 2
 - **THEN** the English target form is spoken with the English voice.
 

@@ -55,13 +55,13 @@ The persisted `specialReviewGrammarCount` and `specialReviewListeningCount` sett
 
 ### Requirement: Audio-First Flashcard Display
 
-A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. Each newly displayed listening-review card SHALL reset the selected playback rate to normal (`1.0`), mark the normal-speed control as selected, and automatically play its recorded audio at that normal rate. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. When the phase-2 delay expires, automatic navigation SHALL wait for the current recording and any queued halfway replay to finish, using the existing speech-wait safety timeout rather than cancelling unfinished audio. Changing cards through another navigation action or manually replaying SHALL cancel a queued halfway replay. The automatic normal-speed replay SHALL NOT replace the user's manually selected playback rate for `P` on the same card.
+A listening-review card SHALL hide both English and Chinese in phase 1 regardless of display-mode, carousel-memory, KK-phonetic-learning, or TTS-listening settings. The centre phonetic area SHALL instead show a normal-speed speaker button and large, medium, and small turtle buttons representing three slow playback rates. Each newly displayed listening-review card SHALL reset the selected playback rate to normal (`1.0`), mark the normal-speed control as selected, and wait one second before automatically playing its recorded audio at that normal rate, so the learner is not caught off guard by an immediate start and can catch the first words. The pending automatic playback SHALL be cancelled when the card changes or when the user starts playback manually. When phase 1 reaches the 50% progress point, the English sentence SHALL appear in the upper text area and the Chinese translation in the lower text area; the image SHALL also follow the normal phase-2 behaviour. At that same reveal, the card SHALL request one normal-speed (`1.0`) replay. If the current recording is still playing, the replay SHALL wait for its `ended` event and then start without interrupting it; otherwise the normal-speed replay SHALL start immediately. When the phase-2 delay expires, automatic navigation SHALL wait for the current recording and any queued halfway replay to finish, using the existing speech-wait safety timeout rather than cancelling unfinished audio. Changing cards through another navigation action or manually replaying SHALL cancel a queued halfway replay. The automatic normal-speed replay SHALL NOT replace the user's manually selected playback rate for `P` on the same card.
 
 #### Scenario: Halfway reveal
 
 - **GIVEN** a listening card with an audio URL, English sentence, and Chinese translation
 - **WHEN** the card starts
-- **THEN** no sentence or translation is visible, the speaker controls are visible, and the real recording plays automatically
+- **THEN** no sentence or translation is visible, the speaker controls are visible, and the real recording plays automatically one second later at normal speed
 - **WHEN** phase 1 completes
 - **THEN** the English sentence and Chinese translation are both visible and the timer continues through phase 2
 - **AND** normal-speed playback starts immediately if the first recording has ended, or is queued until the still-playing recording ends
@@ -71,7 +71,7 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 
 - **GIVEN** the user selected the large turtle on one listening card
 - **WHEN** the user switches to a new listening card
-- **THEN** the new card's recording starts automatically at normal speed (`1.0`)
+- **THEN** the new card's recording starts automatically one second later at normal speed (`1.0`)
 - **AND** the normal-speed control is selected while no turtle remains selected.
 
 ### Requirement: Halfway Playback Control Visibility

@@ -133,7 +133,7 @@
   };
 
   FlashcardApp.prototype.isReversedForCurrentWord = function() {
-    // 文法轉換卡固定先顯示肯定句題目，再於計時器過半後顯示轉換答案。
+    // 文法轉換卡固定先顯示原始題目，再於計時器過半後顯示目標句型答案。
     // 即使使用者選擇先中文或混合模式，也不能把答案提前洩漏。
     var currentWord = this.currentWords ? this.currentWords[this.currentIndex] : null;
     if (this.isGrammarTransformationWord(currentWord) || this.isListeningReviewWord(currentWord)) return false;

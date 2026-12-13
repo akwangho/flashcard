@@ -1,0 +1,5252 @@
+{
+  "sourceSheet": "單字庫",
+  "spreadsheetId": "1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM",
+  "exportedAt": "2026-07-14",
+  "rowCount": 1311,
+  "entries": [
+    {
+      "row": 2,
+      "text": "one"
+    },
+    {
+      "row": 3,
+      "text": "two"
+    },
+    {
+      "row": 4,
+      "text": "three"
+    },
+    {
+      "row": 5,
+      "text": "four"
+    },
+    {
+      "row": 6,
+      "text": "five"
+    },
+    {
+      "row": 7,
+      "text": "six"
+    },
+    {
+      "row": 8,
+      "text": "seven"
+    },
+    {
+      "row": 9,
+      "text": "eight"
+    },
+    {
+      "row": 10,
+      "text": "nine"
+    },
+    {
+      "row": 11,
+      "text": "ten"
+    },
+    {
+      "row": 12,
+      "text": "eleven"
+    },
+    {
+      "row": 13,
+      "text": "twelve"
+    },
+    {
+      "row": 14,
+      "text": "thirteen"
+    },
+    {
+      "row": 15,
+      "text": "fourteen"
+    },
+    {
+      "row": 16,
+      "text": "fifteen"
+    },
+    {
+      "row": 17,
+      "text": "sixteen"
+    },
+    {
+      "row": 18,
+      "text": "seventeen"
+    },
+    {
+      "row": 19,
+      "text": "eighteen"
+    },
+    {
+      "row": 20,
+      "text": "nineteen"
+    },
+    {
+      "row": 21,
+      "text": "twenty"
+    },
+    {
+      "row": 22,
+      "text": "twenty-five"
+    },
+    {
+      "row": 23,
+      "text": "thirty"
+    },
+    {
+      "row": 24,
+      "text": "forty"
+    },
+    {
+      "row": 25,
+      "text": "fifty"
+    },
+    {
+      "row": 26,
+      "text": "angry"
+    },
+    {
+      "row": 27,
+      "text": "happy"
+    },
+    {
+      "row": 28,
+      "text": "sad"
+    },
+    {
+      "row": 29,
+      "text": "hungry"
+    },
+    {
+      "row": 30,
+      "text": "thirsty"
+    },
+    {
+      "row": 31,
+      "text": "ant"
+    },
+    {
+      "row": 32,
+      "text": "cab"
+    },
+    {
+      "row": 33,
+      "text": "duck"
+    },
+    {
+      "row": 34,
+      "text": "egg"
+    },
+    {
+      "row": 35,
+      "text": "elephant"
+    },
+    {
+      "row": 36,
+      "text": "doll"
+    },
+    {
+      "row": 37,
+      "text": "robot"
+    },
+    {
+      "row": 38,
+      "text": "purple"
+    },
+    {
+      "row": 39,
+      "text": "frog"
+    },
+    {
+      "row": 40,
+      "text": "dance"
+    },
+    {
+      "row": 41,
+      "text": "draw"
+    },
+    {
+      "row": 42,
+      "text": "swim"
+    },
+    {
+      "row": 43,
+      "text": "jump"
+    },
+    {
+      "row": 44,
+      "text": "grandmother (grandma)"
+    },
+    {
+      "row": 45,
+      "text": "brother"
+    },
+    {
+      "row": 46,
+      "text": "who; whose"
+    },
+    {
+      "row": 47,
+      "text": "cook"
+    },
+    {
+      "row": 48,
+      "text": "nurse"
+    },
+    {
+      "row": 49,
+      "text": "doctor"
+    },
+    {
+      "row": 50,
+      "text": "cloudy"
+    },
+    {
+      "row": 51,
+      "text": "rainy"
+    },
+    {
+      "row": 52,
+      "text": "sunny"
+    },
+    {
+      "row": 53,
+      "text": "windy"
+    },
+    {
+      "row": 54,
+      "text": "hot"
+    },
+    {
+      "row": 55,
+      "text": "weather"
+    },
+    {
+      "row": 56,
+      "text": "pet"
+    },
+    {
+      "row": 57,
+      "text": "jet"
+    },
+    {
+      "row": 58,
+      "text": "O'clock"
+    },
+    {
+      "row": 59,
+      "text": "kit"
+    },
+    {
+      "row": 60,
+      "text": "pin"
+    },
+    {
+      "row": 61,
+      "text": "kite"
+    },
+    {
+      "row": 62,
+      "text": "wine"
+    },
+    {
+      "row": 63,
+      "text": "eraser"
+    },
+    {
+      "row": 64,
+      "text": "marker"
+    },
+    {
+      "row": 65,
+      "text": "pen"
+    },
+    {
+      "row": 66,
+      "text": "pencil"
+    },
+    {
+      "row": 67,
+      "text": "ruler"
+    },
+    {
+      "row": 68,
+      "text": "hop"
+    },
+    {
+      "row": 69,
+      "text": "hope"
+    },
+    {
+      "row": 70,
+      "text": "dream"
+    },
+    {
+      "row": 71,
+      "text": "desk"
+    },
+    {
+      "row": 72,
+      "text": "hamburgers"
+    },
+    {
+      "row": 73,
+      "text": "living room"
+    },
+    {
+      "row": 74,
+      "text": "kitchen"
+    },
+    {
+      "row": 75,
+      "text": "zebras"
+    },
+    {
+      "row": 76,
+      "text": "tigers"
+    },
+    {
+      "row": 77,
+      "text": "bedroom"
+    },
+    {
+      "row": 78,
+      "text": "bathroom"
+    },
+    {
+      "row": 79,
+      "text": "bears"
+    },
+    {
+      "row": 80,
+      "text": "hot dogs"
+    },
+    {
+      "row": 81,
+      "text": "lions"
+    },
+    {
+      "row": 82,
+      "text": "ice cream"
+    },
+    {
+      "row": 83,
+      "text": "juice"
+    },
+    {
+      "row": 84,
+      "text": "dining room"
+    },
+    {
+      "row": 85,
+      "text": "cooking"
+    },
+    {
+      "row": 86,
+      "text": "milk"
+    },
+    {
+      "row": 87,
+      "text": "pick up"
+    },
+    {
+      "row": 88,
+      "text": "lemonade"
+    },
+    {
+      "row": 89,
+      "text": "bubble tea"
+    },
+    {
+      "row": 90,
+      "text": "soy milk"
+    },
+    {
+      "row": 91,
+      "text": "hot chocolate"
+    },
+    {
+      "row": 92,
+      "text": "cola"
+    },
+    {
+      "row": 93,
+      "text": "grapes"
+    },
+    {
+      "row": 94,
+      "text": "guavas"
+    },
+    {
+      "row": 95,
+      "text": "oranges"
+    },
+    {
+      "row": 96,
+      "text": "papayas"
+    },
+    {
+      "row": 97,
+      "text": "pineapples"
+    },
+    {
+      "row": 98,
+      "text": "Sunday"
+    },
+    {
+      "row": 99,
+      "text": "Monday"
+    },
+    {
+      "row": 100,
+      "text": "Tuesday"
+    },
+    {
+      "row": 101,
+      "text": "Wednesday"
+    },
+    {
+      "row": 102,
+      "text": "Thursday"
+    },
+    {
+      "row": 103,
+      "text": "Friday"
+    },
+    {
+      "row": 104,
+      "text": "Saturday"
+    },
+    {
+      "row": 105,
+      "text": "art"
+    },
+    {
+      "row": 106,
+      "text": "Chinese"
+    },
+    {
+      "row": 107,
+      "text": "math"
+    },
+    {
+      "row": 108,
+      "text": "music"
+    },
+    {
+      "row": 109,
+      "text": "science"
+    },
+    {
+      "row": 110,
+      "text": "social studies"
+    },
+    {
+      "row": 111,
+      "text": "subject"
+    },
+    {
+      "row": 112,
+      "text": "favorite"
+    },
+    {
+      "row": 113,
+      "text": "social"
+    },
+    {
+      "row": 114,
+      "text": "studies"
+    },
+    {
+      "row": 115,
+      "text": "dollhouse"
+    },
+    {
+      "row": 116,
+      "text": "turn off"
+    },
+    {
+      "row": 117,
+      "text": "the most popular"
+    },
+    {
+      "row": 118,
+      "text": "different"
+    },
+    {
+      "row": 119,
+      "text": "find out"
+    },
+    {
+      "row": 120,
+      "text": "no one"
+    },
+    {
+      "row": 121,
+      "text": "everyone"
+    },
+    {
+      "row": 122,
+      "text": "a lot of"
+    },
+    {
+      "row": 123,
+      "text": "the most"
+    },
+    {
+      "row": 124,
+      "text": "most"
+    },
+    {
+      "row": 125,
+      "text": "popular"
+    },
+    {
+      "row": 126,
+      "text": "most students"
+    },
+    {
+      "row": 127,
+      "text": "gate"
+    },
+    {
+      "row": 128,
+      "text": "pail"
+    },
+    {
+      "row": 129,
+      "text": "wave"
+    },
+    {
+      "row": 130,
+      "text": "peach"
+    },
+    {
+      "row": 131,
+      "text": "these"
+    },
+    {
+      "row": 132,
+      "text": "bite"
+    },
+    {
+      "row": 133,
+      "text": "on sale"
+    },
+    {
+      "row": 134,
+      "text": "free"
+    },
+    {
+      "row": 135,
+      "text": "hole"
+    },
+    {
+      "row": 136,
+      "text": "boat"
+    },
+    {
+      "row": 137,
+      "text": "snow"
+    },
+    {
+      "row": 138,
+      "text": "mole"
+    },
+    {
+      "row": 139,
+      "text": "goat"
+    },
+    {
+      "row": 140,
+      "text": "bad smell"
+    },
+    {
+      "row": 141,
+      "text": "clothes"
+    },
+    {
+      "row": 142,
+      "text": "sofa"
+    },
+    {
+      "row": 143,
+      "text": "take a rest"
+    },
+    {
+      "row": 144,
+      "text": "cute"
+    },
+    {
+      "row": 145,
+      "text": "flute"
+    },
+    {
+      "row": 146,
+      "text": "fruit"
+    },
+    {
+      "row": 147,
+      "text": "tube"
+    },
+    {
+      "row": 148,
+      "text": "glue"
+    },
+    {
+      "row": 149,
+      "text": "suit"
+    },
+    {
+      "row": 150,
+      "text": "number"
+    },
+    {
+      "row": 151,
+      "text": "guess"
+    },
+    {
+      "row": 152,
+      "text": "personal"
+    },
+    {
+      "row": 153,
+      "text": "trainer"
+    },
+    {
+      "row": 154,
+      "text": "you; your; you"
+    },
+    {
+      "row": 155,
+      "text": "he; his; him"
+    },
+    {
+      "row": 156,
+      "text": "she; her; her"
+    },
+    {
+      "row": 157,
+      "text": "we; our; us"
+    },
+    {
+      "row": 158,
+      "text": "they; their; them"
+    },
+    {
+      "row": 159,
+      "text": "both"
+    },
+    {
+      "row": 160,
+      "text": "plant"
+    },
+    {
+      "row": 161,
+      "text": "weekend"
+    },
+    {
+      "row": 162,
+      "text": "I'm nine years old."
+    },
+    {
+      "row": 163,
+      "text": "How old are you?"
+    },
+    {
+      "row": 164,
+      "text": "You're welcome."
+    },
+    {
+      "row": 165,
+      "text": "Come here."
+    },
+    {
+      "row": 166,
+      "text": "Try again."
+    },
+    {
+      "row": 167,
+      "text": "Good job!"
+    },
+    {
+      "row": 168,
+      "text": "Great!"
+    },
+    {
+      "row": 169,
+      "text": "Merry Christmas!"
+    },
+    {
+      "row": 170,
+      "text": "How are you?"
+    },
+    {
+      "row": 171,
+      "text": "Stand up."
+    },
+    {
+      "row": 172,
+      "text": "Sit down."
+    },
+    {
+      "row": 173,
+      "text": "Listen!"
+    },
+    {
+      "row": 174,
+      "text": "Let's take a selfie."
+    },
+    {
+      "row": 175,
+      "text": "Say cheese!"
+    },
+    {
+      "row": 176,
+      "text": "Wait a minute."
+    },
+    {
+      "row": 177,
+      "text": "fly a kite"
+    },
+    {
+      "row": 178,
+      "text": "He's tall. Who's he?"
+    },
+    {
+      "row": 179,
+      "text": "Nice to meet you, too."
+    },
+    {
+      "row": 180,
+      "text": "Grandpa, I'm home."
+    },
+    {
+      "row": 181,
+      "text": "Is your dad a cook?"
+    },
+    {
+      "row": 182,
+      "text": "Time for school. See you."
+    },
+    {
+      "row": 183,
+      "text": "Is your grandpa a student?"
+    },
+    {
+      "row": 184,
+      "text": "Sorry, I'm late."
+    },
+    {
+      "row": 185,
+      "text": "How's the weather?"
+    },
+    {
+      "row": 186,
+      "text": "Line up, please."
+    },
+    {
+      "row": 187,
+      "text": "Wake up!"
+    },
+    {
+      "row": 188,
+      "text": "wake; woke; woken"
+    },
+    {
+      "row": 189,
+      "text": "How come?"
+    },
+    {
+      "row": 190,
+      "text": "What's going on?"
+    },
+    {
+      "row": 191,
+      "text": "What time is it?"
+    },
+    {
+      "row": 192,
+      "text": "Lost and found"
+    },
+    {
+      "row": 193,
+      "text": "over there"
+    },
+    {
+      "row": 194,
+      "text": "I need to use the bathroom."
+    },
+    {
+      "row": 195,
+      "text": "What else?"
+    },
+    {
+      "row": 196,
+      "text": "I miss you so much."
+    },
+    {
+      "row": 197,
+      "text": "How about you?"
+    },
+    {
+      "row": 198,
+      "text": "hurry up"
+    },
+    {
+      "row": 199,
+      "text": "ready to go"
+    },
+    {
+      "row": 200,
+      "text": "Let me see."
+    },
+    {
+      "row": 201,
+      "text": "Have fun."
+    },
+    {
+      "row": 202,
+      "text": "We don't go to school on the weekend."
+    },
+    {
+      "row": 203,
+      "text": "How's the weather? It's sunny."
+    },
+    {
+      "row": 204,
+      "text": "What day is today? It's Wednesday."
+    },
+    {
+      "row": 205,
+      "text": "What's your favorite subject?"
+    },
+    {
+      "row": 206,
+      "text": "Time to sleep."
+    },
+    {
+      "row": 207,
+      "text": "They got a lot of toys for Christmas."
+    },
+    {
+      "row": 208,
+      "text": "She waves hello by the gate."
+    },
+    {
+      "row": 209,
+      "text": "There are 28 students in Class 5 0 3."
+    },
+    {
+      "row": 210,
+      "text": "I can make a cake."
+    },
+    {
+      "row": 211,
+      "text": "We make fruit salad for everyone."
+    },
+    {
+      "row": 212,
+      "text": "Sweet drinks are not good for you."
+    },
+    {
+      "row": 213,
+      "text": "She has less cake."
+    },
+    {
+      "row": 214,
+      "text": "He has the most chocolates in the class."
+    },
+    {
+      "row": 215,
+      "text": "There are a lot of birds in the tree."
+    },
+    {
+      "row": 216,
+      "text": "Does she like guavas?"
+    },
+    {
+      "row": 217,
+      "text": "He doesn't like cold drinks."
+    },
+    {
+      "row": 218,
+      "text": "Find the sugars."
+    },
+    {
+      "row": 219,
+      "text": "What fruit does your mom like? She likes papayas."
+    },
+    {
+      "row": 220,
+      "text": "How many oranges do you need?"
+    },
+    {
+      "row": 221,
+      "text": "Eating smart with fruit."
+    },
+    {
+      "row": 222,
+      "text": "The star is in the night sky with light."
+    },
+    {
+      "row": 223,
+      "text": "May I help you?"
+    },
+    {
+      "row": 224,
+      "text": "I eat rice every day."
+    },
+    {
+      "row": 225,
+      "text": "The sun is very bright."
+    },
+    {
+      "row": 226,
+      "text": "Do not bite your pen."
+    },
+    {
+      "row": 227,
+      "text": "What is your answer?"
+    },
+    {
+      "row": 228,
+      "text": "Be careful next time."
+    },
+    {
+      "row": 229,
+      "text": "Don't drink tea from a spoon."
+    },
+    {
+      "row": 230,
+      "text": "Does she like fruit sandwiches?"
+    },
+    {
+      "row": 231,
+      "text": "I eat a plum every day."
+    },
+    {
+      "row": 232,
+      "text": "The cat runs through the door."
+    },
+    {
+      "row": 233,
+      "text": "I put my bag on the chair."
+    },
+    {
+      "row": 234,
+      "text": "It's cloudy today."
+    },
+    {
+      "row": 235,
+      "text": "Fruit is tasty and healthy."
+    },
+    {
+      "row": 236,
+      "text": "Fruit is good for our body."
+    },
+    {
+      "row": 237,
+      "text": "​I eat two servings of fruit every day."
+    },
+    {
+      "row": 238,
+      "text": "The orange is the size of a fist."
+    },
+    {
+      "row": 239,
+      "text": "​My fist is small."
+    },
+    {
+      "row": 240,
+      "text": "The apples are on sale today."
+    },
+    {
+      "row": 241,
+      "text": "This book is free for students."
+    },
+    {
+      "row": 242,
+      "text": "These apples are on sale on Saturday."
+    },
+    {
+      "row": 243,
+      "text": "Mom makes a tangerine peel cleaner at home."
+    },
+    {
+      "row": 244,
+      "text": "how much?"
+    },
+    {
+      "row": 245,
+      "text": "how many?"
+    },
+    {
+      "row": 246,
+      "text": "How much water do you drink?"
+    },
+    {
+      "row": 247,
+      "text": "How many students are in the class?"
+    },
+    {
+      "row": 248,
+      "text": "The clerk says, \"Welcome!\""
+    },
+    {
+      "row": 249,
+      "text": "I have a birthday party on Saturday."
+    },
+    {
+      "row": 250,
+      "text": "The party is at my house. It's at two o'clock."
+    },
+    {
+      "row": 251,
+      "text": "This is a story about a king."
+    },
+    {
+      "row": 252,
+      "text": "One day, I saw a cat."
+    },
+    {
+      "row": 253,
+      "text": "A long time ago, people rode horses."
+    },
+    {
+      "row": 254,
+      "text": "a long time ago"
+    },
+    {
+      "row": 255,
+      "text": "I have only one pencil."
+    },
+    {
+      "row": 256,
+      "text": "We smile in the photo."
+    },
+    {
+      "row": 257,
+      "text": "I love to eat homemade food."
+    },
+    {
+      "row": 258,
+      "text": "Do you want some homemade bread?"
+    },
+    {
+      "row": 259,
+      "text": "Make a wish."
+    },
+    {
+      "row": 260,
+      "text": "We need enough books."
+    },
+    {
+      "row": 261,
+      "text": "How big is the smallest deer?"
+    },
+    {
+      "row": 262,
+      "text": "Look at this picture."
+    },
+    {
+      "row": 263,
+      "text": "It doesn't look like much."
+    },
+    {
+      "row": 264,
+      "text": "I'm going to buy this Christmas tree."
+    },
+    {
+      "row": 265,
+      "text": "What summer plans do you have?"
+    },
+    {
+      "row": 266,
+      "text": "My brother is very tall."
+    },
+    {
+      "row": 267,
+      "text": "She has short hair."
+    },
+    {
+      "row": 268,
+      "text": "Summer days are long, and winter days are short."
+    },
+    {
+      "row": 269,
+      "text": "The paper is very thin."
+    },
+    {
+      "row": 270,
+      "text": "She has long black hair."
+    },
+    {
+      "row": 271,
+      "text": "My dad reads the newspaper every morning."
+    },
+    {
+      "row": 272,
+      "text": "Please look at the picture on the wall."
+    },
+    {
+      "row": 273,
+      "text": "Many people have bad habits, and they are not good for you."
+    },
+    {
+      "row": 274,
+      "text": "Do you have any ideas to help me?"
+    },
+    {
+      "row": 275,
+      "text": "What was the weather like when the girl came to the castle door?"
+    },
+    {
+      "row": 276,
+      "text": "May I have a little more?"
+    },
+    {
+      "row": 277,
+      "text": "What are you thinking about?"
+    },
+    {
+      "row": 278,
+      "text": "What do you do when your hair is dirty?"
+    },
+    {
+      "row": 279,
+      "text": "It gets lots of snow!"
+    },
+    {
+      "row": 280,
+      "text": "Brush your teeth."
+    },
+    {
+      "row": 281,
+      "text": "She cleans her room every weekend."
+    },
+    {
+      "row": 282,
+      "text": "I always keep my desk clean."
+    },
+    {
+      "row": 283,
+      "text": "Don't worry about it. Let it go!"
+    },
+    {
+      "row": 284,
+      "text": "Please take care of your book."
+    },
+    {
+      "row": 285,
+      "text": "He is good at volleyball, basketball, and badminton."
+    },
+    {
+      "row": 286,
+      "text": "Don't be late!"
+    },
+    {
+      "row": 287,
+      "text": "I will bring some bubble tea."
+    },
+    {
+      "row": 288,
+      "text": "I love all kinds of music."
+    },
+    {
+      "row": 289,
+      "text": "comforter"
+    },
+    {
+      "row": 290,
+      "text": "tangerine"
+    },
+    {
+      "row": 291,
+      "text": "peel"
+    },
+    {
+      "row": 292,
+      "text": "cleaner"
+    },
+    {
+      "row": 293,
+      "text": "still"
+    },
+    {
+      "row": 294,
+      "text": "birthday party"
+    },
+    {
+      "row": 295,
+      "text": "house"
+    },
+    {
+      "row": 296,
+      "text": "game"
+    },
+    {
+      "row": 297,
+      "text": "come"
+    },
+    {
+      "row": 298,
+      "text": "healthy"
+    },
+    {
+      "row": 299,
+      "text": "Where"
+    },
+    {
+      "row": 300,
+      "text": "How"
+    },
+    {
+      "row": 301,
+      "text": "try again"
+    },
+    {
+      "row": 302,
+      "text": "story"
+    },
+    {
+      "row": 303,
+      "text": "king"
+    },
+    {
+      "row": 304,
+      "text": "one day"
+    },
+    {
+      "row": 305,
+      "text": "see; saw; seen"
+    },
+    {
+      "row": 306,
+      "text": "study"
+    },
+    {
+      "row": 307,
+      "text": "only"
+    },
+    {
+      "row": 308,
+      "text": "ride; rode; ridden"
+    },
+    {
+      "row": 309,
+      "text": "smile"
+    },
+    {
+      "row": 310,
+      "text": "more"
+    },
+    {
+      "row": 311,
+      "text": "bread"
+    },
+    {
+      "row": 312,
+      "text": "easy"
+    },
+    {
+      "row": 313,
+      "text": "wish"
+    },
+    {
+      "row": 314,
+      "text": "enough"
+    },
+    {
+      "row": 315,
+      "text": "smallest"
+    },
+    {
+      "row": 316,
+      "text": "picture"
+    },
+    {
+      "row": 317,
+      "text": "much"
+    },
+    {
+      "row": 318,
+      "text": "buy"
+    },
+    {
+      "row": 319,
+      "text": "plan"
+    },
+    {
+      "row": 320,
+      "text": "summer"
+    },
+    {
+      "row": 321,
+      "text": "tall"
+    },
+    {
+      "row": 322,
+      "text": "short"
+    },
+    {
+      "row": 323,
+      "text": "long"
+    },
+    {
+      "row": 324,
+      "text": "homemade"
+    },
+    {
+      "row": 325,
+      "text": "with"
+    },
+    {
+      "row": 326,
+      "text": "thin"
+    },
+    {
+      "row": 327,
+      "text": "fat"
+    },
+    {
+      "row": 328,
+      "text": "paper"
+    },
+    {
+      "row": 329,
+      "text": "hair"
+    },
+    {
+      "row": 330,
+      "text": "newspaper"
+    },
+    {
+      "row": 331,
+      "text": "look at"
+    },
+    {
+      "row": 332,
+      "text": "wall"
+    },
+    {
+      "row": 333,
+      "text": "test"
+    },
+    {
+      "row": 334,
+      "text": "tomorrow"
+    },
+    {
+      "row": 335,
+      "text": "fast"
+    },
+    {
+      "row": 336,
+      "text": "habit"
+    },
+    {
+      "row": 337,
+      "text": "idea"
+    },
+    {
+      "row": 338,
+      "text": "castle"
+    },
+    {
+      "row": 339,
+      "text": "January"
+    },
+    {
+      "row": 340,
+      "text": "February"
+    },
+    {
+      "row": 341,
+      "text": "March"
+    },
+    {
+      "row": 342,
+      "text": "April"
+    },
+    {
+      "row": 343,
+      "text": "May"
+    },
+    {
+      "row": 344,
+      "text": "June"
+    },
+    {
+      "row": 345,
+      "text": "think"
+    },
+    {
+      "row": 346,
+      "text": "July"
+    },
+    {
+      "row": 347,
+      "text": "August"
+    },
+    {
+      "row": 348,
+      "text": "September"
+    },
+    {
+      "row": 349,
+      "text": "dirty"
+    },
+    {
+      "row": 350,
+      "text": "October"
+    },
+    {
+      "row": 351,
+      "text": "November"
+    },
+    {
+      "row": 352,
+      "text": "December"
+    },
+    {
+      "row": 353,
+      "text": "brush"
+    },
+    {
+      "row": 354,
+      "text": "tooth"
+    },
+    {
+      "row": 355,
+      "text": "teeth"
+    },
+    {
+      "row": 356,
+      "text": "before"
+    },
+    {
+      "row": 357,
+      "text": "clean"
+    },
+    {
+      "row": 358,
+      "text": "keep"
+    },
+    {
+      "row": 359,
+      "text": "always"
+    },
+    {
+      "row": 360,
+      "text": "let"
+    },
+    {
+      "row": 361,
+      "text": "worry"
+    },
+    {
+      "row": 362,
+      "text": "turtle"
+    },
+    {
+      "row": 363,
+      "text": "kangaroo"
+    },
+    {
+      "row": 364,
+      "text": "lollipop"
+    },
+    {
+      "row": 365,
+      "text": "shop"
+    },
+    {
+      "row": 366,
+      "text": "homework"
+    },
+    {
+      "row": 367,
+      "text": "basket"
+    },
+    {
+      "row": 368,
+      "text": "volleyball"
+    },
+    {
+      "row": 369,
+      "text": "basketball"
+    },
+    {
+      "row": 370,
+      "text": "badminton"
+    },
+    {
+      "row": 371,
+      "text": "walk"
+    },
+    {
+      "row": 372,
+      "text": "bring; brought; brought"
+    },
+    {
+      "row": 373,
+      "text": "kind"
+    },
+    {
+      "row": 374,
+      "text": "wizard"
+    },
+    {
+      "row": 375,
+      "text": "soft"
+    },
+    {
+      "row": 376,
+      "text": "hard"
+    },
+    {
+      "row": 377,
+      "text": "light"
+    },
+    {
+      "row": 378,
+      "text": "heavy"
+    },
+    {
+      "row": 379,
+      "text": "rock"
+    },
+    {
+      "row": 380,
+      "text": "pillow"
+    },
+    {
+      "row": 381,
+      "text": "This pillow is soft and light, but that rock is hard and heavy."
+    },
+    {
+      "row": 382,
+      "text": "mistake"
+    },
+    {
+      "row": 383,
+      "text": "trouble"
+    },
+    {
+      "row": 384,
+      "text": "trick"
+    },
+    {
+      "row": 385,
+      "text": "make a mistake"
+    },
+    {
+      "row": 386,
+      "text": "play a trick"
+    },
+    {
+      "row": 387,
+      "text": "surprise"
+    },
+    {
+      "row": 388,
+      "text": "magic"
+    },
+    {
+      "row": 389,
+      "text": "present"
+    },
+    {
+      "row": 390,
+      "text": "The magic present was a big surprise."
+    },
+    {
+      "row": 391,
+      "text": "point"
+    },
+    {
+      "row": 392,
+      "text": "without"
+    },
+    {
+      "row": 393,
+      "text": "pick"
+    },
+    {
+      "row": 394,
+      "text": "garden"
+    },
+    {
+      "row": 395,
+      "text": "wait"
+    },
+    {
+      "row": 396,
+      "text": "He picked a story without a point."
+    },
+    {
+      "row": 397,
+      "text": "Please wait in the garden."
+    },
+    {
+      "row": 398,
+      "text": "camping"
+    },
+    {
+      "row": 399,
+      "text": "fishing"
+    },
+    {
+      "row": 400,
+      "text": "stream"
+    },
+    {
+      "row": 401,
+      "text": "near"
+    },
+    {
+      "row": 402,
+      "text": "beautiful"
+    },
+    {
+      "row": 403,
+      "text": "We are camping and fishing near a beautiful stream."
+    },
+    {
+      "row": 404,
+      "text": "butterfly net"
+    },
+    {
+      "row": 405,
+      "text": "insect box"
+    },
+    {
+      "row": 406,
+      "text": "barbecue"
+    },
+    {
+      "row": 407,
+      "text": "binoculars"
+    },
+    {
+      "row": 408,
+      "text": "ax"
+    },
+    {
+      "row": 409,
+      "text": "tent"
+    },
+    {
+      "row": 410,
+      "text": "smoke"
+    },
+    {
+      "row": 411,
+      "text": "campfire"
+    },
+    {
+      "row": 412,
+      "text": "squirrel"
+    },
+    {
+      "row": 413,
+      "text": "nuts"
+    },
+    {
+      "row": 414,
+      "text": "snacks"
+    },
+    {
+      "row": 415,
+      "text": "should"
+    },
+    {
+      "row": 416,
+      "text": "afraid"
+    },
+    {
+      "row": 417,
+      "text": "catch"
+    },
+    {
+      "row": 418,
+      "text": "tired"
+    },
+    {
+      "row": 419,
+      "text": "lightning bug"
+    },
+    {
+      "row": 420,
+      "text": "old"
+    },
+    {
+      "row": 421,
+      "text": "young"
+    },
+    {
+      "row": 422,
+      "text": "older sister"
+    },
+    {
+      "row": 423,
+      "text": "older brother"
+    },
+    {
+      "row": 424,
+      "text": "younger brother"
+    },
+    {
+      "row": 425,
+      "text": "butterflies"
+    },
+    {
+      "row": 426,
+      "text": "bottle"
+    },
+    {
+      "row": 427,
+      "text": "inside"
+    },
+    {
+      "row": 428,
+      "text": "snake"
+    },
+    {
+      "row": 429,
+      "text": "rabbit"
+    },
+    {
+      "row": 430,
+      "text": "hedgehog"
+    },
+    {
+      "row": 431,
+      "text": "excited"
+    },
+    {
+      "row": 432,
+      "text": "bundle"
+    },
+    {
+      "row": 433,
+      "text": "a bundle of sticks"
+    },
+    {
+      "row": 434,
+      "text": "talk show"
+    },
+    {
+      "row": 435,
+      "text": "then"
+    },
+    {
+      "row": 436,
+      "text": "wonderful"
+    },
+    {
+      "row": 437,
+      "text": "after"
+    },
+    {
+      "row": 438,
+      "text": "again"
+    },
+    {
+      "row": 439,
+      "text": "well"
+    },
+    {
+      "row": 440,
+      "text": "deep"
+    },
+    {
+      "row": 441,
+      "text": "dark"
+    },
+    {
+      "row": 442,
+      "text": "wet"
+    },
+    {
+      "row": 443,
+      "text": "go; went; gone"
+    },
+    {
+      "row": 444,
+      "text": "give; gave; given"
+    },
+    {
+      "row": 445,
+      "text": "place"
+    },
+    {
+      "row": 446,
+      "text": "I want to see new places I've never seen before."
+    },
+    {
+      "row": 447,
+      "text": "never"
+    },
+    {
+      "row": 448,
+      "text": "horn"
+    },
+    {
+      "row": 449,
+      "text": "loud"
+    },
+    {
+      "row": 450,
+      "text": "A car went by. Its horn was very loud."
+    },
+    {
+      "row": 451,
+      "text": "it; its; it"
+    },
+    {
+      "row": 452,
+      "text": "warm"
+    },
+    {
+      "row": 453,
+      "text": "yesterday"
+    },
+    {
+      "row": 454,
+      "text": "back"
+    },
+    {
+      "row": 455,
+      "text": "pack"
+    },
+    {
+      "row": 456,
+      "text": "belongings"
+    },
+    {
+      "row": 457,
+      "text": "call"
+    },
+    {
+      "row": 458,
+      "text": "belong"
+    },
+    {
+      "row": 459,
+      "text": "spoon"
+    },
+    {
+      "row": 460,
+      "text": "uncle"
+    },
+    {
+      "row": 461,
+      "text": "trip"
+    },
+    {
+      "row": 462,
+      "text": "This trip belongs to my uncle."
+    },
+    {
+      "row": 463,
+      "text": "Excuse me."
+    },
+    {
+      "row": 464,
+      "text": "excuse"
+    },
+    {
+      "row": 465,
+      "text": "block"
+    },
+    {
+      "row": 466,
+      "text": "poor"
+    },
+    {
+      "row": 467,
+      "text": "Excuse me, may I use this block?"
+    },
+    {
+      "row": 468,
+      "text": "That is a poor excuse."
+    },
+    {
+      "row": 469,
+      "text": "I can make a plane with blocks."
+    },
+    {
+      "row": 470,
+      "text": "glad"
+    },
+    {
+      "row": 471,
+      "text": "I am glad to see you here again."
+    },
+    {
+      "row": 472,
+      "text": "clay"
+    },
+    {
+      "row": 473,
+      "text": "crab"
+    },
+    {
+      "row": 474,
+      "text": "brown"
+    },
+    {
+      "row": 475,
+      "text": "give away"
+    },
+    {
+      "row": 476,
+      "text": "remember"
+    },
+    {
+      "row": 477,
+      "text": "prize"
+    },
+    {
+      "row": 478,
+      "text": "grass"
+    },
+    {
+      "row": 479,
+      "text": "too many"
+    },
+    {
+      "row": 480,
+      "text": "I will give away some toys to the hospital."
+    },
+    {
+      "row": 481,
+      "text": "away"
+    },
+    {
+      "row": 482,
+      "text": "Are you sure?"
+    },
+    {
+      "row": 483,
+      "text": "problem"
+    },
+    {
+      "row": 484,
+      "text": "sure"
+    },
+    {
+      "row": 485,
+      "text": "bake"
+    },
+    {
+      "row": 486,
+      "text": "dragonfly"
+    },
+    {
+      "row": 487,
+      "text": "dragon"
+    },
+    {
+      "row": 488,
+      "text": "drum"
+    },
+    {
+      "row": 489,
+      "text": "pirate"
+    },
+    {
+      "row": 490,
+      "text": "recall"
+    },
+    {
+      "row": 491,
+      "text": "ski"
+    },
+    {
+      "row": 492,
+      "text": "fancy"
+    },
+    {
+      "row": 493,
+      "text": "I recall a fancy ski trip."
+    },
+    {
+      "row": 494,
+      "text": "ship"
+    },
+    {
+      "row": 495,
+      "text": "prince"
+    },
+    {
+      "row": 496,
+      "text": "How can we get to the wedding?"
+    },
+    {
+      "row": 497,
+      "text": "We can get there by ship."
+    },
+    {
+      "row": 498,
+      "text": "wedding"
+    },
+    {
+      "row": 499,
+      "text": "princess"
+    },
+    {
+      "row": 500,
+      "text": "spy"
+    },
+    {
+      "row": 501,
+      "text": "storm"
+    },
+    {
+      "row": 502,
+      "text": "must"
+    },
+    {
+      "row": 503,
+      "text": "over"
+    },
+    {
+      "row": 504,
+      "text": "The spy must jump over the wall in the storm."
+    },
+    {
+      "row": 505,
+      "text": "answer"
+    },
+    {
+      "row": 506,
+      "text": "question"
+    },
+    {
+      "row": 507,
+      "text": "picnic"
+    },
+    {
+      "row": 508,
+      "text": "Please answer my question about picnics."
+    },
+    {
+      "row": 509,
+      "text": "better"
+    },
+    {
+      "row": 510,
+      "text": "The more you speak, the better you'll get."
+    },
+    {
+      "row": 511,
+      "text": "speak"
+    },
+    {
+      "row": 512,
+      "text": "jeans"
+    },
+    {
+      "row": 513,
+      "text": "hat"
+    },
+    {
+      "row": 514,
+      "text": "computer"
+    },
+    {
+      "row": 515,
+      "text": "camera"
+    },
+    {
+      "row": 516,
+      "text": "money"
+    },
+    {
+      "row": 517,
+      "text": "thousand"
+    },
+    {
+      "row": 518,
+      "text": "farmer"
+    },
+    {
+      "row": 519,
+      "text": "farm"
+    },
+    {
+      "row": 520,
+      "text": "barn"
+    },
+    {
+      "row": 521,
+      "text": "monster"
+    },
+    {
+      "row": 522,
+      "text": "another"
+    },
+    {
+      "row": 523,
+      "text": "bored"
+    },
+    {
+      "row": 524,
+      "text": "boring"
+    },
+    {
+      "row": 525,
+      "text": "I'm sitting here in the boring room."
+    },
+    {
+      "row": 526,
+      "text": "waste"
+    },
+    {
+      "row": 527,
+      "text": "​I am wasting my time. I got nothing to do."
+    },
+    {
+      "row": 528,
+      "text": "It's just another rainy Sunday afternoon."
+    },
+    {
+      "row": 529,
+      "text": "nothing"
+    },
+    {
+      "row": 530,
+      "text": "I'm hanging around. I'm waiting for you."
+    },
+    {
+      "row": 531,
+      "text": "hang around"
+    },
+    {
+      "row": 532,
+      "text": "hang"
+    },
+    {
+      "row": 533,
+      "text": "around"
+    },
+    {
+      "row": 534,
+      "text": "But nothing ever happens."
+    },
+    {
+      "row": 535,
+      "text": "wonder"
+    },
+    {
+      "row": 536,
+      "text": "ever"
+    },
+    {
+      "row": 537,
+      "text": "I'm driving around in my car."
+    },
+    {
+      "row": 538,
+      "text": "far"
+    },
+    {
+      "row": 539,
+      "text": "I'm driving too fast. I'm driving too far."
+    },
+    {
+      "row": 540,
+      "text": "view"
+    },
+    {
+      "row": 541,
+      "text": "change"
+    },
+    {
+      "row": 542,
+      "text": "point of view"
+    },
+    {
+      "row": 543,
+      "text": "I'd like to change my point of view."
+    },
+    {
+      "row": 544,
+      "text": "I feel so lonely. I'm waiting for you."
+    },
+    {
+      "row": 545,
+      "text": "feel"
+    },
+    {
+      "row": 546,
+      "text": "lonely"
+    },
+    {
+      "row": 547,
+      "text": "Yesterday you told me about the blue, blue sky."
+    },
+    {
+      "row": 548,
+      "text": "tell; told; told"
+    },
+    {
+      "row": 549,
+      "text": "And all that I can see is just a yellow lemon tree."
+    },
+    {
+      "row": 550,
+      "text": "turn"
+    },
+    {
+      "row": 551,
+      "text": "I'm turning my head up and down."
+    },
+    {
+      "row": 552,
+      "text": "turn around"
+    },
+    {
+      "row": 553,
+      "text": "head"
+    },
+    {
+      "row": 554,
+      "text": "isolation"
+    },
+    {
+      "row": 555,
+      "text": "grey"
+    },
+    {
+      "row": 556,
+      "text": "gray"
+    },
+    {
+      "row": 557,
+      "text": "drop"
+    },
+    {
+      "row": 558,
+      "text": "bat"
+    },
+    {
+      "row": 559,
+      "text": "wallet"
+    },
+    {
+      "row": 560,
+      "text": "cup"
+    },
+    {
+      "row": 561,
+      "text": "other"
+    },
+    {
+      "row": 562,
+      "text": "travel"
+    },
+    {
+      "row": 563,
+      "text": "safe"
+    },
+    {
+      "row": 564,
+      "text": "type"
+    },
+    {
+      "row": 565,
+      "text": "This type of travel is not safe."
+    },
+    {
+      "row": 566,
+      "text": "stink"
+    },
+    {
+      "row": 567,
+      "text": "stinky tofu"
+    },
+    {
+      "row": 568,
+      "text": "belly"
+    },
+    {
+      "row": 569,
+      "text": "sound"
+    },
+    {
+      "row": 570,
+      "text": "Dog's belly made a sound."
+    },
+    {
+      "row": 571,
+      "text": "stinky"
+    },
+    {
+      "row": 572,
+      "text": "groundhog"
+    },
+    {
+      "row": 573,
+      "text": "ground"
+    },
+    {
+      "row": 574,
+      "text": "spend; spent; spent"
+    },
+    {
+      "row": 575,
+      "text": "I spent twenty thousand dollars on this computer."
+    },
+    {
+      "row": 576,
+      "text": "Don't spend too much money on your new camera."
+    },
+    {
+      "row": 577,
+      "text": "wear; wore; worn"
+    },
+    {
+      "row": 578,
+      "text": "meeting"
+    },
+    {
+      "row": 579,
+      "text": "meet; met; met"
+    },
+    {
+      "row": 580,
+      "text": "floating market"
+    },
+    {
+      "row": 581,
+      "text": "float"
+    },
+    {
+      "row": 582,
+      "text": "Let's meet at the floating market."
+    },
+    {
+      "row": 583,
+      "text": "tie"
+    },
+    {
+      "row": 584,
+      "text": "We can tie the rope to the pail."
+    },
+    {
+      "row": 585,
+      "text": "rope"
+    },
+    {
+      "row": 586,
+      "text": "sing; sang; sung"
+    },
+    {
+      "row": 587,
+      "text": "slow"
+    },
+    {
+      "row": 588,
+      "text": "They held the rope. Slowly the pail went down."
+    },
+    {
+      "row": 589,
+      "text": "hold; held; held"
+    },
+    {
+      "row": 590,
+      "text": "transportation"
+    },
+    {
+      "row": 591,
+      "text": "destination"
+    },
+    {
+      "row": 592,
+      "text": "Hold my hand, pretty please!"
+    },
+    {
+      "row": 593,
+      "text": "pretty please"
+    },
+    {
+      "row": 594,
+      "text": "pretty"
+    },
+    {
+      "row": 595,
+      "text": "stuck"
+    },
+    {
+      "row": 596,
+      "text": "This pretty animal is stuck in the tree."
+    },
+    {
+      "row": 597,
+      "text": "stick"
+    },
+    {
+      "row": 598,
+      "text": "animal"
+    },
+    {
+      "row": 599,
+      "text": "I sat on the grass and ate my lunch."
+    },
+    {
+      "row": 600,
+      "text": "eat; ate; eaten"
+    },
+    {
+      "row": 601,
+      "text": "sit; sat; sat"
+    },
+    {
+      "row": 602,
+      "text": "run; ran; run"
+    },
+    {
+      "row": 603,
+      "text": "vegetable"
+    },
+    {
+      "row": 604,
+      "text": "raw"
+    },
+    {
+      "row": 605,
+      "text": "Raw vegetables aren't too bad."
+    },
+    {
+      "row": 606,
+      "text": "cabbage"
+    },
+    {
+      "row": 607,
+      "text": "I hope this cabbage tastes good."
+    },
+    {
+      "row": 608,
+      "text": "taste"
+    },
+    {
+      "row": 609,
+      "text": "those"
+    },
+    {
+      "row": 610,
+      "text": "worn"
+    },
+    {
+      "row": 611,
+      "text": "comfortable"
+    },
+    {
+      "row": 612,
+      "text": "real"
+    },
+    {
+      "row": 613,
+      "text": "really"
+    },
+    {
+      "row": 614,
+      "text": "Those worn shoes are really comfortable."
+    },
+    {
+      "row": 615,
+      "text": "traditional"
+    },
+    {
+      "row": 616,
+      "text": "of course"
+    },
+    {
+      "row": 617,
+      "text": "airport"
+    },
+    {
+      "row": 618,
+      "text": "port"
+    },
+    {
+      "row": 619,
+      "text": "air"
+    },
+    {
+      "row": 620,
+      "text": "join"
+    },
+    {
+      "row": 621,
+      "text": "event"
+    },
+    {
+      "row": 622,
+      "text": "man / men"
+    },
+    {
+      "row": 623,
+      "text": "woman / women"
+    },
+    {
+      "row": 624,
+      "text": "Both men and women join the traditional event."
+    },
+    {
+      "row": 625,
+      "text": "amusement park"
+    },
+    {
+      "row": 626,
+      "text": "lost"
+    },
+    {
+      "row": 627,
+      "text": "couple"
+    },
+    {
+      "row": 628,
+      "text": "The lost couple met at the amusement park."
+    },
+    {
+      "row": 629,
+      "text": "size"
+    },
+    {
+      "row": 630,
+      "text": "total"
+    },
+    {
+      "row": 631,
+      "text": "bamboo"
+    },
+    {
+      "row": 632,
+      "text": "item"
+    },
+    {
+      "row": 633,
+      "text": "(be) made of"
+    },
+    {
+      "row": 634,
+      "text": "quantity"
+    },
+    {
+      "row": 635,
+      "text": "There are many items made of bamboo."
+    },
+    {
+      "row": 636,
+      "text": "The total quantity is 50."
+    },
+    {
+      "row": 637,
+      "text": "meter"
+    },
+    {
+      "row": 638,
+      "text": "donate"
+    },
+    {
+      "row": 639,
+      "text": "Don't donate any item that is more than a meter long."
+    },
+    {
+      "row": 640,
+      "text": "lazy"
+    },
+    {
+      "row": 641,
+      "text": "lazily"
+    },
+    {
+      "row": 642,
+      "text": "hammer"
+    },
+    {
+      "row": 643,
+      "text": "slip"
+    },
+    {
+      "row": 644,
+      "text": "The lazy animal let the hammer slip."
+    },
+    {
+      "row": 645,
+      "text": "Mark the new landmark on the land."
+    },
+    {
+      "row": 646,
+      "text": "land"
+    },
+    {
+      "row": 647,
+      "text": "mark"
+    },
+    {
+      "row": 648,
+      "text": "landmark"
+    },
+    {
+      "row": 649,
+      "text": "walk the dog"
+    },
+    {
+      "row": 650,
+      "text": "mail carrier"
+    },
+    {
+      "row": 651,
+      "text": "mail"
+    },
+    {
+      "row": 652,
+      "text": "carrier"
+    },
+    {
+      "row": 653,
+      "text": "bus driver"
+    },
+    {
+      "row": 654,
+      "text": "flea"
+    },
+    {
+      "row": 655,
+      "text": "flea market"
+    },
+    {
+      "row": 656,
+      "text": "hunter"
+    },
+    {
+      "row": 657,
+      "text": "hunt"
+    },
+    {
+      "row": 658,
+      "text": "woods"
+    },
+    {
+      "row": 659,
+      "text": "wood"
+    },
+    {
+      "row": 660,
+      "text": "treasure"
+    },
+    {
+      "row": 661,
+      "text": "The personal trainer likes to hunt in the woods."
+    },
+    {
+      "row": 662,
+      "text": "forest"
+    },
+    {
+      "row": 663,
+      "text": "hide; hid; hidden"
+    },
+    {
+      "row": 664,
+      "text": "I must hide now."
+    },
+    {
+      "row": 665,
+      "text": "hold on tight"
+    },
+    {
+      "row": 666,
+      "text": "tight"
+    },
+    {
+      "row": 667,
+      "text": "The truck came closer and closer."
+    },
+    {
+      "row": 668,
+      "text": "leave ; left; left"
+    },
+    {
+      "row": 669,
+      "text": "soon"
+    },
+    {
+      "row": 670,
+      "text": "Soon, the cat left the barn."
+    },
+    {
+      "row": 671,
+      "text": "cheer"
+    },
+    {
+      "row": 672,
+      "text": "bark"
+    },
+    {
+      "row": 673,
+      "text": "watchdog"
+    },
+    {
+      "row": 674,
+      "text": "treasure hunt"
+    },
+    {
+      "row": 675,
+      "text": "during"
+    },
+    {
+      "row": 676,
+      "text": "We found a flea in the forest during the treasure hunt."
+    },
+    {
+      "row": 677,
+      "text": "direction"
+    },
+    {
+      "row": 678,
+      "text": "location"
+    },
+    {
+      "row": 679,
+      "text": "earth"
+    },
+    {
+      "row": 680,
+      "text": "The GPS shows our location and direction on Earth."
+    },
+    {
+      "row": 681,
+      "text": "island"
+    },
+    {
+      "row": 682,
+      "text": "city"
+    },
+    {
+      "row": 683,
+      "text": "adventure"
+    },
+    {
+      "row": 684,
+      "text": "Our adventure started in the island city."
+    },
+    {
+      "row": 685,
+      "text": "low"
+    },
+    {
+      "row": 686,
+      "text": "firework"
+    },
+    {
+      "row": 687,
+      "text": "tide"
+    },
+    {
+      "row": 688,
+      "text": "low tide"
+    },
+    {
+      "row": 689,
+      "text": "Is the tide low enough for the firework show?"
+    },
+    {
+      "row": 690,
+      "text": "sell"
+    },
+    {
+      "row": 691,
+      "text": "fox"
+    },
+    {
+      "row": 692,
+      "text": "Do you ever hang your clothes by yourself?"
+    },
+    {
+      "row": 693,
+      "text": "get around"
+    },
+    {
+      "row": 694,
+      "text": "shared bike"
+    },
+    {
+      "row": 695,
+      "text": "yourself"
+    },
+    {
+      "row": 696,
+      "text": "rent"
+    },
+    {
+      "row": 697,
+      "text": "We rent shared bikes to get around the city."
+    },
+    {
+      "row": 698,
+      "text": "pond"
+    },
+    {
+      "row": 699,
+      "text": "push"
+    },
+    {
+      "row": 700,
+      "text": "pull"
+    },
+    {
+      "row": 701,
+      "text": "Don't push or pull anyone near a deep pond."
+    },
+    {
+      "row": 702,
+      "text": "plastic"
+    },
+    {
+      "row": 703,
+      "text": "promise"
+    },
+    {
+      "row": 704,
+      "text": "less"
+    },
+    {
+      "row": 705,
+      "text": "I promise to use less plastic."
+    },
+    {
+      "row": 706,
+      "text": "double"
+    },
+    {
+      "row": 707,
+      "text": "shopping mall"
+    },
+    {
+      "row": 708,
+      "text": "deck"
+    },
+    {
+      "row": 709,
+      "text": "double-decker bus"
+    },
+    {
+      "row": 710,
+      "text": "I take a double-decker bus to the shopping mall."
+    },
+    {
+      "row": 711,
+      "text": "fly; flew; flown"
+    },
+    {
+      "row": 712,
+      "text": "henhouse"
+    },
+    {
+      "row": 713,
+      "text": "hen"
+    },
+    {
+      "row": 714,
+      "text": "scare"
+    },
+    {
+      "row": 715,
+      "text": "He will scare the fox away!"
+    },
+    {
+      "row": 716,
+      "text": "at last"
+    },
+    {
+      "row": 717,
+      "text": "sick"
+    },
+    {
+      "row": 718,
+      "text": "chick"
+    },
+    {
+      "row": 719,
+      "text": "cry; cried; cried"
+    },
+    {
+      "row": 720,
+      "text": "windmill"
+    },
+    {
+      "row": 721,
+      "text": "At last, the sick chick hid in the windmill."
+    },
+    {
+      "row": 722,
+      "text": "behind"
+    },
+    {
+      "row": 723,
+      "text": "upset"
+    },
+    {
+      "row": 724,
+      "text": "duckling"
+    },
+    {
+      "row": 725,
+      "text": "The duckling is upset because he is behind the others."
+    },
+    {
+      "row": 726,
+      "text": "noise"
+    },
+    {
+      "row": 727,
+      "text": "tractor"
+    },
+    {
+      "row": 728,
+      "text": "The baby cries because the tractor is making noise."
+    },
+    {
+      "row": 729,
+      "text": "team"
+    },
+    {
+      "row": 730,
+      "text": "I think it is a bore."
+    },
+    {
+      "row": 731,
+      "text": "miss"
+    },
+    {
+      "row": 732,
+      "text": "high"
+    },
+    {
+      "row": 733,
+      "text": "speed"
+    },
+    {
+      "row": 734,
+      "text": "rail"
+    },
+    {
+      "row": 735,
+      "text": "HSR"
+    },
+    {
+      "row": 736,
+      "text": "getting"
+    },
+    {
+      "row": 737,
+      "text": "The weather is getting cold, remember to keep warm!"
+    },
+    {
+      "row": 738,
+      "text": "a pair of"
+    },
+    {
+      "row": 739,
+      "text": "note"
+    },
+    {
+      "row": 740,
+      "text": "become"
+    },
+    {
+      "row": 741,
+      "text": "cozy"
+    },
+    {
+      "row": 742,
+      "text": "I become cozy in a pair of warm socks."
+    },
+    {
+      "row": 743,
+      "text": "chase"
+    },
+    {
+      "row": 744,
+      "text": "mean"
+    },
+    {
+      "row": 745,
+      "text": "spot"
+    },
+    {
+      "row": 746,
+      "text": "throw; threw; thrown"
+    },
+    {
+      "row": 747,
+      "text": "share; shared; shared"
+    },
+    {
+      "row": 748,
+      "text": "recycle"
+    },
+    {
+      "row": 749,
+      "text": "reuse"
+    },
+    {
+      "row": 750,
+      "text": "reduce"
+    },
+    {
+      "row": 751,
+      "text": "We spent the night at a lighthouse."
+    },
+    {
+      "row": 752,
+      "text": "supper"
+    },
+    {
+      "row": 753,
+      "text": "subway"
+    },
+    {
+      "row": 754,
+      "text": "line"
+    },
+    {
+      "row": 755,
+      "text": "else"
+    },
+    {
+      "row": 756,
+      "text": "depend on"
+    },
+    {
+      "row": 757,
+      "text": "Where else can we go? It depends on the subway lines."
+    },
+    {
+      "row": 758,
+      "text": "forget; forgot; forgotten"
+    },
+    {
+      "row": 759,
+      "text": "underground"
+    },
+    {
+      "row": 760,
+      "text": "system"
+    },
+    {
+      "row": 761,
+      "text": "The city has an underground system."
+    },
+    {
+      "row": 762,
+      "text": "the most efficient"
+    },
+    {
+      "row": 763,
+      "text": "offer"
+    },
+    {
+      "row": 764,
+      "text": "service"
+    },
+    {
+      "row": 765,
+      "text": "The HSR offers the most efficient service."
+    },
+    {
+      "row": 766,
+      "text": "start"
+    },
+    {
+      "row": 767,
+      "text": "berry"
+    },
+    {
+      "row": 768,
+      "text": "harvest"
+    },
+    {
+      "row": 769,
+      "text": "feast"
+    },
+    {
+      "row": 770,
+      "text": "We reduce plastic at the feast."
+    },
+    {
+      "row": 771,
+      "text": "strong"
+    },
+    {
+      "row": 772,
+      "text": "stone"
+    },
+    {
+      "row": 773,
+      "text": "You need to be strong to push the stone."
+    },
+    {
+      "row": 774,
+      "text": "door"
+    },
+    {
+      "row": 775,
+      "text": "Open the door and then close it."
+    },
+    {
+      "row": 776,
+      "text": "close"
+    },
+    {
+      "row": 777,
+      "text": "now"
+    },
+    {
+      "row": 778,
+      "text": "ear"
+    },
+    {
+      "row": 779,
+      "text": "eye"
+    },
+    {
+      "row": 780,
+      "text": "I'm fine, thank you."
+    },
+    {
+      "row": 781,
+      "text": "fine"
+    },
+    {
+      "row": 782,
+      "text": "bookstore"
+    },
+    {
+      "row": 783,
+      "text": "restaurant"
+    },
+    {
+      "row": 784,
+      "text": "hospital"
+    },
+    {
+      "row": 785,
+      "text": "bakery"
+    },
+    {
+      "row": 786,
+      "text": "bank"
+    },
+    {
+      "row": 787,
+      "text": "post office"
+    },
+    {
+      "row": 788,
+      "text": "post"
+    },
+    {
+      "row": 789,
+      "text": "office"
+    },
+    {
+      "row": 790,
+      "text": "super"
+    },
+    {
+      "row": 791,
+      "text": "market"
+    },
+    {
+      "row": 792,
+      "text": "supermarket"
+    },
+    {
+      "row": 793,
+      "text": "library"
+    },
+    {
+      "row": 794,
+      "text": "bus stop"
+    },
+    {
+      "row": 795,
+      "text": "police station"
+    },
+    {
+      "row": 796,
+      "text": "coffee shop"
+    },
+    {
+      "row": 797,
+      "text": "stop"
+    },
+    {
+      "row": 798,
+      "text": "police"
+    },
+    {
+      "row": 799,
+      "text": "station"
+    },
+    {
+      "row": 800,
+      "text": "movie theater"
+    },
+    {
+      "row": 801,
+      "text": "movie"
+    },
+    {
+      "row": 802,
+      "text": "theater"
+    },
+    {
+      "row": 803,
+      "text": "bike"
+    },
+    {
+      "row": 804,
+      "text": "scooter"
+    },
+    {
+      "row": 805,
+      "text": "taxi"
+    },
+    {
+      "row": 806,
+      "text": "train"
+    },
+    {
+      "row": 807,
+      "text": "MRT"
+    },
+    {
+      "row": 808,
+      "text": "plane"
+    },
+    {
+      "row": 809,
+      "text": "helicopter"
+    },
+    {
+      "row": 810,
+      "text": "truck"
+    },
+    {
+      "row": 811,
+      "text": "motorcycle"
+    },
+    {
+      "row": 812,
+      "text": "motor"
+    },
+    {
+      "row": 813,
+      "text": "cycle"
+    },
+    {
+      "row": 814,
+      "text": "dress"
+    },
+    {
+      "row": 815,
+      "text": "skirt"
+    },
+    {
+      "row": 816,
+      "text": "T-shirt"
+    },
+    {
+      "row": 817,
+      "text": "shorts"
+    },
+    {
+      "row": 818,
+      "text": "sneakers"
+    },
+    {
+      "row": 819,
+      "text": "pants"
+    },
+    {
+      "row": 820,
+      "text": "sweater"
+    },
+    {
+      "row": 821,
+      "text": "socks"
+    },
+    {
+      "row": 822,
+      "text": "jacket"
+    },
+    {
+      "row": 823,
+      "text": "vest"
+    },
+    {
+      "row": 824,
+      "text": "scarf"
+    },
+    {
+      "row": 825,
+      "text": "sandals"
+    },
+    {
+      "row": 826,
+      "text": "coat"
+    },
+    {
+      "row": 827,
+      "text": "shoes"
+    },
+    {
+      "row": 828,
+      "text": "gloves"
+    },
+    {
+      "row": 829,
+      "text": "shirt"
+    },
+    {
+      "row": 830,
+      "text": "smartphone"
+    },
+    {
+      "row": 831,
+      "text": "phone"
+    },
+    {
+      "row": 832,
+      "text": "smart"
+    },
+    {
+      "row": 833,
+      "text": "umbrella"
+    },
+    {
+      "row": 834,
+      "text": "water bottle"
+    },
+    {
+      "row": 835,
+      "text": "glasses"
+    },
+    {
+      "row": 836,
+      "text": "glass"
+    },
+    {
+      "row": 837,
+      "text": "watch"
+    },
+    {
+      "row": 838,
+      "text": "bag"
+    },
+    {
+      "row": 839,
+      "text": "cap"
+    },
+    {
+      "row": 840,
+      "text": "backpack"
+    },
+    {
+      "row": 841,
+      "text": "raincoat"
+    },
+    {
+      "row": 842,
+      "text": "sunglasses"
+    },
+    {
+      "row": 843,
+      "text": "dollar"
+    },
+    {
+      "row": 844,
+      "text": "hundred"
+    },
+    {
+      "row": 845,
+      "text": "card"
+    },
+    {
+      "row": 846,
+      "text": "job"
+    },
+    {
+      "row": 847,
+      "text": "well-known"
+    },
+    {
+      "row": 848,
+      "text": "desert"
+    },
+    {
+      "row": 849,
+      "text": "Mrs."
+    },
+    {
+      "row": 850,
+      "text": "town"
+    },
+    {
+      "row": 851,
+      "text": "symbol"
+    },
+    {
+      "row": 852,
+      "text": "There is a well-known symbol in this desert."
+    },
+    {
+      "row": 853,
+      "text": "arm"
+    },
+    {
+      "row": 854,
+      "text": "leg"
+    },
+    {
+      "row": 855,
+      "text": "Mr."
+    },
+    {
+      "row": 856,
+      "text": "Ms."
+    },
+    {
+      "row": 857,
+      "text": "jog"
+    },
+    {
+      "row": 858,
+      "text": "Miss"
+    },
+    {
+      "row": 859,
+      "text": "The girl saw Miss Snake when she was jogging."
+    },
+    {
+      "row": 860,
+      "text": "neck"
+    },
+    {
+      "row": 861,
+      "text": "clock"
+    },
+    {
+      "row": 862,
+      "text": "steal; stole; stolen"
+    },
+    {
+      "row": 863,
+      "text": "thief"
+    },
+    {
+      "row": 864,
+      "text": "The thief stole Ms. Rabbit's clock."
+    },
+    {
+      "row": 865,
+      "text": "Mrs. Rabbit goes into town."
+    },
+    {
+      "row": 866,
+      "text": "lettuce"
+    },
+    {
+      "row": 867,
+      "text": "onion"
+    },
+    {
+      "row": 868,
+      "text": "tomato"
+    },
+    {
+      "row": 869,
+      "text": "Lettuce, tomatoes and onions are great on sandwiches."
+    },
+    {
+      "row": 870,
+      "text": "flavor"
+    },
+    {
+      "row": 871,
+      "text": "meat"
+    },
+    {
+      "row": 872,
+      "text": "nice"
+    },
+    {
+      "row": 873,
+      "text": "You can cook onions with meat for a nice flavor."
+    },
+    {
+      "row": 874,
+      "text": "camel"
+    },
+    {
+      "row": 875,
+      "text": "carry"
+    },
+    {
+      "row": 876,
+      "text": "dry"
+    },
+    {
+      "row": 877,
+      "text": "A camel carries water in the dry desert."
+    },
+    {
+      "row": 878,
+      "text": "give up"
+    },
+    {
+      "row": 879,
+      "text": "wrong"
+    },
+    {
+      "row": 880,
+      "text": "from"
+    },
+    {
+      "row": 881,
+      "text": "R.O.C."
+    },
+    {
+      "row": 882,
+      "text": "sea"
+    },
+    {
+      "row": 883,
+      "text": "sheep"
+    },
+    {
+      "row": 884,
+      "text": "shy"
+    },
+    {
+      "row": 885,
+      "text": "The shy sheep looks at the sea of ROC."
+    },
+    {
+      "row": 886,
+      "text": "talk"
+    },
+    {
+      "row": 887,
+      "text": "toe"
+    },
+    {
+      "row": 888,
+      "text": "son"
+    },
+    {
+      "row": 889,
+      "text": "My son likes to talk about his big toe."
+    },
+    {
+      "row": 890,
+      "text": "little"
+    },
+    {
+      "row": 891,
+      "text": "live"
+    },
+    {
+      "row": 892,
+      "text": "sled"
+    },
+    {
+      "row": 893,
+      "text": "The little girl lives in a place with many sleds."
+    },
+    {
+      "row": 894,
+      "text": "clerk"
+    },
+    {
+      "row": 895,
+      "text": "perm"
+    },
+    {
+      "row": 896,
+      "text": "purse"
+    },
+    {
+      "row": 897,
+      "text": "The clerk with a perm lost her purse."
+    },
+    {
+      "row": 898,
+      "text": "bee"
+    },
+    {
+      "row": 899,
+      "text": "busy"
+    },
+    {
+      "row": 900,
+      "text": "classmate"
+    },
+    {
+      "row": 901,
+      "text": "Mr. Bee and his classmate are busy today."
+    },
+    {
+      "row": 902,
+      "text": "clown"
+    },
+    {
+      "row": 903,
+      "text": "owl"
+    },
+    {
+      "row": 904,
+      "text": "shout"
+    },
+    {
+      "row": 905,
+      "text": "begin; began; begun"
+    },
+    {
+      "row": 906,
+      "text": "The clown saw an owl and began to shout."
+    },
+    {
+      "row": 907,
+      "text": "singer"
+    },
+    {
+      "row": 908,
+      "text": "small"
+    },
+    {
+      "row": 909,
+      "text": "The small singer sang a beautiful song."
+    },
+    {
+      "row": 910,
+      "text": "table"
+    },
+    {
+      "row": 911,
+      "text": "stand"
+    },
+    {
+      "row": 912,
+      "text": "Don't stand on the table with hot soup!"
+    },
+    {
+      "row": 913,
+      "text": "friendly"
+    },
+    {
+      "row": 914,
+      "text": "ham"
+    },
+    {
+      "row": 915,
+      "text": "hippo"
+    },
+    {
+      "row": 916,
+      "text": "The friendly hippo likes to eat ham."
+    },
+    {
+      "row": 917,
+      "text": "soil"
+    },
+    {
+      "row": 918,
+      "text": "coin"
+    },
+    {
+      "row": 919,
+      "text": "joy"
+    },
+    {
+      "row": 920,
+      "text": "The boy found a coin in the soil with joy."
+    },
+    {
+      "row": 921,
+      "text": "gather"
+    },
+    {
+      "row": 922,
+      "text": "look for"
+    },
+    {
+      "row": 923,
+      "text": "pile"
+    },
+    {
+      "row": 924,
+      "text": "toward"
+    },
+    {
+      "row": 925,
+      "text": "bunny"
+    },
+    {
+      "row": 926,
+      "text": "collect"
+    },
+    {
+      "row": 927,
+      "text": "mad"
+    },
+    {
+      "row": 928,
+      "text": "frown"
+    },
+    {
+      "row": 929,
+      "text": "shrug"
+    },
+    {
+      "row": 930,
+      "text": "suddenly"
+    },
+    {
+      "row": 931,
+      "text": "second"
+    },
+    {
+      "row": 932,
+      "text": "third"
+    },
+    {
+      "row": 933,
+      "text": "first"
+    },
+    {
+      "row": 934,
+      "text": "yell"
+    },
+    {
+      "row": 935,
+      "text": "take; took; taken"
+    },
+    {
+      "row": 936,
+      "text": "fight"
+    },
+    {
+      "row": 937,
+      "text": "child"
+    },
+    {
+      "row": 938,
+      "text": "learn"
+    },
+    {
+      "row": 939,
+      "text": "ago"
+    },
+    {
+      "row": 940,
+      "text": "The child learned magic two years ago."
+    },
+    {
+      "row": 941,
+      "text": "back and forth"
+    },
+    {
+      "row": 942,
+      "text": "whisper"
+    },
+    {
+      "row": 943,
+      "text": "log"
+    },
+    {
+      "row": 944,
+      "text": "laugh"
+    },
+    {
+      "row": 945,
+      "text": "business"
+    },
+    {
+      "row": 946,
+      "text": "follow"
+    },
+    {
+      "row": 947,
+      "text": "right"
+    },
+    {
+      "row": 948,
+      "text": "Follow the right direction to win the big prize."
+    },
+    {
+      "row": 949,
+      "text": "connect"
+    },
+    {
+      "row": 950,
+      "text": "The rope connects the sled and the dogs pull it."
+    },
+    {
+      "row": 951,
+      "text": "green bean"
+    },
+    {
+      "row": 952,
+      "text": "Mom is cooking green beans for dinner."
+    },
+    {
+      "row": 953,
+      "text": "hollow"
+    },
+    {
+      "row": 954,
+      "text": "trunk"
+    },
+    {
+      "row": 955,
+      "text": "bend; bent; bent"
+    },
+    {
+      "row": 956,
+      "text": "lick"
+    },
+    {
+      "row": 957,
+      "text": "lips"
+    },
+    {
+      "row": 958,
+      "text": "fall; fell; fallen"
+    },
+    {
+      "row": 959,
+      "text": "trap"
+    },
+    {
+      "row": 960,
+      "text": "save"
+    },
+    {
+      "row": 961,
+      "text": "rub"
+    },
+    {
+      "row": 962,
+      "text": "autumn"
+    },
+    {
+      "row": 963,
+      "text": "bicycle"
+    },
+    {
+      "row": 964,
+      "text": "I like to ride my bicycle in autumn."
+    },
+    {
+      "row": 965,
+      "text": "appear"
+    },
+    {
+      "row": 966,
+      "text": "gasp"
+    },
+    {
+      "row": 967,
+      "text": "anymore"
+    },
+    {
+      "row": 968,
+      "text": "die"
+    },
+    {
+      "row": 969,
+      "text": "every"
+    },
+    {
+      "row": 970,
+      "text": "hour"
+    },
+    {
+      "row": 971,
+      "text": "Flowers die a little more every hour."
+    },
+    {
+      "row": 972,
+      "text": "way"
+    },
+    {
+      "row": 973,
+      "text": "Internet"
+    },
+    {
+      "row": 974,
+      "text": "Computers connect us in a way called the Internet."
+    },
+    {
+      "row": 975,
+      "text": "beef"
+    },
+    {
+      "row": 976,
+      "text": "together"
+    },
+    {
+      "row": 977,
+      "text": "salt"
+    },
+    {
+      "row": 978,
+      "text": "Let's cook beef together and add some salt."
+    },
+    {
+      "row": 979,
+      "text": "add"
+    },
+    {
+      "row": 980,
+      "text": "true"
+    },
+    {
+      "row": 981,
+      "text": "carrot"
+    },
+    {
+      "row": 982,
+      "text": "That's true, and I do like raw carrots."
+    },
+    {
+      "row": 983,
+      "text": "chips"
+    },
+    {
+      "row": 984,
+      "text": "chalk"
+    },
+    {
+      "row": 985,
+      "text": "spell"
+    },
+    {
+      "row": 986,
+      "text": "word"
+    },
+    {
+      "row": 987,
+      "text": "Use the chalk to spell the word."
+    },
+    {
+      "row": 988,
+      "text": "seed"
+    },
+    {
+      "row": 989,
+      "text": "actually"
+    },
+    {
+      "row": 990,
+      "text": "Tomatoes are actually a fruit because they have seeds."
+    },
+    {
+      "row": 991,
+      "text": "cost"
+    },
+    {
+      "row": 992,
+      "text": "zero"
+    },
+    {
+      "row": 993,
+      "text": "kick"
+    },
+    {
+      "row": 994,
+      "text": "evening"
+    },
+    {
+      "row": 995,
+      "text": "It costs zero dollars to kick a ball in the park every evening."
+    },
+    {
+      "row": 996,
+      "text": "grab"
+    },
+    {
+      "row": 997,
+      "text": "outside"
+    },
+    {
+      "row": 998,
+      "text": "head off"
+    },
+    {
+      "row": 999,
+      "text": "often"
+    },
+    {
+      "row": 1000,
+      "text": "crispy"
+    },
+    {
+      "row": 1001,
+      "text": "few"
+    },
+    {
+      "row": 1002,
+      "text": "Onions come in a few different colors."
+    },
+    {
+      "row": 1003,
+      "text": "leaf"
+    },
+    {
+      "row": 1004,
+      "text": "leaves"
+    },
+    {
+      "row": 1005,
+      "text": "everywhere"
+    },
+    {
+      "row": 1006,
+      "text": "leafy"
+    },
+    {
+      "row": 1007,
+      "text": "Lettuce is a leafy vegetable that is often crispy."
+    },
+    {
+      "row": 1008,
+      "text": "We should reduce the deck size on this ship."
+    },
+    {
+      "row": 1009,
+      "text": "invite"
+    },
+    {
+      "row": 1010,
+      "text": "down"
+    },
+    {
+      "row": 1011,
+      "text": "kiss"
+    },
+    {
+      "row": 1012,
+      "text": "I invite Mom to sit down, and then I kiss her."
+    },
+    {
+      "row": 1013,
+      "text": "bush"
+    },
+    {
+      "row": 1014,
+      "text": "tale"
+    },
+    {
+      "row": 1015,
+      "text": "squeeze"
+    },
+    {
+      "row": 1016,
+      "text": "put on"
+    },
+    {
+      "row": 1017,
+      "text": "path"
+    },
+    {
+      "row": 1018,
+      "text": "blackberry"
+    },
+    {
+      "row": 1019,
+      "text": "writer"
+    },
+    {
+      "row": 1020,
+      "text": "dish"
+    },
+    {
+      "row": 1021,
+      "text": "vacation"
+    },
+    {
+      "row": 1022,
+      "text": "The writer eats a dish on vacation."
+    },
+    {
+      "row": 1023,
+      "text": "wander"
+    },
+    {
+      "row": 1024,
+      "text": "radish"
+    },
+    {
+      "row": 1025,
+      "text": "delicious"
+    },
+    {
+      "row": 1026,
+      "text": "just"
+    },
+    {
+      "row": 1027,
+      "text": "Green beans just like it sounds."
+    },
+    {
+      "row": 1028,
+      "text": "recipe"
+    },
+    {
+      "row": 1029,
+      "text": "Do you have good recipes?"
+    },
+    {
+      "row": 1030,
+      "text": "visit"
+    },
+    {
+      "row": 1031,
+      "text": "street"
+    },
+    {
+      "row": 1032,
+      "text": "soccer"
+    },
+    {
+      "row": 1033,
+      "text": "They visit the city and play street soccer."
+    },
+    {
+      "row": 1034,
+      "text": "You can cook green beans and corn in many delicious ways."
+    },
+    {
+      "row": 1035,
+      "text": "swing; swung; swung"
+    },
+    {
+      "row": 1036,
+      "text": "swing at someone"
+    },
+    {
+      "row": 1037,
+      "text": "corner"
+    },
+    {
+      "row": 1038,
+      "text": "rake"
+    },
+    {
+      "row": 1039,
+      "text": "spicy"
+    },
+    {
+      "row": 1040,
+      "text": "a little bit"
+    },
+    {
+      "row": 1041,
+      "text": "When you eat them raw, they can be a little bit spicy."
+    },
+    {
+      "row": 1042,
+      "text": "send; sent; sent"
+    },
+    {
+      "row": 1043,
+      "text": "same"
+    },
+    {
+      "row": 1044,
+      "text": "date"
+    },
+    {
+      "row": 1045,
+      "text": "tape"
+    },
+    {
+      "row": 1046,
+      "text": "I send a tape on the same date."
+    },
+    {
+      "row": 1047,
+      "text": "which"
+    },
+    {
+      "row": 1048,
+      "text": "page"
+    },
+    {
+      "row": 1049,
+      "text": "television"
+    },
+    {
+      "row": 1050,
+      "text": "Which page is on the television?"
+    },
+    {
+      "row": 1051,
+      "text": "heart"
+    },
+    {
+      "row": 1052,
+      "text": "beat"
+    },
+    {
+      "row": 1053,
+      "text": "potato"
+    },
+    {
+      "row": 1054,
+      "text": "What are you shopping for?"
+    },
+    {
+      "row": 1055,
+      "text": "I don't eat enough of them."
+    },
+    {
+      "row": 1056,
+      "text": "I don't really like them."
+    },
+    {
+      "row": 1057,
+      "text": "fan"
+    },
+    {
+      "row": 1058,
+      "text": "window"
+    },
+    {
+      "row": 1059,
+      "text": "face"
+    },
+    {
+      "row": 1060,
+      "text": "road"
+    },
+    {
+      "row": 1061,
+      "text": "spring"
+    },
+    {
+      "row": 1062,
+      "text": "The long road goes to the spring."
+    },
+    {
+      "row": 1063,
+      "text": "mouth"
+    },
+    {
+      "row": 1064,
+      "text": "foot"
+    },
+    {
+      "row": 1065,
+      "text": "feet"
+    },
+    {
+      "row": 1066,
+      "text": "It's not hard."
+    },
+    {
+      "row": 1067,
+      "text": "Those are bad for you."
+    },
+    {
+      "row": 1068,
+      "text": "net"
+    },
+    {
+      "row": 1069,
+      "text": "button"
+    },
+    {
+      "row": 1070,
+      "text": "caught"
+    },
+    {
+      "row": 1071,
+      "text": "cool"
+    },
+    {
+      "row": 1072,
+      "text": "circle"
+    },
+    {
+      "row": 1073,
+      "text": "quiet"
+    },
+    {
+      "row": 1074,
+      "text": "Circle the word \"soccer\"."
+    },
+    {
+      "row": 1075,
+      "text": "seat"
+    },
+    {
+      "row": 1076,
+      "text": "Point to the word \"deck\"."
+    },
+    {
+      "row": 1077,
+      "text": "Go back to your seat, please."
+    },
+    {
+      "row": 1078,
+      "text": "raise"
+    },
+    {
+      "row": 1079,
+      "text": "Raise your hand."
+    },
+    {
+      "row": 1080,
+      "text": "twist"
+    },
+    {
+      "row": 1081,
+      "text": "take off"
+    },
+    {
+      "row": 1082,
+      "text": "quickly"
+    },
+    {
+      "row": 1083,
+      "text": "even"
+    },
+    {
+      "row": 1084,
+      "text": "dig"
+    },
+    {
+      "row": 1085,
+      "text": "Dogs even dig on the street."
+    },
+    {
+      "row": 1086,
+      "text": "whale"
+    },
+    {
+      "row": 1087,
+      "text": "dolphin"
+    },
+    {
+      "row": 1088,
+      "text": "lucky"
+    },
+    {
+      "row": 1089,
+      "text": "mammal"
+    },
+    {
+      "row": 1090,
+      "text": "amazing"
+    },
+    {
+      "row": 1091,
+      "text": "I can't wait to go whale watching."
+    },
+    {
+      "row": 1092,
+      "text": "That's not a whale. It's a dolphin."
+    },
+    {
+      "row": 1093,
+      "text": "A whale is not a fish. It's a mammal."
+    },
+    {
+      "row": 1094,
+      "text": "What a big fish."
+    },
+    {
+      "row": 1095,
+      "text": "It's my first time in Taiwan."
+    },
+    {
+      "row": 1096,
+      "text": "Wow! There are more dolphins."
+    },
+    {
+      "row": 1097,
+      "text": "teammate"
+    },
+    {
+      "row": 1098,
+      "text": "All my teammates are cool."
+    },
+    {
+      "row": 1099,
+      "text": "cyclist"
+    },
+    {
+      "row": 1100,
+      "text": "I want to be a cyclist one day."
+    },
+    {
+      "row": 1101,
+      "text": "fist"
+    },
+    {
+      "row": 1102,
+      "text": "Put your hand down."
+    },
+    {
+      "row": 1103,
+      "text": "repeat"
+    },
+    {
+      "row": 1104,
+      "text": "Repeat after me, please."
+    },
+    {
+      "row": 1105,
+      "text": "take out"
+    },
+    {
+      "row": 1106,
+      "text": "Take out your book."
+    },
+    {
+      "row": 1107,
+      "text": "common"
+    },
+    {
+      "row": 1108,
+      "text": "national"
+    },
+    {
+      "row": 1109,
+      "text": "flag"
+    },
+    {
+      "row": 1110,
+      "text": "Red is a common color on a national flag."
+    },
+    {
+      "row": 1111,
+      "text": "I go biking every day."
+    },
+    {
+      "row": 1112,
+      "text": "Turn to page 91."
+    },
+    {
+      "row": 1113,
+      "text": "I write to my friends in English."
+    },
+    {
+      "row": 1114,
+      "text": "koala"
+    },
+    {
+      "row": 1115,
+      "text": "Russia"
+    },
+    {
+      "row": 1116,
+      "text": "country"
+    },
+    {
+      "row": 1117,
+      "text": "Time's up."
+    },
+    {
+      "row": 1118,
+      "text": "Show me your homework, please."
+    },
+    {
+      "row": 1119,
+      "text": "sentence"
+    },
+    {
+      "row": 1120,
+      "text": "Write down the sentence, please."
+    },
+    {
+      "row": 1121,
+      "text": "smell"
+    },
+    {
+      "row": 1122,
+      "text": "Look out the window to smell flowers."
+    },
+    {
+      "row": 1123,
+      "text": "blur"
+    },
+    {
+      "row": 1124,
+      "text": "crush"
+    },
+    {
+      "row": 1125,
+      "text": "Crush the potato into a blur."
+    },
+    {
+      "row": 1126,
+      "text": "the Netherlands"
+    },
+    {
+      "row": 1127,
+      "text": "Brazil"
+    },
+    {
+      "row": 1128,
+      "text": "put away"
+    },
+    {
+      "row": 1129,
+      "text": "Put away your book."
+    },
+    {
+      "row": 1130,
+      "text": "pay"
+    },
+    {
+      "row": 1131,
+      "text": "cellphone"
+    },
+    {
+      "row": 1132,
+      "text": "sport"
+    },
+    {
+      "row": 1133,
+      "text": "Pay for the cellphone, and then enjoy the sports game."
+    },
+    {
+      "row": 1134,
+      "text": "flushed"
+    },
+    {
+      "row": 1135,
+      "text": "What's wrong?"
+    },
+    {
+      "row": 1136,
+      "text": "I don't feel well."
+    },
+    {
+      "row": 1137,
+      "text": "You look flushed."
+    },
+    {
+      "row": 1138,
+      "text": "Let me take you to the doctor now."
+    },
+    {
+      "row": 1139,
+      "text": "stay"
+    },
+    {
+      "row": 1140,
+      "text": "Stay healthy."
+    },
+    {
+      "row": 1141,
+      "text": "medicine"
+    },
+    {
+      "row": 1142,
+      "text": "clinic"
+    },
+    {
+      "row": 1143,
+      "text": "appointment"
+    },
+    {
+      "row": 1144,
+      "text": "I make an appointment at the clinic to get my medicine."
+    },
+    {
+      "row": 1145,
+      "text": "sir"
+    },
+    {
+      "row": 1146,
+      "text": "part"
+    },
+    {
+      "row": 1147,
+      "text": "Sir, please stay in this part of the room."
+    },
+    {
+      "row": 1148,
+      "text": "feed"
+    },
+    {
+      "row": 1149,
+      "text": "season"
+    },
+    {
+      "row": 1150,
+      "text": "We feed birds in this season."
+    },
+    {
+      "row": 1151,
+      "text": "symptom"
+    },
+    {
+      "row": 1152,
+      "text": "remedy"
+    },
+    {
+      "row": 1153,
+      "text": "This remedy helps with the symptom."
+    },
+    {
+      "row": 1154,
+      "text": "golden"
+    },
+    {
+      "row": 1155,
+      "text": "honey"
+    },
+    {
+      "row": 1156,
+      "text": "usually"
+    },
+    {
+      "row": 1157,
+      "text": "Honey is usually golden."
+    },
+    {
+      "row": 1158,
+      "text": "sometimes"
+    },
+    {
+      "row": 1159,
+      "text": "I do eat those sometimes."
+    },
+    {
+      "row": 1160,
+      "text": "I know I have to eat more vegetables. How can I do that?"
+    },
+    {
+      "row": 1161,
+      "text": "You can cook vegetables such as cabbage or carrots."
+    },
+    {
+      "row": 1162,
+      "text": "round"
+    },
+    {
+      "row": 1163,
+      "text": "Moon Festival"
+    },
+    {
+      "row": 1164,
+      "text": "pomelo"
+    },
+    {
+      "row": 1165,
+      "text": "We eat pomelo during the Moon Festival."
+    },
+    {
+      "row": 1166,
+      "text": "I'm done. It smells so good."
+    },
+    {
+      "row": 1167,
+      "text": "would"
+    },
+    {
+      "row": 1168,
+      "text": "would like"
+    },
+    {
+      "row": 1169,
+      "text": "What would you like to eat?"
+    },
+    {
+      "row": 1170,
+      "text": "I don't know if we have enough."
+    },
+    {
+      "row": 1171,
+      "text": "Would you like some sandwiches?"
+    },
+    {
+      "row": 1172,
+      "text": "slice"
+    },
+    {
+      "row": 1173,
+      "text": "fresh"
+    },
+    {
+      "row": 1174,
+      "text": "basil"
+    },
+    {
+      "row": 1175,
+      "text": "Slice the fresh basil."
+    },
+    {
+      "row": 1176,
+      "text": "I could eat a horse."
+    },
+    {
+      "row": 1177,
+      "text": "could"
+    },
+    {
+      "row": 1178,
+      "text": "plate"
+    },
+    {
+      "row": 1179,
+      "text": "full"
+    },
+    {
+      "row": 1180,
+      "text": "My plate is full."
+    },
+    {
+      "row": 1181,
+      "text": "clear"
+    },
+    {
+      "row": 1182,
+      "text": "The clear soup is ready."
+    },
+    {
+      "row": 1183,
+      "text": "empty"
+    },
+    {
+      "row": 1184,
+      "text": "The basket is empty."
+    },
+    {
+      "row": 1185,
+      "text": "Does he have a fever? No, he doesn't. He has a cough."
+    },
+    {
+      "row": 1186,
+      "text": "steam"
+    },
+    {
+      "row": 1187,
+      "text": "steamed"
+    },
+    {
+      "row": 1188,
+      "text": "pear"
+    },
+    {
+      "row": 1189,
+      "text": "steamed pear with rock sugar"
+    },
+    {
+      "row": 1190,
+      "text": "sneeze"
+    },
+    {
+      "row": 1191,
+      "text": "worse"
+    },
+    {
+      "row": 1192,
+      "text": "Cold air makes him sneeze worse."
+    },
+    {
+      "row": 1193,
+      "text": "fill"
+    },
+    {
+      "row": 1194,
+      "text": "move"
+    },
+    {
+      "row": 1195,
+      "text": "Please fill the bottle before we move."
+    },
+    {
+      "row": 1196,
+      "text": "tool"
+    },
+    {
+      "row": 1197,
+      "text": "He shot a ball into the net."
+    },
+    {
+      "row": 1198,
+      "text": "shot"
+    },
+    {
+      "row": 1199,
+      "text": "Nice shot."
+    },
+    {
+      "row": 1200,
+      "text": "spread"
+    },
+    {
+      "row": 1201,
+      "text": "sauce"
+    },
+    {
+      "row": 1202,
+      "text": "dough"
+    },
+    {
+      "row": 1203,
+      "text": "Spread the sauce on the dough."
+    },
+    {
+      "row": 1204,
+      "text": "lastly"
+    },
+    {
+      "row": 1205,
+      "text": "oven"
+    },
+    {
+      "row": 1206,
+      "text": "Lastly, put it in the oven."
+    },
+    {
+      "row": 1207,
+      "text": "famous"
+    },
+    {
+      "row": 1208,
+      "text": "rich"
+    },
+    {
+      "row": 1209,
+      "text": "broth"
+    },
+    {
+      "row": 1210,
+      "text": "The famous cook makes rich broth."
+    },
+    {
+      "row": 1211,
+      "text": "aromatic"
+    },
+    {
+      "row": 1212,
+      "text": "spices"
+    },
+    {
+      "row": 1213,
+      "text": "salty"
+    },
+    {
+      "row": 1214,
+      "text": "Aromatic spices make the soup salty."
+    },
+    {
+      "row": 1215,
+      "text": "top"
+    },
+    {
+      "row": 1216,
+      "text": "spaghetti"
+    },
+    {
+      "row": 1217,
+      "text": "Put cheese on top of the spaghetti."
+    },
+    {
+      "row": 1218,
+      "text": "cream"
+    },
+    {
+      "row": 1219,
+      "text": "guitar"
+    },
+    {
+      "row": 1220,
+      "text": "piano"
+    },
+    {
+      "row": 1221,
+      "text": "Is the cream near the guitar and piano?"
+    },
+    {
+      "row": 1222,
+      "text": "parents"
+    },
+    {
+      "row": 1223,
+      "text": "early"
+    },
+    {
+      "row": 1224,
+      "text": "I went to bed early because I was tired."
+    },
+    {
+      "row": 1225,
+      "text": "broccoli"
+    },
+    {
+      "row": 1226,
+      "text": "cousin"
+    },
+    {
+      "row": 1227,
+      "text": "My parents and my cousins live in the same city."
+    },
+    {
+      "row": 1228,
+      "text": "Sorry for waking you up."
+    },
+    {
+      "row": 1229,
+      "text": "See you at the park at seven thirty."
+    },
+    {
+      "row": 1230,
+      "text": "build"
+    },
+    {
+      "row": 1231,
+      "text": "routine"
+    },
+    {
+      "row": 1232,
+      "text": "We build a daily routine."
+    },
+    {
+      "row": 1233,
+      "text": "daily"
+    },
+    {
+      "row": 1234,
+      "text": "Do you have lunch at twelve?"
+    },
+    {
+      "row": 1235,
+      "text": "It's six thirty in the morning."
+    },
+    {
+      "row": 1236,
+      "text": "Do you get up at six thirty on Saturdays?"
+    },
+    {
+      "row": 1237,
+      "text": "I get up at six thirty on weekdays."
+    },
+    {
+      "row": 1238,
+      "text": "night owl"
+    },
+    {
+      "row": 1239,
+      "text": "fried"
+    },
+    {
+      "row": 1240,
+      "text": "vendor"
+    },
+    {
+      "row": 1241,
+      "text": "The night owl bought fried food from a street vendor."
+    },
+    {
+      "row": 1242,
+      "text": "bought"
+    },
+    {
+      "row": 1243,
+      "text": "break; broke; broken"
+    },
+    {
+      "row": 1244,
+      "text": "Break a bad habit at the end of the year."
+    },
+    {
+      "row": 1245,
+      "text": "schedule"
+    },
+    {
+      "row": 1246,
+      "text": "video call"
+    },
+    {
+      "row": 1247,
+      "text": "Check the schedule for our video call."
+    },
+    {
+      "row": 1248,
+      "text": "set"
+    },
+    {
+      "row": 1249,
+      "text": "goal"
+    },
+    {
+      "row": 1250,
+      "text": "because"
+    },
+    {
+      "row": 1251,
+      "text": "exercise"
+    },
+    {
+      "row": 1252,
+      "text": "once"
+    },
+    {
+      "row": 1253,
+      "text": "I set a goal because I want to exercise once a week."
+    },
+    {
+      "row": 1254,
+      "text": "mouse"
+    },
+    {
+      "row": 1255,
+      "text": "climb"
+    },
+    {
+      "row": 1256,
+      "text": "The mouse can climb the wall."
+    },
+    {
+      "row": 1257,
+      "text": "solution"
+    },
+    {
+      "row": 1258,
+      "text": "aloud"
+    },
+    {
+      "row": 1259,
+      "text": "Read the solution aloud."
+    },
+    {
+      "row": 1260,
+      "text": "meal"
+    },
+    {
+      "row": 1261,
+      "text": "contain"
+    },
+    {
+      "row": 1262,
+      "text": "bacon"
+    },
+    {
+      "row": 1263,
+      "text": "toast"
+    },
+    {
+      "row": 1264,
+      "text": "sausage"
+    },
+    {
+      "row": 1265,
+      "text": "The meal contains bacon, toast, and sausage."
+    },
+    {
+      "row": 1266,
+      "text": "mushroom"
+    },
+    {
+      "row": 1267,
+      "text": "miso"
+    },
+    {
+      "row": 1268,
+      "text": "side dish"
+    },
+    {
+      "row": 1269,
+      "text": "side"
+    },
+    {
+      "row": 1270,
+      "text": "Cook mushrooms with miso as a side dish."
+    },
+    {
+      "row": 1271,
+      "text": "fit"
+    },
+    {
+      "row": 1272,
+      "text": "classical"
+    },
+    {
+      "row": 1273,
+      "text": "fit in"
+    },
+    {
+      "row": 1274,
+      "text": "Classical music helps me fit in here."
+    },
+    {
+      "row": 1275,
+      "text": "natto"
+    },
+    {
+      "row": 1276,
+      "text": "coconut"
+    },
+    {
+      "row": 1277,
+      "text": "interesting"
+    },
+    {
+      "row": 1278,
+      "text": "Eating natto and coconut is interesting."
+    },
+    {
+      "row": 1279,
+      "text": "rise"
+    },
+    {
+      "row": 1280,
+      "text": "Early to bed and early to rise."
+    },
+    {
+      "row": 1281,
+      "text": "object"
+    },
+    {
+      "row": 1282,
+      "text": "fold"
+    },
+    {
+      "row": 1283,
+      "text": "piece"
+    },
+    {
+      "row": 1284,
+      "text": "a piece of cake"
+    },
+    {
+      "row": 1285,
+      "text": "Folding this paper into an object is a piece of cake."
+    },
+    {
+      "row": 1286,
+      "text": "useful"
+    },
+    {
+      "row": 1287,
+      "text": "stapler"
+    },
+    {
+      "row": 1288,
+      "text": "clue"
+    },
+    {
+      "row": 1289,
+      "text": "The missing stapler is a useful clue."
+    },
+    {
+      "row": 1290,
+      "text": "tour"
+    },
+    {
+      "row": 1291,
+      "text": "Paris"
+    },
+    {
+      "row": 1292,
+      "text": "tour guide"
+    },
+    {
+      "row": 1293,
+      "text": "guide"
+    },
+    {
+      "row": 1294,
+      "text": "lead"
+    },
+    {
+      "row": 1295,
+      "text": "The tour guide leads a tour in Paris."
+    },
+    {
+      "row": 1296,
+      "text": "modern"
+    },
+    {
+      "row": 1297,
+      "text": "building"
+    },
+    {
+      "row": 1298,
+      "text": "elevator"
+    },
+    {
+      "row": 1299,
+      "text": "This modern building has a fast elevator."
+    },
+    {
+      "row": 1300,
+      "text": "roof"
+    },
+    {
+      "row": 1301,
+      "text": "iron"
+    },
+    {
+      "row": 1302,
+      "text": "design"
+    },
+    {
+      "row": 1303,
+      "text": "The roof has a cool iron design."
+    },
+    {
+      "row": 1304,
+      "text": "local"
+    },
+    {
+      "row": 1305,
+      "text": "carbon"
+    },
+    {
+      "row": 1306,
+      "text": "footprint"
+    },
+    {
+      "row": 1307,
+      "text": "Buying local food helps reduce your carbon footprint."
+    },
+    {
+      "row": 1308,
+      "text": "print"
+    },
+    {
+      "row": 1309,
+      "text": "friendship"
+    },
+    {
+      "row": 1310,
+      "text": "known"
+    },
+    {
+      "row": 1311,
+      "text": "freedom"
+    },
+    {
+      "row": 1312,
+      "text": "Their friendship is known for freedom."
+    }
+  ]
+}

@@ -222,14 +222,45 @@ describe('real-audio card display and controls', function() {
     app.waitForSpeechThenExecute = jest.fn(function(callback) { callback(); });
   });
 
+  /** 開場先停頓一秒才自動播放，測試需先推進這段延遲。 */
+  function advanceAutoPlayDelay() {
+    jest.advanceTimersByTime(APP_CONSTANTS.LISTENING_REVIEW_AUTOPLAY_DELAY_MS);
+  }
+
   test('phase 1 hides both languages, shows controls, and plays real audio despite other modes', function() {
     app.displayCurrentWord();
     jest.advanceTimersByTime(APP_CONSTANTS.UI_ANIMATION_DELAY_MS);
     expect(document.getElementById('english-word').textContent).toBe('');
     expect(document.getElementById('chinese-word').textContent).toBe('');
     expect(document.getElementById('listening-review-controls').style.display).toBe('flex');
+    advanceAutoPlayDelay();
     expect(app._listeningAudioPlayer.src).toContain('.webm');
     expect(app._listeningAudioPlayer.play).toHaveBeenCalled();
+  });
+
+  test('listening card waits one second before auto-playing at normal speed', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+
+    expect(app._listeningAudioPlayer).toBeNull();
+    expect(app._listeningPlaybackRate).toBe(1);
+
+    jest.advanceTimersByTime(APP_CONSTANTS.LISTENING_REVIEW_AUTOPLAY_DELAY_MS - 1);
+    expect(app._listeningAudioPlayer).toBeNull();
+
+    jest.advanceTimersByTime(1);
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
+    expect(app._listeningAudioPlayer.playbackRate).toBe(1);
+  });
+
+  test('switching cards cancels the pending one-second auto-play', function() {
+    app._displayListeningReviewWord(app.currentWords[0]);
+    app.currentWords.push(makeListening(2));
+    app.currentIndex = 1;
+    app._displayListeningReviewWord(app.currentWords[1]);
+
+    advanceAutoPlayDelay();
+    expect(app._listeningAudioPlayer.play).toHaveBeenCalledTimes(1);
+    expect(app._listeningAudioPlayer.src).toContain('2.webm');
   });
 
   test('every new listening card starts at normal speed and selects the normal-speed control', function() {
@@ -246,6 +277,7 @@ describe('real-audio card display and controls', function() {
     app.currentWords.push(makeListening(2));
     app.currentIndex = 1;
     app._displayListeningReviewWord(app.currentWords[1]);
+    advanceAutoPlayDelay();
 
     expect(app._listeningAudioPlayer.playbackRate).toBe(1);
     expect(app._listeningPlaybackRate).toBe(1);
@@ -266,6 +298,7 @@ describe('real-audio card display and controls', function() {
 
   test('halfway reveal preserves the same-card slow selection, then the next card resets to normal', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
+    advanceAutoPlayDelay();
     var audio = app._listeningAudioPlayer;
     expect(audio.playbackRate).toBe(1);
     expect(audio.play).toHaveBeenCalledTimes(1);
@@ -300,6 +333,7 @@ describe('real-audio card display and controls', function() {
     app.currentIndex = 1;
     app.showingChinese = false;
     app._displayListeningReviewWord(app.currentWords[1]);
+    advanceAutoPlayDelay();
     expect(audio.play).toHaveBeenCalledTimes(4);
     expect(audio.playbackRate).toBe(1);
     expect(app._listeningPlaybackRate).toBe(1);
@@ -313,6 +347,7 @@ describe('real-audio card display and controls', function() {
     app.voiceSettings.chineseEnabled = false;
     app.nextWord = jest.fn();
     app._displayListeningReviewWord(app.currentWords[0]);
+    advanceAutoPlayDelay();
     var audio = app._listeningAudioPlayer;
 
     app.showSecondPartAndScheduleNext();
@@ -337,6 +372,7 @@ describe('real-audio card display and controls', function() {
 
   test('halfway reveal immediately replays at normal speed when the first recording already ended', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
+    advanceAutoPlayDelay();
     var audio = app._listeningAudioPlayer;
     audio.paused = true;
     audio.ended = true;
@@ -351,6 +387,7 @@ describe('real-audio card display and controls', function() {
 
   test('B pause temporarily restores hidden halfway controls and resume hides them without stopping audio', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
+    advanceAutoPlayDelay();
     var audio = app._listeningAudioPlayer;
     app._revealSecondPart(app.currentWords[0]);
     expect(document.getElementById('listening-review-controls').style.display).toBe('none');
@@ -368,6 +405,7 @@ describe('real-audio card display and controls', function() {
 
   test('manual replay cancels a queued halfway replay', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
+    advanceAutoPlayDelay();
     var audio = app._listeningAudioPlayer;
     app._revealSecondPart(app.currentWords[0]);
     expect(app._listeningHalfwayReplay).not.toBeNull();
