@@ -24,12 +24,12 @@ GRAMMAR_SHEET = "文法句型轉換"
 VOCABULARY_SHEET = "單字庫"
 CANONICAL_PATH = Path("data/grammar-transformation-cards.json")
 HARD_WORDS_PATH = Path("data/grammar-hard-words.json")
-LIVE_CSV_PATH = Path("artifacts/wordgo/grammar-v10-live.csv")
-REPORT_PATH = Path("artifacts/wordgo/grammar-v10-live-validation.json")
-APP_VERSION = "1.60.0"
-APP_BUILD_TIME = "2026-12-14 05:33"
+LIVE_CSV_PATH = Path("artifacts/wordgo/grammar-v11-live.csv")
+REPORT_PATH = Path("artifacts/wordgo/grammar-v11-live-validation.json")
+APP_VERSION = "1.62.0"
+APP_BUILD_TIME = "2026-12-14 08:30"
 FORMAL_DEPLOYMENT_ID = "AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb"
-FORMAL_DEPLOYMENT_VERSION = 145
+FORMAL_DEPLOYMENT_VERSION = 148
 TEMP_DEPLOYMENT_ID = "AKfycbxjDRIqbaUdvQ_DxnK3m13WnHld_wHF8uv3a8Dsb-Bauhhq2e2zKkW0BOgkUPvyssM4"
 MAX_BASE_WORDS = 8
 MAX_ANSWER_WORDS = 11
@@ -69,7 +69,7 @@ def english_word_count(text: str) -> int:
 
 
 def main() -> int:
-    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v10-live-verify")
+    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v11-live-verify")
     LIVE_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     LIVE_CSV_PATH.write_bytes(raw)
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
@@ -136,7 +136,7 @@ def main() -> int:
             problems.append(f"base sentence contains a comma: {base}")
 
     vocabulary_rows = list(
-        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v10-vocab-verify").decode("utf-8-sig")))
+        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v11-vocab-verify").decode("utf-8-sig")))
     )
     source_sentences = {
         normalize(row[1]) for row in vocabulary_rows[1:] if len(row) > 1 and row[1].strip()
@@ -151,8 +151,14 @@ def main() -> int:
     images = {row[4] for row in rows[1:] if row[4]}
     for number, row in enumerate(fill_ins, 2):
         prompt_without_instruction = re.sub(r"\s*\([^()]*\)\s*$", "", row[1])
-        if not re.fullmatch(r"[A-Za-z]+", row[2].strip()):
-            problems.append(f"fill row {number}: answer must contain only the missing verb or auxiliary verb")
+        if not re.fullmatch(r"[^\n]*[.?!]", row[2].strip()):
+            problems.append(f"fill row {number}: answer must be the complete English sentence")
+        if len(row[1].split("___")) != 2:
+            problems.append(f"fill row {number}: prompt must contain exactly one blank")
+        if "填入正確的 BE 或助動詞" in row[1] and not row[1].startswith("___"):
+            problems.append(f"fill row {number}: BE question blank must open the sentence")
+        if re.search(r"\b(?:do|does) not\b", row[1]) and not re.search(r"\b(?:do|does)\b", row[1].split("___")[0]):
+            problems.append(f"fill row {number}: negative prompt must show the auxiliary verb before the blank")
         hints = [
             hint
             for hint in re.findall(r"\(([^()]*)\)", prompt_without_instruction)
@@ -162,7 +168,7 @@ def main() -> int:
             problems.append(f"fill row {number}: expected one Chinese semantic hint")
 
     report = {
-        "schemaVersion": 10,
+        "schemaVersion": 11,
         "appVersion": APP_VERSION,
         "appBuildTime": APP_BUILD_TIME,
         "formalDeploymentId": FORMAL_DEPLOYMENT_ID,
@@ -181,10 +187,10 @@ def main() -> int:
         "maxBaseSentenceWords": max((english_word_count(base) for base in visible_bases), default=0),
         "maxAnswerWords": max((english_word_count(row[2]) for row in rows[1:]), default=0),
         "uniqueImages": len(images),
-        "fillAnswersAreSingleWords": all(
-            re.fullmatch(r"[A-Za-z]+", row[2].strip()) for row in fill_ins
+        "fillAnswersAreCompleteSentences": all(
+            re.fullmatch(r"[^\n]*[.?!]", row[2].strip()) for row in fill_ins
         ),
-        "fillAnswerVocabulary": sorted({row[2].strip() for row in fill_ins}),
+        "fillPromptBlankCounts": sorted({len(row[1].split("___")) - 1 for row in fill_ins}),
         "sourceRowsReferenced": 72,
         "distinctSourceWords": 233,
         "hardWordEntriesChecked": len(hard_words),

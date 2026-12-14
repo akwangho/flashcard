@@ -27,9 +27,9 @@ const CATEGORIES = {
   'do-present-to-continuous': 'DoDoes現在式→現在進行式',
   'do-present-to-future': 'DoDoes現在式→未來式',
   'do-present-to-wh-question': 'DoDoes現在式→WH疑問',
-  'be-fill-auxiliary': 'BE助動詞填空',
-  'be-fill-verb-form': 'BE形式填空',
-  'do-fill-auxiliary': 'DoDoes助動詞填空',
+  'be-fill-question': 'BE疑問句填空',
+  'be-fill-verb-form': 'BE動詞填空',
+  'do-fill-negative': 'DoDoes否定句填空',
   'do-fill-verb-form': '動詞形式填空'
 };
 const EXPECTED_CATEGORY_COUNTS = {
@@ -39,9 +39,9 @@ const EXPECTED_CATEGORY_COUNTS = {
   'do-present-to-continuous': 25,
   'do-present-to-future': 13,
   'do-present-to-wh-question': 12,
-  'be-fill-auxiliary': 25,
+  'be-fill-question': 25,
   'be-fill-verb-form': 25,
-  'do-fill-auxiliary': 25,
+  'do-fill-negative': 25,
   'do-fill-verb-form': 25
 };
 const TRANSFORMATIONS = [
@@ -50,13 +50,14 @@ const TRANSFORMATIONS = [
   'present-to-future',
   'present-to-wh-question'
 ];
-const FILL_TYPES = ['fill-auxiliary', 'fill-verb-form'];
+const FILL_TYPES = ['fill-question', 'fill-negative', 'fill-verb-form'];
 const INSTRUCTIONS = {
   'present-to-continuous': '改成現在進行式',
   'present-to-past': '改成過去式',
   'present-to-future': '改成未來式',
   'present-to-wh-question': '改成 WH 疑問句',
-  'fill-auxiliary': '填入正確的 BE 或助動詞',
+  'fill-question': '填入正確的 BE 或助動詞',
+  'fill-negative': '填入正確動詞形式',
   'fill-verb-form': '填入正確動詞形式'
 };
 
@@ -67,7 +68,7 @@ function fail(message) {
 
 function validateCards(data) {
   if (!data || !Array.isArray(data.cards)) fail('cards must be an array');
-  if (data.schemaVersion !== 10) fail(`schemaVersion must be 10, found ${data.schemaVersion}`);
+  if (data.schemaVersion !== 11) fail(`schemaVersion must be 11, found ${data.schemaVersion}`);
   if (data.cards.length !== EXPECTED_COUNT) fail(`expected ${EXPECTED_COUNT} cards, found ${data.cards.length}`);
 
   const ids = new Set();
@@ -102,8 +103,10 @@ function validateCards(data) {
     if (!['fill-blank', 'transformation'].includes(card.exerciseType)) fail(`card ${card.id} has invalid exerciseType`);
     if (isFill) {
       if (!card.prompt.includes('___') || card.answer.includes('___') || !card.blankAnswer) fail(`card ${card.id} has invalid fill blank`);
-      if (card.answer !== card.blankAnswer) fail(`card ${card.id} fill answer must contain only the missing verb or auxiliary verb`);
-      if (!/^[A-Za-z]+$/.test(card.answer)) fail(`card ${card.id} fill answer must be a single word`);
+      if (!/^[A-Za-z]+$/.test(card.blankAnswer)) fail(`card ${card.id} fill blank must be a single main-verb word`);
+      if (!/[.?!]$/.test(card.answer)) fail(`card ${card.id} fill answer must be the complete English sentence`);
+      if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer)) fail(`card ${card.id} fill answer must contain the missing main verb`);
+      if (card.transformation === 'fill-negative' && !/\b(?:do|does)\b/.test(card.prompt)) fail(`card ${card.id} negative fill must show the auxiliary verb`);
       const hints = [...card.prompt.matchAll(/\(([^()]*)\)/g)].map((match) => match[1]);
       if (hints.length !== 1 || (!/[\u3400-\u9fff]/u.test(hints[0]) && !/^\d+$/.test(hints[0]))) fail(`card ${card.id} fill blank must contain one direct Chinese or numeric hint`);
       if (card.chineseHint !== hints[0]) fail(`card ${card.id} chineseHint does not match its prompt`);
@@ -149,15 +152,15 @@ function validateCards(data) {
   for (const transformation of TRANSFORMATIONS) {
     if (subtypeCounts[transformation] !== 25) fail(`transformation ${transformation} must contain 25 cards`);
   }
-  for (const fillType of FILL_TYPES) {
-    if (subtypeCounts[fillType] !== 50) fail(`${fillType} must contain 50 cards`);
-  }
+  if (subtypeCounts['fill-question'] !== 25) fail('fill-question must contain 25 cards');
+  if (subtypeCounts['fill-negative'] !== 25) fail('fill-negative must contain 25 cards');
+  if (subtypeCounts['fill-verb-form'] !== 50) fail('fill-verb-form must contain 50 cards');
   if (exerciseCounts.transformation !== 100 || exerciseCounts['fill-blank'] !== 100) fail('expected 100 transformation and 100 fill-blank cards');
   if (familyCounts.be !== 100 || familyCounts.do !== 100) fail('expected 100 BE and 100 Do/Does cards');
   if (baseSets.size !== EXPECTED_BASE_COUNT) fail(`expected ${EXPECTED_BASE_COUNT} base sets`);
   baseSets.forEach((cards, id) => {
     if (cards.length !== 4 || cards.filter((card) => card.exerciseType === 'transformation').length !== 2 ||
-        cards.filter((card) => card.transformation === 'fill-auxiliary').length !== 1 ||
+        cards.filter((card) => card.transformation === 'fill-question' || card.transformation === 'fill-negative').length !== 1 ||
         cards.filter((card) => card.transformation === 'fill-verb-form').length !== 1) {
       fail(`base ${id} must contain two transformations and both fill types`);
     }
@@ -170,12 +173,12 @@ function validateCards(data) {
   const sourceWords = new Set(data.cards.flatMap((card) => card.sourceWords));
   if (sourceWords.size < 140) fail(`expected at least 140 distinct source words, found ${sourceWords.size}`);
 
-  const camelAuxiliary = data.cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝不在晚上運水).');
-  if (!camelAuxiliary || camelAuxiliary.answer !== 'does' || camelAuxiliary.blankAnswer !== 'does') {
-    fail('camel auxiliary fill must teach does, not is');
+  const camelNegative = data.cards.find((card) => card.prompt === 'A camel does not ___ (一隻駱駝不在晚上運水).');
+  if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
+    fail('camel negative fill must show does and blank the main verb');
   }
   const camelVerb = data.cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝在晚上運水).');
-  if (!camelVerb || camelVerb.answer !== 'carries' || camelVerb.blankAnswer !== 'carries') {
+  if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {
     fail('camel verb-form fill must use a direct Chinese hint and teach carries');
   }
 }
@@ -235,9 +238,9 @@ var GRAMMAR_TRANSFORMATION_CATEGORY_LABELS = {
   'do-present-to-continuous': 'DoDoes現在式→現在進行式',
   'do-present-to-future': 'DoDoes現在式→未來式',
   'do-present-to-wh-question': 'DoDoes現在式→WH疑問',
-  'be-fill-auxiliary': 'BE助動詞填空',
-  'be-fill-verb-form': 'BE形式填空',
-  'do-fill-auxiliary': 'DoDoes助動詞填空',
+  'be-fill-question': 'BE疑問句填空',
+  'be-fill-verb-form': 'BE動詞填空',
+  'do-fill-negative': 'DoDoes否定句填空',
   'do-fill-verb-form': '動詞形式填空'
 };
 

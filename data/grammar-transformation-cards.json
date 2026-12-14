@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "title": "單字庫詞彙重新排列組合的簡短句型轉換與精確中文提示填空混合練習",
   "sourceSheet": "單字庫（72 個來源列，重新組合為 50 個簡短新情境）",
   "generation": {
@@ -16,7 +16,7 @@
     "maxTransformationAnswerWords": 10,
     "challengePolicy": "句型轉換必須改變時態、助動詞結構或問句形式；不得只增刪 not 或交換字序與標點",
     "translationPolicy": "題目不顯示目前句翻譯；100 題句型轉換逐一判定，只有無法唯一推導答案時才提供「改成：…」目標翻譯",
-    "fillBlankPolicy": "填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；答案欄只填入缺少的那個動詞或助動詞本身，不重複整句",
+    "fillBlankPolicy": "填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；空格一律落在主要動詞上（BE 家族的 BE 動詞即主要動詞，Do/Does 家族的助動詞 do/does 直接顯示），答案欄永遠是完整英文句子",
     "vocabularyPolicy": "50 個情境均為新句；每題從 2 個 單字庫來源列重新組合詞彙、句型與語意，不得直接複製來源列句子",
     "simplicityPolicy": "每個可見題目最多 8 個字、單一子句、不含從屬子句；轉換答案最多 11 個字",
     "hardWordPolicy": "不得出現單字庫 column A = -1 的「要會認」詞彙",
@@ -54,15 +54,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "樹上的雪是白色的嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (樹上的雪是白色的嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the snow white on the tree?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 2,
@@ -92,15 +92,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "籃子在椅子上嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (籃子在椅子上嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the basket on the chair?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 3,
@@ -140,8 +140,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Our adventure ___ (我們的冒險從新的地標開始).",
-      "answer": "starts",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "Our adventure starts at the new landmark.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 4,
@@ -339,8 +339,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The shy sheep ___ (害羞的羊看著花).",
-      "answer": "looks",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "The shy sheep looks at the flowers.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 9,
@@ -499,8 +499,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The dogs ___ (狗在女孩旁邊拉雪橇).",
-      "answer": "pull",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "The dogs pull the sled near the girl.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 13,
@@ -580,8 +580,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我查看錄音帶的行程表).",
-      "answer": "check",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I check the schedule for the tape.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 15,
@@ -619,8 +619,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Birds ___ (鳥在雪地裡睡覺).",
-      "answer": "sleep",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "Birds sleep in the snow.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 16,
@@ -731,21 +731,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "start",
       "targetTranslation": "我們的冒險不從新的地標開始",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們的冒險不從新的地標開始",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "Our adventure ___ (我們的冒險不從新的地標開始).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "Our adventure does not ___ (我們的冒險不從新的地標開始).",
+      "answer": "Our adventure does not start at the new landmark.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 19,
@@ -898,8 +898,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Computers ___ (電腦幫我們寫信給朋友).",
-      "answer": "help",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "Computers help us write to friends.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 23,
@@ -976,8 +976,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我用一支鉛筆拼出這個單字).",
-      "answer": "spell",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I spell the word with one pencil.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 25,
@@ -1176,8 +1176,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我去看醫生拿藥).",
-      "answer": "go",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I go to the doctor for medicine.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 30,
@@ -1217,8 +1217,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Golden honey ___ on my sandwich. (金黃色的蜂蜜在我的三明治上).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "Golden honey is on my sandwich.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 31,
@@ -1258,8 +1258,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "A camel ___ (一隻駱駝在晚上運水).",
-      "answer": "carries",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "A camel carries water at night.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 32,
@@ -1301,8 +1301,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The roof ___ red like the flag. (屋頂像國旗一樣是紅色的).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The roof is red like the flag.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 33,
@@ -1334,15 +1334,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我的盤子裝滿了番茄嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我的盤子裝滿了番茄嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is my plate full of tomatoes?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 34,
@@ -1410,21 +1410,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "put",
       "targetTranslation": "我不把包包放在公車上",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不把包包放在公車上",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不把包包放在公車上).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不把包包放在公車上).",
+      "answer": "I do not put my bag on the bus.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 36,
@@ -1449,21 +1449,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "sleep",
       "targetTranslation": "鳥不在雪地裡睡覺",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "鳥不在雪地裡睡覺",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "Birds ___ (鳥不在雪地裡睡覺).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "Birds do not ___ (鳥不在雪地裡睡覺).",
+      "answer": "Birds do not sleep in the snow.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 37,
@@ -1545,8 +1545,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The writer ___ (作家煮高麗菜和胡蘿蔔).",
-      "answer": "cooks",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "The writer cooks cabbage and carrots.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 39,
@@ -1575,15 +1575,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "那些甜飲料對你有害嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (那些甜飲料對你有害嗎？).",
-      "answer": "Are",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Are those sweet drinks bad for you?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 40,
@@ -1660,8 +1660,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The sun ___ bright in summer. (夏天的太陽很亮).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The sun is bright in summer.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 42,
@@ -1864,8 +1864,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The flag ___ made of plastic. (這面國旗是塑膠做的).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The flag is made of plastic.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 47,
@@ -2072,8 +2072,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "This remedy ___ (這個藥物在診所幫助我).",
-      "answer": "helps",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "This remedy helps me at the clinic.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 52,
@@ -2110,8 +2110,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My plate ___ in the oven. (我的盤子在烤箱裡).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My plate is in the oven.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 53,
@@ -2184,15 +2184,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我的隊友今天很忙嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我的隊友今天很忙嗎？).",
-      "answer": "Are",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Are my teammates busy today?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 55,
@@ -2274,8 +2274,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The cat ___ (貓跑過開著的門).",
-      "answer": "runs",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "The cat runs through the open door.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 57,
@@ -2311,8 +2311,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My paper ___ as thin as my fist. (我的紙跟我的拳頭一樣薄).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My paper is as thin as my fist.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 58,
@@ -2349,8 +2349,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們微笑並把書收好).",
-      "answer": "smile",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We smile and put away the book.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 59,
@@ -2459,15 +2459,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "蘋果正在特價嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (蘋果正在特價嗎？).",
-      "answer": "Are",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Are the apples on sale?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 62,
@@ -2497,21 +2497,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "pull",
       "targetTranslation": "狗不在女孩旁邊拉雪橇",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "狗不在女孩旁邊拉雪橇",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "The dogs ___ (狗不在女孩旁邊拉雪橇).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "The dogs do not ___ (狗不在女孩旁邊拉雪橇).",
+      "answer": "The dogs do not pull the sled near the girl.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 63,
@@ -2548,8 +2548,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The sun ___ bright over the trees. (太陽在樹林上方很亮).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The sun is bright over the trees.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 64,
@@ -2627,8 +2627,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The soup ___ in the basket. (湯在籃子裡).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The soup is in the basket.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 66,
@@ -2695,21 +2695,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "cook",
       "targetTranslation": "作家不煮高麗菜和胡蘿蔔",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "作家不煮高麗菜和胡蘿蔔",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "The writer ___ (作家不煮高麗菜和胡蘿蔔).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "The writer does not ___ (作家不煮高麗菜和胡蘿蔔).",
+      "answer": "The writer does not cook cabbage and carrots.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 68,
@@ -2851,21 +2851,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "spell",
       "targetTranslation": "我不用一支鉛筆拼出這個單字",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不用一支鉛筆拼出這個單字",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不用一支鉛筆拼出這個單字).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不用一支鉛筆拼出這個單字).",
+      "answer": "I do not spell the word with one pencil.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 72,
@@ -2905,8 +2905,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The tomato ___ a healthy fruit. (番茄是一種健康的水果).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The tomato is a healthy fruit.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 73,
@@ -3024,8 +3024,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The apples ___ on sale. (蘋果正在特價).",
-      "answer": "are",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The apples are on sale.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 76,
@@ -3102,15 +3102,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "屋頂像國旗一樣是紅色的嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (屋頂像國旗一樣是紅色的嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the roof red like the flag?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 78,
@@ -3141,15 +3141,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我的隊友擅長排球嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我的隊友擅長排球嗎？).",
-      "answer": "Are",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Are my teammates good at volleyball?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 79,
@@ -3187,8 +3187,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "These books ___ free for students. (這些書對學生是免費的).",
-      "answer": "are",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "These books are free for students.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 80,
@@ -3266,8 +3266,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們在湯裡煮高麗菜).",
-      "answer": "cook",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We cook cabbage in the soup.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 82,
@@ -3306,8 +3306,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My teammates ___ busy today. (我的隊友今天很忙).",
-      "answer": "are",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My teammates are busy today.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 83,
@@ -3334,21 +3334,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "put",
       "targetTranslation": "我不把書放在鐵製屋頂上",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不把書放在鐵製屋頂上",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不把書放在鐵製屋頂上).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不把書放在鐵製屋頂上).",
+      "answer": "I do not put my book on the iron roof.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 84,
@@ -3460,15 +3460,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "金黃色的蜂蜜在我的三明治上嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (金黃色的蜂蜜在我的三明治上嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is golden honey on my sandwich?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 87,
@@ -3547,8 +3547,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "A bird ___ stuck in the tree. (一隻鳥被困在樹上).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "A bird is stuck in the tree.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 89,
@@ -3587,8 +3587,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The snow ___ white on the tree. (樹上的雪是白色的).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The snow is white on the tree.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 90,
@@ -3622,15 +3622,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "學生的數量是 29嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (學生的數量是 29嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the quantity of students 29?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 91,
@@ -3668,8 +3668,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My brother's hair ___ long. (我哥哥的頭髮很長).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My brother's hair is long.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 92,
@@ -3805,21 +3805,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "eat",
       "targetTranslation": "我不吃米飯和一個李子",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不吃米飯和一個李子",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不吃米飯和一個李子).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不吃米飯和一個李子).",
+      "answer": "I do not eat rice and a plum.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 96,
@@ -3859,8 +3859,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們建立例行公事來改掉一個習慣).",
-      "answer": "build",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We build a routine to break a habit.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 97,
@@ -3941,8 +3941,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My teammates ___ good at volleyball. (我的隊友擅長排球).",
-      "answer": "are",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My teammates are good at volleyball.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 99,
@@ -4064,8 +4064,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我把包包放在公車上).",
-      "answer": "put",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I put my bag on the bus.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 102,
@@ -4092,21 +4092,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "help",
       "targetTranslation": "電腦不幫我們寫信給朋友",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "電腦不幫我們寫信給朋友",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "Computers ___ (電腦不幫我們寫信給朋友).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "Computers do not ___ (電腦不幫我們寫信給朋友).",
+      "answer": "Computers do not help us write to friends.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 103,
@@ -4130,21 +4130,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "feed",
       "targetTranslation": "我們不在樹上餵鳥",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不在樹上餵鳥",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不在樹上餵鳥).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不在樹上餵鳥).",
+      "answer": "We do not feed birds in the tree.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 104,
@@ -4183,8 +4183,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The HSR ___ near the lighthouse. (高鐵在燈塔附近).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The HSR is near the lighthouse.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 105,
@@ -4255,15 +4255,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "湯在籃子裡嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (湯在籃子裡嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the soup in the basket?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 107,
@@ -4292,15 +4292,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我的紙跟我的拳頭一樣薄嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我的紙跟我的拳頭一樣薄嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is my paper as thin as my fist?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 108,
@@ -4409,15 +4409,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "太陽在樹林上方很亮嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (太陽在樹林上方很亮嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the sun bright over the trees?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 111,
@@ -4446,21 +4446,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "look",
       "targetTranslation": "害羞的羊不看花",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "害羞的羊不看花",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "The shy sheep ___ (害羞的羊不看花).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "The shy sheep does not ___ (害羞的羊不看花).",
+      "answer": "The shy sheep does not look at the flowers.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 112,
@@ -4616,8 +4616,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們在樹上餵鳥).",
-      "answer": "feed",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We feed birds in the tree.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 116,
@@ -4689,15 +4689,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "貓在我的照片裡嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (貓在我的照片裡嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the cat in my photo?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 118,
@@ -4737,8 +4737,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The trainer ___ near the lighthouse. (教練在燈塔附近).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The trainer is near the lighthouse.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 119,
@@ -4771,15 +4771,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "教練在燈塔附近嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (教練在燈塔附近嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the trainer near the lighthouse?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 120,
@@ -4803,21 +4803,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "wave",
       "targetTranslation": "我們不在照片裡揮手",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不在照片裡揮手",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不在照片裡揮手).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不在照片裡揮手).",
+      "answer": "We do not wave in the photo.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 121,
@@ -4849,15 +4849,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "夏天的太陽很亮嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (夏天的太陽很亮嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the sun bright in summer?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 122,
@@ -4921,21 +4921,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "smile",
       "targetTranslation": "我們不微笑也不把書收好",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不微笑也不把書收好",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不微笑也不把書收好).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不微笑也不把書收好).",
+      "answer": "We do not smile and put away the book.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 124,
@@ -4975,8 +4975,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My dad ___ (我爸爸在門口揮手).",
-      "answer": "waves",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "My dad waves at the gate.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 125,
@@ -5013,8 +5013,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Fruit ___ healthy for our body. (水果對我們的身體很健康).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "Fruit is healthy for our body.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 126,
@@ -5079,21 +5079,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "read",
       "targetTranslation": "我爸爸不讀很多書",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我爸爸不讀很多書",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "My dad ___ (我爸爸不讀很多書).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "My dad does not ___ (我爸爸不讀很多書).",
+      "answer": "My dad does not read many books.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 128,
@@ -5173,8 +5173,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The quantity of students ___ 29. (學生的數量是 29).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The quantity of students is 29.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 130,
@@ -5257,8 +5257,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們跟著 GPS 方向走向獎品).",
-      "answer": "follow",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We follow the GPS direction to the prize.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 132,
@@ -5298,8 +5298,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My dad ___ (我爸爸讀很多書).",
-      "answer": "reads",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "My dad reads many books.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 133,
@@ -5369,21 +5369,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "build",
       "targetTranslation": "我們不建立例行公事來改掉一個習慣",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不建立例行公事來改掉一個習慣",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不建立例行公事來改掉一個習慣).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不建立例行公事來改掉一個習慣).",
+      "answer": "We do not build a routine to break a habit.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 135,
@@ -5533,21 +5533,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "go",
       "targetTranslation": "我不去看醫生拿藥",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不去看醫生拿藥",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不去看醫生拿藥).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不去看醫生拿藥).",
+      "answer": "I do not go to the doctor for medicine.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 139,
@@ -5620,15 +5620,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "高鐵在燈塔附近嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (高鐵在燈塔附近嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the HSR near the lighthouse?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 141,
@@ -5696,21 +5696,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "help",
       "targetTranslation": "這個藥物在診所不幫助我",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "這個藥物在診所不幫助我",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "This remedy ___ (這個藥物在診所不幫助我).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "This remedy does not ___ (這個藥物在診所不幫助我).",
+      "answer": "This remedy does not help me at the clinic.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 143,
@@ -5736,21 +5736,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "check",
       "targetTranslation": "我不查看錄音帶的行程表",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不查看錄音帶的行程表",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不查看錄音帶的行程表).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不查看錄音帶的行程表).",
+      "answer": "I do not check the schedule for the tape.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 144,
@@ -5949,8 +5949,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "My plate ___ full of tomatoes. (我的盤子裝滿了番茄).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "My plate is full of tomatoes.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 149,
@@ -6102,8 +6102,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "We ___ (我們在照片裡揮手).",
-      "answer": "wave",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "We wave in the photo.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 153,
@@ -6134,15 +6134,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "一隻鳥被困在樹上嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (一隻鳥被困在樹上嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is a bird stuck in the tree?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 154,
@@ -6292,15 +6292,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我的盤子在烤箱裡嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我的盤子在烤箱裡嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is my plate in the oven?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 158,
@@ -6333,15 +6333,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "這面國旗是塑膠做的嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (這面國旗是塑膠做的嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the flag made of plastic?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 159,
@@ -6482,21 +6482,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "run",
       "targetTranslation": "貓不跑過開著的門",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "貓不跑過開著的門",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "The cat ___ (貓不跑過開著的門).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "The cat does not ___ (貓不跑過開著的門).",
+      "answer": "The cat does not run through the open door.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 163,
@@ -6612,8 +6612,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "Those sweet drinks ___ bad for you. (那些甜飲料對你有害).",
-      "answer": "are",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "Those sweet drinks are bad for you.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 166,
@@ -6730,8 +6730,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The king ___ in this story. (國王在這個故事裡).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The king is in this story.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 169,
@@ -6769,8 +6769,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The cat ___ in my photo. (貓在我的照片裡).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The cat is in my photo.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 170,
@@ -6797,21 +6797,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "carry",
       "targetTranslation": "一隻駱駝不在晚上運水",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "一隻駱駝不在晚上運水",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "A camel ___ (一隻駱駝不在晚上運水).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "A camel does not ___ (一隻駱駝不在晚上運水).",
+      "answer": "A camel does not carry water at night.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 171,
@@ -6926,8 +6926,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我吃米飯和一個李子).",
-      "answer": "eat",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I eat rice and a plum.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 174,
@@ -6956,21 +6956,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "follow",
       "targetTranslation": "我們不跟著 GPS 方向走向獎品",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不跟著 GPS 方向走向獎品",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不跟著 GPS 方向走向獎品).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不跟著 GPS 方向走向獎品).",
+      "answer": "We do not follow the GPS direction to the prize.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 175,
@@ -7001,15 +7001,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "國王在這個故事裡嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (國王在這個故事裡嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the king in this story?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 176,
@@ -7046,8 +7046,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我把書放在椅子上).",
-      "answer": "put",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I put my book on the chair.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 177,
@@ -7084,8 +7084,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "The basket ___ on the chair. (籃子在椅子上).",
-      "answer": "is",
-      "rule": "依括號內中文與主詞選 am/is/are；not 或疑問語序不會把 BE 改成 do/does"
+      "answer": "The basket is on the chair.",
+      "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞"
     },
     {
       "id": 178,
@@ -7118,15 +7118,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "番茄是一種健康的水果嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (番茄是一種健康的水果嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is the tomato a healthy fruit?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 179,
@@ -7229,21 +7229,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "put",
       "targetTranslation": "我不把書放在椅子上",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我不把書放在椅子上",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不把書放在椅子上).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不把書放在椅子上).",
+      "answer": "I do not put my book on the chair.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 182,
@@ -7270,21 +7270,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
+      "blankAnswer": "cook",
       "targetTranslation": "我們不在湯裡煮高麗菜",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我們不在湯裡煮高麗菜",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "We ___ (我們不在湯裡煮高麗菜).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "We do not ___ (我們不在湯裡煮高麗菜).",
+      "answer": "We do not cook cabbage in the soup.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 183,
@@ -7390,21 +7390,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "do",
-      "targetTranslation": "我不明亮的陽光下喝水",
+      "blankAnswer": "drink",
+      "targetTranslation": "我不在明亮的陽光下喝水",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
-      "chineseHint": "我不明亮的陽光下喝水",
-      "category": "do-fill-auxiliary",
+      "chineseHint": "我不在明亮的陽光下喝水",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "I ___ (我不明亮的陽光下喝水).",
-      "answer": "do",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "I do not ___ (我不在明亮的陽光下喝水).",
+      "answer": "I do not drink water in the bright sun.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 186,
@@ -7435,15 +7435,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我哥哥的頭髮很長嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (我哥哥的頭髮很長嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is my brother's hair long?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 187,
@@ -7549,15 +7549,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "水果對我們的身體很健康嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (水果對我們的身體很健康嗎？).",
-      "answer": "Is",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Is fruit healthy for our body?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 190,
@@ -7672,8 +7672,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我在明亮的陽光下喝水).",
-      "answer": "drink",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I drink water in the bright sun.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 193,
@@ -7713,8 +7713,8 @@
       "answerType": "simple-present",
       "instruction": "填入正確動詞形式",
       "prompt": "I ___ (我把書放在鐵製屋頂上).",
-      "answer": "put",
-      "rule": "依括號內中文與主詞判斷動詞形式；第三人稱單數需 -s/-es，do/does 後用原形"
+      "answer": "I put my book on the iron roof.",
+      "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es"
     },
     {
       "id": 194,
@@ -7784,15 +7784,15 @@
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "這些書對學生是免費的嗎？",
-      "category": "be-fill-auxiliary",
+      "category": "be-fill-question",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-question",
       "promptType": "question",
       "answerType": "question",
       "instruction": "填入正確的 BE 或助動詞",
       "prompt": "___ (這些書對學生是免費的嗎？).",
-      "answer": "Are",
-      "rule": "依括號內中文選 am/is/are；這裡沒有一般動詞，不可使用 do/does"
+      "answer": "Are these books free for students?",
+      "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does"
     },
     {
       "id": 196,
@@ -7900,21 +7900,21 @@
       "imageLicense": "WordGo 單字庫既有圖片 URL（沿用來源工作表）",
       "promptContraction": null,
       "answerContraction": null,
-      "blankAnswer": "does",
+      "blankAnswer": "wave",
       "targetTranslation": "我爸爸不在門口揮手",
       "translationHint": null,
       "needsTargetTranslation": false,
       "translationDecisionReason": null,
       "chineseHint": "我爸爸不在門口揮手",
-      "category": "do-fill-auxiliary",
+      "category": "do-fill-negative",
       "exerciseType": "fill-blank",
-      "transformation": "fill-auxiliary",
+      "transformation": "fill-negative",
       "promptType": "negative",
       "answerType": "negative",
-      "instruction": "填入正確的 BE 或助動詞",
-      "prompt": "My dad ___ (我爸爸不在門口揮手).",
-      "answer": "does",
-      "rule": "一般動詞的否定使用 do/does，不用 is/am/are；後面的主要動詞保持原形"
+      "instruction": "填入正確動詞形式",
+      "prompt": "My dad does not ___ (我爸爸不在門口揮手).",
+      "answer": "My dad does not wave at the gate.",
+      "rule": "句中已給助動詞 do/does，後面的主要動詞要用原形"
     },
     {
       "id": 199,

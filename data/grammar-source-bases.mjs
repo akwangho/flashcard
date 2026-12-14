@@ -1,14 +1,17 @@
 // Canonical grammar bases for the 文法句型轉換 worksheet.
 //
 // Every base is a NEW short sentence recombined from two live 單字庫 rows.
-// Design rules (v9):
+// Design rules (v11):
 //   1. Each visible sentence uses at most 8 words and one simple clause.
 //   2. No vocabulary marked "要會認" (單字庫 column A = -1) may appear.
 //   3. Each base draws vocabulary from both of its two source rows.
 //   4. No base sentence may equal a live 單字庫 sentence.
+//   5. A fill-in blank always sits on the MAIN VERB of the sentence; auxiliary
+//      verbs (do/does) are printed so the learner only fills the main verb.
+//   6. Every fill-in answer is the complete correct English sentence.
 //
 // The builders below derive the repetitive prompt fields so that every base
-// stays internally consistent (present / fill / auxiliary / tense / WH).
+// stays internally consistent (present / fill / tense / WH).
 
 function buildBe(spec) {
   const { id, rows, image, present, zh, be, past, pastZh, future, futureZh, wh, whZh } = spec;
@@ -17,9 +20,9 @@ function buildBe(spec) {
   if (beIndex < 0) throw new Error(`${id}: BE verb "${be}" not found in present sentence`);
   const subject = present.slice(0, beIndex).trim();
   const rest = present.slice(beIndex + marker.length).trim();
-  const auxiliaryBlank = be.charAt(0).toUpperCase() + be.slice(1);
+  const questionBlank = be.charAt(0).toUpperCase() + be.slice(1);
   const questionSubject = subject.charAt(0).toLowerCase() + subject.slice(1);
-  const auxiliaryAnswer = `${auxiliaryBlank} ${questionSubject} ${rest}`
+  const questionAnswer = `${questionBlank} ${questionSubject} ${rest}`
     .replace(/\s+/g, ' ')
     .replace(/\.$/, '?');
   const formPrompt = present.replace(new RegExp(`\\b${be}\\b`), '___') + ` (${zh}).`;
@@ -35,9 +38,10 @@ function buildBe(spec) {
     formBlank: be,
     formAnswer: present,
     questionZh: `${zh}嗎？`,
-    auxiliaryPrompt: `___ (${zh}嗎？).`,
-    auxiliaryAnswer,
-    auxiliaryBlank,
+    // BE 動詞本身就是這句的主要動詞，所以空格落在 BE 動詞上。
+    questionPrompt: `___ (${zh}嗎？).`,
+    questionAnswer,
+    questionBlank,
     pastAnswer: past,
     pastZh,
     futureAnswer: future,
@@ -64,9 +68,10 @@ function buildDo(spec) {
     formBlank: v3,
     formAnswer: present,
     negativeZh,
-    auxiliaryPrompt: `${subj} ___ (${negativeZh}).`,
-    auxiliaryAnswer: `${subj} ${aux} not ${vbase} ${rest}.`,
-    auxiliaryBlank: aux,
+    // 助動詞 do/does 直接顯示，句子裡的空格只留給主要動詞。
+    negativePrompt: `${subj} ${aux} not ___ (${negativeZh}).`,
+    negativeAnswer: `${subj} ${aux} not ${vbase} ${rest}.`,
+    negativeBlank: vbase,
     continuousAnswer: continuous,
     continuousZh,
     futureAnswer: future,
@@ -453,7 +458,7 @@ export const DO_BASES = [
   doBase({
     id: 'do-25', rows: [246, 225], image: 246,
     present: 'I drink water in the bright sun.', subj: 'I', vbase: 'drink', v3: 'drink', rest: 'water in the bright sun', aux: 'do',
-    zh: '我在明亮的陽光下喝水', negativeZh: '我不明亮的陽光下喝水', be: 'am', ving: 'drinking',
+    zh: '我在明亮的陽光下喝水', negativeZh: '我不在明亮的陽光下喝水', be: 'am', ving: 'drinking',
     continuous: 'I am drinking water in the bright sun.', continuousZh: '我正在明亮的陽光下喝水',
     future: 'I will drink water in the bright sun tomorrow.', futureZh: '明天我會在明亮的陽光下喝水',
     wh: 'What do I drink in the sun?', whZh: '我在陽光下喝什麼？'

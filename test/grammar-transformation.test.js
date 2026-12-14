@@ -49,7 +49,7 @@ describe('grammar transformation dataset', function() {
   });
 
   test('contains 100 structural transformations and 100 Chinese-hinted fill-ins across BE and Do/Does', function() {
-    expect(data.schemaVersion).toBe(10);
+    expect(data.schemaVersion).toBe(11);
     expect(data.cards).toHaveLength(200);
     expect(countBy(data.cards, 'exerciseType')).toEqual({ transformation: 100, 'fill-blank': 100 });
     expect(countBy(data.cards, 'grammarFamily')).toEqual({ be: 100, do: 100 });
@@ -58,7 +58,8 @@ describe('grammar transformation dataset', function() {
       'present-to-past': 25,
       'present-to-future': 25,
       'present-to-wh-question': 25,
-      'fill-auxiliary': 50,
+      'fill-question': 25,
+      'fill-negative': 25,
       'fill-verb-form': 50
     });
   });
@@ -85,20 +86,20 @@ describe('grammar transformation dataset', function() {
       var set = baseSets[id];
       expect(set).toHaveLength(4);
       expect(set.filter(function(card) { return card.exerciseType === 'transformation'; })).toHaveLength(2);
-      expect(set.filter(function(card) { return card.transformation === 'fill-auxiliary'; })).toHaveLength(1);
+      expect(set.filter(function(card) { return card.transformation === 'fill-question' || card.transformation === 'fill-negative'; })).toHaveLength(1);
       expect(set.filter(function(card) { return card.transformation === 'fill-verb-form'; })).toHaveLength(1);
     });
   });
 
   test('uses direct Chinese hints and requires structural transformations', function() {
-    var auxiliary = data.cards.find(function(card) { return card.prompt === 'A camel ___ (一隻駱駝不在晚上運水).'; });
-    expect(auxiliary.answer).toBe('does');
-    expect(auxiliary.blankAnswer).toBe('does');
+    var negative = data.cards.find(function(card) { return card.prompt === 'A camel does not ___ (一隻駱駝不在晚上運水).'; });
+    expect(negative.answer).toBe('A camel does not carry water at night.');
+    expect(negative.blankAnswer).toBe('carry');
     var thirdPerson = data.cards.find(function(card) { return card.prompt === 'A camel ___ (一隻駱駝在晚上運水).'; });
-    expect(thirdPerson.answer).toBe('carries');
+    expect(thirdPerson.answer).toBe('A camel carries water at night.');
     expect(thirdPerson.blankAnswer).toBe('carries');
     var beFill = data.cards.find(function(card) { return card.prompt === 'The sun ___ bright over the trees. (太陽在樹林上方很亮).'; });
-    expect(beFill.answer).toBe('is');
+    expect(beFill.answer).toBe('The sun is bright over the trees.');
     expect(beFill.blankAnswer).toBe('is');
     data.cards.filter(function(card) { return card.exerciseType === 'fill-blank'; }).forEach(function(card) {
       expect(card.chineseHint).toMatch(/[\u3400-\u9fff]/);
@@ -112,9 +113,19 @@ describe('grammar transformation dataset', function() {
     });
     var transformations = data.cards.filter(function(card) { return card.exerciseType === 'transformation'; });
     data.cards.filter(function(card) { return card.exerciseType === 'fill-blank'; }).forEach(function(card) {
-      expect(card.answer).toBe(card.blankAnswer);
-      expect(card.answer).toMatch(/^[A-Za-z]+$/);
-      expect(card.answer).not.toContain(' ');
+      // 答案欄永遠是完整英文句子，空格落在主要動詞上。
+      expect(card.answer).toMatch(/[.?!]$/);
+      expect(card.answer).toContain(card.blankAnswer);
+      expect(card.blankAnswer).toMatch(/^[A-Za-z]+$/);
+      expect(card.prompt.split('___')).toHaveLength(2);
+    });
+    data.cards.filter(function(card) { return card.transformation === 'fill-negative'; }).forEach(function(card) {
+      expect(card.prompt).toMatch(/\b(?:do|does)\b/);
+      expect(card.blankAnswer).not.toMatch(/^(?:do|does)$/);
+    });
+    data.cards.filter(function(card) { return card.transformation === 'fill-question'; }).forEach(function(card) {
+      expect(card.answer).toMatch(/^(?:Is|Are|Am)\b/);
+      expect(card.blankAnswer).toMatch(/^(?:Is|Are|Am)$/);
     });
     transformations.forEach(function(card) {
       expect(card.promptType).not.toBe(card.answerType);

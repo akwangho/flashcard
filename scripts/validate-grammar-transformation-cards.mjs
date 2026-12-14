@@ -20,9 +20,9 @@ const EXPECTED_CATEGORY_COUNTS = {
   'do-present-to-continuous': 25,
   'do-present-to-future': 13,
   'do-present-to-wh-question': 12,
-  'be-fill-auxiliary': 25,
+  'be-fill-question': 25,
   'be-fill-verb-form': 25,
-  'do-fill-auxiliary': 25,
+  'do-fill-negative': 25,
   'do-fill-verb-form': 25
 };
 const TRANSFORMATIONS = [
@@ -105,7 +105,7 @@ const liveSentenceMap = new Map(liveSourceIndex.entries.map((entry) => [entry.ro
 const hardEntries = Array.isArray(hardWordData.hardWords) ? hardWordData.hardWords : [];
 const hardTokens = new Set(hardEntries.map((entry) => normalizeSentence(entry.text)).filter(Boolean));
 
-if (data.schemaVersion !== 10) errors.push(`schemaVersion must be 10, found ${data.schemaVersion}`);
+if (data.schemaVersion !== 11) errors.push(`schemaVersion must be 11, found ${data.schemaVersion}`);
 if (cards.length !== 200) errors.push(`expected 200 cards, found ${cards.length}`);
 if (hardEntries.length < 50) errors.push(`hard-word list must contain at least 50 entries, found ${hardEntries.length}`);
 if (!Array.isArray(liveSourceIndex.entries) || liveSourceIndex.entries.length < 1300) {
@@ -132,18 +132,33 @@ cards.forEach((card, index) => {
   if (!Array.isArray(card.sourceWords) || card.sourceWords.length === 0) errors.push(`${label}: missing sourceWords`);
   if (!Array.isArray(card.sourceSheetRows) || card.sourceSheetRows.length !== 2) errors.push(`${label}: expected two recombined source worksheet rows`);
   if (!/[.?!]$/.test(card.prompt || '')) errors.push(`${label}: missing terminal punctuation`);
-  if (card.exerciseType === 'transformation' && !/[.?!]$/.test(card.answer || '')) errors.push(`${label}: missing terminal punctuation`);
+  if (!/[.?!]$/.test(card.answer || '')) errors.push(`${label}: missing terminal punctuation`);
   if (/\s\/\s/.test(card.answer || '')) errors.push(`${label}: multiple alternatives in answer`);
   if (!/^https:\/\//.test(card.imageUrl || '') || /drive\.google\.com/.test(card.imageUrl || '')) errors.push(`${label}: invalid image URL`);
   if (!allowedImageUrls.has(card.imageUrl)) errors.push(`${label}: image not present in canonical source map`);
 
   if (card.exerciseType === 'fill-blank') {
     if (!card.prompt.includes('___') || card.answer.includes('___') || !card.blankAnswer) errors.push(`${label}: invalid fill blank`);
-    if (card.answer !== card.blankAnswer) errors.push(`${label}: fill answer must be only the missing verb or auxiliary verb`);
-    if (!/^[A-Za-z]+$/.test(card.answer || '')) errors.push(`${label}: fill answer must be a single word`);
-    if (card.grammarFamily === 'be' && !/^(?:am|is|are|am|Is|Are|Am)$/.test(card.answer || '')) errors.push(`${label}: BE fill answer must be am/is/are`);
-    if (card.grammarFamily === 'do' && card.transformation === 'fill-auxiliary' && !/^(?:do|does)$/.test(card.answer || '')) errors.push(`${label}: Do/Does fill answer must be do/does`);
-    if (card.grammarFamily === 'do' && card.transformation === 'fill-verb-form' && /^(?:do|does)$/.test(card.answer || '')) errors.push(`${label}: Do/Does verb-form fill must not answer do/does`);
+    if (!/^[A-Za-z]+$/.test(card.blankAnswer || '')) errors.push(`${label}: blank answer must be a single word`);
+    // 答案永遠是完整英文句子，空格落在主要動詞上。
+    const englishPrompt = (card.prompt || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+    if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer || '')) {
+      errors.push(`${label}: complete answer must contain the missing main verb`);
+    }
+    if (card.transformation === 'fill-question') {
+      if (!/^(?:Is|Are|Am|is|are|am)\b/.test(card.answer || '')) errors.push(`${label}: BE question answer must start with the BE verb`);
+      if (!/^___\s/.test(englishPrompt)) errors.push(`${label}: BE question blank must open the sentence`);
+      if (!/^(?:am|is|are)$/i.test(card.blankAnswer || '')) errors.push(`${label}: BE question blank must be am/is/are`);
+    }
+    if ((card.prompt || '').split('___').length !== 2) errors.push(`${label}: fill prompt must contain exactly one blank`);
+    if (card.grammarFamily === 'do' && card.transformation === 'fill-negative') {
+      if (!/\b(?:do|does)\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show the auxiliary verb`);
+      if (!/\bnot\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show not`);
+      if (/^(?:do|does)$/i.test(card.blankAnswer || '')) errors.push(`${label}: Do/Does negative blank must be the main verb, not the auxiliary`);
+    }
+    if (card.grammarFamily === 'do' && card.transformation === 'fill-verb-form' && /^(?:do|does)$/i.test(card.blankAnswer || '')) {
+      errors.push(`${label}: Do/Does verb-form blank must be the main verb, not the auxiliary`);
+    }
     const hints = [...(card.prompt || '').matchAll(/\(([^()]*)\)/g)].map((match) => match[1]);
     if (hints.length !== 1 || !chinesePattern.test(hints[0])) errors.push(`${label}: fill blank must contain one direct Chinese hint`);
     if (card.chineseHint !== hints[0]) errors.push(`${label}: chineseHint does not match prompt`);
@@ -190,13 +205,15 @@ Object.entries(EXPECTED_CATEGORY_COUNTS).forEach(([category, expected]) => {
 TRANSFORMATIONS.forEach((direction) => {
   if (subtypeCounts[direction] !== 25) errors.push(`${direction}: expected 25, found ${subtypeCounts[direction] || 0}`);
 });
-if (subtypeCounts['fill-auxiliary'] !== 50 || subtypeCounts['fill-verb-form'] !== 50) errors.push('fill subtypes must each contain 50 cards');
+if (subtypeCounts['fill-question'] !== 25 || subtypeCounts['fill-negative'] !== 25 || subtypeCounts['fill-verb-form'] !== 50) {
+  errors.push('fill subtypes must contain 25 fill-question, 25 fill-negative, and 50 fill-verb-form cards');
+}
 if (exerciseCounts.transformation !== 100 || exerciseCounts['fill-blank'] !== 100) errors.push('expected 100 transformation and 100 fill-blank cards');
 if (familyCounts.be !== 100 || familyCounts.do !== 100) errors.push('expected 100 BE and 100 Do/Does cards');
 if (baseSets.size !== 50) errors.push(`expected 50 base sets, found ${baseSets.size}`);
 baseSets.forEach((set, id) => {
   if (set.length !== 4 || set.filter((card) => card.exerciseType === 'transformation').length !== 2 ||
-      set.filter((card) => card.transformation === 'fill-auxiliary').length !== 1 ||
+      set.filter((card) => card.transformation === 'fill-question' || card.transformation === 'fill-negative').length !== 1 ||
       set.filter((card) => card.transformation === 'fill-verb-form').length !== 1) {
     errors.push(`base ${id}: expected two transformations and both fill types`);
   }
@@ -264,11 +281,18 @@ allBases.forEach(({ base, family }) => {
     return;
   }
   const verbFill = set.find((card) => card.transformation === 'fill-verb-form');
-  if (verbFill && verbFill.answer !== base.formBlank) errors.push(`${base.id}: verb-form fill answer must be only the missing verb form`);
-  if (verbFill && base.present.replace(base.formBlank, base.formBlank) !== base.present) errors.push(`${base.id}: verb-form blank is not part of the recombined sentence`);
-  const auxiliaryFill = set.find((card) => card.transformation === 'fill-auxiliary');
-  if (auxiliaryFill && auxiliaryFill.answer !== base.auxiliaryBlank) errors.push(`${base.id}: auxiliary fill answer must be only the missing auxiliary verb`);
-  if (auxiliaryFill && !new RegExp(`\\b${base.auxiliaryBlank}\\b`, 'i').test(base.auxiliaryAnswer)) errors.push(`${base.id}: auxiliary blank does not match the curated auxiliary sentence`);
+  if (verbFill && verbFill.answer !== base.formAnswer) errors.push(`${base.id}: verb-form fill answer must be the complete recombined sentence`);
+  if (verbFill && verbFill.blankAnswer !== base.formBlank) errors.push(`${base.id}: verb-form blank must be the main verb of the recombined sentence`);
+  const mainVerbFill = set.find((card) => card.transformation === 'fill-question' || card.transformation === 'fill-negative');
+  if (mainVerbFill && family === 'be') {
+    if (mainVerbFill.answer !== base.questionAnswer) errors.push(`${base.id}: BE question fill answer must be the complete question sentence`);
+    if (mainVerbFill.blankAnswer !== base.questionBlank) errors.push(`${base.id}: BE question blank must be the BE main verb`);
+  }
+  if (mainVerbFill && family === 'do') {
+    if (mainVerbFill.answer !== base.negativeAnswer) errors.push(`${base.id}: Do/Does negative fill answer must be the complete negative sentence`);
+    if (mainVerbFill.blankAnswer !== base.negativeBlank) errors.push(`${base.id}: Do/Does negative blank must be the main verb`);
+    if (mainVerbFill.prompt !== base.negativePrompt) errors.push(`${base.id}: Do/Does negative prompt must show the auxiliary verb`);
+  }
 });
 if (usedSourceRows.size < 60) errors.push(`expected at least 60 distinct source rows, found ${usedSourceRows.size}`);
 if (sourceRows.length !== usedSourceRows.size) errors.push(`canonical source manifest must contain exactly the ${usedSourceRows.size} used rows, found ${sourceRows.length}`);
@@ -293,7 +317,7 @@ if (uniqueFillPrompts.size !== 100) errors.push(`expected 100 distinct fill prom
 cards.filter((card) => card.transformation === 'present-to-past').forEach((card) => {
   const base = allBases.find(({ base: item }) => item.id === card.baseScenarioId)?.base;
   if (!base) return;
-  const plural = base.auxiliaryBlank === 'Are';
+  const plural = base.questionBlank === 'Are';
   if (plural && !/\bwere\b/.test(card.answer)) errors.push(`${card.id}: plural BE past answer must use were`);
   if (!plural && !/\bwas\b/.test(card.answer)) errors.push(`${card.id}: singular BE past answer must use was`);
 });
@@ -309,12 +333,12 @@ if (Object.keys(imageUseCounts).length !== 50 || !Object.values(imageUseCounts).
   errors.push('each of 50 unique scenario images must be used by exactly four cards');
 }
 
-const camelAuxiliary = cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝不在晚上運水).');
-if (!camelAuxiliary || camelAuxiliary.answer !== 'does' || camelAuxiliary.blankAnswer !== 'does') {
-  errors.push('missing or incorrect Chinese-hinted camel auxiliary example');
+const camelNegative = cards.find((card) => card.prompt === 'A camel does not ___ (一隻駱駝不在晚上運水).');
+if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
+  errors.push('missing or incorrect Chinese-hinted camel negative example');
 }
 const camelVerb = cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝在晚上運水).');
-if (!camelVerb || camelVerb.answer !== 'carries' || camelVerb.blankAnswer !== 'carries') {
+if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {
   errors.push('missing or incorrect Chinese-hinted camel verb-form example');
 }
 for (const answer of [
