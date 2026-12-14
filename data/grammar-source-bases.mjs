@@ -75,10 +75,11 @@ function buildDo(spec) {
     formBlank: v3,
     formAnswer: present,
     negativeZh,
-    // 助動詞 do/does 直接顯示，句子裡的空格只留給主要動詞。
-    negativePrompt: `${subj} ${aux} not ___ ${rest.replace(/\.$/, '')}. (${negativeZh}).`,
+    // 否定句的空格連同助動詞 do/does 與 not 一起挖空，
+    // 學生要自己填出「does not + 主要動詞原形」。
+    negativePrompt: `${subj} ___ ${rest.replace(/\.$/, '')}. (${negativeZh}).`,
     negativeAnswer: `${subj} ${aux} not ${vbase} ${rest}.`,
-    negativeBlank: vbase,
+    negativeBlank: `${aux} not ${vbase}`,
     continuousAnswer: continuous,
     continuousZh,
     futureAnswer: future,

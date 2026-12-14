@@ -107,7 +107,7 @@ const liveSentenceMap = new Map(liveSourceIndex.entries.map((entry) => [entry.ro
 const hardEntries = Array.isArray(hardWordData.hardWords) ? hardWordData.hardWords : [];
 const hardTokens = new Set(hardEntries.map((entry) => normalizeSentence(entry.text)).filter(Boolean));
 
-if (data.schemaVersion !== 12) errors.push(`schemaVersion must be 12, found ${data.schemaVersion}`);
+if (data.schemaVersion !== 13) errors.push(`schemaVersion must be 13, found ${data.schemaVersion}`);
 if (cards.length !== 200) errors.push(`expected 200 cards, found ${cards.length}`);
 if (hardEntries.length < 50) errors.push(`hard-word list must contain at least 50 entries, found ${hardEntries.length}`);
 if (!Array.isArray(liveSourceIndex.entries) || liveSourceIndex.entries.length < 1300) {
@@ -121,7 +121,15 @@ const categoryCounts = countBy(cards, 'category');
 const subtypeCounts = countBy(cards, 'transformation');
 const exerciseCounts = countBy(cards, 'exerciseType');
 const familyCounts = countBy(cards, 'grammarFamily');
-const allowedImageUrls = new Set(sourceRows.map((entry) => entry.imageUrl));
+const WEB_IMAGE_PATH = path.join(ROOT, 'data', 'grammar-web-images.json');
+const SHEET_IMAGE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-sheet-image-index.json');
+const webImages = JSON.parse(fs.readFileSync(WEB_IMAGE_PATH, 'utf8'));
+const sheetImageIndex = JSON.parse(fs.readFileSync(SHEET_IMAGE_INDEX_PATH, 'utf8'));
+const allowedImageUrls = new Set(webImages.images.map((image) => image.imageUrl));
+const webImageByBase = new Map(webImages.images.map((image) => [image.baseId, image]));
+const sheetImageUrls = new Set(sheetImageIndex.imageUrls);
+const normalizeImageUrl = (url) => String(url || '').replace(/^https:\/\/thumb\.wikimedia\.org/, 'https://upload.wikimedia.org').replace(/\/\d+px-/, '/').toLowerCase();
+const normalizedSheetImages = new Set([...sheetImageUrls].map(normalizeImageUrl));
 const chinesePattern = /[\u3400-\u9fff]/u;
 
 cards.forEach((card, index) => {
@@ -137,11 +145,16 @@ cards.forEach((card, index) => {
   if (!/[.?!]$/.test(card.answer || '')) errors.push(`${label}: missing terminal punctuation`);
   if (/\s\/\s/.test(card.answer || '')) errors.push(`${label}: multiple alternatives in answer`);
   if (!/^https:\/\//.test(card.imageUrl || '') || /drive\.google\.com/.test(card.imageUrl || '')) errors.push(`${label}: invalid image URL`);
-  if (!allowedImageUrls.has(card.imageUrl)) errors.push(`${label}: image not present in canonical source map`);
+  if (!allowedImageUrls.has(card.imageUrl)) errors.push(`${label}: image not present in the canonical web image map`);
+  if (normalizedSheetImages.has(normalizeImageUrl(card.imageUrl))) errors.push(`${label}: image already exists in WordGo Data Sheet`);
 
   if (card.exerciseType === 'fill-blank') {
     if (!card.prompt.includes('___') || card.answer.includes('___') || !card.blankAnswer) errors.push(`${label}: invalid fill blank`);
-    if (!/^[A-Za-z]+$/.test(card.blankAnswer || '')) errors.push(`${label}: blank answer must be a single word`);
+    if (card.transformation === 'fill-negative') {
+      if (!/^(?:do|does) not [a-z]+$/.test(card.blankAnswer || '')) errors.push(`${label}: negative blank must contain the auxiliary, not, and the base verb`);
+    } else if (!/^[A-Za-z]+$/.test(card.blankAnswer || '')) {
+      errors.push(`${label}: blank answer must be a single word`);
+    }
     // 答案永遠是完整英文句子，空格落在主要動詞上。
     const englishPrompt = (card.prompt || '').replace(/\s*\([^()]*\)\s*\.\s*$/, '').trim();
     if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer || '')) {
@@ -157,9 +170,9 @@ cards.forEach((card, index) => {
     const rebuilt = englishPrompt.replace('___', card.blankAnswer);
     if (rebuilt !== card.answer) errors.push(`${label}: fill prompt must show the full sentence with only the verb blanked`);
     if (card.grammarFamily === 'do' && card.transformation === 'fill-negative') {
-      if (!/\b(?:do|does)\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show the auxiliary verb`);
-      if (!/\bnot\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show not`);
-      if (/^(?:do|does)$/i.test(card.blankAnswer || '')) errors.push(`${label}: Do/Does negative blank must be the main verb, not the auxiliary`);
+      if (/\b(?:do|does)\b/.test(card.prompt || '')) errors.push(`${label}: negative prompt must hide the auxiliary inside the blank`);
+      if (/\bnot\b/.test(card.prompt || '')) errors.push(`${label}: negative prompt must hide not inside the blank`);
+      if (!/\bnot\b/.test(card.answer || '')) errors.push(`${label}: negative answer must contain not`);
     }
     if (card.grammarFamily === 'do' && card.transformation === 'fill-verb-form' && /^(?:do|does)$/i.test(card.blankAnswer || '')) {
       errors.push(`${label}: Do/Does verb-form blank must be the main verb, not the auxiliary`);
@@ -338,8 +351,8 @@ if (Object.keys(imageUseCounts).length !== 50 || !Object.values(imageUseCounts).
   errors.push('each of 50 unique scenario images must be used by exactly four cards');
 }
 
-const camelNegative = cards.find((card) => card.prompt === 'A camel does not ___ water at night. (一隻駱駝不在晚上運水).');
-if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
+const camelNegative = cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝不在晚上運水).');
+if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'does not carry') {
   errors.push('missing or incorrect Chinese-hinted camel negative example');
 }
 const camelVerb = cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝在晚上運水).');

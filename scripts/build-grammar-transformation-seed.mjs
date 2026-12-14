@@ -18,6 +18,8 @@ const ROOT = path.resolve(__dirname, '..');
 const DATA_PATH = path.join(ROOT, 'data', 'grammar-transformation-cards.json');
 const OUTPUT_PATH = path.join(ROOT, 'grammarFlashcards.gs');
 
+const SHEET_IMAGE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-sheet-image-index.json');
+const WEB_IMAGE_PATH = path.join(ROOT, 'data', 'grammar-web-images.json');
 const EXPECTED_COUNT = 200;
 const EXPECTED_BASE_COUNT = 50;
 const CATEGORIES = {
@@ -61,6 +63,14 @@ const INSTRUCTIONS = {
   'fill-verb-form': '填入正確動詞形式'
 };
 
+const webImageUrls = new Set(JSON.parse(fs.readFileSync(WEB_IMAGE_PATH, 'utf8')).images.map((image) => image.imageUrl));
+const normalizedSheetImages = new Set(
+  JSON.parse(fs.readFileSync(SHEET_IMAGE_INDEX_PATH, 'utf8')).imageUrls.map(normalizeImageUrl)
+);
+function normalizeImageUrl(url) {
+  return String(url || '').replace(/^https:\/\/thumb\.wikimedia\.org/, 'https://upload.wikimedia.org').replace(/\/\d+px-/, '/').toLowerCase();
+}
+
 function fail(message) {
   console.error(`ERROR: ${message}`);
   process.exit(1);
@@ -68,7 +78,7 @@ function fail(message) {
 
 function validateCards(data) {
   if (!data || !Array.isArray(data.cards)) fail('cards must be an array');
-  if (data.schemaVersion !== 12) fail(`schemaVersion must be 12, found ${data.schemaVersion}`);
+  if (data.schemaVersion !== 13) fail(`schemaVersion must be 13, found ${data.schemaVersion}`);
   if (data.cards.length !== EXPECTED_COUNT) fail(`expected ${EXPECTED_COUNT} cards, found ${data.cards.length}`);
 
   const ids = new Set();
@@ -98,15 +108,22 @@ function validateCards(data) {
     if (!Array.isArray(card.sourceWords) || card.sourceWords.length === 0) fail(`card ${card.id} has no sourceWords`);
     if (!Array.isArray(card.sourceSheetRows) || card.sourceSheetRows.length !== 2) fail(`card ${card.id} must reference two recombined source rows`);
     if (!/^https:\/\//.test(card.imageUrl) || /drive\.google\.com/.test(card.imageUrl)) fail(`card ${card.id} has invalid image URL`);
+    if (!webImageUrls.has(card.imageUrl)) fail(`card ${card.id} image is not part of the canonical web image map`);
+    if (normalizedSheetImages.has(normalizeImageUrl(card.imageUrl))) fail(`card ${card.id} image already exists in WordGo Data Sheet`);
 
     const isFill = card.exerciseType === 'fill-blank';
     if (!['fill-blank', 'transformation'].includes(card.exerciseType)) fail(`card ${card.id} has invalid exerciseType`);
     if (isFill) {
       if (!card.prompt.includes('___') || card.answer.includes('___') || !card.blankAnswer) fail(`card ${card.id} has invalid fill blank`);
-      if (!/^[A-Za-z]+$/.test(card.blankAnswer)) fail(`card ${card.id} fill blank must be a single main-verb word`);
+      if (card.transformation === 'fill-negative') {
+        if (!/^(?:do|does) not [a-z]+$/.test(card.blankAnswer)) fail(`card ${card.id} negative blank must contain the auxiliary, not, and the base verb`);
+        if (/\b(?:do|does)\b/.test(card.prompt)) fail(`card ${card.id} negative prompt must hide the auxiliary inside the blank`);
+      } else if (!/^[A-Za-z]+$/.test(card.blankAnswer)) {
+        fail(`card ${card.id} fill blank must be a single word`);
+      }
       if (!/[.?!]$/.test(card.answer)) fail(`card ${card.id} fill answer must be the complete English sentence`);
       if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer)) fail(`card ${card.id} fill answer must contain the missing main verb`);
-      if (card.transformation === 'fill-negative' && !/\b(?:do|does)\b/.test(card.prompt)) fail(`card ${card.id} negative fill must show the auxiliary verb`);
+      if (card.transformation === 'fill-negative' && !/\bnot\b/.test(card.answer)) fail(`card ${card.id} negative fill answer must contain not`);
       const promptWithoutHint = card.prompt.replace(/\s*\([^()]*\)\s*\.\s*$/, '').trim();
       if (promptWithoutHint.replace('___', card.blankAnswer) !== card.answer) fail(`card ${card.id} fill prompt must show the full sentence with only the verb blanked`);
       const hints = [...card.prompt.matchAll(/\(([^()]*)\)/g)].map((match) => match[1]);
@@ -175,9 +192,9 @@ function validateCards(data) {
   const sourceWords = new Set(data.cards.flatMap((card) => card.sourceWords));
   if (sourceWords.size < 140) fail(`expected at least 140 distinct source words, found ${sourceWords.size}`);
 
-  const camelNegative = data.cards.find((card) => card.prompt === 'A camel does not ___ water at night. (一隻駱駝不在晚上運水).');
-  if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
-    fail('camel negative fill must show does and blank the main verb');
+  const camelNegative = data.cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝不在晚上運水).');
+  if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'does not carry') {
+    fail('camel negative fill must blank the whole negative verb phrase');
   }
   const camelVerb = data.cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝在晚上運水).');
   if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {

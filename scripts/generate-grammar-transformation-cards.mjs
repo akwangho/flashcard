@@ -8,12 +8,15 @@
  *   - one simple-present fill-in whose blank is the main verb (50 total)
  *
  * The base sentences are NOT copies of 單字庫 rows. Each one recombines the
- * vocabulary, sentence patterns, and public image of two live 單字庫 source
- * rows. Every visible sentence is short (at most 8 words) and simple, and no
- * vocabulary marked 「要會認」 (單字庫 column A = -1) may appear.
+ * vocabulary and sentence patterns of two live 單字庫 source rows. Every
+ * visible sentence is short (at most 8 words) and simple, and no vocabulary
+ * marked 「要會認」 (單字庫 column A = -1) may appear.
  * data/grammar-source-bases.mjs records the new sentence and its source-row
  * references; data/grammar-source-sentences.json preserves the exact live
  * source sentences and image metadata.
+ * Each sentence gets its own web image from data/grammar-web-images.json
+ * (Wikimedia Commons). Those images are not reused anywhere else in the
+ * WordGo Data Sheet.
  *
  * The JSON output is the canonical artifact. The target Chinese meaning is
  * shown only when it is needed to make an answer unique. Fill-in prompts use
@@ -29,6 +32,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT_PATH = path.join(ROOT, 'data', 'grammar-transformation-cards.json');
 const SOURCE_PATH = path.join(ROOT, 'data', 'grammar-source-sentences.json');
+const WEB_IMAGE_PATH = path.join(ROOT, 'data', 'grammar-web-images.json');
 
 const TRANSFORMATIONS = [
   { key: 'present-to-continuous', instruction: '改成現在進行式', answerType: 'present-continuous', rule: '改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留' },
@@ -38,6 +42,8 @@ const TRANSFORMATIONS = [
 ];
 
 const sourceEntries = JSON.parse(fs.readFileSync(SOURCE_PATH, 'utf8'));
+const webImageEntries = JSON.parse(fs.readFileSync(WEB_IMAGE_PATH, 'utf8'));
+const webImageByBase = new Map(webImageEntries.images.map((image) => [image.baseId, image]));
 const sourceByRow = new Map(sourceEntries.map((entry) => [entry.sourceRow, entry]));
 
 function promptHint(prompt) {
@@ -117,8 +123,8 @@ function appendBase(base, family) {
     if (!source || !source.imageUrl) throw new Error(`Missing source worksheet row for base ${base.id}: ${row}`);
     return source;
   });
-  const imageSource = sourceByRow.get(base.imageRow);
-  if (!imageSource || !imageSource.imageUrl) throw new Error(`Missing image source worksheet row for base ${base.id}: ${base.imageRow}`);
+  const webImage = webImageByBase.get(base.id);
+  if (!webImage || !webImage.imageUrl) throw new Error(`Missing web image for base ${base.id}`);
   const sourceWords = [...new Set(sources.flatMap((source) => source.sourceWords))];
 
   function pushCard(fields) {
@@ -130,9 +136,9 @@ function appendBase(base, family) {
       sourceWords,
       sourceSheetRows: base.sourceRows.slice(),
       sourceSheetRow: base.imageRow,
-      imageUrl: imageSource.imageUrl,
-      imageSourcePage: imageSource.sourcePage || '',
-      imageLicense: imageSource.license || '',
+      imageUrl: webImage.imageUrl,
+      imageSourcePage: webImage.sourcePage || '',
+      imageLicense: webImage.license || '',
       promptContraction: null,
       answerContraction: null,
       blankAnswer: null,
@@ -200,7 +206,7 @@ function appendBase(base, family) {
     answer: isBeFamily ? base.questionAnswer : base.negativeAnswer,
     rule: isBeFamily
       ? '依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does'
-      : '句中已給助動詞 do/does，後面的主要動詞要用原形'
+      : '空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形'
   });
 
   pushCard({
@@ -239,7 +245,7 @@ const baseSentences = [...new Set(cards.filter((card) => card.exerciseType === '
 const transformationAnswers = cards.filter((card) => card.exerciseType === 'transformation').map((card) => card.answer);
 
 const output = {
-  schemaVersion: 12,
+  schemaVersion: 13,
   title: '單字庫詞彙重新排列組合的簡短句型轉換與精確中文提示填空混合練習',
   sourceSheet: '單字庫（72 個來源列，重新組合為 50 個簡短新情境）',
   generation: {
@@ -256,7 +262,7 @@ const output = {
     maxTransformationAnswerWords: Math.max(...transformationAnswers.map(wordCount)),
     challengePolicy: '句型轉換必須改變時態、助動詞結構或問句形式；不得只增刪 not 或交換字序與標點',
     translationPolicy: '題目不顯示目前句翻譯；100 題句型轉換逐一判定，只有無法唯一推導答案時才提供「改成：…」目標翻譯',
-    fillBlankPolicy: '填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；每題只有一個空格且落在主要動詞上（BE 家族的 BE 動詞即主要動詞，Do/Does 家族的助動詞 do/does 直接顯示），其餘英文字全部完整呈現，答案欄永遠是完整英文句子',
+    fillBlankPolicy: '填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；每題只有一個空格，BE 家族挖掉 BE 動詞，Do/Does 家族挖掉整個動詞片語（否定句連同助動詞 do/does 與 not 一起挖空），其餘英文字全部完整呈現，答案欄永遠是完整英文句子',
     vocabularyPolicy: '50 個情境均為新句；每題從 2 個 單字庫來源列重新組合詞彙、句型與語意，不得直接複製來源列句子',
     simplicityPolicy: '每個可見題目最多 8 個字、單一子句、不含從屬子句；轉換答案最多 11 個字',
     hardWordPolicy: '不得出現單字庫 column A = -1 的「要會認」詞彙',

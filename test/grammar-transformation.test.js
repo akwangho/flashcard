@@ -11,6 +11,8 @@ var setup = require('./setup');
 var ROOT = path.join(__dirname, '..');
 var DATA_PATH = path.join(ROOT, 'data', 'grammar-transformation-cards.json');
 var LIVE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-live-source-index.json');
+var WEB_IMAGE_PATH = path.join(ROOT, 'data', 'grammar-web-images.json');
+var SHEET_IMAGE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-sheet-image-index.json');
 var HARD_WORDS_PATH = path.join(ROOT, 'data', 'grammar-hard-words.json');
 var SEED_PATH = path.join(ROOT, 'grammarFlashcards.gs');
 
@@ -49,7 +51,7 @@ describe('grammar transformation dataset', function() {
   });
 
   test('contains 100 structural transformations and 100 Chinese-hinted fill-ins across BE and Do/Does', function() {
-    expect(data.schemaVersion).toBe(12);
+    expect(data.schemaVersion).toBe(13);
     expect(data.cards).toHaveLength(200);
     expect(countBy(data.cards, 'exerciseType')).toEqual({ transformation: 100, 'fill-blank': 100 });
     expect(countBy(data.cards, 'grammarFamily')).toEqual({ be: 100, do: 100 });
@@ -92,9 +94,9 @@ describe('grammar transformation dataset', function() {
   });
 
   test('uses direct Chinese hints and requires structural transformations', function() {
-    var negative = data.cards.find(function(card) { return card.prompt === 'A camel does not ___ water at night. (一隻駱駝不在晚上運水).'; });
+    var negative = data.cards.find(function(card) { return card.prompt === 'A camel ___ water at night. (一隻駱駝不在晚上運水).'; });
     expect(negative.answer).toBe('A camel does not carry water at night.');
-    expect(negative.blankAnswer).toBe('carry');
+    expect(negative.blankAnswer).toBe('does not carry');
     var thirdPerson = data.cards.find(function(card) { return card.prompt === 'A camel ___ water at night. (一隻駱駝在晚上運水).'; });
     expect(thirdPerson.answer).toBe('A camel carries water at night.');
     expect(thirdPerson.blankAnswer).toBe('carries');
@@ -116,15 +118,22 @@ describe('grammar transformation dataset', function() {
       // 答案欄永遠是完整英文句子，空格落在主要動詞上。
       expect(card.answer).toMatch(/[.?!]$/);
       expect(card.answer).toContain(card.blankAnswer);
-      expect(card.blankAnswer).toMatch(/^[A-Za-z]+$/);
+      if (card.transformation === 'fill-negative') {
+        expect(card.blankAnswer).toMatch(/^(?:do|does) not [a-z]+$/);
+      } else {
+        expect(card.blankAnswer).toMatch(/^[A-Za-z]+$/);
+      }
       expect(card.prompt.split('___')).toHaveLength(2);
       // 除了動詞以外，其餘英文字必須完整呈現。
       var promptWithoutHint = card.prompt.replace(/\s*\([^()]*\)\s*\.\s*$/, '').trim();
       expect(promptWithoutHint.replace('___', card.blankAnswer)).toBe(card.answer);
     });
     data.cards.filter(function(card) { return card.transformation === 'fill-negative'; }).forEach(function(card) {
-      expect(card.prompt).toMatch(/\b(?:do|does)\b/);
-      expect(card.blankAnswer).not.toMatch(/^(?:do|does)$/);
+      // 否定句的空格連同助動詞與 not 一起挖空。
+      expect(card.prompt).not.toMatch(/\b(?:do|does)\b/);
+      expect(card.prompt).not.toMatch(/\bnot\b/);
+      expect(card.blankAnswer).toMatch(/^(?:do|does) not [a-z]+$/);
+      expect(card.answer).toMatch(/\bnot\b/);
     });
     data.cards.filter(function(card) { return card.transformation === 'fill-question'; }).forEach(function(card) {
       expect(card.answer).toMatch(/^(?:Is|Are|Am)\b/);
@@ -266,6 +275,29 @@ describe('grammar transformation dataset', function() {
       expect(url).toMatch(/^https:\/\//);
       expect(url).not.toContain('drive.google.com');
       expect(imageCounts[url]).toBe(4);
+    });
+  });
+
+  test('gives every base sentence its own web image that is unused in WordGo Data Sheet', function() {
+    var webImages = JSON.parse(fs.readFileSync(WEB_IMAGE_PATH, 'utf8'));
+    var sheetIndex = JSON.parse(fs.readFileSync(SHEET_IMAGE_INDEX_PATH, 'utf8'));
+    var normalize = function(url) {
+      return String(url).replace(/^https:\/\/thumb\.wikimedia\.org/, 'https://upload.wikimedia.org').replace(/\/\d+px-/, '/').toLowerCase();
+    };
+    var sheetImages = {};
+    sheetIndex.imageUrls.forEach(function(url) { sheetImages[normalize(url)] = true; });
+    expect(webImages.images).toHaveLength(50);
+    var perBase = {};
+    webImages.images.forEach(function(image) {
+      expect(image.imageUrl).toMatch(/^https:\/\//);
+      expect(image.title).toBeTruthy();
+      expect(sheetImages[normalize(image.imageUrl)]).toBeUndefined();
+      perBase[image.baseId] = image.imageUrl;
+    });
+    expect(Object.keys(perBase)).toHaveLength(50);
+    // 每個句子在資料集裡都用到自己的那一張網路圖片。
+    data.cards.forEach(function(card) {
+      expect(card.imageUrl).toBe(perBase[card.baseScenarioId]);
     });
   });
 

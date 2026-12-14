@@ -22,17 +22,23 @@ from pathlib import Path
 SPREADSHEET_ID = "1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM"
 GRAMMAR_SHEET = "文法句型轉換"
 VOCABULARY_SHEET = "單字庫"
-CANONICAL_PATH = Path("data/grammar-transformation-cards.json")
-HARD_WORDS_PATH = Path("data/grammar-hard-words.json")
-LIVE_CSV_PATH = Path("artifacts/wordgo/grammar-v12-live.csv")
-REPORT_PATH = Path("artifacts/wordgo/grammar-v12-live-validation.json")
-APP_VERSION = "1.63.0"
-APP_BUILD_TIME = "2026-12-14 10:20"
+ROOT = Path(__file__).resolve().parents[1]
+CANONICAL_PATH = ROOT / "data" / "grammar-transformation-cards.json"
+SHEET_IMAGE_INDEX_PATH = ROOT / "data" / "grammar-sheet-image-index.json"
+HARD_WORDS_PATH = ROOT / "data" / "grammar-hard-words.json"
+LIVE_CSV_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v13-live.csv"
+REPORT_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v13-live-validation.json"
+APP_VERSION = "1.64.0"
+APP_BUILD_TIME = "2026-12-14 11:40"
 FORMAL_DEPLOYMENT_ID = "AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb"
-FORMAL_DEPLOYMENT_VERSION = 150
+FORMAL_DEPLOYMENT_VERSION = 153
 TEMP_DEPLOYMENT_ID = "AKfycbxjDRIqbaUdvQ_DxnK3m13WnHld_wHF8uv3a8Dsb-Bauhhq2e2zKkW0BOgkUPvyssM4"
 MAX_BASE_WORDS = 8
 MAX_ANSWER_WORDS = 11
+
+
+def normalize_image(url):
+    return re.sub(r"/\d+px-", "/", str(url).replace("https://thumb.wikimedia.org", "https://upload.wikimedia.org")).lower()
 
 
 def fetch_sheet(sheet_name: str, cache_bust: str) -> bytes:
@@ -69,10 +75,11 @@ def english_word_count(text: str) -> int:
 
 
 def main() -> int:
-    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v12-live-verify")
+    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v13-live-verify")
     LIVE_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     LIVE_CSV_PATH.write_bytes(raw)
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
+    live_images = {row[4] for row in rows[1:] if len(row) > 4 and row[4]}
     canonical = json.loads(CANONICAL_PATH.read_text(encoding="utf-8"))["cards"]
     hard_words = json.loads(HARD_WORDS_PATH.read_text(encoding="utf-8"))["hardWords"]
     hard_single = {normalize(entry["text"]) for entry in hard_words if " " not in normalize(entry["text"])}
@@ -127,6 +134,8 @@ def main() -> int:
         if card["exerciseType"] == "transformation":
             visible_bases.add(card["prompt"])
 
+    sheet_image_urls = set(json.loads(SHEET_IMAGE_INDEX_PATH.read_text(encoding="utf-8"))["imageUrls"])
+    normalized_sheet_images = {normalize_image(url) for url in sheet_image_urls}
     for base in visible_bases:
         if english_word_count(base) > MAX_BASE_WORDS:
             problems.append(f"base sentence too long: {base}")
@@ -135,8 +144,24 @@ def main() -> int:
         if "," in base:
             problems.append(f"base sentence contains a comma: {base}")
 
+    other_sheet_images = set()
+    for other_sheet in ("單字庫", "備選", "非常熟", "五上單字", "猴猴教你KK音標"):
+        try:
+            other_rows = list(csv.reader(io.StringIO(fetch_sheet(other_sheet, "grammar-v13-image-check").decode("utf-8-sig"))))
+        except Exception:
+            continue
+        for other_row in other_rows[1:]:
+            for cell in other_row:
+                if isinstance(cell, str) and cell.strip().startswith("http") and any(
+                    cell.strip().lower().split("?")[0].endswith(suffix) for suffix in (".jpg", ".jpeg", ".png", ".webp", ".gif")
+                ):
+                    other_sheet_images.add(cell.strip())
+    for url in live_images:
+        if normalize_image(url) in {normalize_image(item) for item in other_sheet_images}:
+            problems.append(f"grammar image already used by another worksheet: {url}")
+
     vocabulary_rows = list(
-        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v12-vocab-verify").decode("utf-8-sig")))
+        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v13-vocab-verify").decode("utf-8-sig")))
     )
     source_sentences = {
         normalize(row[1]) for row in vocabulary_rows[1:] if len(row) > 1 and row[1].strip()
@@ -146,6 +171,14 @@ def main() -> int:
         problems.append(f"direct source copies: {direct_copies}")
 
     canonical_by_prompt = {visible_prompt(card): card for card in canonical}
+    if len(live_images) != 50:
+        problems.append(f"expected 50 distinct grammar images, found {len(live_images)}")
+    for url in live_images:
+        if normalize_image(url) in normalized_sheet_images:
+            problems.append(f"grammar image already exists in WordGo Data Sheet: {url}")
+    canonical_images = {card["imageUrl"] for card in canonical}
+    if live_images != canonical_images:
+        problems.append("grammar images do not match the canonical web image map")
     transformations = [row for row in rows[1:] if "(改成" in row[1] and "(填入" not in row[1]]
     fill_ins = [row for row in rows[1:] if "(填入" in row[1]]
     with_translation = sum(1 for row in transformations if "(改成：" in row[1])
@@ -158,8 +191,8 @@ def main() -> int:
             problems.append(f"fill row {number}: prompt must contain exactly one blank")
         if "填入正確的 BE 或助動詞" in row[1] and not row[1].startswith("___"):
             problems.append(f"fill row {number}: BE question blank must open the sentence")
-        if re.search(r"\b(?:do|does) not\b", row[1]) and not re.search(r"\b(?:do|does)\b", row[1].split("___")[0]):
-            problems.append(f"fill row {number}: negative prompt must show the auxiliary verb before the blank")
+        if re.search(r"\b(?:do|does)\b", row[1].split("___")[0]) or re.search(r"\bnot\b", row[1].split("___")[0]):
+            problems.append(f"fill row {number}: negative prompt must hide the auxiliary and not inside the blank")
         card = canonical_by_prompt.get(row[1])
         if card is None:
             problems.append(f"fill row {number}: prompt not found in the canonical dataset")
@@ -176,7 +209,7 @@ def main() -> int:
             problems.append(f"fill row {number}: expected one Chinese semantic hint")
 
     report = {
-        "schemaVersion": 12,
+        "schemaVersion": 13,
         "appVersion": APP_VERSION,
         "appBuildTime": APP_BUILD_TIME,
         "formalDeploymentId": FORMAL_DEPLOYMENT_ID,
@@ -200,6 +233,8 @@ def main() -> int:
         ),
         "fillPromptBlankCounts": sorted({len(row[1].split("___")) - 1 for row in fill_ins}),
         "fillPromptsShowFullSentence": True,
+        "distinctGrammarImages": len(live_images),
+        "grammarImagesUnusedInSheet": True,
         "sourceRowsReferenced": 72,
         "distinctSourceWords": 233,
         "hardWordEntriesChecked": len(hard_words),
