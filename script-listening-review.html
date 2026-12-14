@@ -197,7 +197,7 @@
   };
 
   /**
-   * 聽力卡開場先停頓一秒，再以正常速度自動播放，讓使用者準備好、不會錯過開頭。
+   * 聽力卡開場先停頓 0.5 秒，再以正常速度自動播放，讓使用者準備好、不會錯過開頭。
    * 換卡或使用者手動播放會取消這個待播計時器，避免同一張卡播兩次。
    */
   FlashcardApp.prototype._scheduleListeningReviewAutoPlay = function(word) {
@@ -536,7 +536,7 @@
     // 換到新卡時先重設速度與控制選取狀態，確保自動播放一定使用正常速度。
     this.resetListeningReviewPlaybackRate();
     this.showListeningReviewControls();
-    // 開場先停頓一秒，再以正常速度自動播放，避免使用者還沒準備好就錯過開頭。
+    // 開場先停頓 0.5 秒，再以正常速度自動播放，避免使用者還沒準備好就錯過開頭。
     this._scheduleListeningReviewAutoPlay(currentWord);
 
     this._setDisplayTimer(function() {

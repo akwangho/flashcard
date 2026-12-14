@@ -230,22 +230,11 @@
   .listening-segment-header {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
     min-height: 28px;
     font-size: 14px;
     line-height: 1.25;
-  }
-
-  #listening-segment-duration {
-    color: #ffe082;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  #listening-segment-count {
-    flex: 1;
-    color: #b0bec5;
-    text-align: center;
   }
 
   .listening-segment-clear {
@@ -409,18 +398,6 @@
     outline-offset: -2px;
   }
 
-  .listening-segment-status {
-    min-height: 18px;
-    margin-top: 6px;
-    color: #b0bec5;
-    font-size: 12px;
-    line-height: 1.4;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .listening-segment-panel.dragging .listening-segment-status { color: #ffe082; }
-
   @media (max-width: 768px) {
     .listening-segment-panel {
       top: calc(50% + 64px);
@@ -428,9 +405,7 @@
       padding: 8px 9px 7px;
     }
     .listening-segment-header { gap: 7px; font-size: 12px; }
-    #listening-segment-count { text-align: left; }
     .listening-segment-track { height: 74px; }
-    .listening-segment-status { font-size: 11px; }
     .listening-segment-number { min-width: 22px; height: 22px; font-size: 15px; }
   }
 

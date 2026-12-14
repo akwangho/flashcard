@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.66.0',
+    APP_VERSION: '1.67.1',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-14 18:53',
+    APP_BUILD_TIME: '2026-12-14 22:44',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -129,8 +129,8 @@
       MEDIUM_TURTLE: 0.675,
       SMALL_TURTLE: 0.85
     },
-    // 聽力卡開場先停頓一下，讓使用者準備好再自動以正常速度播放，避免一開卡就錯過開頭。
-    LISTENING_REVIEW_AUTOPLAY_DELAY_MS: 1000,
+    // 聽力卡開場先停頓 0.5 秒，讓使用者準備好再自動以正常速度播放，避免一開卡就錯過開頭。
+    LISTENING_REVIEW_AUTOPLAY_DELAY_MS: 500,
     LISTENING_REVIEW_MAX_SEGMENTS: 9,
     LISTENING_SEGMENT_MIN_DURATION_S: 0.12,
     LISTENING_SEGMENT_SNAP_RADIUS_S: 0.16,

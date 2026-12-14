@@ -6,8 +6,9 @@
  * 逐筆轉成台灣 KK 音標，輸出 data/kk-phonetics.json。
  *
  * 執行：node scripts/build-kk-dictionary.mjs
- * 產出：data/kk-phonetics.json（交由 GAS 的 importKKPhoneticsFromGitHub /
- *       importKKPhoneticsFromDriveFile 匯入「KK音標字庫」工作表）
+ * 產出：data/kk-phonetics.json；接著執行
+ *       node scripts/build-kk-dictionary-source.mjs 產生內建 kkPhoneticDictionary.gs。
+ *       不再匯入任何 Google Sheet。
  *
  * 轉換規則（與 code.gs 的 ipaToKK 保持同步，此處為大量轉換的權威實作）：
  *   ˈ → ˋ   主重音（KK 慣用音符號）
@@ -180,7 +181,7 @@ async function main() {
     _readme: [
       'KK 音標字庫（由 open-dict-data/ipa-dict en_US 轉換產生）。',
       '重新產生：node scripts/build-kk-dictionary.mjs',
-      '匯入 Google Sheet：GAS importKKPhonetics.gs → importKKPhoneticsFromGitHub()',
+      '內建 source code：node scripts/build-kk-dictionary-source.mjs → kkPhoneticDictionary.gs',
       '格式：phonetics 物件，key 為英文單字（小寫），value 為候選 KK 音標陣列。',
     ],
     version: new Date().toISOString().slice(0, 10),

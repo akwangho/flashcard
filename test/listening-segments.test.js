@@ -80,14 +80,15 @@ describe('listening review segments', () => {
     return app.addListeningReviewSegment();
   }
 
-  test('first F shows total duration, one boundary, and regions 1 and 2', () => {
+  test('first F shows the compact clear-only panel, one boundary, and regions 1 and 2', () => {
     expect(addAt(5.25)).toBe(true);
 
     expect(app._listeningSegments).toEqual([5.25]);
     expect(document.getElementById('listening-segment-panel').style.display).toBe('block');
     expect(document.getElementById('listening-segment-panel').getAttribute('aria-hidden')).toBe('false');
-    expect(document.getElementById('listening-segment-duration').textContent).toBe('總長度 12(s):345(ms)');
-    expect(document.getElementById('listening-segment-count').textContent).toBe('2 段 · 按 1–2 播放');
+    expect(document.getElementById('listening-segment-duration')).toBeNull();
+    expect(document.getElementById('listening-segment-count')).toBeNull();
+    expect(document.querySelector('#listening-segment-panel .listening-segment-header').textContent.trim()).toBe('✕ 清除');
     expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
     expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('1');
     expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('2');
@@ -108,7 +109,7 @@ describe('listening review segments', () => {
     expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(9);
     expect(addAt(10)).toBe(false);
     expect(app._listeningSegments).toHaveLength(8);
-    expect(document.getElementById('listening-segment-status').textContent).toContain('最多 9 段');
+    expect(document.getElementById('listening-segment-status')).toBeNull();
   });
 
   test('duplicate and edge boundaries do not create zero-length segments', () => {
@@ -137,7 +138,7 @@ describe('listening review segments', () => {
     expect(audio.pause).toHaveBeenCalledTimes(2); // 重播前停止一次，段尾再停止一次
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(app._listeningActiveSegment).toBeNull();
-    expect(document.getElementById('listening-segment-status').textContent).toContain('分段 2 播放完成');
+    expect(app._listeningSelectedSegment).toBe(2);
   });
 
   test('first and last segments include the recording endpoints and invalid numbers do nothing', () => {
@@ -210,7 +211,7 @@ describe('listening review segments', () => {
     const event = { pointerId: 7, clientX: 494, shiftKey: true, preventDefault: jest.fn(), stopPropagation: jest.fn() };
     app._startListeningSegmentDrag(0, event);
     expect(app._listeningSegments[0]).toBeCloseTo(4.94, 5);
-    expect(document.getElementById('listening-segment-status').textContent).toContain('已關閉吸附');
+    expect(app._listeningSegmentDrag.snapped).toBe(false);
     app._endListeningSegmentDrag(event);
     expect(document.getElementById('listening-segment-panel').classList.contains('dragging')).toBe(false);
   });
@@ -293,7 +294,8 @@ describe('listening review segments', () => {
     const result = await FlashcardApp.prototype._loadListeningReviewWaveform.call(app, word);
     expect(result).toBeNull();
     expect(global.fetch).not.toHaveBeenCalled();
-    expect(document.getElementById('listening-segment-status').textContent).toContain('分段播放與手動拖曳仍可使用');
+    expect(addAt(4)).toBe(true);
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
   });
 
   test('clear action and new cards reset current segment state', () => {

@@ -101,10 +101,9 @@ function createDOMElements() {
     'kk-phonetic-display',
     'listening-review-controls', 'listening-review-speaker',
     'listening-review-turtle-large', 'listening-review-turtle-medium', 'listening-review-turtle-small',
-    'listening-segment-panel', 'listening-segment-duration', 'listening-segment-count',
-    'listening-segment-clear', 'listening-segment-track', 'listening-segment-waveform',
-    'listening-segment-regions', 'listening-segment-playhead', 'listening-segment-markers',
-    'listening-segment-status',
+    'listening-segment-panel', 'listening-segment-clear', 'listening-segment-track',
+    'listening-segment-waveform', 'listening-segment-regions',
+    'listening-segment-playhead', 'listening-segment-markers',
     // KK phonetic setting toggle
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
@@ -330,7 +329,7 @@ function createDOMElements() {
       el = document.createElement('img');
       el.id = id;
     }
-    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id.indexOf('listening-review-turtle-') === 0 || id === 'special-review-count-pause' || id === 'special-review-count-skip') {
+    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id === 'listening-segment-clear' || id.indexOf('listening-review-turtle-') === 0 || id === 'special-review-count-pause' || id === 'special-review-count-skip') {
       el = document.createElement('button');
       el.id = id;
     }
@@ -427,6 +426,12 @@ function createDOMElements() {
   if (segmentTrack && segmentPanel) {
     ['listening-segment-waveform', 'listening-segment-regions', 'listening-segment-playhead', 'listening-segment-markers']
       .forEach(function(id) { segmentTrack.appendChild(document.getElementById(id)); });
+    var segmentHeader = document.createElement('div');
+    segmentHeader.className = 'listening-segment-header';
+    var segmentClear = document.getElementById('listening-segment-clear');
+    segmentHeader.appendChild(segmentClear);
+    segmentClear.textContent = '✕ 清除';
+    segmentPanel.appendChild(segmentHeader);
     segmentPanel.appendChild(segmentTrack);
   }
 }

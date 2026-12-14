@@ -222,7 +222,7 @@ describe('real-audio card display and controls', function() {
     app.waitForSpeechThenExecute = jest.fn(function(callback) { callback(); });
   });
 
-  /** 開場先停頓一秒才自動播放，測試需先推進這段延遲。 */
+  /** 開場先停頓 0.5 秒才自動播放，測試需先推進這段延遲。 */
   function advanceAutoPlayDelay() {
     jest.advanceTimersByTime(APP_CONSTANTS.LISTENING_REVIEW_AUTOPLAY_DELAY_MS);
   }
@@ -238,7 +238,7 @@ describe('real-audio card display and controls', function() {
     expect(app._listeningAudioPlayer.play).toHaveBeenCalled();
   });
 
-  test('listening card waits one second before auto-playing at normal speed', function() {
+  test('listening card waits 0.5 seconds before auto-playing at normal speed', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
 
     expect(app._listeningAudioPlayer).toBeNull();
@@ -252,7 +252,7 @@ describe('real-audio card display and controls', function() {
     expect(app._listeningAudioPlayer.playbackRate).toBe(1);
   });
 
-  test('switching cards cancels the pending one-second auto-play', function() {
+  test('switching cards cancels the pending 0.5-second auto-play', function() {
     app._displayListeningReviewWord(app.currentWords[0]);
     app.currentWords.push(makeListening(2));
     app.currentIndex = 1;

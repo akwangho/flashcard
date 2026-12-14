@@ -6,8 +6,9 @@
  * 資料來源：data/kk-flashcards.json（例字音標由
  * scripts/fill-kk-flashcard-phonetics.mjs 從 12.6 萬筆字庫自動填入，與 App 顯示一致）。
  *
- * 匯入目標：與 KK 音標字庫同一本試算表（使用者指定字庫 → 綁定表 → 單字檔），
- * 工作表「猴猴教你KK音標」（原名「KK音標閃卡」，使用者已改名）。重複執行安全（依週數 upsert，不會產生重複列）。
+ * 匯入目標：WordGo Data Sheet 的「猴猴教你KK音標」工作表。
+ * 固定 KK 查詢字庫已內建於 source code，這裡不再依賴任何 KK 音標字庫工作表或設定。
+ * 重複執行安全（依週數 upsert，不會產生重複列）。
  *
  * 執行方式（擇一）：
  *   1. importKKFlashcardsFromGitHub()       — 從本 repo raw 下載 JSON 匯入（最簡單）
@@ -19,11 +20,17 @@
  *   - verifyKKFlashcards()                  讀回全部列印，檢查 41 張完整
  */
 
-/** 閃卡工作表名稱（與音標字庫「KK音標字庫」同一本試算表；使用者已將原名「KK音標閃卡」改名） */
+/** 閃卡工作表名稱（使用者已將原名「KK音標閃卡」改名） */
 var KK_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
+var KK_FLASHCARD_SPREADSHEET_ID = '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';
 
 /** data/kk-flashcards.json 的 GitHub raw 位址 */
 var KK_FLASHCARD_JSON_URL = 'https://raw.githubusercontent.com/akwangho/flashcard/master/data/kk-flashcards.json';
+
+/** KK 教學閃卡仍存於 WordGo；與已內建的固定音標查詢字庫無關。 */
+function getKKFlashcardTargetSpreadsheet_() {
+  return SpreadsheetApp.openById(KK_FLASHCARD_SPREADSHEET_ID);
+}
 
 /** 閃卡工作表標題列（欄位順序即 Sheet 欄位順序） */
 var KK_FLASHCARD_HEADERS = [
@@ -82,7 +89,7 @@ function writeKKFlashcards_(parsed) {
     throw new Error('閃卡 JSON 格式錯誤，需要 { stages: [...], cards: [...] }');
   }
 
-  var ss = getKKDictTargetSpreadsheet_(''); // 與音標字庫同一本試算表
+  var ss = getKKFlashcardTargetSpreadsheet_(); // 固定使用 WordGo Data Sheet
   var sheet = getOrCreateKKFlashcardSheet_(ss);
   var weekRows = loadKKFlashcardWeekRows_(sheet);
 
@@ -150,7 +157,7 @@ function importKKFlashcardsFromJson(jsonString) {
  * @returns {Object} { success, clearedRows }
  */
 function clearKKFlashcards() {
-  var ss = getKKDictTargetSpreadsheet_('');
+  var ss = getKKFlashcardTargetSpreadsheet_();
   var sheet = getOrCreateKKFlashcardSheet_(ss);
   var lastRow = sheet.getLastRow();
   var cleared = Math.max(lastRow - 1, 0);
@@ -164,7 +171,7 @@ function clearKKFlashcards() {
  * @returns {Object} { success, count, missingWeeks }
  */
 function verifyKKFlashcards() {
-  var ss = getKKDictTargetSpreadsheet_('');
+  var ss = getKKFlashcardTargetSpreadsheet_();
   var sheet = ss.getSheetByName(KK_FLASHCARD_SHEET_NAME);
   if (!sheet) throw new Error('找不到工作表「' + KK_FLASHCARD_SHEET_NAME + '」，請先匯入');
   var lastRow = sheet.getLastRow();

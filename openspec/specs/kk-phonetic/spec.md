@@ -2,7 +2,7 @@
 
 ## Purpose
 
-KK phonetic (KK 音標) feature: default-on settings toggle, centred card display, GAS query API backed by the `KK音標字庫` sheet dictionary, pre-cache, and multi-candidate confirmation via the edit modal. Column I (`KK音標`) of each word sheet stores the selected phonetic.
+KK phonetic (KK 音標) feature: default-on settings toggle, centred card display, GAS query API backed by a fixed source-code dictionary, pre-cache, and multi-candidate confirmation via the edit modal. Column I (`KK音標`) of each word sheet stores the selected phonetic. The dictionary is generated from the complete `WordGo Data Sheet / KK音標字庫` export captured before that worksheet was removed; runtime lookups SHALL NOT require or recreate it.
 
 ## Requirements
 
@@ -137,9 +137,10 @@ The system SHALL expose `queryKKPhonetic(word)` (and `doGet` with `?action=kk&wo
 #### Scenario: Lookup order
 
 - **WHEN** a query is made
-- **THEN** the `KK音標字庫` dictionary worksheet is searched first (columns A=單字, B=KK音標; case-insensitive; multiple rows per word), in order: the registered dictionary spreadsheet → the word-file spreadsheet → the bound spreadsheet
+- **THEN** the source-code dictionary in `kkPhoneticDictionary.gs` is searched first by lowercase word key, preserving every candidate from the 170,129-word / 179,196-candidate live export, including ordinary words named `constructor` or `prototype`
+- **AND** lookup SHALL NOT open, create, clear, or write any dictionary spreadsheet or worksheet
 - **AND** word-form lists and phrases missing from the dictionary are resolved per segment/token (capped at two units, matching the display rule), requiring every part to resolve
-- **AND** misses query external APIs server-side in order: Free Dictionary API (IPA converted to KK), then moedict; web results are appended to the dictionary worksheet so repeat queries hit the dictionary
+- **AND** misses query external APIs server-side in order: Free Dictionary API (IPA converted to KK), then moedict; web results remain transient in the backend and are not appended to the fixed source-code dictionary, while the frontend's existing cache and column-I confirmation flow remain unchanged
 
 ### Requirement: Candidate Confirmation
 

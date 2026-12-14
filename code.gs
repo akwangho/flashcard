@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.66.0';
+  var SERVER_VERSION = '1.67.1';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-14 18:53';
+  var SERVER_BUILD_TIME = '2026-12-14 22:44';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -1468,164 +1468,29 @@ function countValidWords(sheet) {
   //
   // 前端透過 google.script.run 呼叫 queryKKPhonetic(word)，
   // 本函式再依序查：
-  //   1. 本專案 Sheet 內建的「KK音標字庫」工作表（欄位：A=單字, B=KK音標, 可多列候選）
+  //   1. kkPhoneticDictionary.gs 內建的固定完整字庫（170,129 單字）
   //   2. 外部字典 REST API（moedict / 字典網），失敗時靜默降級
   // 回傳所有候選音標（candidates），由使用者選定後以 updateWordProperties(kkPhonetic)
-  // 寫入單字檔的 I 欄。
+  // 寫入單字檔的 I 欄；不得建立或寫入 KK 音標字庫工作表。
   //
   // REST 端點（Google Web App JSONP / doGet）: doGet 支援 ?action=kk&word=apple
   // 回傳 ContentService JSON，可讓外部程式或測試腳本直接查詢 KK 音標。
   // ===========================================
 
-  /** KK 音標字庫工作表名稱 */
-  var KK_DICT_SHEET_NAME = 'KK音標字庫';
-  /** 使用者指定字庫位置的 Script Properties key */
-  var KK_DICT_SHEET_ID_KEY = 'KK_DICT_SHEET_ID';
   /**
-  * KK 音標完整字庫不 hard-code 在程式碼：
-  *   - 完整字庫（約 12.6 萬單字，由 open-dict-data/ipa-dict en_US 轉換）
-  *     用 importKKPhonetics.gs 的 importKKPhoneticsFromGitHub() 匯入
-  *     「KK音標字庫」工作表（本機先跑 node scripts/build-kk-dictionary.mjs 產生 data/kk-phonetics.json）。
-  *   - 字庫缺的單字自動由外部字典 API 補查並寫回字庫。
-  */
-
-  /**
-  * KK 音標字庫查找目標試算表 ID（依序）：
-  *   1. setKKDictSpreadsheet() 記住的使用者指定字庫
-  *   2. 單字檔試算表（wordsSheetId）
-  * @returns {Array<string>} 候選試算表 ID 清單
-  */
-  function getKKDictSpreadsheetCandidates(wordsSheetId) {
-    var ids = [];
-    try {
-      var saved = PropertiesService.getScriptProperties().getProperty(KK_DICT_SHEET_ID_KEY);
-      if (saved) ids.push(saved);
-    } catch (propError) { /* PropertiesService 無法使用時忽略 */ }
-    if (wordsSheetId) ids.push(wordsSheetId);
-    return ids;
-  }
-
-  /**
-  * 在單一試算表的字庫工作表中查找單字（TextFinder，12 萬列仍毫秒級）。
-  * 字庫格式：第 1 列為標題列（單字 / KK音標），第 2 列起為資料；
-  * 同一單字可有多列（多種 KK 音標候選），比對不分大小寫。
-  * @param {Sheet} dictSheet - 字庫工作表
+  * 從 source code 內建字庫查找，完全不開啟或寫入使用者試算表。
+  * 使用 hasOwnProperty.call，讓 constructor、prototype 等普通單字也能安全命中。
   * @param {string} key - 小寫單字
   * @returns {Array<string>} 候選音標陣列（查無回空陣列）
   */
-  function findKKDictRows_(dictSheet, key) {
-    var lastRow = dictSheet.getLastRow();
-    if (lastRow < 2) return [];
-    var finder = dictSheet.getRange(2, 1, lastRow - 1, 1)
-      .createTextFinder(key)
-      .matchEntireCell(true)
-      .matchCase(false);
-    var matches = finder.findAll();
-    var out = [];
-    for (var i = 0; i < matches.length; i++) {
-      var phon = dictSheet.getRange(matches[i].getRow(), 2).getValue();
-      phon = phon ? phon.toString().trim() : '';
-      if (phon && out.indexOf(phon) === -1) out.push(phon);
-    }
-    return out;
+  function lookupKKPhoneticAnywhere(key) {
+    if (!key || typeof KK_PHONETIC_DICTIONARY === 'undefined' ||
+        !Object.prototype.hasOwnProperty.call(KK_PHONETIC_DICTIONARY, key)) return [];
+    var found = KK_PHONETIC_DICTIONARY[key];
+    return Array.isArray(found) ? found.slice() : [];
   }
 
   /**
-  * 在單一試算表中查找 KK 音標。
-  * @param {Spreadsheet} ss - 已開啟的試算表
-  * @param {string} key - 小寫單字
-  * @returns {Array<string>|null} 候選音標陣列；無字庫工作表回 null
-  */
-  function lookupKKPhoneticInSpreadsheet(ss, key) {
-    try {
-      if (!ss) return null;
-      var dictSheet = ss.getSheetByName(KK_DICT_SHEET_NAME);
-      if (!dictSheet) return null;
-      return findKKDictRows_(dictSheet, key);
-    } catch (error) {
-      console.error('查找 KK 音標字庫失敗:', error);
-      return null;
-    }
-  }
-
-  /**
-  * 依序在（1) 使用者指定字庫 2) 單字檔試算表 3) 腳本綁定試算表 查找單字音標。
-  * @param {string} key - 小寫單字
-  * @param {string} [wordsSheetId] - 單字檔試算表 ID
-  * @returns {Array<string>} 候選音標陣列（全部都沒有字庫或查無回空陣列）
-  */
-  function lookupKKPhoneticAnywhere(key, wordsSheetId) {
-    var candidateIds = getKKDictSpreadsheetCandidates(wordsSheetId);
-    for (var i = 0; i < candidateIds.length; i++) {
-      try {
-        var found = lookupKKPhoneticInSpreadsheet(SpreadsheetApp.openById(candidateIds[i]), key);
-        if (found && found.length > 0) return found;
-      } catch (openError) {
-        console.warn('開啟 KK 音標字庫候選試算表失敗:', candidateIds[i], openError);
-      }
-    }
-    try {
-      var bound = SpreadsheetApp.getActiveSpreadsheet();
-      if (bound) {
-        var boundFound = lookupKKPhoneticInSpreadsheet(bound, key);
-        if (boundFound && boundFound.length > 0) return boundFound;
-      }
-    } catch (boundError) { /* 無綁定試算表（獨立部署）時忽略 */ }
-    return [];
-  }
-
-  /**
-  * 將查到的音標寫入字庫工作表（自動快取，之後同單字直接命中字庫、不再打外部 API）。
-  * 寫入位置依序：使用者指定字庫 → 單字檔試算表 → 綁定試算表；
-  * 字庫工作表不存在時自動建立（標題列：單字 / KK音標）。
-  * @param {string} word - 英文單字
-  * @param {Array<string>|string} phonetics - 候選音標（可多筆）
-  * @param {string} [wordsSheetId] - 單字檔試算表 ID
-  * @returns {boolean} 是否成功寫入（已存在也回 true）
-  */
-  function saveKKPhoneticToDictionary(word, phonetics, wordsSheetId) {
-    try {
-      var ss = null;
-      var savedId = getKKDictSpreadsheetCandidates('')[0];
-      if (savedId) {
-        try { ss = SpreadsheetApp.openById(savedId); } catch (e) { ss = null; }
-      }
-      if (!ss && wordsSheetId) {
-        try { ss = SpreadsheetApp.openById(wordsSheetId); } catch (e2) { ss = null; }
-      }
-      if (!ss) {
-        try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e3) { ss = null; }
-      }
-      if (!ss) return false;
-
-      var key = (word || '').toString().trim().toLowerCase();
-      if (!key) return false;
-
-      var dictSheet = ss.getSheetByName(KK_DICT_SHEET_NAME);
-      if (!dictSheet) {
-        dictSheet = ss.insertSheet(KK_DICT_SHEET_NAME);
-        dictSheet.getRange(1, 1, 1, 2).setValues([['單字', 'KK音標']]).setFontWeight('bold');
-        dictSheet.setFrozenRows(1);
-      }
-
-      var phons = Array.isArray(phonetics) ? phonetics : [phonetics];
-      var existing = findKKDictRows_(dictSheet, key);
-      var rows = [];
-      for (var i = 0; i < phons.length; i++) {
-        var phon = phons[i] ? phons[i].toString().trim() : '';
-        if (!phon) continue;
-        if (existing.indexOf(phon) !== -1) continue;
-        rows.push([key, phon]);
-      }
-      if (rows.length === 0) return true; // 已存在，視為成功
-      dictSheet.getRange(dictSheet.getLastRow() + 1, 1, rows.length, 2).setValues(rows);
-      console.log('已將線上查詢結果存入 KK 音標字庫:', key, rows.length, '筆');
-      return true;
-    } catch (error) {
-      console.error('寫入 KK 音標字庫失敗:', error);
-      return false;
-    }
-  }  /**
   * IPA 音標轉 KK 音標（與 scripts/build-kk-dictionary.mjs 的權威實作保持同步）。
   * 重點規則：əɫ→ḷ（音節性 l，apple → ˋæpḷ）、ˈ→ˋ、ˌ→ˏ、eɪ→e、oʊ→o、
   * ɝ 依重音分流（帶主重音保留 ɝ，其餘 → ɚ）、ɫ→l、ɹ→r、ɡ→g、雙母音 aɪ/aʊ/ɔɪ 保留。
@@ -1770,14 +1635,13 @@ function countValidWords(sheet) {
   /**
   * 查詢單字的所有候選 KK 音標（前端主要進入點，google.script.run 呼叫）。
   * 查找順序：
-  *   1. KK 音標字庫工作表（使用者指定 → 單字檔 → 綁定試算表）整串查找
+  *   1. source code 內建固定字庫整串查找
   *   1.5 單字型態列 → 拆段逐段查找後組合（上限 KK_PHONETIC_MAX_COMBINE_UNITS 段）
   *   1.75 片語 → 拆成各單字逐字查找後以空白組合（同上限；超過即不組合）
-  *   2. 外部字典 REST API（Free Dictionary → moedict）；
-  *      查到後自動存入字庫工作表，之後同單字直接命中字庫、不再打外部 API
+  *   2. 外部字典 REST API（Free Dictionary → moedict）；結果不寫回固定字庫
   * @param {string} word - 英文單字
-  * @param {string} [wordsSheetId] - 單字檔試算表 ID（決定字庫工作表所在位置）
-  * @returns {Object} { success, word, candidates: [string], source: 'dict'|'web'|'none', webSources?, dictCached?, error? }
+  * @param {string} [wordsSheetId] - 保留舊呼叫簽名；字庫查找不再使用試算表
+  * @returns {Object} { success, word, candidates: [string], source: 'dict'|'web'|'none', webSources?, error? }
   */
   function queryKKPhonetic(word, wordsSheetId) {
     try {
@@ -1810,8 +1674,7 @@ function countValidWords(sheet) {
             if (segWeb.candidates.length > 0) {
               segDict = segWeb.candidates;
               anyWeb = true;
-              // 各段查到的結果存入字庫，之後直接命中
-              saveKKPhoneticToDictionary(segKey, segDict, wordsSheetId);
+              // 固定字庫不寫回；前端仍依原流程快取並保存到單字卡 I 欄。
             }
           }
           if (segDict.length === 0) { allFound = false; break; }
@@ -1841,8 +1704,7 @@ function countValidWords(sheet) {
             if (pwWeb.candidates.length > 0) {
               pwDict = pwWeb.candidates;
               anyPhraseWeb = true;
-              // 各單字查到的結果存入字庫，之後直接命中
-              saveKKPhoneticToDictionary(pwKey, pwDict, wordsSheetId);
+              // 固定字庫不寫回；前端仍依原流程快取並保存到單字卡 I 欄。
             }
           }
           if (pwDict.length === 0) { allPhraseFound = false; break; }
@@ -1859,15 +1721,12 @@ function countValidWords(sheet) {
       var web = fetchKKPhoneticFromWeb(trimmed);
       if (web.candidates.length > 0) {
         console.log('KK 音標（外部 API）:', trimmed, web.candidates, web.sources);
-        // 查到後自動存入字庫（之後同單字直接命中字庫，不再打外部 API）
-        var dictCached = saveKKPhoneticToDictionary(trimmed, web.candidates, wordsSheetId);
         return {
           success: true,
           word: trimmed,
           candidates: web.candidates.slice(),
           source: 'web',
-          webSources: web.sources,
-          dictCached: dictCached
+          webSources: web.sources
         };
       }
 
@@ -1947,57 +1806,17 @@ function countValidWords(sheet) {
   }
 
   /**
-  * 記住 KK 音標字庫所在的試算表 ID（寫入 Script Properties，跨執行有效）。
-  * 在 Apps Script 編輯器執行：setKKDictSpreadsheet('你的試算表ID')
-  * @param {string} sheetId - 試算表 ID 或完整網址
-  * @returns {Object} { success, sheetId }
-  */
-  function setKKDictSpreadsheet(sheetId) {
-    var clean = validateAndCleanSheetId(sheetId);
-    PropertiesService.getScriptProperties().setProperty(KK_DICT_SHEET_ID_KEY, clean);
-    console.log('已設定 KK 音標字庫試算表:', clean);
-    return { success: true, sheetId: clean };
-  }
-
-  /**
-  * 診斷 KK 音標查詢設定（字庫位置與列數、單字試查）。
-  * 在 Apps Script 編輯器執行：debugKKPhonetics('apple')
-  * 查不到音標時先用這個函式確認問題所在（例如字庫尚未匯入 12.6 萬單字）。
+  * 診斷內建 KK 音標字庫與單字試查；不再回報任何工作表位置。
   * @param {string} [testWord] - 順便試查的單字
   * @returns {Object} 診斷資訊
   */
   function debugKKPhonetics(testWord) {
     var info = {
-      dictSheetName: KK_DICT_SHEET_NAME,
-      configuredSheetId: '',
-      dictFoundIn: [],
+      dictionary: 'source-code',
+      words: typeof KK_PHONETIC_DICTIONARY === 'undefined' ? 0 : Object.keys(KK_PHONETIC_DICTIONARY).length,
       testWord: testWord || ''
     };
-    try {
-      info.configuredSheetId = PropertiesService.getScriptProperties().getProperty(KK_DICT_SHEET_ID_KEY) || '';
-    } catch (propError) { /* 忽略 */ }
-    var candidateIds = getKKDictSpreadsheetCandidates('');
-    for (var i = 0; i < candidateIds.length; i++) {
-      try {
-        var ss = SpreadsheetApp.openById(candidateIds[i]);
-        var dictSheet = ss.getSheetByName(KK_DICT_SHEET_NAME);
-        if (dictSheet) {
-          info.dictFoundIn.push({ spreadsheetId: candidateIds[i], rows: Math.max(dictSheet.getLastRow() - 1, 0) });
-        }
-      } catch (openError) { /* 忽略 */ }
-    }
-    try {
-      var bound = SpreadsheetApp.getActiveSpreadsheet();
-      if (bound) {
-        var boundSheet = bound.getSheetByName(KK_DICT_SHEET_NAME);
-        if (boundSheet) {
-          info.dictFoundIn.push({ spreadsheetId: 'bound:' + bound.getId(), rows: Math.max(boundSheet.getLastRow() - 1, 0) });
-        }
-      }
-    } catch (boundError) { /* 無綁定試算表 */ }
-    if (info.testWord) {
-      info.testResult = queryKKPhonetic(info.testWord);
-    }
+    if (info.testWord) info.testResult = queryKKPhonetic(info.testWord);
     return info;
   }
 
