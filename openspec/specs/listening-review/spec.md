@@ -106,7 +106,7 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 
 ### Requirement: Interactive Recording Segments
 
-On a real-recorded-audio listening-review card, `F` SHALL add a segment boundary at the recording's current playback position instead of toggling fullscreen; outside these cards, `F` SHALL retain its fullscreen action. The first boundary SHALL open a visual timeline with segments numbered from left to right. For projector readability, the panel SHALL NOT display total-duration text, segment-count text, keyboard instructions, or transient status sentences; its only textual control SHALL be `✕ 清除`. Numeric region labels, the waveform, playhead, and boundary markers remain visual. Each additional boundary SHALL be inserted in chronological order, and the card SHALL support at most nine segments (eight interior boundaries). Number keys `1` through `9` SHALL play their corresponding existing segment from its start to its end at the card's currently selected playback rate, without replaying the following segment or invoking ordinary TTS. Segment definitions SHALL reset when the card changes.
+On a real-recorded-audio listening-review card, `F` SHALL add a segment boundary at the closest qualifying low-energy valley to the recording's current playback position instead of toggling fullscreen; outside these cards, `F` SHALL retain its fullscreen action. Waveform analysis SHALL begin when the card appears so the first boundary can snap immediately. If analysis is still pending, the boundary SHALL be placed provisionally and corrected when analysis finishes without overwriting a subsequent manual drag or recreating a deleted boundary. If analysis is unavailable, the current playback position SHALL remain the fallback. The first boundary SHALL open a visual timeline with segments numbered from left to right. For projector readability, the panel SHALL NOT display total-duration text, segment-count text, keyboard instructions, or transient status sentences; its only persistent textual control SHALL be `✕ 清除`; the separate `刪除` context action appears only when explicitly requested on a marker. Numeric region labels, the waveform, playhead, and boundary markers remain visual. Each additional boundary SHALL be inserted in chronological order, and the card SHALL support at most nine segments (eight interior boundaries). Number keys `1` through `9` SHALL play their corresponding existing segment from its start to its end at the card's currently selected playback rate, without replaying the following segment or invoking ordinary TTS. Segment definitions SHALL reset when the card changes.
 
 #### Scenario: Add boundaries and play numbered segments
 
@@ -129,6 +129,16 @@ The segment timeline SHALL display a full-recording amplitude waveform when the 
 - **THEN** the waveform becomes more prominent and the boundary snaps to the nearby valley within the configured radius
 - **WHEN** the user repeats the drag while holding `Shift`
 - **THEN** the boundary follows the pointer without snapping and the segment numbers remain ordered.
+
+### Requirement: Delete an Individual Boundary
+
+Right-clicking an interior boundary marker SHALL open a small context menu with a `刪除` action. Choosing it SHALL remove only that boundary, merge its two adjacent regions, and renumber all remaining regions chronologically; the `✕ 清除` action SHALL remain the separate remove-all action. Deleting a boundary SHALL stop any active segment playback whose saved range is no longer valid, close the menu, and leave other boundaries unchanged. The menu SHALL close on outside interaction, on `Escape`, and when the card or segment state resets. Deleting the last boundary SHALL close the empty timeline. Context-menu interaction SHALL NOT trigger flashcard removal.
+
+#### Scenario: Delete one of two boundaries
+
+- **GIVEN** two interior boundaries divide a recording into regions `1`, `2`, and `3`
+- **WHEN** the user right-clicks the first marker and chooses `刪除`
+- **THEN** only that marker is removed, the former first two regions are merged, the remaining regions are renumbered `1` and `2`, and the second original boundary remains at the same time.
 
 ### Requirement: Mastered Eighteen-Decibel Recording Volume
 

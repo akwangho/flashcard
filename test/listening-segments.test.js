@@ -80,6 +80,12 @@ describe('listening review segments', () => {
     return app.addListeningReviewSegment();
   }
 
+  function waveformWithValley(seconds) {
+    const envelope = Array(101).fill(0.9);
+    envelope[Math.round(seconds * 10)] = 0.02;
+    return { envelope, envelopeStep: 0.1, duration: 10 };
+  }
+
   test('first F shows the compact clear-only panel, one boundary, and regions 1 and 2', () => {
     expect(addAt(5.25)).toBe(true);
 
@@ -245,6 +251,116 @@ describe('listening review segments', () => {
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', bubbles: true, cancelable: true }));
     expect(app._listeningSegments[0]).toBeCloseTo(3, 5);
     expect(document.activeElement.dataset.markerIndex).toBe('0');
+  });
+
+  test('F snaps immediately to the nearest valley even beyond the drag radius', () => {
+    audio.duration = 10;
+    app._listeningSegmentDuration = 10;
+    app._listeningWaveformData = waveformWithValley(2);
+
+    expect(addAt(2.5)).toBe(true);
+    expect(app._listeningSegments).toEqual([2]);
+    expect(app._loadListeningReviewWaveform).not.toHaveBeenCalled();
+  });
+
+  test('F applies a pending waveform snap when analysis finishes', async () => {
+    audio.duration = 10;
+    app._listeningSegmentDuration = 10;
+    const analyzed = waveformWithValley(2);
+    app._loadListeningReviewWaveform = jest.fn().mockImplementation(() => Promise.resolve(analyzed).then(data => {
+      app._listeningWaveformData = data;
+      return data;
+    }));
+
+    expect(addAt(2.5)).toBe(true);
+    expect(app._listeningSegments).toEqual([2.5]);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(app._listeningSegments).toEqual([2]);
+  });
+
+  test('pending F snap never overwrites a manual drag or recreates a deleted marker', async () => {
+    audio.duration = 10;
+    app._listeningSegmentDuration = 10;
+    const analyzed = waveformWithValley(2);
+    let finishAnalysis;
+    app._loadListeningReviewWaveform = jest.fn().mockImplementation(() => new Promise(resolve => {
+      finishAnalysis = () => {
+        app._listeningWaveformData = analyzed;
+        resolve(analyzed);
+      };
+    }));
+
+    addAt(2.5);
+    app._updateListeningSegmentBoundary(0, 4, false);
+    finishAnalysis();
+    await Promise.resolve();
+    expect(app._listeningSegments).toEqual([4]);
+
+    app._listeningWaveformData = null;
+    audio.paused = false;
+    addAt(6.5);
+    app.deleteListeningReviewSegment(1);
+    finishAnalysis();
+    await Promise.resolve();
+    expect(app._listeningSegments).toEqual([4]);
+  });
+
+  test('right-click Delete removes only the chosen marker and renumbers regions', () => {
+    addAt(3);
+    addAt(6);
+    app._setupListeningSegmentListeners();
+    audio.paused = false;
+    const panel = document.getElementById('listening-segment-panel');
+    const flashcard = document.getElementById('flashcard');
+    flashcard.appendChild(panel);
+    const cardClick = jest.fn();
+    flashcard.addEventListener('click', cardClick);
+
+    document.querySelector('.listening-segment-marker').dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true, cancelable: true, button: 2, clientX: 100, clientY: 50
+    }));
+    const menu = document.getElementById('listening-segment-context-menu');
+    expect(menu.style.display).toBe('block');
+    expect(app._listeningSegmentMenuIndex).toBe(0);
+
+    document.getElementById('listening-segment-delete').click();
+    expect(app._listeningSegments).toEqual([6]);
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
+    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('1');
+    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('2');
+    expect(menu.style.display).toBe('none');
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+    expect(cardClick).not.toHaveBeenCalled();
+  });
+
+  test('context menu closes outside and on Escape, and deleting the last marker hides the panel', () => {
+    addAt(3);
+    app._setupListeningSegmentListeners();
+    const marker = document.querySelector('.listening-segment-marker');
+    const menu = document.getElementById('listening-segment-context-menu');
+    const deleteButton = document.getElementById('listening-segment-delete');
+
+    app._openListeningSegmentContextMenu(0, { clientX: 10, clientY: 10, preventDefault: jest.fn(), stopPropagation: jest.fn() });
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(menu.style.display).toBe('none');
+
+    marker.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+    expect(menu.style.display).toBe('block');
+    deleteButton.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true }));
+    expect(menu.style.display).toBe('none');
+
+    app.deleteListeningReviewSegment(0);
+    expect(app._listeningSegments).toEqual([]);
+    expect(document.getElementById('listening-segment-panel').style.display).toBe('none');
+  });
+
+  test('display starts waveform analysis before the first F', () => {
+    app._setDisplayTimer = jest.fn();
+    app.startProgressBar = jest.fn();
+    app._displayListeningReviewWord(word);
+    expect(app._loadListeningReviewWaveform).toHaveBeenCalledWith(word);
+    expect(app._listeningSegmentPanelRequested).toBe(false);
   });
 
   test('PCM analysis returns normalized display peaks and a 20ms energy envelope', () => {

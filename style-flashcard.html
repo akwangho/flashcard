@@ -255,6 +255,36 @@
     outline-offset: 1px;
   }
 
+  .listening-segment-context-menu {
+    position: absolute;
+    z-index: 30;
+    min-width: 88px;
+    padding: 4px;
+    border: 1px solid rgba(239, 154, 154, 0.8);
+    border-radius: 8px;
+    background: #151515;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .listening-segment-context-menu button {
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #ffcdd2;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .listening-segment-context-menu button:hover,
+  .listening-segment-context-menu button:focus-visible {
+    background: rgba(198, 40, 40, 0.45);
+    outline: 2px solid #ef9a9a;
+    outline-offset: -1px;
+  }
+
   .listening-segment-track {
     position: relative;
     height: 88px;

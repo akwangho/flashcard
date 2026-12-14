@@ -528,6 +528,10 @@
     if (typeof this._resetListeningReviewSegments === 'function') {
       this._resetListeningReviewSegments();
     }
+    // 進卡就背景分析波形，讓第一次按 F 也能立即吸附最近的停頓山谷。
+    if (typeof this._loadListeningReviewWaveform === 'function') {
+      this._loadListeningReviewWaveform(currentWord);
+    }
     this.setCardText(englishElement, '');
     this.setCardText(chineseElement, '');
     englishElement.classList.add('show');

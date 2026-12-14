@@ -104,6 +104,7 @@ function createDOMElements() {
     'listening-segment-panel', 'listening-segment-clear', 'listening-segment-track',
     'listening-segment-waveform', 'listening-segment-regions',
     'listening-segment-playhead', 'listening-segment-markers',
+    'listening-segment-context-menu', 'listening-segment-delete',
     // KK phonetic setting toggle
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
@@ -329,7 +330,7 @@ function createDOMElements() {
       el = document.createElement('img');
       el.id = id;
     }
-    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id === 'listening-segment-clear' || id.indexOf('listening-review-turtle-') === 0 || id === 'special-review-count-pause' || id === 'special-review-count-skip') {
+    if (id === 'edit-word-kk-refetch' || id === 'listening-review-speaker' || id === 'listening-segment-clear' || id === 'listening-segment-delete' || id.indexOf('listening-review-turtle-') === 0 || id === 'special-review-count-pause' || id === 'special-review-count-skip') {
       el = document.createElement('button');
       el.id = id;
     }
@@ -433,6 +434,12 @@ function createDOMElements() {
     segmentClear.textContent = '✕ 清除';
     segmentPanel.appendChild(segmentHeader);
     segmentPanel.appendChild(segmentTrack);
+    var segmentMenu = document.getElementById('listening-segment-context-menu');
+    var segmentDelete = document.getElementById('listening-segment-delete');
+    segmentDelete.textContent = '刪除';
+    segmentMenu.style.display = 'none';
+    segmentMenu.appendChild(segmentDelete);
+    segmentPanel.appendChild(segmentMenu);
   }
 }
 
