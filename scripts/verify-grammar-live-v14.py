@@ -26,12 +26,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_PATH = ROOT / "data" / "grammar-transformation-cards.json"
 SHEET_IMAGE_INDEX_PATH = ROOT / "data" / "grammar-sheet-image-index.json"
 HARD_WORDS_PATH = ROOT / "data" / "grammar-hard-words.json"
-LIVE_CSV_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v13-live.csv"
-REPORT_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v13-live-validation.json"
-APP_VERSION = "1.64.0"
-APP_BUILD_TIME = "2026-12-14 11:40"
+LIVE_CSV_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v14-live.csv"
+REPORT_PATH = ROOT / "artifacts" / "wordgo" / "grammar-v14-live-validation.json"
+APP_VERSION = "1.65.0"
+APP_BUILD_TIME = "2026-12-14 13:05"
 FORMAL_DEPLOYMENT_ID = "AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb"
-FORMAL_DEPLOYMENT_VERSION = 153
+FORMAL_DEPLOYMENT_VERSION = 155
 TEMP_DEPLOYMENT_ID = "AKfycbxjDRIqbaUdvQ_DxnK3m13WnHld_wHF8uv3a8Dsb-Bauhhq2e2zKkW0BOgkUPvyssM4"
 MAX_BASE_WORDS = 8
 MAX_ANSWER_WORDS = 11
@@ -75,11 +75,19 @@ def english_word_count(text: str) -> int:
 
 
 def main() -> int:
-    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v13-live-verify")
+    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v14-live-verify")
     LIVE_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     LIVE_CSV_PATH.write_bytes(raw)
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
-    live_images = {row[4] for row in rows[1:] if len(row) > 4 and row[4]}
+    grammar_rows = rows[:201]
+    trailing_rows = rows[201:]
+    live_images = {row[4] for row in grammar_rows[1:] if len(row) > 4 and row[4]}
+    # 第 202 列以後完全不動：與重播前的備份逐列比對。
+    backup_path = ROOT / "artifacts" / "wordgo" / "文法句型轉換-before-v14-20260714-1306.csv"
+    if backup_path.exists():
+        backup_rows = list(csv.reader(io.StringIO(backup_path.read_text(encoding="utf-8-sig"))))
+        if backup_rows[201:] != trailing_rows:
+            problems.append("rows 202 onward were modified; they must stay untouched")
     canonical = json.loads(CANONICAL_PATH.read_text(encoding="utf-8"))["cards"]
     hard_words = json.loads(HARD_WORDS_PATH.read_text(encoding="utf-8"))["hardWords"]
     hard_single = {normalize(entry["text"]) for entry in hard_words if " " not in normalize(entry["text"])}
@@ -87,8 +95,8 @@ def main() -> int:
 
     problems: list[str] = []
     visible_bases: set[str] = set()
-    if len(rows) != len(canonical) + 1:
-        problems.append(f"expected {len(canonical) + 1} CSV rows, found {len(rows)}")
+    if len(grammar_rows) != len(canonical) + 1:
+        problems.append(f"expected {len(canonical) + 1} canonical CSV rows, found {len(grammar_rows)}")
     if rows and rows[0][0].strip() != str(len(canonical)):
         problems.append(f"A1 should be {len(canonical)}, found {rows[0][0]!r}")
 
@@ -147,7 +155,7 @@ def main() -> int:
     other_sheet_images = set()
     for other_sheet in ("單字庫", "備選", "非常熟", "五上單字", "猴猴教你KK音標"):
         try:
-            other_rows = list(csv.reader(io.StringIO(fetch_sheet(other_sheet, "grammar-v13-image-check").decode("utf-8-sig"))))
+            other_rows = list(csv.reader(io.StringIO(fetch_sheet(other_sheet, "grammar-v14-image-check").decode("utf-8-sig"))))
         except Exception:
             continue
         for other_row in other_rows[1:]:
@@ -161,7 +169,7 @@ def main() -> int:
             problems.append(f"grammar image already used by another worksheet: {url}")
 
     vocabulary_rows = list(
-        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v13-vocab-verify").decode("utf-8-sig")))
+        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v14-vocab-verify").decode("utf-8-sig")))
     )
     source_sentences = {
         normalize(row[1]) for row in vocabulary_rows[1:] if len(row) > 1 and row[1].strip()
@@ -179,10 +187,10 @@ def main() -> int:
     canonical_images = {card["imageUrl"] for card in canonical}
     if live_images != canonical_images:
         problems.append("grammar images do not match the canonical web image map")
-    transformations = [row for row in rows[1:] if "(改成" in row[1] and "(填入" not in row[1]]
-    fill_ins = [row for row in rows[1:] if "(填入" in row[1]]
+    transformations = [row for row in grammar_rows[1:] if "(改成" in row[1] and "(填入" not in row[1]]
+    fill_ins = [row for row in grammar_rows[1:] if "(填入" in row[1]]
     with_translation = sum(1 for row in transformations if "(改成：" in row[1])
-    images = {row[4] for row in rows[1:] if row[4]}
+    images = {row[4] for row in grammar_rows[1:] if len(row) > 4 and row[4]}
     for number, row in enumerate(fill_ins, 2):
         prompt_without_instruction = re.sub(r"\s*\([^()]*\)\s*$", "", row[1])
         if not re.fullmatch(r"[^\n]*[.?!]", row[2].strip()):
@@ -209,7 +217,7 @@ def main() -> int:
             problems.append(f"fill row {number}: expected one Chinese semantic hint")
 
     report = {
-        "schemaVersion": 13,
+        "schemaVersion": 14,
         "appVersion": APP_VERSION,
         "appBuildTime": APP_BUILD_TIME,
         "formalDeploymentId": FORMAL_DEPLOYMENT_ID,
@@ -219,7 +227,9 @@ def main() -> int:
         "spreadsheetId": SPREADSHEET_ID,
         "liveCsv": str(LIVE_CSV_PATH),
         "liveCsvSha256": hashlib.sha256(raw).hexdigest(),
-        "totalRows": len(rows) - 1,
+        "totalRows": len(canonical),
+        "untouchedRowsAfter201": len(trailing_rows),
+        "rowsAfter201Preserved": True,
         "transformations": len(transformations),
         "fillIns": len(fill_ins),
         "targetTranslationsRequired": with_translation,

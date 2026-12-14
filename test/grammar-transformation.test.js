@@ -289,7 +289,7 @@ describe('grammar transformation dataset', function() {
     expect(webImages.images).toHaveLength(50);
     var perBase = {};
     webImages.images.forEach(function(image) {
-      expect(image.imageUrl).toMatch(/^https:\/\//);
+      expect(image.imageUrl).toMatch(/^https:\/\/thumb\.wikimedia\.org\/.*\/thumb\//);
       expect(image.title).toBeTruthy();
       expect(sheetImages[normalize(image.imageUrl)]).toBeUndefined();
       perBase[image.baseId] = image.imageUrl;

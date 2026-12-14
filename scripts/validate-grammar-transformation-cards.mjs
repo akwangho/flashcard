@@ -146,6 +146,9 @@ cards.forEach((card, index) => {
   if (/\s\/\s/.test(card.answer || '')) errors.push(`${label}: multiple alternatives in answer`);
   if (!/^https:\/\//.test(card.imageUrl || '') || /drive\.google\.com/.test(card.imageUrl || '')) errors.push(`${label}: invalid image URL`);
   if (!allowedImageUrls.has(card.imageUrl)) errors.push(`${label}: image not present in the canonical web image map`);
+  if (!/^https:\/\/thumb\.wikimedia\.org\/.*\/thumb\//.test(card.imageUrl || '')) {
+    errors.push(`${label}: image URL must use the Wikimedia thumbnail form`);
+  }
   if (normalizedSheetImages.has(normalizeImageUrl(card.imageUrl))) errors.push(`${label}: image already exists in WordGo Data Sheet`);
 
   if (card.exerciseType === 'fill-blank') {

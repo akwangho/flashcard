@@ -53,7 +53,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       596
     ],
     "sourceSheetRow": 279,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANew_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -91,7 +91,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 1184,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHenrik_Ibsen%27s_wicker_chair.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -132,7 +132,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       645
     ],
     "sourceSheetRow": 684,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APilotMountainNC_view.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -171,7 +171,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 215,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABlack-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageLicense": "CC BY-SA 2.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -208,7 +208,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       212
     ],
     "sourceSheetRow": 1067,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AKoala_%28soft_drink_from_Czechia%29.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -247,7 +247,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 596,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -288,7 +288,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1113
     ],
     "sourceSheetRow": 974,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APartner_Staff_%2852388904223%29.jpg",
     "imageLicense": "Public domain",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -331,7 +331,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       971
     ],
     "sourceSheetRow": 885,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAcross_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -370,7 +370,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       270
     ],
     "sourceSheetRow": 266,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AA_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -409,7 +409,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 252,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFelis_catus-cat_on_snow.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -447,7 +447,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1206
     ],
     "sourceSheetRow": 1180,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABafra_pidesi.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -491,7 +491,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       893
     ],
     "sourceSheetRow": 950,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADog_sled_serum_delivery_to_Nome.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -532,7 +532,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       235
     ],
     "sourceSheetRow": 990,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARipe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -572,7 +572,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1247
     ],
     "sourceSheetRow": 1046,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ATensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -611,7 +611,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 215,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABlack-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageLicense": "CC BY-SA 2.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -652,7 +652,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 661,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -695,7 +695,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       971
     ],
     "sourceSheetRow": 885,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAcross_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -736,7 +736,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       645
     ],
     "sourceSheetRow": 684,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APilotMountainNC_view.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -775,7 +775,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 596,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -812,7 +812,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       242
     ],
     "sourceSheetRow": 240,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -849,7 +849,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       239
     ],
     "sourceSheetRow": 269,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADeckle_edge_book_%28Chaucer%29.JPG",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -890,7 +890,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1113
     ],
     "sourceSheetRow": 974,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APartner_Staff_%2852388904223%29.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -928,7 +928,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       236
     ],
     "sourceSheetRow": 235,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -968,7 +968,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       255
     ],
     "sourceSheetRow": 987,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -1009,7 +1009,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 271,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMan_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -1049,7 +1049,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       596
     ],
     "sourceSheetRow": 279,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANew_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -1090,7 +1090,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1153,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AThe_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageLicense": "Public domain",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -1128,7 +1128,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 1184,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHenrik_Ibsen%27s_wicker_chair.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -1168,7 +1168,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1138,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFemale_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -1209,7 +1209,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       869
     ],
     "sourceSheetRow": 1157,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHoney_milk_bread.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -1250,7 +1250,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 877,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -1293,7 +1293,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1303
     ],
     "sourceSheetRow": 1110,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageLicense": "CC BY 2.5",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -1333,7 +1333,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1180
     ],
     "sourceSheetRow": 869,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACherry_Tomatoes_on_a_plate_05.JPG",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -1373,7 +1373,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 765,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJakarta-Bandung_High_Speed_Train_1.png",
     "imageLicense": "CC BY 3.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -1415,7 +1415,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 710,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageLicense": "CC0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -1454,7 +1454,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 215,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABlack-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageLicense": "CC BY-SA 2.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -1495,7 +1495,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1303,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARoof_tiles_in_Ramat_Gan_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -1537,7 +1537,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1161
     ],
     "sourceSheetRow": 1022,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APot-au-feu_vegetables_ready_for_cooking.png",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -1574,7 +1574,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       212
     ],
     "sourceSheetRow": 1067,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AKoala_%28soft_drink_from_Czechia%29.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -1612,7 +1612,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 233,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABoy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -1652,7 +1652,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 268,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASummer_clouds_over_Tuntorp_3.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -1691,7 +1691,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 241,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Library_Books_for_International_Students.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Library_Books_for_International_Students.jpg/500px-Library_Books_for_International_Students.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ALibrary_Books_for_International_Students.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -1730,7 +1730,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 285,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACzech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -1774,7 +1774,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       893
     ],
     "sourceSheetRow": 950,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADog_sled_serum_delivery_to_Nome.jpg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -1815,7 +1815,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1153,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AThe_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -1856,7 +1856,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1110
     ],
     "sourceSheetRow": 770,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAmerican_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -1898,7 +1898,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1161
     ],
     "sourceSheetRow": 1022,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APot-au-feu_vegetables_ready_for_cooking.png",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -1940,7 +1940,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 710,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageLicense": "CC0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -1980,7 +1980,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 268,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASummer_clouds_over_Tuntorp_3.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -2023,7 +2023,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1303
     ],
     "sourceSheetRow": 1110,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageLicense": "CC BY 2.5",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -2064,7 +2064,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1153,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AThe_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -2102,7 +2102,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1206
     ],
     "sourceSheetRow": 1180,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABafra_pidesi.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -2143,7 +2143,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       235
     ],
     "sourceSheetRow": 990,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARipe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -2183,7 +2183,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 901,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWorking_Together_at_JTF_DVIDS256976.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -2227,7 +2227,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       893
     ],
     "sourceSheetRow": 950,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADog_sled_serum_delivery_to_Nome.jpg",
     "imageLicense": "Public domain",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -2266,7 +2266,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       775
     ],
     "sourceSheetRow": 232,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AElia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -2303,7 +2303,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       239
     ],
     "sourceSheetRow": 269,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADeckle_edge_book_%28Chaucer%29.JPG",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -2341,7 +2341,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1129,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWoman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -2383,7 +2383,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1161
     ],
     "sourceSheetRow": 1022,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APot-au-feu_vegetables_ready_for_cooking.png",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -2421,7 +2421,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 246,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHaltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -2458,7 +2458,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       242
     ],
     "sourceSheetRow": 240,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -2502,7 +2502,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       893
     ],
     "sourceSheetRow": 950,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dog_sled_serum_delivery_to_Nome.jpg/960px-Dog_sled_serum_delivery_to_Nome.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADog_sled_serum_delivery_to_Nome.jpg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -2540,7 +2540,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 225,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASun_shining_through_trees_Sijsselt.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -2581,7 +2581,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1110
     ],
     "sourceSheetRow": 770,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAmerican_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -2619,7 +2619,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1184
     ],
     "sourceSheetRow": 1182,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APicnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageLicense": "CC0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -2658,7 +2658,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 285,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACzech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -2700,7 +2700,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1161
     ],
     "sourceSheetRow": 1022,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pot-au-feu_vegetables_ready_for_cooking.png/960px-Pot-au-feu_vegetables_ready_for_cooking.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APot-au-feu_vegetables_ready_for_cooking.png",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -2738,7 +2738,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1184
     ],
     "sourceSheetRow": 1182,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APicnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageLicense": "CC0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -2776,7 +2776,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1184
     ],
     "sourceSheetRow": 1182,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APicnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageLicense": "CC0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -2816,7 +2816,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1180
     ],
     "sourceSheetRow": 869,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACherry_Tomatoes_on_a_plate_05.JPG",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -2856,7 +2856,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       255
     ],
     "sourceSheetRow": 987,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -2897,7 +2897,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       235
     ],
     "sourceSheetRow": 990,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARipe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -2938,7 +2938,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       208
     ],
     "sourceSheetRow": 208,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStanding_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageLicense": "CC BY-SA 3.0 fr",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -2979,7 +2979,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       208
     ],
     "sourceSheetRow": 208,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStanding_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageLicense": "CC BY-SA 3.0 fr",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -3016,7 +3016,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       242
     ],
     "sourceSheetRow": 240,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3058,7 +3058,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 710,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageLicense": "CC0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -3101,7 +3101,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1303
     ],
     "sourceSheetRow": 1110,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageLicense": "CC BY 2.5",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -3140,7 +3140,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 285,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACzech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -3179,7 +3179,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 241,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Library_Books_for_International_Students.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Library_Books_for_International_Students.jpg/500px-Library_Books_for_International_Students.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ALibrary_Books_for_International_Students.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3217,7 +3217,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 256,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -3258,7 +3258,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1182
     ],
     "sourceSheetRow": 1161,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AVegetable_soup_2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -3298,7 +3298,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 901,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWorking_Together_at_JTF_DVIDS256976.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3339,7 +3339,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1303,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARoof_tiles_in_Ramat_Gan_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -3377,7 +3377,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 256,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -3418,7 +3418,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1244
     ],
     "sourceSheetRow": 1244,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMorning_routines_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -3459,7 +3459,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       869
     ],
     "sourceSheetRow": 1157,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHoney_milk_bread.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -3500,7 +3500,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       869
     ],
     "sourceSheetRow": 1157,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHoney_milk_bread.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -3539,7 +3539,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 596,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3579,7 +3579,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       596
     ],
     "sourceSheetRow": 279,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANew_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3621,7 +3621,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       209
     ],
     "sourceSheetRow": 636,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStudents_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -3660,7 +3660,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       270
     ],
     "sourceSheetRow": 266,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AA_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3697,7 +3697,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       239
     ],
     "sourceSheetRow": 269,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADeckle_edge_book_%28Chaucer%29.JPG",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -3734,7 +3734,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       212
     ],
     "sourceSheetRow": 1067,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AKoala_%28soft_drink_from_Czechia%29.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -3772,7 +3772,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 1184,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHenrik_Ibsen%27s_wicker_chair.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -3810,7 +3810,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       231
     ],
     "sourceSheetRow": 224,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARice_bowl_with_sunny_side_egg.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -3851,7 +3851,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1244
     ],
     "sourceSheetRow": 1244,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMorning_routines_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -3894,7 +3894,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       680
     ],
     "sourceSheetRow": 948,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMagellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -3933,7 +3933,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 285,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Czech_Republic_women%27s_national_volleyball_team_player_02.jpg/960px-Czech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACzech_Republic_women%27s_national_volleyball_team_player_02.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -3975,7 +3975,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       209
     ],
     "sourceSheetRow": 636,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStudents_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -4014,7 +4014,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       270
     ],
     "sourceSheetRow": 266,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AA_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -4056,7 +4056,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 710,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg/960px-HK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHK_YLD_TMD_Bus_B2_interior_seats_January_2025_R12S_02.jpg",
     "imageLicense": "CC0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -4097,7 +4097,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1113
     ],
     "sourceSheetRow": 974,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APartner_Staff_%2852388904223%29.jpg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -4135,7 +4135,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 1150,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABarn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -4175,7 +4175,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 765,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJakarta-Bandung_High_Speed_Train_1.png",
     "imageLicense": "CC BY 3.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -4216,7 +4216,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1110
     ],
     "sourceSheetRow": 770,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAmerican_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -4254,7 +4254,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1184
     ],
     "sourceSheetRow": 1182,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Picnic_set_by_Koma_Kyuhaku_01.jpg/960px-Picnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APicnic_set_by_Koma_Kyuhaku_01.jpg",
     "imageLicense": "CC0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4291,7 +4291,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       239
     ],
     "sourceSheetRow": 269,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Deckle_edge_book_%28Chaucer%29.JPG/960px-Deckle_edge_book_%28Chaucer%29.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADeckle_edge_book_%28Chaucer%29.JPG",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4330,7 +4330,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 241,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Library_Books_for_International_Students.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Library_Books_for_International_Students.jpg/500px-Library_Books_for_International_Students.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ALibrary_Books_for_International_Students.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -4370,7 +4370,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       255
     ],
     "sourceSheetRow": 987,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageLicense": "Public domain",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -4408,7 +4408,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 225,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASun_shining_through_trees_Sijsselt.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4451,7 +4451,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       971
     ],
     "sourceSheetRow": 885,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAcross_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -4491,7 +4491,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 765,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJakarta-Bandung_High_Speed_Train_1.png",
     "imageLicense": "CC BY 3.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -4529,7 +4529,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 225,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASun_shining_through_trees_Sijsselt.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -4570,7 +4570,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1303,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARoof_tiles_in_Ramat_Gan_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -4608,7 +4608,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 1150,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABarn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -4649,7 +4649,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1244
     ],
     "sourceSheetRow": 1244,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMorning_routines_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -4688,7 +4688,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 252,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFelis_catus-cat_on_snow.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4729,7 +4729,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 661,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -4770,7 +4770,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 661,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4808,7 +4808,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 256,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -4848,7 +4848,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 268,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASummer_clouds_over_Tuntorp_3.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -4888,7 +4888,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       596
     ],
     "sourceSheetRow": 279,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/New_snow_on_young_oaks_in_Tuntorp.jpg/960px-New_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANew_snow_on_young_oaks_in_Tuntorp.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -4926,7 +4926,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1129,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWoman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -4967,7 +4967,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       208
     ],
     "sourceSheetRow": 208,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStanding_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageLicense": "CC BY-SA 3.0 fr",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -5005,7 +5005,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       236
     ],
     "sourceSheetRow": 235,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -5043,7 +5043,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       231
     ],
     "sourceSheetRow": 224,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARice_bowl_with_sunny_side_egg.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -5084,7 +5084,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 271,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMan_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -5123,7 +5123,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       396
     ],
     "sourceSheetRow": 251,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANapoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageLicense": "Public domain",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -5165,7 +5165,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       209
     ],
     "sourceSheetRow": 636,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStudents_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -5206,7 +5206,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1182
     ],
     "sourceSheetRow": 1161,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AVegetable_soup_2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -5249,7 +5249,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       680
     ],
     "sourceSheetRow": 948,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMagellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -5290,7 +5290,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 271,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMan_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -5333,7 +5333,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       971
     ],
     "sourceSheetRow": 885,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg/960px-Across_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAcross_meadow_to_Washdyke_Lane%2C_Belton_%28nr_Grantham%29_-_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -5374,7 +5374,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1244
     ],
     "sourceSheetRow": 1244,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Morning_routines_03.jpg/960px-Morning_routines_03.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMorning_routines_03.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -5414,7 +5414,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 268,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Summer_clouds_over_Tuntorp_3.jpg/960px-Summer_clouds_over_Tuntorp_3.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASummer_clouds_over_Tuntorp_3.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -5457,7 +5457,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       680
     ],
     "sourceSheetRow": 948,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMagellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -5498,7 +5498,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 877,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageLicense": "Public domain",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -5538,7 +5538,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1138,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFemale_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -5579,7 +5579,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       645
     ],
     "sourceSheetRow": 684,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APilotMountainNC_view.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -5619,7 +5619,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 765,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/960px-Jakarta-Bandung_High_Speed_Train_1.png",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJakarta-Bandung_High_Speed_Train_1.png",
     "imageLicense": "CC BY 3.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -5660,7 +5660,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1182
     ],
     "sourceSheetRow": 1161,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AVegetable_soup_2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -5701,7 +5701,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1153,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/The_Indian_Medicine_Show%2C_L._M._Glackens.jpg/960px-The_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AThe_Indian_Medicine_Show%2C_L._M._Glackens.jpg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -5741,7 +5741,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1247
     ],
     "sourceSheetRow": 1046,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ATensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -5782,7 +5782,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 271,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg/960px-Man_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMan_sitting_on_a_bench_reading_a_book%2C_Pal%C3%A1cio_das_Galveias%2C_Lisbon%2C_Portugal_julesvernex2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -5820,7 +5820,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       231
     ],
     "sourceSheetRow": 224,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARice_bowl_with_sunny_side_egg.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -5862,7 +5862,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       209
     ],
     "sourceSheetRow": 636,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Students_in_a_high_school_classroom_in_North_Carolina_09.jpg/960px-Students_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStudents_in_a_high_school_classroom_in_North_Carolina_09.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -5901,7 +5901,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       775
     ],
     "sourceSheetRow": 232,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AElia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -5941,7 +5941,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1180
     ],
     "sourceSheetRow": 869,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACherry_Tomatoes_on_a_plate_05.JPG",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -5981,7 +5981,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1247
     ],
     "sourceSheetRow": 1046,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ATensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -6018,7 +6018,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       242
     ],
     "sourceSheetRow": 240,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg/960px-Pink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APink_Lady_apples_for_sale_on_a_UK_greengrocer%27s_market_stall_in_August_2013.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -6056,7 +6056,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 233,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABoy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6094,7 +6094,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 256,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg/960px-609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A609_%282%29._Leaving_old_home_and_friends_-_waving_goodbyes_to_emigrants_starting_for_America%2C_Christiania%2C_Norway_%288089363418%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -6133,7 +6133,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 596,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bird_perched_on_tree_branch_%28silhouette%29.jpg/960px-Bird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABird_perched_on_tree_branch_%28silhouette%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -6174,7 +6174,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       645
     ],
     "sourceSheetRow": 684,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/PilotMountainNC_view.jpg/960px-PilotMountainNC_view.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APilotMountainNC_view.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6215,7 +6215,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1113
     ],
     "sourceSheetRow": 974,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Partner_Staff_%2852388904223%29.jpg/960px-Partner_Staff_%2852388904223%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3APartner_Staff_%2852388904223%29.jpg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6253,7 +6253,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1129,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWoman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6291,7 +6291,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1206
     ],
     "sourceSheetRow": 1180,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABafra_pidesi.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -6332,7 +6332,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1110
     ],
     "sourceSheetRow": 770,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/American_Flag_Waving_on_a_Flag_Pole.jpg/960px-American_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AAmerican_Flag_Waving_on_a_Flag_Pole.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -6372,7 +6372,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 901,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWorking_Together_at_JTF_DVIDS256976.jpg",
     "imageLicense": "Public domain",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -6410,7 +6410,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1206
     ],
     "sourceSheetRow": 1180,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bafra_pidesi.jpg/960px-Bafra_pidesi.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABafra_pidesi.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -6448,7 +6448,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1129,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg/960px-Woman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWoman_with_an_electric_guitar_in_her_lap_smiling_while_turning_the_pages_of_an_old_book.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -6487,7 +6487,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       775
     ],
     "sourceSheetRow": 232,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AElia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -6528,7 +6528,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 661,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg/960px-2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -6567,7 +6567,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       396
     ],
     "sourceSheetRow": 251,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANapoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageLicense": "Public domain",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -6604,7 +6604,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       212
     ],
     "sourceSheetRow": 1067,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Koala_%28soft_drink_from_Czechia%29.jpg/960px-Koala_%28soft_drink_from_Czechia%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AKoala_%28soft_drink_from_Czechia%29.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -6642,7 +6642,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 246,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHaltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6683,7 +6683,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 877,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6722,7 +6722,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       396
     ],
     "sourceSheetRow": 251,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANapoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -6761,7 +6761,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 252,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFelis_catus-cat_on_snow.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -6802,7 +6802,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       751
     ],
     "sourceSheetRow": 877,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Jaffa_1918%2C_water_fantasies_being_filled.jpg/960px-Jaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AJaffa_1918%2C_water_fantasies_being_filled.jpg",
     "imageLicense": "Public domain",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -6840,7 +6840,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       236
     ],
     "sourceSheetRow": 235,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -6880,7 +6880,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       255
     ],
     "sourceSheetRow": 987,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg/960px-Dante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ADante_Gabriel_Rossetti_-_Sketch_of_the_Virgin_and_Child_02.jpg",
     "imageLicense": "Public domain",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -6918,7 +6918,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       231
     ],
     "sourceSheetRow": 224,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Rice_bowl_with_sunny_side_egg.jpg/960px-Rice_bowl_with_sunny_side_egg.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARice_bowl_with_sunny_side_egg.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -6961,7 +6961,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       680
     ],
     "sourceSheetRow": 948,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Magellan_Triton_2000_handheld_GPS_receiver_01.jpg/960px-Magellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AMagellan_Triton_2000_handheld_GPS_receiver_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -7000,7 +7000,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       396
     ],
     "sourceSheetRow": 251,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Napoleon_I_of_France_by_Andrea_Appiani.jpg/960px-Napoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ANapoleon_I_of_France_by_Andrea_Appiani.jpg",
     "imageLicense": "Public domain",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -7038,7 +7038,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 233,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABoy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -7076,7 +7076,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       233
     ],
     "sourceSheetRow": 1184,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Henrik_Ibsen%27s_wicker_chair.jpg/960px-Henrik_Ibsen%27s_wicker_chair.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHenrik_Ibsen%27s_wicker_chair.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞選 am/is/are；BE 動詞就是這句的主要動詞",
@@ -7117,7 +7117,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       235
     ],
     "sourceSheetRow": 990,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg/960px-Ripe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARipe_and_unripe_tomatoes_in_line_on_one_plant.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -7157,7 +7157,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1247
     ],
     "sourceSheetRow": 1046,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg/960px-Tensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ATensai_CRE-113_cassette_recorder_%2855356953103%29.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -7196,7 +7196,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 215,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg/960px-Black-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABlack-headed_gull_-_Stadsparken%2C_Trelleborg_%2824652718601%29.jpg",
     "imageLicense": "CC BY-SA 2.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -7234,7 +7234,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 233,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg/960px-Boy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABoy_with_book_on_bean_bag_chair_%2820681977834%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -7275,7 +7275,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1182
     ],
     "sourceSheetRow": 1161,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Vegetable_soup_2.jpg/960px-Vegetable_soup_2.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AVegetable_soup_2.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -7314,7 +7314,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       775
     ],
     "sourceSheetRow": 232,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg/960px-Elia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AElia_door_de_raven_gevoed_Rijksmuseum_SK-A-1297.jpeg",
     "imageLicense": "Public domain",
     "rule": "依中文目標提示改成指定的 WH 疑問句；需要重整助動詞與語序，不是只交換字序和標點",
@@ -7357,7 +7357,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1303
     ],
     "sourceSheetRow": 1110,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/96166_motza_the_red_house_PikiWiki_Israel.jpg/960px-96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3A96166_motza_the_red_house_PikiWiki_Israel.jpg",
     "imageLicense": "CC BY 2.5",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -7395,7 +7395,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 246,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHaltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -7434,7 +7434,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       270
     ],
     "sourceSheetRow": 266,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg/960px-A_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AA_man_with_very_long_hair._Engraving._Wellcome_V0007412.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -7472,7 +7472,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 1150,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABarn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -7510,7 +7510,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 1150,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg/960px-Barn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ABarn_swallow_%28feeding%29_at_Tenn%C5%8Dji_Park_in_Osaka%2C_June_2016_-_315.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -7548,7 +7548,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       236
     ],
     "sourceSheetRow": 235,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg/960px-Hawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHawaiian_fresh_fruit_bowl_%2845689699062%29.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -7586,7 +7586,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       215
     ],
     "sourceSheetRow": 225,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_shining_through_trees_Sijsselt.jpg/960px-Sun_shining_through_trees_Sijsselt.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ASun_shining_through_trees_Sijsselt.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -7626,7 +7626,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1098
     ],
     "sourceSheetRow": 901,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Working_Together_at_JTF_DVIDS256976.jpg/960px-Working_Together_at_JTF_DVIDS256976.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AWorking_Together_at_JTF_DVIDS256976.jpg",
     "imageLicense": "Public domain",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -7664,7 +7664,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       225
     ],
     "sourceSheetRow": 246,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg/960px-Haltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHaltern_am_See%2C_Stausee%2C_Anleger_--_2016_--_2859.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -7705,7 +7705,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1129
     ],
     "sourceSheetRow": 1303,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Roof_tiles_in_Ramat_Gan_01.jpg/960px-Roof_tiles_in_Ramat_Gan_01.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ARoof_tiles_in_Ramat_Gan_01.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "依括號內中文與主詞判斷主要動詞形式；第三人稱單數需 -s/-es",
@@ -7744,7 +7744,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       256
     ],
     "sourceSheetRow": 252,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/960px-Felis_catus-cat_on_snow.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFelis_catus-cat_on_snow.jpg",
     "imageLicense": "CC BY-SA 3.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -7783,7 +7783,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       260
     ],
     "sourceSheetRow": 241,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Library_Books_for_International_Students.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Library_Books_for_International_Students.jpg/500px-Library_Books_for_International_Students.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ALibrary_Books_for_International_Students.jpg",
     "imageLicense": "CC BY 4.0",
     "rule": "依括號內中文選 am/is/are；BE 動詞就是這句的主要動詞，不可使用 do/does",
@@ -7823,7 +7823,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1138,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFemale_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成現在進行式：BE 動詞 + V-ing；主詞與 BE 動詞一致，原有時間與地點保留",
@@ -7864,7 +7864,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       869
     ],
     "sourceSheetRow": 1157,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Honey_milk_bread.jpg/960px-Honey_milk_bread.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AHoney_milk_bread.jpg",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -7905,7 +7905,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       208
     ],
     "sourceSheetRow": 208,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Standing_man_waving-AO_22134-IMG_0339-white.jpg/960px-Standing_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AStanding_man_waving-AO_22134-IMG_0339-white.jpg",
     "imageLicense": "CC BY-SA 3.0 fr",
     "rule": "空格要填完整的否定動詞片語：助動詞 do/does + not + 主要動詞原形",
@@ -7945,7 +7945,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1144
     ],
     "sourceSheetRow": 1138,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg/960px-Female_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3AFemale_doctor_listens_to_the_patient_using_a_stethoscope_closeup.jpg",
     "imageLicense": "CC BY 2.0",
     "rule": "改成未來式：will + 原形動詞；BE 動詞用 will be，並依中文目標提示加入正確的未來時間",
@@ -7985,7 +7985,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
       1180
     ],
     "sourceSheetRow": 869,
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Cherry_Tomatoes_on_a_plate_05.JPG/960px-Cherry_Tomatoes_on_a_plate_05.JPG",
     "imageSourcePage": "https://commons.wikimedia.org/wiki/File%3ACherry_Tomatoes_on_a_plate_05.JPG",
     "imageLicense": "CC BY-SA 4.0",
     "rule": "改成一般過去時：BE 動詞依主詞改為 was/were，並依中文目標提示加入正確的過去時間",
@@ -8061,7 +8061,10 @@ function seedGrammarTransformationSheet_() {
     var sheet = spreadsheet.getSheetByName(GRAMMAR_TRANSFORMATION_SHEET_NAME);
     if (!sheet) sheet = spreadsheet.insertSheet(GRAMMAR_TRANSFORMATION_SHEET_NAME);
 
-    sheet.clearContents();
+    // 只清掉第 1 到 201 列；第 202 列以後的內容完全不動。
+    var columnCount = Math.max(sheet.getMaxColumns(), 13);
+    sheet.getRange(1, 1, 1, columnCount).clearContent();
+    sheet.getRange(2, 1, GRAMMAR_TRANSFORMATION_CARDS.length, columnCount).clearContent();
     sheet.getRange(1, 1, 1, 13).setValues([[
       '', '題目', '答案', '不熟程度', '圖片URL', '圖片', '最後複習日期',
       '標籤', 'KK音標', '來源單字', '轉換類型', '文法重點', '來源列'

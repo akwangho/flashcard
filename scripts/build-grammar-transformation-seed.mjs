@@ -109,6 +109,7 @@ function validateCards(data) {
     if (!Array.isArray(card.sourceSheetRows) || card.sourceSheetRows.length !== 2) fail(`card ${card.id} must reference two recombined source rows`);
     if (!/^https:\/\//.test(card.imageUrl) || /drive\.google\.com/.test(card.imageUrl)) fail(`card ${card.id} has invalid image URL`);
     if (!webImageUrls.has(card.imageUrl)) fail(`card ${card.id} image is not part of the canonical web image map`);
+    if (!/^https:\/\/thumb\.wikimedia\.org\/.*\/thumb\//.test(card.imageUrl)) fail(`card ${card.id} image URL must use the Wikimedia thumbnail form`);
     if (normalizedSheetImages.has(normalizeImageUrl(card.imageUrl))) fail(`card ${card.id} image already exists in WordGo Data Sheet`);
 
     const isFill = card.exerciseType === 'fill-blank';
@@ -327,7 +328,10 @@ function seedGrammarTransformationSheet_() {
     var sheet = spreadsheet.getSheetByName(GRAMMAR_TRANSFORMATION_SHEET_NAME);
     if (!sheet) sheet = spreadsheet.insertSheet(GRAMMAR_TRANSFORMATION_SHEET_NAME);
 
-    sheet.clearContents();
+    // 只清掉第 1 到 201 列；第 202 列以後的內容完全不動。
+    var columnCount = Math.max(sheet.getMaxColumns(), 13);
+    sheet.getRange(1, 1, 1, columnCount).clearContent();
+    sheet.getRange(2, 1, GRAMMAR_TRANSFORMATION_CARDS.length, columnCount).clearContent();
     sheet.getRange(1, 1, 1, 13).setValues([[
       '', '題目', '答案', '不熟程度', '圖片URL', '圖片', '最後複習日期',
       '標籤', 'KK音標', '來源單字', '轉換類型', '文法重點', '來源列'
