@@ -1309,6 +1309,14 @@
         return;
       }
 
+      // 真人音檔聽力卡：F 分段、1–9 播段；其他卡片 F 仍切換全螢幕。
+      if ((code === 'KeyF' || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
+          typeof self.handleListeningReviewKeyDown === 'function' &&
+          self.handleListeningReviewKeyDown(code)) {
+        event.preventDefault();
+        return;
+      }
+
       const matched = keyMap.find((entry) =>
         entry.codes.includes(code) || entry.keys?.includes(key)
       );

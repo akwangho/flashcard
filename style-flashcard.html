@@ -210,6 +210,230 @@
     .listening-review-controls .listening-review-turtle-small { font-size: 26px; }
   }
 
+  /* 真人音檔分段時間軸：數字區段、播放頭、可拖曳標記與音量波形。 */
+  .listening-segment-panel {
+    position: absolute;
+    top: calc(50% + 76px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(860px, calc(100vw - 32px));
+    padding: 10px 14px 9px;
+    border: 1px solid rgba(129, 199, 132, 0.55);
+    border-radius: 16px;
+    background: rgba(8, 16, 24, 0.9);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    color: #fff;
+    pointer-events: auto;
+    z-index: 8;
+  }
+
+  .listening-segment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 28px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  #listening-segment-duration {
+    color: #ffe082;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  #listening-segment-count {
+    flex: 1;
+    color: #b0bec5;
+    text-align: center;
+  }
+
+  .listening-segment-clear {
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #eceff1;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .listening-segment-clear:hover,
+  .listening-segment-clear:focus-visible {
+    border-color: #ef9a9a;
+    background: rgba(198, 40, 40, 0.35);
+    outline: 2px solid #ef9a9a;
+    outline-offset: 1px;
+  }
+
+  .listening-segment-track {
+    position: relative;
+    height: 88px;
+    margin-top: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    background: #07111d;
+    isolation: isolate;
+  }
+
+  .listening-segment-waveform {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.52;
+    transition: opacity 120ms ease;
+    z-index: 1;
+  }
+
+  .listening-segment-panel.dragging .listening-segment-waveform {
+    opacity: 1;
+  }
+
+  .listening-segment-regions,
+  .listening-segment-markers {
+    position: absolute;
+    inset: 0;
+  }
+
+  .listening-segment-regions { z-index: 2; }
+  .listening-segment-markers { z-index: 5; pointer-events: none; }
+
+  .listening-segment-region {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    padding: 5px 0 0;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: #eceff1;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .listening-segment-region:last-child { border-right: 0; }
+  .listening-segment-region:hover,
+  .listening-segment-region:focus-visible {
+    background: rgba(79, 195, 247, 0.16);
+    outline: 2px solid #4fc3f7;
+    outline-offset: -3px;
+  }
+
+  .listening-segment-region.selected {
+    background: rgba(129, 199, 132, 0.2);
+  }
+
+  .listening-segment-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 6px;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.68);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .listening-segment-region.selected .listening-segment-number {
+    background: #2e7d32;
+    color: #fff;
+    box-shadow: 0 0 0 2px #a5d6a7;
+  }
+
+  .listening-segment-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.65);
+    transform: translateX(-1px);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .listening-segment-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+    cursor: ew-resize;
+    touch-action: none;
+    pointer-events: auto;
+  }
+
+  .listening-segment-marker::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10px;
+    width: 3px;
+    background: #ffd54f;
+    box-shadow: 0 0 5px rgba(255, 213, 79, 0.75);
+  }
+
+  .listening-segment-marker::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 8px);
+    left: 4px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #5d4300;
+    border-radius: 3px;
+    background: #ffe082;
+    transform: rotate(45deg);
+  }
+
+  .listening-segment-marker:hover::before,
+  .listening-segment-marker:focus-visible::before,
+  .listening-segment-panel.dragging .listening-segment-marker.active::before {
+    background: #fff59d;
+    box-shadow: 0 0 9px #ffd54f;
+  }
+
+  .listening-segment-marker:focus-visible {
+    outline: 2px solid #4fc3f7;
+    outline-offset: -2px;
+  }
+
+  .listening-segment-status {
+    min-height: 18px;
+    margin-top: 6px;
+    color: #b0bec5;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .listening-segment-panel.dragging .listening-segment-status { color: #ffe082; }
+
+  @media (max-width: 768px) {
+    .listening-segment-panel {
+      top: calc(50% + 64px);
+      width: calc(100vw - 20px);
+      padding: 8px 9px 7px;
+    }
+    .listening-segment-header { gap: 7px; font-size: 12px; }
+    #listening-segment-count { text-align: left; }
+    .listening-segment-track { height: 74px; }
+    .listening-segment-status { font-size: 11px; }
+    .listening-segment-number { min-width: 22px; height: 22px; font-size: 15px; }
+  }
+
   .kk-phonetic-display.kk-needs-review {
     color: #4fc3f7;
     background: rgba(4, 44, 84, 0.72);

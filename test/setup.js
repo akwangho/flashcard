@@ -101,6 +101,10 @@ function createDOMElements() {
     'kk-phonetic-display',
     'listening-review-controls', 'listening-review-speaker',
     'listening-review-turtle-large', 'listening-review-turtle-medium', 'listening-review-turtle-small',
+    'listening-segment-panel', 'listening-segment-duration', 'listening-segment-count',
+    'listening-segment-clear', 'listening-segment-track', 'listening-segment-waveform',
+    'listening-segment-regions', 'listening-segment-playhead', 'listening-segment-markers',
+    'listening-segment-status',
     // KK phonetic setting toggle
     'kk-phonetic-setting',
     // Grammar role annotation setting toggle
@@ -416,6 +420,15 @@ function createDOMElements() {
   if (tagModal && tagOpts) {
     tagModal.appendChild(tagOpts);
   }
+
+  // 與正式聽力時間軸同層級：動態標記的 pointer/keyboard 事件會冒泡到 track。
+  var segmentTrack = document.getElementById('listening-segment-track');
+  var segmentPanel = document.getElementById('listening-segment-panel');
+  if (segmentTrack && segmentPanel) {
+    ['listening-segment-waveform', 'listening-segment-regions', 'listening-segment-playhead', 'listening-segment-markers']
+      .forEach(function(id) { segmentTrack.appendChild(document.getElementById(id)); });
+    segmentPanel.appendChild(segmentTrack);
+  }
 }
 
 // ============================================
@@ -535,6 +548,7 @@ function loadAllScripts() {
     'script-quiz.html',
     'script-listening.html',
     'script-listening-review.html',
+    'script-listening-segments.html',
     'script-bootstrap.html'
   ];
 

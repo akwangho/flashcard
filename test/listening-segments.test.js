@@ -1,0 +1,318 @@
+/** Interactive real-audio listening segments, waveform dragging, and shortcuts. */
+const setup = require('./setup');
+
+function makeListening(id = 1) {
+  return {
+    id,
+    english: 'A longer listening sentence ' + id,
+    chinese: '較長的聽力句子',
+    audioUrl: 'https://example.com/' + id + '.webm',
+    sheetName: '聽力1'
+  };
+}
+
+function keyEvent(code) {
+  const key = code === 'KeyF' ? 'f' : code.replace('Digit', '').replace('Numpad', '');
+  return new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true });
+}
+
+describe('listening review segments', () => {
+  let app;
+  let word;
+  let audio;
+  let originalAudio;
+  let originalFetch;
+  let originalAudioContext;
+  let originalWebkitAudioContext;
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    setup.createDOMElements();
+    setup.setupMocks();
+    app = setup.createApp();
+    word = makeListening();
+    app.currentWords = [word];
+    app.currentIndex = 0;
+    app._drawListeningWaveform = jest.fn();
+    app._loadListeningReviewWaveform = jest.fn().mockResolvedValue(null);
+    audio = {
+      src: '',
+      duration: 12.345,
+      currentTime: 0,
+      playbackRate: 1,
+      defaultPlaybackRate: 1,
+      volume: 1,
+      paused: true,
+      ended: false,
+      play: jest.fn(function() {
+        this.paused = false;
+        this.ended = false;
+        return Promise.resolve();
+      }),
+      pause: jest.fn(function() { this.paused = true; }),
+      onerror: null,
+      onended: null,
+      onplaying: null,
+      onpause: null,
+      onloadedmetadata: null,
+      ontimeupdate: null
+    };
+    originalAudio = global.Audio;
+    originalFetch = global.fetch;
+    originalAudioContext = window.AudioContext;
+    originalWebkitAudioContext = window.webkitAudioContext;
+    global.Audio = jest.fn(() => audio);
+    app._listeningAudioPlayer = audio;
+  });
+
+  afterEach(() => {
+    if (app._keyboardKeyHandler) document.removeEventListener('keydown', app._keyboardKeyHandler);
+    app.stopListeningReviewAudio();
+    global.Audio = originalAudio;
+    global.fetch = originalFetch;
+    window.AudioContext = originalAudioContext;
+    window.webkitAudioContext = originalWebkitAudioContext;
+    jest.restoreAllMocks();
+  });
+
+  function addAt(time) {
+    audio.currentTime = time;
+    return app.addListeningReviewSegment();
+  }
+
+  test('first F shows total duration, one boundary, and regions 1 and 2', () => {
+    expect(addAt(5.25)).toBe(true);
+
+    expect(app._listeningSegments).toEqual([5.25]);
+    expect(document.getElementById('listening-segment-panel').style.display).toBe('block');
+    expect(document.getElementById('listening-segment-panel').getAttribute('aria-hidden')).toBe('false');
+    expect(document.getElementById('listening-segment-duration').textContent).toBe('總長度 12(s):345(ms)');
+    expect(document.getElementById('listening-segment-count').textContent).toBe('2 段 · 按 1–2 播放');
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
+    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('1');
+    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('2');
+    expect(document.querySelectorAll('.listening-segment-marker')).toHaveLength(1);
+    expect(app._loadListeningReviewWaveform).toHaveBeenCalledWith(word);
+  });
+
+  test('boundaries are sorted and renumbered, with at most nine segments', () => {
+    addAt(8);
+    addAt(3);
+    addAt(6);
+    expect(app._listeningSegments).toEqual([3, 6, 8]);
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(4);
+
+    app.clearListeningReviewSegments();
+    for (let time = 1; time <= 8; time++) expect(addAt(time)).toBe(true);
+    expect(app._listeningSegments).toHaveLength(8);
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(9);
+    expect(addAt(10)).toBe(false);
+    expect(app._listeningSegments).toHaveLength(8);
+    expect(document.getElementById('listening-segment-status').textContent).toContain('最多 9 段');
+  });
+
+  test('duplicate and edge boundaries do not create zero-length segments', () => {
+    expect(addAt(0.05)).toBe(false);
+    expect(addAt(12.3)).toBe(false);
+    expect(addAt(5)).toBe(true);
+    expect(addAt(5.05)).toBe(false);
+    expect(app._listeningSegments).toEqual([5]);
+  });
+
+  test('number shortcut plays only that segment at the selected slow rate and stops at its end', () => {
+    addAt(4);
+    addAt(8);
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.LARGE_TURTLE;
+
+    expect(app.playListeningReviewSegment(2)).toBe(true);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(audio.currentTime).toBe(4);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningPlaybackRate).toBe(0.5);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 8 });
+    expect(document.querySelector('.listening-segment-region.selected').dataset.segment).toBe('2');
+
+    audio.currentTime = 8;
+    audio.ontimeupdate();
+    expect(audio.pause).toHaveBeenCalledTimes(2); // 重播前停止一次，段尾再停止一次
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(app._listeningActiveSegment).toBeNull();
+    expect(document.getElementById('listening-segment-status').textContent).toContain('分段 2 播放完成');
+  });
+
+  test('first and last segments include the recording endpoints and invalid numbers do nothing', () => {
+    addAt(4);
+    app.playListeningReviewSegment(1);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 1, start: 0, end: 4 });
+    app.playListeningReviewSegment(2);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 12.345 });
+    const generation = app._listeningAudioGeneration;
+    const plays = audio.play.mock.calls.length;
+    expect(app.playListeningReviewSegment(3)).toBe(false);
+    expect(app._listeningAudioGeneration).toBe(generation);
+    expect(audio.play).toHaveBeenCalledTimes(plays);
+  });
+
+  test('whole-audio replay clears segment selection but retains boundaries', () => {
+    addAt(4);
+    app.playListeningReviewSegment(2);
+    app.replayCurrentWordAudio();
+    expect(app._listeningSelectedSegment).toBe(0);
+    expect(app._listeningActiveSegment).toBeNull();
+    expect(app._listeningSegments).toEqual([4]);
+    expect(audio.currentTime).toBe(0);
+  });
+
+  test('listening F adds a segment, outside listening F still toggles fullscreen', () => {
+    app._closeTopmostModal = () => false;
+    app._anyModalOpen = () => false;
+    app.setupKeyboardListeners();
+    app.playListeningReviewAudio(word);
+    audio.currentTime = 5;
+    document.dispatchEvent(keyEvent('KeyF'));
+    expect(app._listeningSegments).toEqual([5]);
+
+    const segmentSpy = jest.spyOn(app, 'playListeningReviewSegment').mockImplementation(() => true);
+    document.dispatchEvent(keyEvent('Digit2'));
+    expect(segmentSpy).toHaveBeenCalledWith(2);
+    document.dispatchEvent(keyEvent('Numpad1'));
+    expect(segmentSpy).toHaveBeenCalledWith(1);
+
+    app.currentWords = [{ english: 'ordinary', chinese: '一般', sheetName: 'Vocabulary' }];
+    const fullscreenSpy = jest.spyOn(app, 'toggleFullscreen').mockImplementation(() => {});
+    document.dispatchEvent(keyEvent('KeyF'));
+    expect(fullscreenSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('nearby low-energy valleys attract a dragged boundary', () => {
+    app._listeningSegments = [5];
+    app._listeningSegmentDuration = 10;
+    audio.duration = 10;
+    app._listeningWaveformData = {
+      envelope: Array.from({ length: 101 }, (_, index) => index >= 47 && index <= 53 ? 0.05 : 0.9),
+      envelopeStep: 0.1
+    };
+    const result = app._updateListeningSegmentBoundary(0, 4.96, true);
+    expect(result.snapped).toBe(true);
+    expect(result.time).toBeCloseTo(5, 5);
+  });
+
+  test('uniform loud audio does not snap and Shift permits precise dragging', () => {
+    app._listeningSegments = [5];
+    app._listeningSegmentDuration = 10;
+    audio.duration = 10;
+    app._listeningWaveformData = { envelope: Array(101).fill(1), envelopeStep: 0.1 };
+    expect(app._updateListeningSegmentBoundary(0, 5.07, true).time).toBeCloseTo(5.07, 5);
+
+    app._listeningWaveformData.envelope = Array.from({ length: 101 }, (_, index) => index === 50 ? 0 : 1);
+    const track = document.getElementById('listening-segment-track');
+    jest.spyOn(track, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 1000 });
+    const event = { pointerId: 7, clientX: 494, shiftKey: true, preventDefault: jest.fn(), stopPropagation: jest.fn() };
+    app._startListeningSegmentDrag(0, event);
+    expect(app._listeningSegments[0]).toBeCloseTo(4.94, 5);
+    expect(document.getElementById('listening-segment-status').textContent).toContain('已關閉吸附');
+    app._endListeningSegmentDrag(event);
+    expect(document.getElementById('listening-segment-panel').classList.contains('dragging')).toBe(false);
+  });
+
+  test('dragging clamps between neighbouring boundaries and exposes the waveform', () => {
+    app._listeningSegments = [3, 6];
+    app._listeningSegmentDuration = 10;
+    audio.duration = 10;
+    app._listeningSegmentPanelRequested = true;
+    expect(app._updateListeningSegmentBoundary(0, -5, false).time).toBe(0.12);
+    expect(app._updateListeningSegmentBoundary(0, 20, false).time).toBe(5.88);
+    expect(app._listeningSegments[1]).toBe(6);
+
+    const panel = document.getElementById('listening-segment-panel');
+    const event = { pointerId: 1, clientX: 0, shiftKey: false, preventDefault: jest.fn(), stopPropagation: jest.fn() };
+    app._startListeningSegmentDrag(0, event);
+    expect(panel.classList.contains('dragging')).toBe(true);
+    app._endListeningSegmentDrag(event);
+    expect(panel.classList.contains('dragging')).toBe(false);
+  });
+
+  test('marker arrow keys retain focus after each precise adjustment', () => {
+    addAt(3);
+    addAt(6);
+    app._setupListeningSegmentListeners();
+    let marker = document.querySelector('.listening-segment-marker');
+    marker.focus();
+    marker.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowLeft', key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(app._listeningSegments[0]).toBeCloseTo(2.98, 5);
+    expect(document.activeElement.dataset.markerIndex).toBe('0');
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(app._listeningSegments[0]).toBeCloseTo(3, 5);
+    expect(document.activeElement.dataset.markerIndex).toBe('0');
+  });
+
+  test('PCM analysis returns normalized display peaks and a 20ms energy envelope', () => {
+    const samples = new Float32Array(200);
+    for (let index = 0; index < samples.length; index++) samples[index] = index < 100 ? 0.5 : -1;
+    const result = app._buildListeningWaveformData({
+      duration: 0.2,
+      sampleRate: 1000,
+      getChannelData: () => samples
+    });
+    expect(result.duration).toBe(0.2);
+    expect(result.envelopeStep).toBe(0.02);
+    expect(result.envelope).toHaveLength(10);
+    expect(Math.max(...result.peaks)).toBe(1);
+    expect(Math.max(...result.envelope)).toBe(1);
+    expect(result.envelope[0]).toBeCloseTo(0.5, 5);
+  });
+
+  test('waveform analysis falls back from WebM to M4A and caches only compact data', async () => {
+    const analyzed = { peaks: [0.2, 1], envelope: [0.2, 1], envelopeStep: 0.02, duration: 12.345 };
+    const response = { ok: true, arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)) };
+    global.fetch = jest.fn().mockResolvedValue(response);
+    const decodeAudioData = jest.fn()
+      .mockRejectedValueOnce(new Error('WebM decode unsupported'))
+      .mockResolvedValueOnce({ duration: 12.345 });
+    window.AudioContext = jest.fn(() => ({
+      decodeAudioData,
+      close: jest.fn().mockResolvedValue(undefined)
+    }));
+    app._listeningSegmentWord = word;
+    app._buildListeningWaveformData = jest.fn().mockReturnValue(analyzed);
+
+    const result = await FlashcardApp.prototype._loadListeningReviewWaveform.call(app, word);
+    expect(result).toBe(analyzed);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch.mock.calls[0][0]).toContain('1.webm');
+    expect(global.fetch.mock.calls[1][0]).toContain('1.m4a');
+    expect(app._listeningWaveformCache[word.audioUrl]).toBe(analyzed);
+    expect(app._listeningWaveformData).toBe(analyzed);
+  });
+
+  test('waveform API degradation preserves segment controls', async () => {
+    window.AudioContext = undefined;
+    window.webkitAudioContext = undefined;
+    global.fetch = jest.fn();
+    app._listeningSegmentWord = word;
+    const result = await FlashcardApp.prototype._loadListeningReviewWaveform.call(app, word);
+    expect(result).toBeNull();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(document.getElementById('listening-segment-status').textContent).toContain('分段播放與手動拖曳仍可使用');
+  });
+
+  test('clear action and new cards reset current segment state', () => {
+    addAt(4);
+    app.clearListeningReviewSegments();
+    expect(app._listeningSegments).toEqual([]);
+    expect(app._listeningSegmentPanelRequested).toBe(false);
+    expect(document.getElementById('listening-segment-panel').style.display).toBe('none');
+
+    app._listeningAudioPlayer = audio;
+    audio.duration = 12.345;
+    addAt(5);
+    app.currentWords.push(makeListening(2));
+    app.currentIndex = 1;
+    app._setDisplayTimer = jest.fn();
+    app.startProgressBar = jest.fn();
+    app._displayListeningReviewWord(app.currentWords[1]);
+    expect(app._listeningSegments).toEqual([]);
+    expect(app._listeningSegmentWord).toBeNull();
+    expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(0);
+  });
+});

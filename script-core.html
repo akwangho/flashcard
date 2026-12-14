@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.65.0',
+    APP_VERSION: '1.66.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-14 13:05',
+    APP_BUILD_TIME: '2026-12-14 18:53',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -131,6 +131,13 @@
     },
     // 聽力卡開場先停頓一下，讓使用者準備好再自動以正常速度播放，避免一開卡就錯過開頭。
     LISTENING_REVIEW_AUTOPLAY_DELAY_MS: 1000,
+    LISTENING_REVIEW_MAX_SEGMENTS: 9,
+    LISTENING_SEGMENT_MIN_DURATION_S: 0.12,
+    LISTENING_SEGMENT_SNAP_RADIUS_S: 0.16,
+    LISTENING_SEGMENT_VALLEY_PROMINENCE_S: 0.4,
+    LISTENING_SEGMENT_VALLEY_RATIO: 0.55,
+    LISTENING_WAVEFORM_PEAK_BINS: 720,
+    LISTENING_WAVEFORM_ENVELOPE_BIN_MS: 20,
     // macOS 標準音量鍵每次 1/16；兩次為 +0.125（防止休眠的靜音音訊除外）
     AUDIO_VOLUME_BOOST: 0.125,
 
@@ -664,6 +671,17 @@
     this._listeningHalfwayReplay = null;
     this._listeningHalfwayReplayRequested = false;
     this._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL;
+    this._listeningSegments = [];
+    this._listeningSegmentWord = null;
+    this._listeningSegmentDuration = 0;
+    this._listeningSegmentPanelRequested = false;
+    this._listeningActiveSegment = null;
+    this._listeningSelectedSegment = 0;
+    this._listeningSegmentDrag = null;
+    this._listeningPlaybackFrame = null;
+    this._listeningWaveformData = null;
+    this._listeningWaveformCache = Object.create(null);
+    this._listeningWaveformPending = Object.create(null);
     this.isLoadingWordCounts = false;
     this.currentSpreadsheetName = null;
     this.duplicateWords = [];

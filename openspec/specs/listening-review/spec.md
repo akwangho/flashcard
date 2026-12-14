@@ -104,6 +104,32 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 - **WHEN** the user then switches to a new listening card
 - **THEN** that card also starts at `1.0` with the normal-speed control selected.
 
+### Requirement: Interactive Recording Segments
+
+On a real-recorded-audio listening-review card, `F` SHALL add a segment boundary at the recording's current playback position instead of toggling fullscreen; outside these cards, `F` SHALL retain its fullscreen action. The first boundary SHALL open a visual timeline showing the recording's total duration in seconds and milliseconds, with segments numbered from left to right. Each additional boundary SHALL be inserted in chronological order, and the card SHALL support at most nine segments (eight interior boundaries). Number keys `1` through `9` SHALL play their corresponding existing segment from its start to its end at the card's currently selected playback rate, without replaying the following segment or invoking ordinary TTS. Segment definitions SHALL reset when the card changes.
+
+#### Scenario: Add boundaries and play numbered segments
+
+- **GIVEN** a listening-review recording is playing at a known duration
+- **WHEN** the user presses `F` at two different positions
+- **THEN** the timeline displays two draggable boundaries and three regions numbered `1`, `2`, and `3` in chronological order
+- **WHEN** the user presses `2` after selecting a turtle rate
+- **THEN** only the audio between the first and second boundaries plays at that selected rate
+- **WHEN** eight boundaries already exist and the user presses `F` again
+- **THEN** no additional boundary is added and the nine existing segments remain available.
+
+### Requirement: Draggable Waveform Boundaries with Valley Snapping
+
+The segment timeline SHALL display a full-recording amplitude waveform when the audio can be fetched and decoded, and SHALL keep numbered segment playback available if waveform analysis is unavailable. Interior boundaries SHALL be draggable with a mouse or touch pointer while preserving a short non-zero duration for every segment. During dragging, the waveform SHALL be visually emphasized and a nearby low-energy local minimum SHALL attract the boundary to help align it with a natural pause. Holding `Shift` SHALL temporarily disable snapping for precise manual placement. The current boundary time and whether it snapped SHALL be visible during adjustment. A visible clear action SHALL remove all boundaries from the current card, and segment controls SHALL NOT trigger flashcard removal.
+
+#### Scenario: Drag a boundary toward a pause
+
+- **GIVEN** two segments have been created and the recording's waveform is available
+- **WHEN** the user drags the interior boundary near a low-energy valley between louder speech
+- **THEN** the waveform becomes more prominent and the boundary snaps to the nearby valley within the configured radius
+- **WHEN** the user repeats the drag while holding `Shift`
+- **THEN** the boundary follows the pointer without snapping and the segment numbers remain ordered.
+
 ### Requirement: Mastered Eighteen-Decibel Recording Volume
 
 Listening-review recordings SHALL be mastered from their original source audio with `7.943282` amplitude gain (`+18 dB`) before publication. The listening player SHALL use media-element volume `1` without an additional recording gain, so playback, replay, and playback-rate changes do not apply the boost twice. KK recordings and synthesized speech SHALL follow the separate two-step macOS boost behaviour in `voice-tts`.

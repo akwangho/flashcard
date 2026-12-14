@@ -200,6 +200,20 @@
           <button type="button" id="listening-review-turtle-medium" class="listening-review-turtle listening-review-turtle-medium" title="中烏龜：0.675 倍速播放" aria-label="中烏龜，以 0.675 倍速播放" aria-pressed="false">🐢</button>
           <button type="button" id="listening-review-turtle-large" class="listening-review-turtle listening-review-turtle-large" title="大烏龜：0.5 倍速播放（最慢）" aria-label="大烏龜，以 0.5 倍速播放，最慢" aria-pressed="false">🐢</button>
         </div>
+        <div id="listening-segment-panel" class="listening-segment-panel" role="group" aria-label="聽力分段播放" aria-hidden="true" style="display: none;">
+          <div class="listening-segment-header">
+            <strong id="listening-segment-duration">總長度 --(s):---(ms)</strong>
+            <span id="listening-segment-count">按 F 在播放位置分段</span>
+            <button type="button" id="listening-segment-clear" class="listening-segment-clear" title="清除本張卡片的全部聽力分段" aria-label="清除本張卡片的全部聽力分段">✕ 清除</button>
+          </div>
+          <div id="listening-segment-track" class="listening-segment-track" aria-label="音檔波形與分段時間軸">
+            <canvas id="listening-segment-waveform" class="listening-segment-waveform" aria-hidden="true"></canvas>
+            <div id="listening-segment-regions" class="listening-segment-regions"></div>
+            <div id="listening-segment-playhead" class="listening-segment-playhead" aria-hidden="true"></div>
+            <div id="listening-segment-markers" class="listening-segment-markers"></div>
+          </div>
+          <div id="listening-segment-status" class="listening-segment-status" role="status" aria-live="polite">F 新增分段 · 數字鍵播放 · 拖曳標記靠近停頓會自動吸附 · Shift 暫停吸附</div>
+        </div>
       </div>
       
       <!-- 主畫面快速計時（左緣 hover 或觸控 ⏱ 展開） -->
@@ -1345,6 +1359,7 @@
   <?!= include('script-quiz'); ?>
   <?!= include('script-listening'); ?>
   <?!= include('script-listening-review'); ?>
+  <?!= include('script-listening-segments'); ?>
   <?!= include('script-bootstrap'); ?>
 </body>
 </html>

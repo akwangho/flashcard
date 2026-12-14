@@ -96,6 +96,9 @@
         self.skipSpecialReviewCount();
       });
     }
+    if (typeof this._setupListeningSegmentListeners === 'function') {
+      this._setupListeningSegmentListeners();
+    }
     this._listeningReviewListenersSetup = true;
   };
 
@@ -136,11 +139,17 @@
     }
     if (controls) controls.style.display = 'flex';
     this._updateListeningPlaybackButtons();
+    if (typeof this._syncListeningSegmentPanelVisibility === 'function') {
+      this._syncListeningSegmentPanelVisibility(true);
+    }
   };
 
   FlashcardApp.prototype.hideListeningReviewControls = function() {
     var controls = document.getElementById('listening-review-controls');
     if (controls) controls.style.display = 'none';
+    if (typeof this._resetListeningReviewSegments === 'function') {
+      this._resetListeningReviewSegments();
+    }
     this.stopListeningReviewAudio();
   };
 
@@ -153,11 +162,18 @@
     var shouldShow = !this.showingChinese || !!this.userPaused;
     controls.style.display = shouldShow ? 'flex' : 'none';
     if (shouldShow) this._updateListeningPlaybackButtons();
+    if (typeof this._syncListeningSegmentPanelVisibility === 'function') {
+      this._syncListeningSegmentPanelVisibility(shouldShow);
+    }
   };
 
   FlashcardApp.prototype.stopListeningReviewAudio = function() {
     this._listeningAudioGeneration = (this._listeningAudioGeneration || 0) + 1;
     this._listeningHalfwayReplay = null;
+    this._listeningActiveSegment = null;
+    if (typeof this._cancelListeningPlaybackAnimation === 'function') {
+      this._cancelListeningPlaybackAnimation();
+    }
     if (this._listeningAutoPlayTimer) {
       clearTimeout(this._listeningAutoPlayTimer);
       this._listeningAutoPlayTimer = null;
@@ -168,6 +184,9 @@
       audio.onerror = null;
       audio.onended = null;
       audio.onplaying = null;
+      audio.onpause = null;
+      audio.onloadedmetadata = null;
+      audio.ontimeupdate = null;
     }
     var speaker = document.getElementById('listening-review-speaker');
     if (speaker) speaker.classList.remove('playing');
@@ -198,10 +217,21 @@
    * 播放欄 I 的真人音檔。WebM 失敗時只退回同路徑 M4A；絕不以 TTS 代替真人錄音。
    * autoplay 被瀏覽器阻擋時保留喇叭供使用者主動播放，計時器仍照常運作。
    */
-  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate, preserveSelectedRate) {
+  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate, preserveSelectedRate, segmentNumber) {
     if (!isListeningReviewWord(word) || !word.audioUrl || typeof Audio === 'undefined') return false;
+    var segmentRange = null;
+    if (segmentNumber !== undefined && segmentNumber !== null) {
+      segmentRange = typeof this._getListeningSegmentRange === 'function' ?
+        this._getListeningSegmentRange(segmentNumber) : null;
+      if (!segmentRange) return false;
+    }
     this.stopListeningReviewAudio();
     var generation = this._listeningAudioGeneration;
+    if (segmentRange) {
+      segmentRange.generation = generation;
+      this._listeningActiveSegment = segmentRange;
+    }
+    this._listeningSelectedSegment = segmentRange ? segmentRange.index : 0;
     var audio = this._listeningAudioPlayer || (this._listeningAudioPlayer = new Audio());
     // 聽力教材已在原始 WAV 單次編碼時放大 1.125；播放端不得再叠加增益。
     audio.volume = 1;
@@ -224,9 +254,34 @@
     audio.onplaying = function() {
       if (generation !== self._listeningAudioGeneration) return;
       if (speaker) speaker.classList.add('playing');
+      if (typeof self._startListeningPlaybackAnimation === 'function') {
+        self._startListeningPlaybackAnimation(generation);
+      }
+    };
+    audio.onpause = function() {
+      if (generation !== self._listeningAudioGeneration) return;
+      if (speaker) speaker.classList.remove('playing');
+      if (typeof self._updateListeningPlaybackPosition === 'function') {
+        self._updateListeningPlaybackPosition(generation);
+      }
+    };
+    audio.onloadedmetadata = function() {
+      if (typeof self._handleListeningReviewMetadata === 'function') {
+        self._handleListeningReviewMetadata(audio, generation);
+      }
+    };
+    audio.ontimeupdate = function() {
+      if (generation !== self._listeningAudioGeneration) return;
+      if (typeof self._updateListeningPlaybackPosition === 'function') {
+        self._updateListeningPlaybackPosition(generation);
+      }
     };
     audio.onended = function() {
       if (generation !== self._listeningAudioGeneration) return;
+      if (self._listeningActiveSegment && self._listeningActiveSegment.generation === generation) {
+        self._finishListeningReviewSegment(generation);
+        return;
+      }
       if (speaker) speaker.classList.remove('playing');
       var queuedReplay = self._listeningHalfwayReplay;
       self._listeningHalfwayReplay = null;
@@ -240,6 +295,12 @@
       if (generation !== self._listeningAudioGeneration) return;
       audio.src = url;
       audio.playbackRate = rate;
+      if (segmentRange) {
+        // HAVE_NOTHING 時設定的是 default playback start position；loadedmetadata 會再校正。
+        try { audio.currentTime = segmentRange.start; } catch (error) { /* metadata 事件會再次定位 */ }
+      } else {
+        try { audio.currentTime = 0; } catch (error) { /* 新 src 本身也會重設播放起點 */ }
+      }
       var playResult;
       try { playResult = audio.play(); } catch (error) { handleFailure(); return; }
       if (playResult && typeof playResult.catch === 'function') {
@@ -265,6 +326,10 @@
 
     audio.onerror = handleFailure;
     start(sourceUrl);
+    if (typeof this._renderListeningSegments === 'function' &&
+        (this._listeningSegmentPanelRequested || segmentRange)) {
+      this._renderListeningSegments();
+    }
     return true;
   };
 
@@ -460,6 +525,9 @@
     var englishElement = document.getElementById('english-word');
     var chineseElement = document.getElementById('chinese-word');
     var self = this;
+    if (typeof this._resetListeningReviewSegments === 'function') {
+      this._resetListeningReviewSegments();
+    }
     this.setCardText(englishElement, '');
     this.setCardText(chineseElement, '');
     englishElement.classList.add('show');

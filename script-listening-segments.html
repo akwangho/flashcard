@@ -1,0 +1,578 @@
+<!-- script-listening-segments.html -->
+<script>
+  /**
+   * @module script-listening-segments
+   * @description 真人音檔聽力卡的數字分段播放、可拖曳時間軸、音量波形與停頓山谷吸附。
+   *   波形只透過 fetch + decodeAudioData 分析，不將原播放器接入 Web Audio，避免影響播放相容性。
+   */
+
+  FlashcardApp.prototype._formatListeningSegmentDuration = function(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '--(s):---(ms)';
+    var totalMilliseconds = Math.round(seconds * 1000);
+    var wholeSeconds = Math.floor(totalMilliseconds / 1000);
+    var milliseconds = totalMilliseconds % 1000;
+    return wholeSeconds + '(s):' + String(milliseconds).padStart(3, '0') + '(ms)';
+  };
+
+  FlashcardApp.prototype._setListeningSegmentStatus = function(text) {
+    var status = document.getElementById('listening-segment-status');
+    if (status) status.textContent = text;
+  };
+
+  FlashcardApp.prototype._syncListeningSegmentPanelVisibility = function(controlsVisible) {
+    var panel = document.getElementById('listening-segment-panel');
+    if (!panel) return;
+    var shouldShow = this._listeningSegmentPanelRequested &&
+      (typeof controlsVisible === 'boolean' ? controlsVisible : (!this.showingChinese || !!this.userPaused));
+    panel.style.display = shouldShow ? 'block' : 'none';
+    panel.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+  };
+
+  /** 只清目前卡片的分段；已分析好的波形依 URL 保留供同句重播使用。 */
+  FlashcardApp.prototype._resetListeningReviewSegments = function() {
+    this._listeningSegments = [];
+    this._listeningSegmentWord = null;
+    this._listeningSegmentDuration = 0;
+    this._listeningSegmentPanelRequested = false;
+    this._listeningActiveSegment = null;
+    this._listeningSelectedSegment = 0;
+    this._listeningSegmentDrag = null;
+    this._listeningWaveformData = null;
+    var panel = document.getElementById('listening-segment-panel');
+    if (panel) {
+      panel.classList.remove('dragging');
+      panel.style.display = 'none';
+      panel.setAttribute('aria-hidden', 'true');
+    }
+    var regions = document.getElementById('listening-segment-regions');
+    var markers = document.getElementById('listening-segment-markers');
+    if (regions) regions.textContent = '';
+    if (markers) markers.textContent = '';
+    var playhead = document.getElementById('listening-segment-playhead');
+    if (playhead) playhead.style.left = '0%';
+  };
+
+  FlashcardApp.prototype.clearListeningReviewSegments = function() {
+    this.stopListeningReviewAudio();
+    this._resetListeningReviewSegments();
+    return true;
+  };
+
+  FlashcardApp.prototype._getListeningReviewDuration = function() {
+    var audio = this._listeningAudioPlayer;
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+    return this._listeningSegmentDuration > 0 ? this._listeningSegmentDuration : 0;
+  };
+
+  /** F：以目前播放位置建立一個內部分段點，八個分段點即九段。 */
+  FlashcardApp.prototype.addListeningReviewSegment = function() {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word)) return false;
+    this._listeningSegmentPanelRequested = true;
+    this._listeningSegmentWord = word;
+    this._syncListeningSegmentPanelVisibility();
+
+    var audio = this._listeningAudioPlayer;
+    var duration = this._getListeningReviewDuration();
+    if (!audio || !duration) {
+      this._renderListeningSegments();
+      this._setListeningSegmentStatus('音檔長度載入中；開始播放後再按 F 即可分段');
+      return false;
+    }
+    this._listeningSegmentDuration = duration;
+    var constants = APP_CONSTANTS;
+    if (this._listeningSegments.length >= constants.LISTENING_REVIEW_MAX_SEGMENTS - 1) {
+      this._setListeningSegmentStatus('最多 9 段；可按 1–9 播放，或按「清除」重新分段');
+      return false;
+    }
+
+    var time = Number(audio.currentTime);
+    if (!Number.isFinite(time)) time = 0;
+    time = Math.max(0, Math.min(duration, time));
+    var minimum = constants.LISTENING_SEGMENT_MIN_DURATION_S;
+    if (time < minimum || duration - time < minimum) {
+      this._setListeningSegmentStatus('分段點需距離開頭或結尾至少 ' + minimum.toFixed(2) + ' 秒');
+      return false;
+    }
+    for (var i = 0; i < this._listeningSegments.length; i++) {
+      if (Math.abs(this._listeningSegments[i] - time) < minimum) {
+        this._setListeningSegmentStatus('與現有分段點太近，請在播放位置移動後再按 F');
+        return false;
+      }
+    }
+
+    this._listeningSegments.push(time);
+    this._listeningSegments.sort(function(a, b) { return a - b; });
+    this._renderListeningSegments();
+    this._loadListeningReviewWaveform(word);
+    var count = this._listeningSegments.length + 1;
+    this._setListeningSegmentStatus('已建立 ' + count + ' 段：按 1–' + count + ' 播放；拖曳黃色標記可微調');
+    return true;
+  };
+
+  FlashcardApp.prototype._getListeningSegmentRange = function(segmentNumber) {
+    var index = Number(segmentNumber);
+    if (!Number.isInteger(index) || index < 1 || index > this._listeningSegments.length + 1) return null;
+    if (this._listeningSegments.length === 0) return null;
+    var duration = this._getListeningReviewDuration();
+    if (!duration) return null;
+    return {
+      index: index,
+      start: index === 1 ? 0 : this._listeningSegments[index - 2],
+      end: index === this._listeningSegments.length + 1 ? duration : this._listeningSegments[index - 1]
+    };
+  };
+
+  FlashcardApp.prototype.playListeningReviewSegment = function(segmentNumber) {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word) || !this._getListeningSegmentRange(segmentNumber)) return false;
+    return this.playListeningReviewAudio(word, this._listeningPlaybackRate, true, segmentNumber);
+  };
+
+  /** 聽力卡攔截 F 與 1–9；其他卡片回傳 false，讓 F 維持全螢幕。 */
+  FlashcardApp.prototype.handleListeningReviewKeyDown = function(code) {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word)) return false;
+    if (typeof this._anyModalOpen === 'function' && this._anyModalOpen()) return true;
+    if (code === 'KeyF') {
+      this.addListeningReviewSegment();
+      return true;
+    }
+    var match = /^(?:Digit|Numpad)([1-9])$/.exec(code || '');
+    if (!match) return false;
+    this.playListeningReviewSegment(Number(match[1]));
+    return true;
+  };
+
+  FlashcardApp.prototype._renderListeningSegments = function() {
+    var durationElement = document.getElementById('listening-segment-duration');
+    var countElement = document.getElementById('listening-segment-count');
+    var duration = this._getListeningReviewDuration();
+    if (durationElement) durationElement.textContent = '總長度 ' + this._formatListeningSegmentDuration(duration);
+    var count = this._listeningSegments.length + 1;
+    if (countElement) {
+      countElement.textContent = this._listeningSegments.length ?
+        count + ' 段 · 按 1–' + count + ' 播放' : '按 F 在播放位置分段';
+    }
+
+    var regions = document.getElementById('listening-segment-regions');
+    var markers = document.getElementById('listening-segment-markers');
+    if (!regions || !markers) return;
+    var activeElement = document.activeElement;
+    var focusedMarkerIndex = activeElement && activeElement.classList &&
+      activeElement.classList.contains('listening-segment-marker') ? activeElement.dataset.markerIndex : null;
+    regions.textContent = '';
+    markers.textContent = '';
+    if (!this._listeningSegments.length || !duration) {
+      this._drawListeningWaveform();
+      return;
+    }
+
+    var self = this;
+    var boundaries = [0].concat(this._listeningSegments, [duration]);
+    boundaries.slice(0, -1).forEach(function(start, index) {
+      var end = boundaries[index + 1];
+      var number = index + 1;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'listening-segment-region' + (self._listeningSelectedSegment === number ? ' selected' : '');
+      button.style.left = (start / duration * 100) + '%';
+      button.style.width = ((end - start) / duration * 100) + '%';
+      button.dataset.segment = String(number);
+      button.setAttribute('aria-label', '播放分段 ' + number + '，' + start.toFixed(3) + ' 到 ' + end.toFixed(3) + ' 秒');
+      button.title = '按 ' + number + ' 播放此段（' + start.toFixed(2) + '–' + end.toFixed(2) + ' 秒）';
+      var label = document.createElement('span');
+      label.className = 'listening-segment-number';
+      label.textContent = String(number);
+      button.appendChild(label);
+      regions.appendChild(button);
+    });
+
+    this._listeningSegments.forEach(function(time, index) {
+      var marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'listening-segment-marker' +
+        (self._listeningSegmentDrag && self._listeningSegmentDrag.index === index ? ' active' : '');
+      marker.style.left = (time / duration * 100) + '%';
+      marker.dataset.markerIndex = String(index);
+      marker.setAttribute('aria-label', '分段標記 ' + (index + 1) + '，' + time.toFixed(3) + ' 秒；拖曳或用左右方向鍵調整');
+      marker.title = time.toFixed(3) + ' 秒 · 拖曳調整（Shift 暫停吸附）';
+      markers.appendChild(marker);
+    });
+    if (focusedMarkerIndex !== null) {
+      var focusTarget = markers.querySelector('[data-marker-index="' + focusedMarkerIndex + '"]');
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
+    this._updateListeningPlaybackPosition();
+    this._drawListeningWaveform();
+  };
+
+  FlashcardApp.prototype._handleListeningReviewMetadata = function(audio, generation) {
+    if (generation !== this._listeningAudioGeneration || audio !== this._listeningAudioPlayer) return;
+    if (Number.isFinite(audio.duration) && audio.duration > 0) this._listeningSegmentDuration = audio.duration;
+    var active = this._listeningActiveSegment;
+    if (active && active.generation === generation) {
+      var position = Number(audio.currentTime) || 0;
+      if (position < active.start - 0.02 || position >= active.end) {
+        try { audio.currentTime = active.start; } catch (error) { /* 下一次 timeupdate 再檢查 */ }
+      }
+    }
+    if (this._listeningSegmentPanelRequested) this._renderListeningSegments();
+  };
+
+  FlashcardApp.prototype._updateListeningPlaybackPosition = function(generation) {
+    var audio = this._listeningAudioPlayer;
+    if (!audio) return;
+    var duration = this._getListeningReviewDuration();
+    var playhead = document.getElementById('listening-segment-playhead');
+    var position = Number(audio.currentTime);
+    if (!Number.isFinite(position)) position = 0;
+    if (playhead && duration) playhead.style.left = (Math.max(0, Math.min(1, position / duration)) * 100) + '%';
+    var active = this._listeningActiveSegment;
+    if (active && generation !== undefined && active.generation !== generation) return;
+    if (active && audio.paused === false && audio.ended !== true && position + 0.005 >= active.end) {
+      this._finishListeningReviewSegment(active.generation);
+    }
+  };
+
+  FlashcardApp.prototype._cancelListeningPlaybackAnimation = function() {
+    if (this._listeningPlaybackFrame !== null && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(this._listeningPlaybackFrame);
+    }
+    this._listeningPlaybackFrame = null;
+  };
+
+  FlashcardApp.prototype._startListeningPlaybackAnimation = function(generation) {
+    var self = this;
+    if (this._listeningPlaybackFrame !== null || typeof window.requestAnimationFrame !== 'function') return;
+    function tick() {
+      self._listeningPlaybackFrame = null;
+      if (generation !== self._listeningAudioGeneration) return;
+      self._updateListeningPlaybackPosition(generation);
+      var audio = self._listeningAudioPlayer;
+      if (audio && audio.paused === false && audio.ended !== true && self._listeningSegmentPanelRequested) {
+        self._listeningPlaybackFrame = window.requestAnimationFrame(tick);
+      }
+    }
+    this._listeningPlaybackFrame = window.requestAnimationFrame(tick);
+  };
+
+  FlashcardApp.prototype._finishListeningReviewSegment = function(generation) {
+    var active = this._listeningActiveSegment;
+    if (!active || active.generation !== generation || generation !== this._listeningAudioGeneration) return;
+    var audio = this._listeningAudioPlayer;
+    this._listeningActiveSegment = null;
+    if (audio) {
+      try { audio.pause(); } catch (error) { /* 已在段落終點 */ }
+      try { audio.currentTime = active.end; } catch (error) { /* 視覺位置仍會限制在 100% */ }
+    }
+    this._cancelListeningPlaybackAnimation();
+    var speaker = document.getElementById('listening-review-speaker');
+    if (speaker) speaker.classList.remove('playing');
+    this._setListeningSegmentStatus('分段 ' + active.index + ' 播放完成；按數字鍵可再聽，F 可繼續分段');
+    this._renderListeningSegments();
+  };
+
+  FlashcardApp.prototype._setupListeningSegmentListeners = function() {
+    if (this._listeningSegmentListenersSetup) return;
+    var self = this;
+    var panel = document.getElementById('listening-segment-panel');
+    var track = document.getElementById('listening-segment-track');
+    var regions = document.getElementById('listening-segment-regions');
+    var clear = document.getElementById('listening-segment-clear');
+    if (!panel || !track || !regions) return;
+
+    panel.addEventListener('click', function(event) { event.stopPropagation(); });
+    panel.addEventListener('pointerdown', function(event) { event.stopPropagation(); });
+    if (clear) {
+      clear.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        self.clearListeningReviewSegments();
+      });
+    }
+    regions.addEventListener('click', function(event) {
+      var button = event.target.closest('.listening-segment-region');
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      self.playListeningReviewSegment(Number(button.dataset.segment));
+    });
+    track.addEventListener('pointerdown', function(event) {
+      var marker = event.target.closest('.listening-segment-marker');
+      if (!marker) return;
+      self._startListeningSegmentDrag(Number(marker.dataset.markerIndex), event);
+    });
+    track.addEventListener('pointermove', function(event) {
+      if (!self._listeningSegmentDrag) return;
+      event.preventDefault();
+      self._moveListeningSegmentDrag(event);
+    });
+    function endDrag(event) {
+      if (self._listeningSegmentDrag) self._endListeningSegmentDrag(event);
+    }
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('keydown', function(event) {
+      var marker = event.target.closest('.listening-segment-marker');
+      if (!marker || (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      var index = Number(marker.dataset.markerIndex);
+      var step = event.shiftKey ? 0.1 : 0.02;
+      var next = self._listeningSegments[index] + (event.code === 'ArrowLeft' ? -step : step);
+      var result = self._updateListeningSegmentBoundary(index, next, false);
+      if (result) self._setListeningSegmentStatus('分段標記 ' + (index + 1) + '：' + result.time.toFixed(3) + ' 秒');
+    });
+    this._listeningSegmentListenersSetup = true;
+  };
+
+  FlashcardApp.prototype._startListeningSegmentDrag = function(index, event) {
+    if (!Number.isInteger(index) || index < 0 || index >= this._listeningSegments.length) return;
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this._listeningSegmentDrag = {
+      index: index,
+      pointerId: event && event.pointerId !== undefined ? event.pointerId : 1,
+      snapped: false
+    };
+    var track = document.getElementById('listening-segment-track');
+    if (track && event && event.pointerId !== undefined && typeof track.setPointerCapture === 'function') {
+      try { track.setPointerCapture(event.pointerId); } catch (error) { /* 指標已結束時不需捕捉 */ }
+    }
+    var panel = document.getElementById('listening-segment-panel');
+    if (panel) panel.classList.add('dragging');
+    this._moveListeningSegmentDrag(event);
+  };
+
+  FlashcardApp.prototype._updateListeningSegmentBoundary = function(index, time, allowSnap) {
+    if (!Number.isInteger(index) || index < 0 || index >= this._listeningSegments.length) return null;
+    var duration = this._getListeningReviewDuration();
+    if (!duration || !Number.isFinite(time)) return null;
+    var minimum = APP_CONSTANTS.LISTENING_SEGMENT_MIN_DURATION_S;
+    var minimumTime = index === 0 ? minimum : this._listeningSegments[index - 1] + minimum;
+    var maximumTime = index === this._listeningSegments.length - 1 ?
+      duration - minimum : this._listeningSegments[index + 1] - minimum;
+    var rawTime = Math.max(minimumTime, Math.min(maximumTime, time));
+    var nextTime = allowSnap ? this._findListeningValleySnap(rawTime, minimumTime, maximumTime) : rawTime;
+    nextTime = Math.max(minimumTime, Math.min(maximumTime, nextTime));
+    var snapped = Math.abs(nextTime - rawTime) > 0.0005;
+    this._listeningSegments[index] = nextTime;
+    if (this._listeningSegmentDrag) this._listeningSegmentDrag.snapped = snapped;
+    this._renderListeningSegments();
+    return { time: nextTime, snapped: snapped };
+  };
+
+  FlashcardApp.prototype._moveListeningSegmentDrag = function(event) {
+    var drag = this._listeningSegmentDrag;
+    var track = document.getElementById('listening-segment-track');
+    if (!drag || !track || !event) return;
+    if (event.pointerId !== undefined && event.pointerId !== drag.pointerId) return;
+    var rect = track.getBoundingClientRect();
+    if (!rect.width) return;
+    var duration = this._getListeningReviewDuration();
+    var ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    var result = this._updateListeningSegmentBoundary(drag.index, ratio * duration, !event.shiftKey);
+    if (!result) return;
+    var mode = event.shiftKey ? '精確調整（已關閉吸附）' : (result.snapped ? '已吸附至停頓山谷' : '拖曳中；靠近停頓會自動吸附');
+    this._setListeningSegmentStatus('標記 ' + (drag.index + 1) + '：' + result.time.toFixed(3) + ' 秒 · ' + mode);
+  };
+
+  FlashcardApp.prototype._endListeningSegmentDrag = function(event) {
+    var drag = this._listeningSegmentDrag;
+    if (!drag) return;
+    if (event && event.pointerId !== undefined && event.pointerId !== drag.pointerId) return;
+    var track = document.getElementById('listening-segment-track');
+    if (track && event && event.pointerId !== undefined && typeof track.releasePointerCapture === 'function') {
+      try { track.releasePointerCapture(event.pointerId); } catch (error) { /* 不需額外清理 */ }
+    }
+    this._listeningSegmentDrag = null;
+    var panel = document.getElementById('listening-segment-panel');
+    if (panel) panel.classList.remove('dragging');
+    this._renderListeningSegments();
+    var time = this._listeningSegments[drag.index];
+    this._setListeningSegmentStatus('標記 ' + (drag.index + 1) + ' 已定位於 ' + time.toFixed(3) + ' 秒' +
+      (drag.snapped ? '（停頓吸附）' : ''));
+  };
+
+  /** 在指標附近尋找能量明顯低於周圍語音的局部最小值；找不到就維持原始位置。 */
+  FlashcardApp.prototype._findListeningValleySnap = function(time, minimumTime, maximumTime) {
+    var data = this._listeningWaveformData;
+    if (!data || !data.envelope || data.envelope.length < 3 || !data.envelopeStep) return time;
+    var envelope = data.envelope;
+    var step = data.envelopeStep;
+    var radius = APP_CONSTANTS.LISTENING_SEGMENT_SNAP_RADIUS_S;
+    var first = Math.max(1, Math.floor((time - radius) / step));
+    var last = Math.min(envelope.length - 2, Math.ceil((time + radius) / step));
+    var radiusBins = Math.max(1, Math.round(radius / step));
+    var prominenceBins = Math.max(radiusBins,
+      Math.round(APP_CONSTANTS.LISTENING_SEGMENT_VALLEY_PROMINENCE_S / step));
+    var bestTime = time;
+    var bestScore = Infinity;
+    function smoothed(index) {
+      var previous = envelope[Math.max(0, index - 1)];
+      var current = envelope[index];
+      var next = envelope[Math.min(envelope.length - 1, index + 1)];
+      return (previous + current * 2 + next) / 4;
+    }
+    for (var i = first; i <= last; i++) {
+      var value = smoothed(i);
+      if (value > smoothed(i - 1) || value > smoothed(i + 1)) continue;
+      var peak = 0;
+      for (var j = Math.max(0, i - prominenceBins); j <= Math.min(envelope.length - 1, i + prominenceBins); j++) {
+        peak = Math.max(peak, envelope[j]);
+      }
+      if (!peak || value > peak * APP_CONSTANTS.LISTENING_SEGMENT_VALLEY_RATIO) continue;
+      var candidate = Math.max(minimumTime, Math.min(maximumTime, i * step));
+      var score = Math.abs(candidate - time) + value * 0.005;
+      if (score < bestScore) {
+        bestScore = score;
+        bestTime = candidate;
+      }
+    }
+    return bestTime;
+  };
+
+  FlashcardApp.prototype._loadListeningReviewWaveform = function(word) {
+    var self = this;
+    if (!word || !word.audioUrl) return Promise.resolve(null);
+    var sourceUrl = word.audioUrl;
+    function apply(data) {
+      if (self._listeningSegmentWord === word && data) {
+        self._listeningWaveformData = data;
+        self._drawListeningWaveform();
+      }
+      return data;
+    }
+    if (this._listeningWaveformCache[sourceUrl]) {
+      return Promise.resolve(apply(this._listeningWaveformCache[sourceUrl]));
+    }
+    if (this._listeningWaveformPending[sourceUrl]) {
+      return this._listeningWaveformPending[sourceUrl].then(apply);
+    }
+
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (typeof fetch !== 'function' || !AudioContextClass) {
+      this._setListeningSegmentStatus('此瀏覽器無法分析波形；分段播放與手動拖曳仍可使用');
+      return Promise.resolve(null);
+    }
+
+    function fetchAndDecode(url) {
+      return fetch(url).then(function(response) {
+        if (response.ok === false) throw new Error('Waveform HTTP ' + response.status);
+        return response.arrayBuffer();
+      }).then(function(buffer) {
+        var context = new AudioContextClass();
+        var decoded;
+        try { decoded = context.decodeAudioData(buffer); } catch (error) { decoded = Promise.reject(error); }
+        return Promise.resolve(decoded).then(function(audioBuffer) {
+          var data = self._buildListeningWaveformData(audioBuffer);
+          if (typeof context.close === 'function') {
+            try { var closing = context.close(); if (closing && closing.catch) closing.catch(function() {}); } catch (error) {}
+          }
+          return data;
+        }, function(error) {
+          if (typeof context.close === 'function') {
+            try { var closing = context.close(); if (closing && closing.catch) closing.catch(function() {}); } catch (closeError) {}
+          }
+          throw error;
+        });
+      });
+    }
+
+    var fallbackUrl = this._listeningAudioFallbackUrl(sourceUrl);
+    var pending = fetchAndDecode(sourceUrl).catch(function(error) {
+      if (!fallbackUrl) throw error;
+      return fetchAndDecode(fallbackUrl);
+    }).then(function(data) {
+      self._listeningWaveformCache[sourceUrl] = data;
+      delete self._listeningWaveformPending[sourceUrl];
+      return data;
+    }).catch(function(error) {
+      delete self._listeningWaveformPending[sourceUrl];
+      if (self._listeningSegmentWord === word) {
+        self._setListeningSegmentStatus('波形無法載入；分段播放與手動拖曳仍可使用');
+      }
+      return null;
+    });
+    this._listeningWaveformPending[sourceUrl] = pending;
+    return pending.then(apply);
+  };
+
+  /** 將 PCM 轉為固定數量的顯示峰值與 20ms RMS 能量包絡，避免保留大型 AudioBuffer。 */
+  FlashcardApp.prototype._buildListeningWaveformData = function(audioBuffer) {
+    var samples = audioBuffer.getChannelData(0);
+    if (!samples.length) throw new Error('Empty audio buffer');
+    var sampleRate = audioBuffer.sampleRate;
+    var duration = Number.isFinite(audioBuffer.duration) ? audioBuffer.duration : samples.length / sampleRate;
+    var peaks = [];
+    var peakBinSize = Math.max(1, Math.ceil(samples.length / APP_CONSTANTS.LISTENING_WAVEFORM_PEAK_BINS));
+    var peakMaximum = 0;
+    for (var start = 0; start < samples.length; start += peakBinSize) {
+      var peak = 0;
+      for (var i = start; i < Math.min(samples.length, start + peakBinSize); i++) peak = Math.max(peak, Math.abs(samples[i]));
+      peaks.push(peak);
+      peakMaximum = Math.max(peakMaximum, peak);
+    }
+    if (peakMaximum > 0) peaks = peaks.map(function(value) { return value / peakMaximum; });
+
+    var envelope = [];
+    var envelopeBinSize = Math.max(1, Math.round(sampleRate * APP_CONSTANTS.LISTENING_WAVEFORM_ENVELOPE_BIN_MS / 1000));
+    var envelopeMaximum = 0;
+    for (var offset = 0; offset < samples.length; offset += envelopeBinSize) {
+      var sum = 0;
+      var end = Math.min(samples.length, offset + envelopeBinSize);
+      for (var j = offset; j < end; j++) sum += samples[j] * samples[j];
+      var rms = Math.sqrt(sum / (end - offset));
+      envelope.push(rms);
+      envelopeMaximum = Math.max(envelopeMaximum, rms);
+    }
+    if (envelopeMaximum > 0) envelope = envelope.map(function(value) { return value / envelopeMaximum; });
+    return {
+      duration: duration,
+      peaks: peaks,
+      envelope: envelope,
+      envelopeStep: envelopeBinSize / sampleRate
+    };
+  };
+
+  FlashcardApp.prototype._drawListeningWaveform = function() {
+    var canvas = document.getElementById('listening-segment-waveform');
+    var track = document.getElementById('listening-segment-track');
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    var context;
+    try { context = canvas.getContext('2d'); } catch (error) { return; }
+    if (!context) return;
+    var rect = track ? track.getBoundingClientRect() : { width: 600, height: 88 };
+    var width = Math.max(1, Math.round(rect.width || 600));
+    var height = Math.max(1, Math.round(rect.height || 88));
+    var ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    var middle = height / 2;
+    context.strokeStyle = 'rgba(176, 190, 197, 0.35)';
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(0, middle);
+    context.lineTo(width, middle);
+    context.stroke();
+    var data = this._listeningWaveformData;
+    if (!data || !data.peaks || !data.peaks.length) return;
+    context.strokeStyle = '#4fc3f7';
+    context.lineWidth = 1;
+    context.beginPath();
+    for (var x = 0; x < width; x++) {
+      var index = Math.min(data.peaks.length - 1, Math.floor(x / width * data.peaks.length));
+      var amplitude = Math.max(0.018, data.peaks[index]) * (height / 2 - 5);
+      context.moveTo(x + 0.5, middle - amplitude);
+      context.lineTo(x + 0.5, middle + amplitude);
+    }
+    context.stroke();
+  };
+</script>
