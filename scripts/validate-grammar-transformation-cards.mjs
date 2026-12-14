@@ -75,7 +75,9 @@ function wordTokens(text) {
 }
 
 function wordCount(text) {
-  return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  // 只計英文字，中文提示不算進句長。
+  const withoutHints = String(text || '').replace(/\([^()]*\)/g, ' ');
+  return withoutHints.trim().split(/\s+/).filter(Boolean).length;
 }
 
 function hardMatches(text) {
@@ -105,7 +107,7 @@ const liveSentenceMap = new Map(liveSourceIndex.entries.map((entry) => [entry.ro
 const hardEntries = Array.isArray(hardWordData.hardWords) ? hardWordData.hardWords : [];
 const hardTokens = new Set(hardEntries.map((entry) => normalizeSentence(entry.text)).filter(Boolean));
 
-if (data.schemaVersion !== 11) errors.push(`schemaVersion must be 11, found ${data.schemaVersion}`);
+if (data.schemaVersion !== 12) errors.push(`schemaVersion must be 12, found ${data.schemaVersion}`);
 if (cards.length !== 200) errors.push(`expected 200 cards, found ${cards.length}`);
 if (hardEntries.length < 50) errors.push(`hard-word list must contain at least 50 entries, found ${hardEntries.length}`);
 if (!Array.isArray(liveSourceIndex.entries) || liveSourceIndex.entries.length < 1300) {
@@ -141,7 +143,7 @@ cards.forEach((card, index) => {
     if (!card.prompt.includes('___') || card.answer.includes('___') || !card.blankAnswer) errors.push(`${label}: invalid fill blank`);
     if (!/^[A-Za-z]+$/.test(card.blankAnswer || '')) errors.push(`${label}: blank answer must be a single word`);
     // 答案永遠是完整英文句子，空格落在主要動詞上。
-    const englishPrompt = (card.prompt || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+    const englishPrompt = (card.prompt || '').replace(/\s*\([^()]*\)\s*\.\s*$/, '').trim();
     if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer || '')) {
       errors.push(`${label}: complete answer must contain the missing main verb`);
     }
@@ -151,6 +153,9 @@ cards.forEach((card, index) => {
       if (!/^(?:am|is|are)$/i.test(card.blankAnswer || '')) errors.push(`${label}: BE question blank must be am/is/are`);
     }
     if ((card.prompt || '').split('___').length !== 2) errors.push(`${label}: fill prompt must contain exactly one blank`);
+    // 除了動詞以外，其餘英文字必須完整呈現：把空格填回去就等於完整答案。
+    const rebuilt = englishPrompt.replace('___', card.blankAnswer);
+    if (rebuilt !== card.answer) errors.push(`${label}: fill prompt must show the full sentence with only the verb blanked`);
     if (card.grammarFamily === 'do' && card.transformation === 'fill-negative') {
       if (!/\b(?:do|does)\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show the auxiliary verb`);
       if (!/\bnot\b/.test(card.prompt || '')) errors.push(`${label}: Do/Does negative prompt must show not`);
@@ -333,11 +338,11 @@ if (Object.keys(imageUseCounts).length !== 50 || !Object.values(imageUseCounts).
   errors.push('each of 50 unique scenario images must be used by exactly four cards');
 }
 
-const camelNegative = cards.find((card) => card.prompt === 'A camel does not ___ (一隻駱駝不在晚上運水).');
+const camelNegative = cards.find((card) => card.prompt === 'A camel does not ___ water at night. (一隻駱駝不在晚上運水).');
 if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
   errors.push('missing or incorrect Chinese-hinted camel negative example');
 }
-const camelVerb = cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝在晚上運水).');
+const camelVerb = cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝在晚上運水).');
 if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {
   errors.push('missing or incorrect Chinese-hinted camel verb-form example');
 }

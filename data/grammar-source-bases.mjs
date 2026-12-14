@@ -26,6 +26,8 @@ function buildBe(spec) {
     .replace(/\s+/g, ' ')
     .replace(/\.$/, '?');
   const formPrompt = present.replace(new RegExp(`\\b${be}\\b`), '___') + ` (${zh}).`;
+  // 疑問句也只挖掉 BE 動詞，其餘英文字全部完整呈現。
+  const questionPrompt = `___ ${questionSubject} ${rest.replace(/\.$/, '')}?` + ` (${zh}嗎？).`;
 
   return {
     family: 'be',
@@ -39,7 +41,7 @@ function buildBe(spec) {
     formAnswer: present,
     questionZh: `${zh}嗎？`,
     // BE 動詞本身就是這句的主要動詞，所以空格落在 BE 動詞上。
-    questionPrompt: `___ (${zh}嗎？).`,
+    questionPrompt,
     questionAnswer,
     questionBlank,
     pastAnswer: past,
@@ -57,6 +59,10 @@ function buildDo(spec) {
     zh, negativeZh, be, ving, continuous, continuousZh, future, futureZh, wh, whZh
   } = spec;
 
+  if (`${subj} ${v3} ${rest}`.replace(/\s+/g, ' ').trim() !== present.replace(/\.$/, '').trim()) {
+    throw new Error(`${id}: subject/verb/rest do not rebuild the present sentence`);
+  }
+
   return {
     family: 'do',
     id,
@@ -64,12 +70,13 @@ function buildDo(spec) {
     imageRow: image,
     present,
     zh,
-    formPrompt: `${subj} ___ (${zh}).`,
+    // 只有主要動詞被挖空，其餘英文字全部完整呈現。
+    formPrompt: `${subj} ___ ${rest.replace(/\.$/, '')}. (${zh}).`,
     formBlank: v3,
     formAnswer: present,
     negativeZh,
     // 助動詞 do/does 直接顯示，句子裡的空格只留給主要動詞。
-    negativePrompt: `${subj} ${aux} not ___ (${negativeZh}).`,
+    negativePrompt: `${subj} ${aux} not ___ ${rest.replace(/\.$/, '')}. (${negativeZh}).`,
     negativeAnswer: `${subj} ${aux} not ${vbase} ${rest}.`,
     negativeBlank: vbase,
     continuousAnswer: continuous,

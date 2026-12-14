@@ -37,7 +37,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (樹上的雪是白色的嗎？).",
+    "prompt": "___ the snow white on the tree? (樹上的雪是白色的嗎？).",
     "answer": "Is the snow white on the tree?",
     "sourceWords": [
       "gets",
@@ -77,7 +77,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (籃子在椅子上嗎？).",
+    "prompt": "___ the basket on the chair? (籃子在椅子上嗎？).",
     "answer": "Is the basket on the chair?",
     "sourceWords": [
       "basket",
@@ -115,7 +115,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "Our adventure ___ (我們的冒險從新的地標開始).",
+    "prompt": "Our adventure ___ at the new landmark. (我們的冒險從新的地標開始).",
     "answer": "Our adventure starts at the new landmark.",
     "sourceWords": [
       "adventure",
@@ -312,7 +312,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "The shy sheep ___ (害羞的羊看著花).",
+    "prompt": "The shy sheep ___ at the flowers. (害羞的羊看著花).",
     "answer": "The shy sheep looks at the flowers.",
     "sourceWords": [
       "shy",
@@ -471,7 +471,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "The dogs ___ (狗在女孩旁邊拉雪橇).",
+    "prompt": "The dogs ___ the sled near the girl. (狗在女孩旁邊拉雪橇).",
     "answer": "The dogs pull the sled near the girl.",
     "sourceWords": [
       "rope",
@@ -556,7 +556,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我查看錄音帶的行程表).",
+    "prompt": "I ___ the schedule for the tape. (我查看錄音帶的行程表).",
     "answer": "I check the schedule for the tape.",
     "sourceWords": [
       "send",
@@ -596,7 +596,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "Birds ___ (鳥在雪地裡睡覺).",
+    "prompt": "Birds ___ in the snow. (鳥在雪地裡睡覺).",
     "answer": "Birds sleep in the snow.",
     "sourceWords": [
       "gets",
@@ -719,7 +719,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "Our adventure does not ___ (我們的冒險不從新的地標開始).",
+    "prompt": "Our adventure does not ___ at the new landmark. (我們的冒險不從新的地標開始).",
     "answer": "Our adventure does not start at the new landmark.",
     "sourceWords": [
       "adventure",
@@ -873,7 +873,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "Computers ___ (電腦幫我們寫信給朋友).",
+    "prompt": "Computers ___ us write to friends. (電腦幫我們寫信給朋友).",
     "answer": "Computers help us write to friends.",
     "sourceWords": [
       "computers",
@@ -952,7 +952,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我用一支鉛筆拼出這個單字).",
+    "prompt": "I ___ the word with one pencil. (我用一支鉛筆拼出這個單字).",
     "answer": "I spell the word with one pencil.",
     "sourceWords": [
       "use",
@@ -1152,7 +1152,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我去看醫生拿藥).",
+    "prompt": "I ___ to the doctor for medicine. (我去看醫生拿藥).",
     "answer": "I go to the doctor for medicine.",
     "sourceWords": [
       "take",
@@ -1233,7 +1233,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "A camel ___ (一隻駱駝在晚上運水).",
+    "prompt": "A camel ___ water at night. (一隻駱駝在晚上運水).",
     "answer": "A camel carries water at night.",
     "sourceWords": [
       "camel",
@@ -1317,7 +1317,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我的盤子裝滿了番茄嗎？).",
+    "prompt": "___ my plate full of tomatoes? (我的盤子裝滿了番茄嗎？).",
     "answer": "Is my plate full of tomatoes?",
     "sourceWords": [
       "lettuce",
@@ -1397,7 +1397,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不把包包放在公車上).",
+    "prompt": "I do not ___ my bag on the bus. (我不把包包放在公車上).",
     "answer": "I do not put my bag on the bus.",
     "sourceWords": [
       "take",
@@ -1439,7 +1439,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "Birds do not ___ (鳥不在雪地裡睡覺).",
+    "prompt": "Birds do not ___ in the snow. (鳥不在雪地裡睡覺).",
     "answer": "Birds do not sleep in the snow.",
     "sourceWords": [
       "gets",
@@ -1519,7 +1519,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "The writer ___ (作家煮高麗菜和胡蘿蔔).",
+    "prompt": "The writer ___ cabbage and carrots. (作家煮高麗菜和胡蘿蔔).",
     "answer": "The writer cooks cabbage and carrots.",
     "sourceWords": [
       "writer",
@@ -1561,7 +1561,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (那些甜飲料對你有害嗎？).",
+    "prompt": "___ those sweet drinks bad for you? (那些甜飲料對你有害嗎？).",
     "answer": "Are those sweet drinks bad for you?",
     "sourceWords": [
       "bad",
@@ -2047,7 +2047,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "This remedy ___ (這個藥物在診所幫助我).",
+    "prompt": "This remedy ___ me at the clinic. (這個藥物在診所幫助我).",
     "answer": "This remedy helps me at the clinic.",
     "sourceWords": [
       "remedy",
@@ -2167,7 +2167,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我的隊友今天很忙嗎？).",
+    "prompt": "___ my teammates busy today? (我的隊友今天很忙嗎？).",
     "answer": "Are my teammates busy today?",
     "sourceWords": [
       "mr",
@@ -2251,7 +2251,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "The cat ___ (貓跑過開著的門).",
+    "prompt": "The cat ___ through the open door. (貓跑過開著的門).",
     "answer": "The cat runs through the open door.",
     "sourceWords": [
       "cat",
@@ -2327,7 +2327,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們微笑並把書收好).",
+    "prompt": "We ___ and put away the book. (我們微笑並把書收好).",
     "answer": "We smile and put away the book.",
     "sourceWords": [
       "smile",
@@ -2445,7 +2445,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (蘋果正在特價嗎？).",
+    "prompt": "___ the apples on sale? (蘋果正在特價嗎？).",
     "answer": "Are the apples on sale?",
     "sourceWords": [
       "apples",
@@ -2482,7 +2482,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "The dogs do not ___ (狗不在女孩旁邊拉雪橇).",
+    "prompt": "The dogs do not ___ the sled near the girl. (狗不在女孩旁邊拉雪橇).",
     "answer": "The dogs do not pull the sled near the girl.",
     "sourceWords": [
       "rope",
@@ -2682,7 +2682,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "The writer does not ___ (作家不煮高麗菜和胡蘿蔔).",
+    "prompt": "The writer does not ___ cabbage and carrots. (作家不煮高麗菜和胡蘿蔔).",
     "answer": "The writer does not cook cabbage and carrots.",
     "sourceWords": [
       "writer",
@@ -2840,7 +2840,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不用一支鉛筆拼出這個單字).",
+    "prompt": "I do not ___ the word with one pencil. (我不用一支鉛筆拼出這個單字).",
     "answer": "I do not spell the word with one pencil.",
     "sourceWords": [
       "use",
@@ -3082,7 +3082,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (屋頂像國旗一樣是紅色的嗎？).",
+    "prompt": "___ the roof red like the flag? (屋頂像國旗一樣是紅色的嗎？).",
     "answer": "Is the roof red like the flag?",
     "sourceWords": [
       "red",
@@ -3125,7 +3125,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我的隊友擅長排球嗎？).",
+    "prompt": "___ my teammates good at volleyball? (我的隊友擅長排球嗎？).",
     "answer": "Are my teammates good at volleyball?",
     "sourceWords": [
       "good",
@@ -3241,7 +3241,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們在湯裡煮高麗菜).",
+    "prompt": "We ___ cabbage in the soup. (我們在湯裡煮高麗菜).",
     "answer": "We cook cabbage in the soup.",
     "sourceWords": [
       "cook",
@@ -3322,7 +3322,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不把書放在鐵製屋頂上).",
+    "prompt": "I do not ___ my book on the iron roof. (我不把書放在鐵製屋頂上).",
     "answer": "I do not put my book on the iron roof.",
     "sourceWords": [
       "roof",
@@ -3442,7 +3442,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (金黃色的蜂蜜在我的三明治上嗎？).",
+    "prompt": "___ golden honey on my sandwich? (金黃色的蜂蜜在我的三明治上嗎？).",
     "answer": "Is golden honey on my sandwich?",
     "sourceWords": [
       "honey",
@@ -3603,7 +3603,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (學生的數量是 29嗎？).",
+    "prompt": "___ the quantity of students 29? (學生的數量是 29嗎？).",
     "answer": "Is the quantity of students 29?",
     "sourceWords": [
       "total",
@@ -3796,7 +3796,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不吃米飯和一個李子).",
+    "prompt": "I do not ___ rice and a plum. (我不吃米飯和一個李子).",
     "answer": "I do not eat rice and a plum.",
     "sourceWords": [
       "eat",
@@ -3834,7 +3834,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們建立例行公事來改掉一個習慣).",
+    "prompt": "We ___ a routine to break a habit. (我們建立例行公事來改掉一個習慣).",
     "answer": "We build a routine to break a habit.",
     "sourceWords": [
       "build",
@@ -4038,7 +4038,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我把包包放在公車上).",
+    "prompt": "I ___ my bag on the bus. (我把包包放在公車上).",
     "answer": "I put my bag on the bus.",
     "sourceWords": [
       "take",
@@ -4080,7 +4080,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "Computers do not ___ (電腦不幫我們寫信給朋友).",
+    "prompt": "Computers do not ___ us write to friends. (電腦不幫我們寫信給朋友).",
     "answer": "Computers do not help us write to friends.",
     "sourceWords": [
       "computers",
@@ -4121,7 +4121,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不在樹上餵鳥).",
+    "prompt": "We do not ___ birds in the tree. (我們不在樹上餵鳥).",
     "answer": "We do not feed birds in the tree.",
     "sourceWords": [
       "feed",
@@ -4240,7 +4240,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (湯在籃子裡嗎？).",
+    "prompt": "___ the soup in the basket? (湯在籃子裡嗎？).",
     "answer": "Is the soup in the basket?",
     "sourceWords": [
       "clear",
@@ -4278,7 +4278,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我的紙跟我的拳頭一樣薄嗎？).",
+    "prompt": "___ my paper as thin as my fist? (我的紙跟我的拳頭一樣薄嗎？).",
     "answer": "Is my paper as thin as my fist?",
     "sourceWords": [
       "paper",
@@ -4394,7 +4394,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (太陽在樹林上方很亮嗎？).",
+    "prompt": "___ the sun bright over the trees? (太陽在樹林上方很亮嗎？).",
     "answer": "Is the sun bright over the trees?",
     "sourceWords": [
       "sun",
@@ -4432,7 +4432,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "The shy sheep does not ___ (害羞的羊不看花).",
+    "prompt": "The shy sheep does not ___ at the flowers. (害羞的羊不看花).",
     "answer": "The shy sheep does not look at the flowers.",
     "sourceWords": [
       "shy",
@@ -4594,7 +4594,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們在樹上餵鳥).",
+    "prompt": "We ___ birds in the tree. (我們在樹上餵鳥).",
     "answer": "We feed birds in the tree.",
     "sourceWords": [
       "feed",
@@ -4673,7 +4673,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (貓在我的照片裡嗎？).",
+    "prompt": "___ the cat in my photo? (貓在我的照片裡嗎？).",
     "answer": "Is the cat in my photo?",
     "sourceWords": [
       "one",
@@ -4753,7 +4753,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (教練在燈塔附近嗎？).",
+    "prompt": "___ the trainer near the lighthouse? (教練在燈塔附近嗎？).",
     "answer": "Is the trainer near the lighthouse?",
     "sourceWords": [
       "personal",
@@ -4794,7 +4794,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不在照片裡揮手).",
+    "prompt": "We do not ___ in the photo. (我們不在照片裡揮手).",
     "answer": "We do not wave in the photo.",
     "sourceWords": [
       "waves",
@@ -4832,7 +4832,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (夏天的太陽很亮嗎？).",
+    "prompt": "___ the sun bright in summer? (夏天的太陽很亮嗎？).",
     "answer": "Is the sun bright in summer?",
     "sourceWords": [
       "summer",
@@ -4912,7 +4912,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不微笑也不把書收好).",
+    "prompt": "We do not ___ and put away the book. (我們不微笑也不把書收好).",
     "answer": "We do not smile and put away the book.",
     "sourceWords": [
       "smile",
@@ -4950,7 +4950,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "My dad ___ (我爸爸在門口揮手).",
+    "prompt": "My dad ___ at the gate. (我爸爸在門口揮手).",
     "answer": "My dad waves at the gate.",
     "sourceWords": [
       "dad",
@@ -5067,7 +5067,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "My dad does not ___ (我爸爸不讀很多書).",
+    "prompt": "My dad does not ___ many books. (我爸爸不讀很多書).",
     "answer": "My dad does not read many books.",
     "sourceWords": [
       "dad",
@@ -5230,7 +5230,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們跟著 GPS 方向走向獎品).",
+    "prompt": "We ___ the GPS direction to the prize. (我們跟著 GPS 方向走向獎品).",
     "answer": "We follow the GPS direction to the prize.",
     "sourceWords": [
       "follow",
@@ -5273,7 +5273,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "My dad ___ (我爸爸讀很多書).",
+    "prompt": "My dad ___ many books. (我爸爸讀很多書).",
     "answer": "My dad reads many books.",
     "sourceWords": [
       "dad",
@@ -5357,7 +5357,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不建立例行公事來改掉一個習慣).",
+    "prompt": "We do not ___ a routine to break a habit. (我們不建立例行公事來改掉一個習慣).",
     "answer": "We do not build a routine to break a habit.",
     "sourceWords": [
       "build",
@@ -5522,7 +5522,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不去看醫生拿藥).",
+    "prompt": "I do not ___ to the doctor for medicine. (我不去看醫生拿藥).",
     "answer": "I do not go to the doctor for medicine.",
     "sourceWords": [
       "take",
@@ -5603,7 +5603,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (高鐵在燈塔附近嗎？).",
+    "prompt": "___ the HSR near the lighthouse? (高鐵在燈塔附近嗎？).",
     "answer": "Is the HSR near the lighthouse?",
     "sourceWords": [
       "hsr",
@@ -5684,7 +5684,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "This remedy does not ___ (這個藥物在診所不幫助我).",
+    "prompt": "This remedy does not ___ me at the clinic. (這個藥物在診所不幫助我).",
     "answer": "This remedy does not help me at the clinic.",
     "sourceWords": [
       "remedy",
@@ -5725,7 +5725,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不查看錄音帶的行程表).",
+    "prompt": "I do not ___ the schedule for the tape. (我不查看錄音帶的行程表).",
     "answer": "I do not check the schedule for the tape.",
     "sourceWords": [
       "send",
@@ -6080,7 +6080,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "We ___ (我們在照片裡揮手).",
+    "prompt": "We ___ in the photo. (我們在照片裡揮手).",
     "answer": "We wave in the photo.",
     "sourceWords": [
       "waves",
@@ -6118,7 +6118,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (一隻鳥被困在樹上嗎？).",
+    "prompt": "___ a bird stuck in the tree? (一隻鳥被困在樹上嗎？).",
     "answer": "Is a bird stuck in the tree?",
     "sourceWords": [
       "pretty",
@@ -6277,7 +6277,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我的盤子在烤箱裡嗎？).",
+    "prompt": "___ my plate in the oven? (我的盤子在烤箱裡嗎？).",
     "answer": "Is my plate in the oven?",
     "sourceWords": [
       "plate",
@@ -6315,7 +6315,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (這面國旗是塑膠做的嗎？).",
+    "prompt": "___ the flag made of plastic? (這面國旗是塑膠做的嗎？).",
     "answer": "Is the flag made of plastic?",
     "sourceWords": [
       "reduce",
@@ -6472,7 +6472,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "The cat does not ___ (貓不跑過開著的門).",
+    "prompt": "The cat does not ___ through the open door. (貓不跑過開著的門).",
     "answer": "The cat does not run through the open door.",
     "sourceWords": [
       "cat",
@@ -6785,7 +6785,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "A camel does not ___ (一隻駱駝不在晚上運水).",
+    "prompt": "A camel does not ___ water at night. (一隻駱駝不在晚上運水).",
     "answer": "A camel does not carry water at night.",
     "sourceWords": [
       "camel",
@@ -6904,7 +6904,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我吃米飯和一個李子).",
+    "prompt": "I ___ rice and a plum. (我吃米飯和一個李子).",
     "answer": "I eat rice and a plum.",
     "sourceWords": [
       "eat",
@@ -6942,7 +6942,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不跟著 GPS 方向走向獎品).",
+    "prompt": "We do not ___ the GPS direction to the prize. (我們不跟著 GPS 方向走向獎品).",
     "answer": "We do not follow the GPS direction to the prize.",
     "sourceWords": [
       "follow",
@@ -6985,7 +6985,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (國王在這個故事裡嗎？).",
+    "prompt": "___ the king in this story? (國王在這個故事裡嗎？).",
     "answer": "Is the king in this story?",
     "sourceWords": [
       "story",
@@ -7024,7 +7024,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我把書放在椅子上).",
+    "prompt": "I ___ my book on the chair. (我把書放在椅子上).",
     "answer": "I put my book on the chair.",
     "sourceWords": [
       "put",
@@ -7100,7 +7100,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (番茄是一種健康的水果嗎？).",
+    "prompt": "___ the tomato a healthy fruit? (番茄是一種健康的水果嗎？).",
     "answer": "Is the tomato a healthy fruit?",
     "sourceWords": [
       "tomatoes",
@@ -7220,7 +7220,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不把書放在椅子上).",
+    "prompt": "I do not ___ my book on the chair. (我不把書放在椅子上).",
     "answer": "I do not put my book on the chair.",
     "sourceWords": [
       "put",
@@ -7258,7 +7258,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "We do not ___ (我們不在湯裡煮高麗菜).",
+    "prompt": "We do not ___ cabbage in the soup. (我們不在湯裡煮高麗菜).",
     "answer": "We do not cook cabbage in the soup.",
     "sourceWords": [
       "cook",
@@ -7381,7 +7381,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "I do not ___ (我不在明亮的陽光下喝水).",
+    "prompt": "I do not ___ water in the bright sun. (我不在明亮的陽光下喝水).",
     "answer": "I do not drink water in the bright sun.",
     "sourceWords": [
       "much",
@@ -7419,7 +7419,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (我哥哥的頭髮很長嗎？).",
+    "prompt": "___ my brother's hair long? (我哥哥的頭髮很長嗎？).",
     "answer": "Is my brother's hair long?",
     "sourceWords": [
       "brother",
@@ -7534,7 +7534,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (水果對我們的身體很健康嗎？).",
+    "prompt": "___ fruit healthy for our body? (水果對我們的身體很健康嗎？).",
     "answer": "Is fruit healthy for our body?",
     "sourceWords": [
       "fruit",
@@ -7650,7 +7650,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我在明亮的陽光下喝水).",
+    "prompt": "I ___ water in the bright sun. (我在明亮的陽光下喝水).",
     "answer": "I drink water in the bright sun.",
     "sourceWords": [
       "much",
@@ -7688,7 +7688,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "I ___ (我把書放在鐵製屋頂上).",
+    "prompt": "I ___ my book on the iron roof. (我把書放在鐵製屋頂上).",
     "answer": "I put my book on the iron roof.",
     "sourceWords": [
       "roof",
@@ -7768,7 +7768,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ (這些書對學生是免費的嗎？).",
+    "prompt": "___ these books free for students? (這些書對學生是免費的嗎？).",
     "answer": "Are these books free for students?",
     "sourceWords": [
       "book",
@@ -7888,7 +7888,7 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "negative",
     "answerType": "negative",
     "instruction": "填入正確動詞形式",
-    "prompt": "My dad does not ___ (我爸爸不在門口揮手).",
+    "prompt": "My dad does not ___ at the gate. (我爸爸不在門口揮手).",
     "answer": "My dad does not wave at the gate.",
     "sourceWords": [
       "dad",

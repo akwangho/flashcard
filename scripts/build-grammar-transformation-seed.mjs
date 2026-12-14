@@ -68,7 +68,7 @@ function fail(message) {
 
 function validateCards(data) {
   if (!data || !Array.isArray(data.cards)) fail('cards must be an array');
-  if (data.schemaVersion !== 11) fail(`schemaVersion must be 11, found ${data.schemaVersion}`);
+  if (data.schemaVersion !== 12) fail(`schemaVersion must be 12, found ${data.schemaVersion}`);
   if (data.cards.length !== EXPECTED_COUNT) fail(`expected ${EXPECTED_COUNT} cards, found ${data.cards.length}`);
 
   const ids = new Set();
@@ -107,6 +107,8 @@ function validateCards(data) {
       if (!/[.?!]$/.test(card.answer)) fail(`card ${card.id} fill answer must be the complete English sentence`);
       if (!new RegExp(`\\b${card.blankAnswer}\\b`, 'i').test(card.answer)) fail(`card ${card.id} fill answer must contain the missing main verb`);
       if (card.transformation === 'fill-negative' && !/\b(?:do|does)\b/.test(card.prompt)) fail(`card ${card.id} negative fill must show the auxiliary verb`);
+      const promptWithoutHint = card.prompt.replace(/\s*\([^()]*\)\s*\.\s*$/, '').trim();
+      if (promptWithoutHint.replace('___', card.blankAnswer) !== card.answer) fail(`card ${card.id} fill prompt must show the full sentence with only the verb blanked`);
       const hints = [...card.prompt.matchAll(/\(([^()]*)\)/g)].map((match) => match[1]);
       if (hints.length !== 1 || (!/[\u3400-\u9fff]/u.test(hints[0]) && !/^\d+$/.test(hints[0]))) fail(`card ${card.id} fill blank must contain one direct Chinese or numeric hint`);
       if (card.chineseHint !== hints[0]) fail(`card ${card.id} chineseHint does not match its prompt`);
@@ -173,11 +175,11 @@ function validateCards(data) {
   const sourceWords = new Set(data.cards.flatMap((card) => card.sourceWords));
   if (sourceWords.size < 140) fail(`expected at least 140 distinct source words, found ${sourceWords.size}`);
 
-  const camelNegative = data.cards.find((card) => card.prompt === 'A camel does not ___ (一隻駱駝不在晚上運水).');
+  const camelNegative = data.cards.find((card) => card.prompt === 'A camel does not ___ water at night. (一隻駱駝不在晚上運水).');
   if (!camelNegative || camelNegative.answer !== 'A camel does not carry water at night.' || camelNegative.blankAnswer !== 'carry') {
     fail('camel negative fill must show does and blank the main verb');
   }
-  const camelVerb = data.cards.find((card) => card.prompt === 'A camel ___ (一隻駱駝在晚上運水).');
+  const camelVerb = data.cards.find((card) => card.prompt === 'A camel ___ water at night. (一隻駱駝在晚上運水).');
   if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {
     fail('camel verb-form fill must use a direct Chinese hint and teach carries');
   }

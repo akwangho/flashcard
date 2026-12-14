@@ -239,7 +239,7 @@ const baseSentences = [...new Set(cards.filter((card) => card.exerciseType === '
 const transformationAnswers = cards.filter((card) => card.exerciseType === 'transformation').map((card) => card.answer);
 
 const output = {
-  schemaVersion: 11,
+  schemaVersion: 12,
   title: '單字庫詞彙重新排列組合的簡短句型轉換與精確中文提示填空混合練習',
   sourceSheet: '單字庫（72 個來源列，重新組合為 50 個簡短新情境）',
   generation: {
@@ -256,7 +256,7 @@ const output = {
     maxTransformationAnswerWords: Math.max(...transformationAnswers.map(wordCount)),
     challengePolicy: '句型轉換必須改變時態、助動詞結構或問句形式；不得只增刪 not 或交換字序與標點',
     translationPolicy: '題目不顯示目前句翻譯；100 題句型轉換逐一判定，只有無法唯一推導答案時才提供「改成：…」目標翻譯',
-    fillBlankPolicy: '填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；空格一律落在主要動詞上（BE 家族的 BE 動詞即主要動詞，Do/Does 家族的助動詞 do/does 直接顯示），答案欄永遠是完整英文句子',
+    fillBlankPolicy: '填空題直接提供唯一且精確的中文語意，不提供英文動詞提示；題目指示不寫「依中文提示」；每題只有一個空格且落在主要動詞上（BE 家族的 BE 動詞即主要動詞，Do/Does 家族的助動詞 do/does 直接顯示），其餘英文字全部完整呈現，答案欄永遠是完整英文句子',
     vocabularyPolicy: '50 個情境均為新句；每題從 2 個 單字庫來源列重新組合詞彙、句型與語意，不得直接複製來源列句子',
     simplicityPolicy: '每個可見題目最多 8 個字、單一子句、不含從屬子句；轉換答案最多 11 個字',
     hardWordPolicy: '不得出現單字庫 column A = -1 的「要會認」詞彙',

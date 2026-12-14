@@ -24,12 +24,12 @@ GRAMMAR_SHEET = "文法句型轉換"
 VOCABULARY_SHEET = "單字庫"
 CANONICAL_PATH = Path("data/grammar-transformation-cards.json")
 HARD_WORDS_PATH = Path("data/grammar-hard-words.json")
-LIVE_CSV_PATH = Path("artifacts/wordgo/grammar-v11-live.csv")
-REPORT_PATH = Path("artifacts/wordgo/grammar-v11-live-validation.json")
-APP_VERSION = "1.62.0"
-APP_BUILD_TIME = "2026-12-14 08:30"
+LIVE_CSV_PATH = Path("artifacts/wordgo/grammar-v12-live.csv")
+REPORT_PATH = Path("artifacts/wordgo/grammar-v12-live-validation.json")
+APP_VERSION = "1.63.0"
+APP_BUILD_TIME = "2026-12-14 10:20"
 FORMAL_DEPLOYMENT_ID = "AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb"
-FORMAL_DEPLOYMENT_VERSION = 148
+FORMAL_DEPLOYMENT_VERSION = 150
 TEMP_DEPLOYMENT_ID = "AKfycbxjDRIqbaUdvQ_DxnK3m13WnHld_wHF8uv3a8Dsb-Bauhhq2e2zKkW0BOgkUPvyssM4"
 MAX_BASE_WORDS = 8
 MAX_ANSWER_WORDS = 11
@@ -69,7 +69,7 @@ def english_word_count(text: str) -> int:
 
 
 def main() -> int:
-    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v11-live-verify")
+    raw = fetch_sheet(GRAMMAR_SHEET, "grammar-v12-live-verify")
     LIVE_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     LIVE_CSV_PATH.write_bytes(raw)
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
@@ -136,7 +136,7 @@ def main() -> int:
             problems.append(f"base sentence contains a comma: {base}")
 
     vocabulary_rows = list(
-        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v11-vocab-verify").decode("utf-8-sig")))
+        csv.reader(io.StringIO(fetch_sheet(VOCABULARY_SHEET, "grammar-v12-vocab-verify").decode("utf-8-sig")))
     )
     source_sentences = {
         normalize(row[1]) for row in vocabulary_rows[1:] if len(row) > 1 and row[1].strip()
@@ -145,6 +145,7 @@ def main() -> int:
     if direct_copies:
         problems.append(f"direct source copies: {direct_copies}")
 
+    canonical_by_prompt = {visible_prompt(card): card for card in canonical}
     transformations = [row for row in rows[1:] if "(改成" in row[1] and "(填入" not in row[1]]
     fill_ins = [row for row in rows[1:] if "(填入" in row[1]]
     with_translation = sum(1 for row in transformations if "(改成：" in row[1])
@@ -159,6 +160,13 @@ def main() -> int:
             problems.append(f"fill row {number}: BE question blank must open the sentence")
         if re.search(r"\b(?:do|does) not\b", row[1]) and not re.search(r"\b(?:do|does)\b", row[1].split("___")[0]):
             problems.append(f"fill row {number}: negative prompt must show the auxiliary verb before the blank")
+        card = canonical_by_prompt.get(row[1])
+        if card is None:
+            problems.append(f"fill row {number}: prompt not found in the canonical dataset")
+        else:
+            english_prompt = re.sub(r"\s*\([^()]*\)\s*\.\s*$", "", card["prompt"]).strip()
+            if english_prompt.replace("___", card["blankAnswer"]).strip() != row[2].strip():
+                problems.append(f"fill row {number}: prompt must show the full sentence with only the verb blanked")
         hints = [
             hint
             for hint in re.findall(r"\(([^()]*)\)", prompt_without_instruction)
@@ -168,7 +176,7 @@ def main() -> int:
             problems.append(f"fill row {number}: expected one Chinese semantic hint")
 
     report = {
-        "schemaVersion": 11,
+        "schemaVersion": 12,
         "appVersion": APP_VERSION,
         "appBuildTime": APP_BUILD_TIME,
         "formalDeploymentId": FORMAL_DEPLOYMENT_ID,
@@ -191,6 +199,7 @@ def main() -> int:
             re.fullmatch(r"[^\n]*[.?!]", row[2].strip()) for row in fill_ins
         ),
         "fillPromptBlankCounts": sorted({len(row[1].split("___")) - 1 for row in fill_ins}),
+        "fillPromptsShowFullSentence": True,
         "sourceRowsReferenced": 72,
         "distinctSourceWords": 233,
         "hardWordEntriesChecked": len(hard_words),
