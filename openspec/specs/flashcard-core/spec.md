@@ -85,6 +85,14 @@ The system SHALL show a top progress bar (toggleable in general settings) growin
 
 The system SHALL treat a tap on the word card as a pending-removal action.
 
+#### Scenario: Focus-acquiring click protection
+
+- **GIVEN** the browser window does not currently have focus
+- **WHEN** the user's primary-button click on the card causes the window to regain focus
+- **THEN** that first click SHALL only establish focus and show an informational notification; it SHALL NOT reveal the answer or queue the current word for pending removal
+- **AND** after that one-shot protection is consumed, the next ordinary card click SHALL use the normal pending-removal behavior
+- **AND** card clicks that occur while the window remains focused SHALL retain the normal pending-removal behavior
+
 #### Scenario: Reveal, confirm, or cancel
 
 - **GIVEN** the second language has not yet been shown

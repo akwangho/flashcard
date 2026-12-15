@@ -39,6 +39,20 @@
   // 核心監聽器
   FlashcardApp.prototype.setupCoreListeners = function() {
     var self = this;
+
+    // 點擊未聚焦的視窗時，瀏覽器會在 click 前先觸發 window focus。
+    // 記錄短時間保護窗，讓 handleFlashcardClick 擋下用來取得焦點的同一次點擊。
+    window.addEventListener('focus', function() {
+      self._focusClickGuardUntil = Date.now() + APP_CONSTANTS.FOCUS_CLICK_GUARD_MS;
+    });
+    window.addEventListener('blur', function() {
+      self._focusClickGuardUntil = 0;
+    });
+    // 無論第一次點擊落在卡片或其他控制項，都只保護那一次互動。
+    // 使用 bubble 階段，讓卡片 handler 先判斷並顯示提醒。
+    document.addEventListener('click', function() {
+      self._focusClickGuardUntil = 0;
+    });
     
     var flashcardDiv = document.getElementById('flashcard');
     var nextBtn = document.getElementById('next-btn');

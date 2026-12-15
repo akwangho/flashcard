@@ -150,6 +150,21 @@
       console.log('點擊位置在安全區域內(Y:' + clickY + ', 安全區域起始:' + safeAreaTop + ')，不觸發刪除功能');
       return;
     }
+
+    // 剛用左鍵讓視窗取得焦點時，這次 click 只用來建立焦點，不翻面或暫時刪除。
+    // 保護只消費一次；後續已聚焦的正常點擊維持原行為。
+    if (event.button === 0 && this._focusClickGuardUntil) {
+      var isFocusAcquiringClick = Date.now() <= this._focusClickGuardUntil;
+      this._focusClickGuardUntil = 0;
+      if (isFocusAcquiringClick) {
+        console.log('取得視窗焦點的點擊：略過暫時刪除');
+        this.showNotification(
+          '已取得焦點，這次點擊未刪除單字\n現在可使用快捷鍵；再點一次才會暫時刪除',
+          'info'
+        );
+        return;
+      }
+    }
     
     console.log('點擊位置在有效區域內(Y:' + clickY + ', 安全區域起始:' + safeAreaTop + ')，觸發刪除功能');
     // 觸發單字點擊事件
