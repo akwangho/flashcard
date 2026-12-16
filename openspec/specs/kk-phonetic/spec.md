@@ -62,13 +62,13 @@ The system SHALL always load `猴猴教你KK音標` from the WordGo Data Sheet a
 
 ### Requirement: Phonetic-First Learning Quota
 
-The system SHALL provide `specialReviewPhoneticCount`, a direct non-negative question-count input with a paired draggable slider in the unified special-review controls; 0 disables the feature. For each normal carousel or quick-review pool, it SHALL randomly convert up to that exact number of eligible normal cards, capped by the original normal-card count and eligible availability, without changing card order, total count, or forced/grammar/listening quotas. Quiz and listening question pools SHALL NOT receive this conversion. The phonetic count is part of `specialReviewTotal`, even though these are converted cards rather than extra cards.
+The system SHALL provide `specialReviewPhoneticCount`, a direct non-negative question-count input labelled `內含特殊題` with a paired draggable slider in the unified special-review controls; 0 disables the feature. For each normal carousel or quick-review pool, it SHALL randomly convert up to that exact number of eligible normal cards, capped by the original normal-card count and eligible availability, without changing card order, total count, or forced/grammar/listening quotas. Quiz and listening question pools SHALL NOT receive this conversion. The phonetic count is part of `specialReviewTotal`, even though these are converted cards rather than extra cards. Disabling `specialReviewEnabled` SHALL clear all phonetic-first selections and exclude dedicated `猴猴教你KK音標` review cards as well, while retaining that worksheet as learned-symbol evidence and leaving ordinary KK display unaffected.
 
 Eligibility SHALL require an already-resolved column-I or cached phonetic and content eligible under the existing word/phrase rules. The difficulty criterion SHALL exclude a normal target card only when its own difficulty is exactly `-999`. The phonetic SHALL be segmented using the complete KK inventory with multi-character symbols matched as units (for example `tʃ` and `aɪ`); stress marks and whitespace are ignored. Every segmented symbol SHALL occur on a `猴猴教你KK音標` row whose difficulty is not `-999`. Missing phonetics, unknown symbols, or any `-999` symbol make the card ineligible.
 
 #### Scenario: Combined quotas do not increase total
 
-- **WHEN** 100 normal cards are reviewed with 10% forced review, three grammar plus two listening counts, a phonetic-first count of 5, and at least 5 eligible normal cards
+- **WHEN** 100 normal cards are reviewed with a forced-review count of 10, three grammar plus two listening counts, a phonetic-first count of 5, and at least 5 eligible normal cards
 - **THEN** exactly 5 of the original normal cards are marked phonetic-first and the total remains 100 + 10 + 5 = 115
 
 #### Scenario: Insufficient eligible cards or unlearned combination

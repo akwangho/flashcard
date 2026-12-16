@@ -270,8 +270,8 @@
 
   /**
    * 從候選單字中挑選快速複習內容：
-   * 一般單字依指定數量取前 N 個，另依設定比例加入強制複習（100）單字。
-   * 例如比例 10% 時，選 100 個一般單字會再加入 10 個最久沒複習的強制複習字。
+   * 一般單字依指定數量取前 N 個，另依設定題數加入強制複習（100）單字。
+   * 例如題數設為 10 時，會再加入最多 10 個最久沒複習的強制複習字。
    * @param {Array} sourceWords - 已套用篩選的候選單字
    * @param {number} count - 一般單字要取幾個
    * @returns {Array} 複習單字清單
@@ -284,6 +284,7 @@
 
     for (var i = 0; i < sourceWords.length; i++) {
       if (isKKPhoneticFamiliarWord(sourceWords[i])) continue;
+      if (!this.isSpecialReviewEnabled() && isKKPhoneticFlashcardWord(sourceWords[i])) continue;
       if (this.isListeningReviewWord(sourceWords[i])) {
         listeningReviewWords.push(sourceWords[i]);
       } else if (isForcedReviewWord(sourceWords[i])) {
@@ -350,7 +351,7 @@
     return this.interleaveForcedReviewWords(displayWords, specialReviewWords);
   };
 
-  // 開始快速複習模式（依優先度排序，取前 N 個；另依比例加入強制複習字）
+  // 開始快速複習模式（依優先度排序，取前 N 個；另依設定題數加入強制複習字）
   // 與其他篩選條件為 AND 關係：先套用所有篩選，再從結果中依 SRS 優先度排序
   FlashcardApp.prototype.startSrsReview = function(count) {
     // 排除使用者已「暫時移除」的單字（與測驗/聽力一致），避免複習到已移除的字
@@ -362,7 +363,7 @@
       return;
     }
 
-    // 一般單字取指定數量；強制複習字不佔用該數量，依比例額外附加。
+    // 一般單字取指定數量；強制複習字不佔用該數量，依設定題數額外附加。
     // 一般單字洗牌後，強制複習字依選取優先順序隨機穿插其中。
     this.currentWords = this._prepareSrsReviewWordsForDisplay(reviewWords);
     this.currentIndex = 0;

@@ -73,7 +73,7 @@ beforeEach(function() {
   app.settings.specialReviewGrammarCount = 3;
   app.settings.specialReviewListeningCount = 2;
   app.settings.specialReviewTotal = 10;
-  app.settings.forcedReviewRatio = 10;
+  app.settings.forcedReviewCount = 10;
   app._kkPhoneticLearningIds = {};
 });
 
@@ -106,7 +106,7 @@ describe('KK phonetic learning question-count configuration', function() {
     input.value = '7';
     app.saveSettingsAndClose();
     expect(app.settings.specialReviewPhoneticCount).toBe(7);
-    expect(app.settings.specialReviewTotal).toBe(12);
+    expect(app.settings.specialReviewTotal).toBe(22);
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
     expect(stored.specialReviewPhoneticCount).toBe(7);
     expect(stored.kkPhoneticLearningRatio).toBeUndefined();
@@ -122,7 +122,7 @@ describe('KK phonetic learning question-count configuration', function() {
     }));
     app.loadSettings();
     expect(app.settings.specialReviewPhoneticCount).toBe(5);
-    expect(app.settings.specialReviewTotal).toBe(10);
+    expect(app.settings.specialReviewTotal).toBe(20);
   });
 });
 

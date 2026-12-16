@@ -19,7 +19,8 @@ describe('applySettings', function() {
       showTimerProgressBar: true,
       timerProgressBarOffset: 0,
       smartTimerEnabled: false,
-      forcedReviewRatio: 10
+      specialReviewEnabled: true,
+      forcedReviewCount: 10
     };
   });
 
@@ -112,10 +113,10 @@ describe('applySettings', function() {
     expect(toggle.checked).toBe(true);
   });
 
-  test('sets forced-review ratio input', function() {
-    app.settings.forcedReviewRatio = 25;
+  test('sets forced-review count input', function() {
+    app.settings.forcedReviewCount = 25;
     app.applySettings();
-    var input = document.getElementById('forced-review-ratio-setting');
+    var input = document.getElementById('forced-review-count-setting');
     expect(input.value).toBe('25');
   });
 });
@@ -190,21 +191,22 @@ describe('saveSettingsAndClose', function() {
     expect(parsed.fontSize).toBeDefined();
   });
 
-  test('reads and persists the forced-review ratio', function() {
-    var input = document.getElementById('forced-review-ratio-setting');
+  test('reads and persists the forced-review count', function() {
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '20';
     app.saveSettingsAndClose();
-    expect(app.settings.forcedReviewRatio).toBe(20);
+    expect(app.settings.forcedReviewCount).toBe(20);
 
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
-    expect(stored.forcedReviewRatio).toBe(20);
+    expect(stored.forcedReviewCount).toBe(20);
+    expect(stored.forcedReviewRatio).toBeUndefined();
   });
 
-  test('clamps the forced-review ratio to 0-100', function() {
-    var input = document.getElementById('forced-review-ratio-setting');
-    input.value = '150';
+  test('clamps the forced-review count to the direct-entry safety limit', function() {
+    var input = document.getElementById('forced-review-count-setting');
+    input.value = '100001';
     app.saveSettingsAndClose();
-    expect(app.settings.forcedReviewRatio).toBe(100);
+    expect(app.settings.forcedReviewCount).toBe(100000);
   });
 
   test('redisplays word when displayMode changes', function() {
@@ -249,8 +251,9 @@ describe('resetSettings', function() {
     expect(app.settings.showTimerProgressBar).toBe(true);
     expect(app.settings.fontSize).toBe(96);
     expect(app.settings.smartTimerEnabled).toBe(false);
-    expect(app.settings.forcedReviewRatio).toBe(10);
-    expect(app.settings.specialReviewTotal).toBe(10);
+    expect(app.settings.specialReviewEnabled).toBe(true);
+    expect(app.settings.forcedReviewCount).toBe(10);
+    expect(app.settings.specialReviewTotal).toBe(20);
     expect(app.settings.specialReviewPhoneticCount).toBe(5);
     expect(app.settings.specialReviewGrammarCount).toBe(3);
     expect(app.settings.specialReviewListeningCount).toBe(2);

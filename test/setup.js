@@ -110,12 +110,13 @@ function createDOMElements() {
     // Grammar role annotation setting toggle
     'grammar-annotation-setting',
     // Unified special-review question-count controls
+    'special-review-enabled-setting', 'special-review-options',
+    'forced-review-count-setting', 'forced-review-count-slider',
     'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
     'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
     'special-review-listening-count-setting', 'special-review-listening-count-slider',
     'special-review-reference-count', 'special-review-formula', 'special-review-reload-hint',
-    // Forced-review ratio setting
-    'forced-review-ratio-setting', 'forced-review-ratio-reload-hint',
+    'special-review-final-total', 'special-review-extra-total', 'special-review-breakdown',
     // Search word modal
     'search-word-modal', 'close-search-word', 'search-word-form', 'search-word-input', 'search-word-run',
     'search-word-summary', 'search-word-results', 'close-search-word-footer',
@@ -297,20 +298,21 @@ function createDOMElements() {
       el.value = '0.8';
       el.step = '0.1';
     }
-    if (id === 'smart-timer-setting' || id === 'image-fit-setting') {
+    if (id === 'smart-timer-setting' || id === 'image-fit-setting' || id === 'special-review-enabled-setting') {
       el = document.createElement('input');
       el.id = id;
       el.type = 'checkbox';
     }
     if (/^special-review-(?:phonetic-count|grammar-count|listening-count)-setting$/.test(id) ||
-        id === 'forced-review-ratio-setting') {
+        id === 'forced-review-count-setting') {
       el = document.createElement('input');
       el.id = id;
       el.type = 'number';
       el.min = '0';
       el.step = '1';
     }
-    if (/^special-review-(?:phonetic-count|grammar-count|listening-count)-slider$/.test(id)) {
+    if (/^special-review-(?:phonetic-count|grammar-count|listening-count)-slider$/.test(id) ||
+        id === 'forced-review-count-slider') {
       el = document.createElement('input');
       el.id = id;
       el.type = 'range';
@@ -339,10 +341,11 @@ function createDOMElements() {
       el.id = id;
       el.type = 'checkbox';
     }
-    if (id === 'forced-review-ratio-setting') {
-      el.max = '100';
+    if (id === 'forced-review-count-setting') {
+      el.max = '100000';
       el.value = '10';
     }
+    if (id === 'special-review-enabled-setting') el.checked = true;
     if (id === 'save-sheet-settings') {
       el = document.createElement('button');
       el.id = id;

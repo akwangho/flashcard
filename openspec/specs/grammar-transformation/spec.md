@@ -74,6 +74,8 @@ The system SHALL read grammar transformation and fill-in prompts and answers wit
 - **THEN** only the supplied English sentence is spoken, without any `改成：…` target translation, transformation instruction, or parenthesized Chinese fill hint
 - **WHEN** the answer appears in phase 2
 - **THEN** the English target form is spoken with the English voice.
+- **WHEN** the user presses `P` on any grammar transformation or fill-in card
+- **THEN** the complete English answer from column C SHALL always be replayed with the English voice, even during phase 1; the English prompt, Chinese instructions, and Japanese voice SHALL NOT be used.
 
 ### Requirement: Answer Grammar Annotation
 
@@ -121,7 +123,7 @@ Grammar cards SHALL be chosen by the same review-priority ordering as normal car
 
 ### Requirement: Configurable Special-Review Question Counts
 
-The system SHALL provide persisted, direct grammar and listening question counts as defined in `listening-review/spec.md`. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` only when selected in sheet settings. For each carousel or quick-review pool, the requested grammar/listening cards SHALL be capped by the available selected special cards; an unselected type SHALL contribute no candidates. The forced-review quota SHALL continue to use the original normal-card count without including special cards in its calculation basis. Special cards SHALL be selected from their complete selected sources so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. Zero grammar and listening counts SHALL exclude these extra special cards.
+The system SHALL provide persisted, direct grammar and listening question counts labelled `額外特殊題` as defined in `listening-review/spec.md`. The dedicated grammar worksheet SHALL be loaded from `WordGo Data Sheet` only when selected in sheet settings. For each carousel or quick-review pool, the requested grammar/listening cards SHALL be capped by the available selected special cards; an unselected type SHALL contribute no candidates. Special cards SHALL be selected from their complete selected sources so ordinary difficulty, review-time, type, and tag filters cannot remove them, and SHALL be interleaved among normal cards. Zero grammar and listening counts, or the disabled special-review master switch, SHALL exclude these extra special cards.
 
 #### Scenario: Default counts with restrictive filters
 
@@ -132,7 +134,7 @@ The system SHALL provide persisted, direct grammar and listening question counts
 
 #### Scenario: Forced-review and special counts remain independent
 
-- **GIVEN** a quick review requesting 100 normal cards, a forced-review ratio of 10%, and three grammar plus two listening counts
+- **GIVEN** a quick review requesting 100 normal cards, a forced-review count of 10, and three grammar plus two listening counts
 - **WHEN** the review pool is built
 - **THEN** 10 forced-review cards and 5 combined grammar/listening cards are added independently from the original 100 normal cards
 - **AND** the pool contains exactly 115 cards.

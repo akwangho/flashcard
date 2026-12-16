@@ -815,6 +815,28 @@ describe('replayCurrentWordAudio (P key)', function() {
     expect(global.speechSynthesis.speak).toHaveBeenCalled();
   });
 
+  test('grammar cards always replay the complete English answer instead of the prompt', function() {
+    app.currentWords = [{
+      english: 'He is happy. (改成過去式)',
+      chinese: 'He was happy.',
+      sheetName: APP_CONSTANTS.GRAMMAR_TRANSFORMATION_SHEET_NAME,
+      tags: ['文法轉換']
+    }];
+    app.currentIndex = 0;
+    var englishSpy = jest.spyOn(app, 'speakEnglishWordOnly').mockImplementation(function() {});
+    var japaneseSpy = jest.spyOn(app, 'speakJapaneseWord').mockImplementation(function() {});
+
+    app.replayCurrentWordAudio();
+    app.replayCurrentWordAudio();
+
+    expect(englishSpy).toHaveBeenCalledTimes(2);
+    expect(englishSpy).toHaveBeenNthCalledWith(1, 'He was happy.');
+    expect(englishSpy).toHaveBeenNthCalledWith(2, 'He was happy.');
+    expect(japaneseSpy).not.toHaveBeenCalled();
+    englishSpy.mockRestore();
+    japaneseSpy.mockRestore();
+  });
+
   test('alternates normal and slow rate for regular words', function() {
     app.currentWords = [{ english: 'apple', chinese: '' }];
     app.currentIndex = 0;

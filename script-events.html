@@ -493,6 +493,14 @@
       }
     }
 
+    // 關閉特殊題後，若來源本來就只有強制／特殊卡，不得由空卡列表再次進入新回合。
+    if (this.currentWords.length === 0) {
+      this.updateProgress();
+      this.updateActiveFilterDisplay();
+      this.showNotification('目前沒有可複習的單字', 'info');
+      return;
+    }
+
     this.updateAllFilterButtonTexts();
     var self = this;
     this.showSpecialReviewCountBeforeFirstWord(function() {
@@ -523,19 +531,24 @@
    * 慢速只留給單字/片語，用來仔細聽每個音節。
    * KK 音標卡（english 為 /.../）：直接播對應的真人發音檔，不是 TTS 唸上面的文字。
    * 真人音檔聽力卡：沿用本張卡選擇的 1.0／0.85／0.675／0.5 速度，不套用奇偶次切換。
+   * 文法測驗卡：無論目前是否已揭曉，都固定以英文朗讀完整答案，不朗讀題目。
    * 發音中再按 P 為「重播」（不是停止）：cancel() 後等語音引擎真的停下來才重新播。
    */
   FlashcardApp.prototype.replayCurrentWordAudio = function() {
     var w = this.currentWords && this.currentWords[this.currentIndex];
-    if (!w || !w.english) return;
+    if (!w) return;
     if (this.isListeningReviewWord(w)) {
+      if (!w.english) return;
       this.playListeningReviewAudio(w);
       return;
     }
+    var isGrammarTransformation = this.isGrammarTransformationWord(w);
+    var replayText = isGrammarTransformation ? this.displayTextFor(w, 'chinese') : w.english;
+    if (!replayText) return;
     this._pKeyPressCount = (this._pKeyPressCount || 0) + 1;
     var isSlow = (this._pKeyPressCount % 2 === 0);
     // 例句永遠正常速度（不論連按第幾下）
-    if (getWordType(w.english) === 'sentence') isSlow = false;
+    if (getWordType(replayText) === 'sentence') isSlow = false;
     // 使進行中的字母拼讀 callback 失效，避免稍後又插播/打斷本次發音
     this._speechPlayId = (this._speechPlayId || 0) + 1;
     var playId = this._speechPlayId;
@@ -556,12 +569,14 @@
     // 慢速為固定 0.05（不隨語音速率設定縮放），與早期版本體感一致
     this._speechRateOverride = isSlow ? APP_CONSTANTS.SLOW_SPEECH_RATE : null;
     var self = this;
-    var text = w.english;
+    var text = replayText;
     var play = function() {
       // 連按多次時只播最後一次（前面的排程已過期）
       if ((self._speechPlayId || 0) !== playId) return;
       // 略過逐字母拼讀，直接唸整個單字（或日文/KK 音標）
-      if (self.isKKPhoneticText && self.isKKPhoneticText(text)) {
+      if (isGrammarTransformation) {
+        self.speakEnglishWordOnly(text);
+      } else if (self.isKKPhoneticText && self.isKKPhoneticText(text)) {
         // KK 音標卡：直接播對應的真人發音檔；
         // 慢速重播的 rate override 對音檔無效（長度固定），僅影響 TTS 後備路徑
         self.speakKKPhonetic(text);
@@ -1024,13 +1039,9 @@
       this.enhanceSliderInteraction(fontSizeSlider, 'font-size-value', 'px');
     }
 
-    var forcedReviewRatioInput = document.getElementById('forced-review-ratio-setting');
-    if (forcedReviewRatioInput) forcedReviewRatioInput.addEventListener('input', function() {
-      self._updateRatioReloadHints();
-    });
-
     // 特殊題所有控制都用原生 range／number：滑鼠拖拉、鍵盤與直接輸入同步連動。
     var specialControlIds = [
+      'forced-review-count-setting', 'forced-review-count-slider',
       'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
       'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
       'special-review-listening-count-setting', 'special-review-listening-count-slider'
@@ -1040,8 +1051,10 @@
       if (target.value === '') return;
       var referenceCount = self.getSpecialReviewReferenceCount();
       var savedCounts = self.getSpecialReviewCounts(referenceCount);
+      savedCounts.forced = self.getForcedReviewCount(referenceCount);
       var currentCounts = self._readSpecialReviewCountsFromControls(savedCounts);
       var sliderKeys = {
+        'forced-review-count-slider': 'forced',
         'special-review-phonetic-count-slider': 'phonetic',
         'special-review-grammar-count-slider': 'grammar',
         'special-review-listening-count-slider': 'listening'
@@ -1049,7 +1062,7 @@
       var changedKey = sliderKeys[target.id];
       if (changedKey) {
         currentCounts[changedKey] = self._normalizeSpecialReviewCount(target.value, currentCounts[changedKey]);
-        currentCounts.total = currentCounts.phonetic + currentCounts.grammar + currentCounts.listening;
+        currentCounts.total = currentCounts.forced + currentCounts.phonetic + currentCounts.grammar + currentCounts.listening;
       }
       self._syncSpecialReviewControls(currentCounts, referenceCount, target.id);
       self._updateRatioReloadHints();
@@ -1057,6 +1070,7 @@
     function handleSpecialReviewChange() {
       var referenceCount = self.getSpecialReviewReferenceCount();
       var savedCounts = self.getSpecialReviewCounts(referenceCount);
+      savedCounts.forced = self.getForcedReviewCount(referenceCount);
       self._syncSpecialReviewControls(
         self._readSpecialReviewCountsFromControls(savedCounts),
         referenceCount
@@ -1068,6 +1082,19 @@
       if (!specialControl) continue;
       specialControl.addEventListener('input', handleSpecialReviewInput);
       specialControl.addEventListener('change', handleSpecialReviewChange);
+    }
+    var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
+    if (specialReviewEnabledToggle) {
+      specialReviewEnabledToggle.addEventListener('change', function() {
+        var referenceCount = self.getSpecialReviewReferenceCount();
+        var savedCounts = self.getSpecialReviewCounts(referenceCount);
+        savedCounts.forced = self.getForcedReviewCount(referenceCount);
+        self._syncSpecialReviewControls(
+          self._readSpecialReviewCountsFromControls(savedCounts),
+          referenceCount
+        );
+        self._updateRatioReloadHints();
+      });
     }
     
     // 顯示模式 radio 切換時，即時顯示/隱藏「要會拼強制先中文」開關

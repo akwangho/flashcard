@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.68.1',
+    APP_VERSION: '1.69.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-15 09:28',
+    APP_BUILD_TIME: '2026-12-16 22:15',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -52,14 +52,13 @@
     SRS_BOX_INTERVALS: { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14, 6: 30, 7: 60, 8: 120 },
     SRS_MAX_BOX: 8,
 
-    // === 強制複習（不熟程度 100）比例 ===
-    FORCED_REVIEW_RATIO_DEFAULT: 10,    // 一般每 100 個複習單字，額外加入 10 個強制複習字
-    FORCED_REVIEW_RATIO_MIN: 0,         // 0% = 不額外加入強制複習字
-    FORCED_REVIEW_RATIO_MAX: 100,
+    // === 強制複習（不熟程度 100）題數；舊百分比僅供遷移 ===
+    FORCED_REVIEW_COUNT_DEFAULT: 10,
+    FORCED_REVIEW_RATIO_DEFAULT: 10,
 
     // === 特殊題題數（音標轉換一般卡；文法／聽力額外加入） ===
     SPECIAL_REVIEW_COUNTS_VERSION: 1,
-    SPECIAL_REVIEW_TOTAL_DEFAULT: 10,
+    SPECIAL_REVIEW_TOTAL_DEFAULT: 20,
     SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT: 5,
     SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT: 3,
     SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT: 2,
@@ -200,7 +199,7 @@
 
     // === 不熟程度 ===
     DIFFICULTY_VERY_FAMILIAR: -999,    // 「非常熟」門檻值
-    DIFFICULTY_FORCED_REVIEW: 100,     // 強制複習：依比例額外載入、顯示 ★-、不列入統計，複習/移除不改變此值
+    DIFFICULTY_FORCED_REVIEW: 100,     // 強制複習：依設定題數額外載入、顯示 ★-、不列入統計，複習/移除不改變此值
     DIFFICULTY_KK_PHONETIC_FAMILIAR: -100, // KK 專用：比較熟，不進複習池，但可作為音標練習的已學依據
 
     // === 時間單位 ===
@@ -642,15 +641,17 @@
       listeningMode: false,
       carouselMemoryMode: false,
       showKKPhonetic: true,            // KK 音標顯示開關（預設開啟；K 鍵可切換）
+      specialReviewEnabled: true,      // 特殊題總開關；關閉時保留各類題數
       specialReviewCountsVersion: APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION,
       specialReviewTotal: APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_DEFAULT,
       specialReviewPhoneticCount: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT,
       specialReviewGrammarCount: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT,
       specialReviewListeningCount: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT,
       grammarAnnotationEnabled: true,  // 動詞／助動詞／BE 動詞自動標注（預設開啟）
-      forcedReviewRatio: APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT // 強制複習字比例（%，預設 10%）
+      forcedReviewCount: APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT
     };
     this._legacySpecialReviewSettings = null;
+    this._legacyForcedReviewRatio = null;
     this.fontFamilyMap = {
       'system-default': "'Microsoft JhengHei', 'PingFang TC', 'Helvetica Neue', Arial, sans-serif",
       'microsoft-yahei': "'Microsoft JhengHei', 'Microsoft YaHei', 'SimHei', 'Arial Unicode MS', Arial, sans-serif",
@@ -1021,13 +1022,18 @@
         }
       }
 
-      // 強制複習比例只接受 0～100 的數值；舊資料或損壞值改用預設 10%。
-      var forcedReviewRatio = this.settings.forcedReviewRatio;
-      if (typeof forcedReviewRatio !== 'number' ||
-          !isFinite(forcedReviewRatio) ||
-          forcedReviewRatio < APP_CONSTANTS.FORCED_REVIEW_RATIO_MIN ||
-          forcedReviewRatio > APP_CONSTANTS.FORCED_REVIEW_RATIO_MAX) {
-        this.settings.forcedReviewRatio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
+      // 舊版只有百分比時，先沿用其有效題數；下次儲存設定會轉成固定數字。
+      if (!savedSettings.hasOwnProperty('forcedReviewCount') &&
+          typeof savedSettings.forcedReviewRatio === 'number' &&
+          isFinite(savedSettings.forcedReviewRatio) && savedSettings.forcedReviewRatio >= 0 &&
+          savedSettings.forcedReviewRatio <= 100) {
+        this._legacyForcedReviewRatio = savedSettings.forcedReviewRatio;
+        this.settings.forcedReviewCount = null;
+      } else {
+        this.settings.forcedReviewCount = this._normalizeSpecialReviewCount(
+          this.settings.forcedReviewCount,
+          APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT
+        );
       }
 
       if (this.settings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION) {
@@ -1044,7 +1050,7 @@
             this.settings[field.key] = field.fallback;
           }
         }
-        this.settings.specialReviewTotal = this.settings.specialReviewPhoneticCount +
+        this.settings.specialReviewTotal = this.getForcedReviewCount(0) + this.settings.specialReviewPhoneticCount +
           this.settings.specialReviewGrammarCount + this.settings.specialReviewListeningCount;
       }
       
@@ -1423,25 +1429,14 @@
       this.updateGrammarLegendVisibility();
     }
 
-    // 設定強制複習比例（一般複習數量的百分比）
-    var forcedReviewRatioInput = document.getElementById('forced-review-ratio-setting');
-    if (forcedReviewRatioInput) {
-      var forcedReviewRatio = Number(this.settings.forcedReviewRatio);
-      if (!isFinite(forcedReviewRatio) ||
-          forcedReviewRatio < APP_CONSTANTS.FORCED_REVIEW_RATIO_MIN ||
-          forcedReviewRatio > APP_CONSTANTS.FORCED_REVIEW_RATIO_MAX) {
-        forcedReviewRatio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
-      }
-      forcedReviewRatioInput.value = forcedReviewRatio;
-    }
-
-    // 特殊題統一使用題數；舊百分比會依目前一般題數換算後顯示。
+    // 特殊題總開關與四類題數；舊強制複習百分比會依目前一般題數換算後顯示。
+    var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
+    if (specialReviewEnabledToggle) specialReviewEnabledToggle.checked = this.settings.specialReviewEnabled !== false;
     if (typeof this._syncSpecialReviewControls === 'function') {
       var specialReviewReferenceCount = this.getSpecialReviewReferenceCount();
-      this._syncSpecialReviewControls(
-        this.getSpecialReviewCounts(specialReviewReferenceCount),
-        specialReviewReferenceCount
-      );
+      var specialReviewControlCounts = this.getSpecialReviewCounts(specialReviewReferenceCount);
+      specialReviewControlCounts.forced = this.getForcedReviewCount(specialReviewReferenceCount);
+      this._syncSpecialReviewControls(specialReviewControlCounts, specialReviewReferenceCount);
     }
 
     // 主畫面快速計時區（與 delay-setting / smart-timer-setting 同步）

@@ -56,9 +56,9 @@ describe('forced-review level detection', function() {
     expect(APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW).toBe(100);
   });
 
-  test('forced-review ratio defaults to 10 percent', function() {
-    expect(APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT).toBe(10);
-    expect(app.settings.forcedReviewRatio).toBe(10);
+  test('forced-review count defaults to 10 questions', function() {
+    expect(APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT).toBe(10);
+    expect(app.settings.forcedReviewCount).toBe(10);
   });
 
   test('values >= 100 normalise to 100', function() {
@@ -97,7 +97,7 @@ describe('applyAllFilters with forced-review words', function() {
     expect(forcedCount).toBe(3);
   });
 
-  test('adds only 10 percent of the normal count and chooses the longest-unreviewed words', function() {
+  test('adds the direct count and chooses the longest-unreviewed words', function() {
     var words = [];
     for (var i = 0; i < 100; i++) {
       words.push(makeWord(i, 'word' + i, 5));
@@ -150,7 +150,7 @@ describe('applyAllFilters with forced-review words', function() {
     expect(forcedPositions[forcedPositions.length - 1]).toBeGreaterThan(50);
   });
 
-  test('uses the configurable ratio', function() {
+  test('uses the configurable direct count', function() {
     var words = [];
     for (var i = 0; i < 100; i++) {
       words.push(makeWord(i, 'word' + i, 5));
@@ -159,7 +159,7 @@ describe('applyAllFilters with forced-review words', function() {
       words.push(makeWord(100 + f, 'forced' + f, 100, { lastReviewDate: reviewDate(f) }));
     }
 
-    app.settings.forcedReviewRatio = 25;
+    app.settings.forcedReviewCount = 25;
     var result = app.applyAllFilters(words);
     var forcedCount = result.filter(function(w) {
       return w.difficultyLevel === 100;
@@ -168,13 +168,13 @@ describe('applyAllFilters with forced-review words', function() {
     expect(result.length).toBe(125);
   });
 
-  test('a zero ratio disables extra forced-review words', function() {
+  test('a zero count disables extra forced-review words', function() {
     var words = [
       makeWord(0, 'normal', 5),
       makeWord(1, 'forced', 100)
     ];
 
-    app.settings.forcedReviewRatio = 0;
+    app.settings.forcedReviewCount = 0;
     var result = app.applyAllFilters(words);
     expect(result.length).toBe(1);
     expect(result[0].english).toBe('normal');
@@ -298,15 +298,15 @@ describe('quick review quantity with forced-review words', function() {
     app.saveFilterSettings = jest.fn();
   });
 
-  test('selects N normal words plus 10 percent extra forced words', function() {
+  test('selects N normal words plus the available forced words up to the direct count', function() {
     app.startSrsReview(2);
 
-    expect(app.currentWords.length).toBe(3);
+    expect(app.currentWords.length).toBe(4);
     var forced = app.currentWords.filter(function(w) { return w.difficultyLevel === 100; });
-    expect(forced.length).toBe(1);
+    expect(forced.length).toBe(2);
   });
 
-  test('selecting 100 normal words adds 10 forced-review words', function() {
+  test('selecting 100 normal words adds the configured 10 forced-review words', function() {
     var words = [];
     for (var i = 0; i < 100; i++) {
       words.push(makeWord(i, 'word' + i, 5));
@@ -363,11 +363,11 @@ describe('quick review quantity with forced-review words', function() {
     ];
     app.startSrsReview(0);
 
-    expect(app.currentWords.length).toBe(1);
+    expect(app.currentWords.length).toBe(2);
   });
 });
 
-describe('changing the forced-review ratio from settings', function() {
+describe('changing the forced-review count from settings', function() {
   beforeEach(function() {
     var words = [];
     for (var i = 0; i < 100; i++) {
@@ -388,18 +388,18 @@ describe('changing the forced-review ratio from settings', function() {
     app.showNotification = jest.fn();
     app.restart = jest.fn();
 
-    var input = document.getElementById('forced-review-ratio-setting');
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '10';
   });
 
-  test('reloads words instead of merely rebuilding the loaded pool when the ratio changes', function() {
+  test('reloads words instead of merely rebuilding the loaded pool when the count changes', function() {
     expect(app.currentWords.length).toBe(110);
 
-    var input = document.getElementById('forced-review-ratio-setting');
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '20';
     app.saveSettingsAndClose();
 
-    expect(app.settings.forcedReviewRatio).toBe(20);
+    expect(app.settings.forcedReviewCount).toBe(20);
     expect(app.restart).toHaveBeenCalledTimes(1);
     expect(app.currentWords.length).toBe(110);
     expect(app.displayCurrentWord).not.toHaveBeenCalled();
@@ -408,28 +408,28 @@ describe('changing the forced-review ratio from settings', function() {
   test('uses the same word-reload flow when quick review is active', function() {
     app.srsReviewActive = true;
 
-    var input = document.getElementById('forced-review-ratio-setting');
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '20';
     app.saveSettingsAndClose();
 
-    expect(app.settings.forcedReviewRatio).toBe(20);
+    expect(app.settings.forcedReviewCount).toBe(20);
     expect(app.restart).toHaveBeenCalledTimes(1);
     expect(app.srsReviewActive).toBe(true);
   });
 
-  test('persists a zero ratio and reloads words to remove extra forced-review cards', function() {
-    var input = document.getElementById('forced-review-ratio-setting');
+  test('persists a zero count and reloads words to remove extra forced-review cards', function() {
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '0';
     app.saveSettingsAndClose();
 
-    expect(app.settings.forcedReviewRatio).toBe(0);
+    expect(app.settings.forcedReviewCount).toBe(0);
     expect(app.restart).toHaveBeenCalledTimes(1);
   });
 
-  test('shows a nearby reload hint only while the forced-review ratio differs from its saved value', function() {
+  test('shows a nearby reload hint only while the forced-review count differs from its saved value', function() {
     app._setupSettingsModalListeners();
-    var input = document.getElementById('forced-review-ratio-setting');
-    var hint = document.getElementById('forced-review-ratio-reload-hint');
+    var input = document.getElementById('forced-review-count-setting');
+    var hint = document.getElementById('special-review-reload-hint');
 
     input.value = '20';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -443,8 +443,8 @@ describe('changing the forced-review ratio from settings', function() {
     expect(app.restart).not.toHaveBeenCalled();
   });
 
-  test('does not reload words when every ratio is unchanged', function() {
-    var input = document.getElementById('forced-review-ratio-setting');
+  test('does not reload words when every count is unchanged', function() {
+    var input = document.getElementById('forced-review-count-setting');
     input.value = '10';
     app.saveSettingsAndClose();
 

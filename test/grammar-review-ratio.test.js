@@ -75,9 +75,9 @@ function countGrammar(words) {
 }
 
 describe('special-review question-count configuration', function() {
-  test('defaults to ten configured questions split into phonetic, grammar, and listening', function() {
+  test('defaults to twenty configured questions across forced, phonetic, grammar, and listening', function() {
     expect(app.settings.specialReviewCountsVersion).toBe(1);
-    expect(app.settings.specialReviewTotal).toBe(10);
+    expect(app.settings.specialReviewTotal).toBe(20);
     expect(app.getSpecialReviewCounts(100)).toEqual({
       phonetic: 5, grammar: 3, listening: 2, total: 10
     });
@@ -167,7 +167,7 @@ describe('grammar-review pool construction', function() {
     for (var f = 0; f < 20; f++) source.push(makeForcedWord(1000 + f));
     for (var g = 0; g < 20; g++) source.push(makeGrammarWord(2000 + g));
 
-    app.settings.forcedReviewRatio = 10;
+    app.settings.forcedReviewCount = 10;
     app.settings.specialReviewGrammarCount = 3;
     app.settings.specialReviewListeningCount = 2;
 
@@ -187,7 +187,7 @@ describe('grammar-review pool construction', function() {
     for (var f = 0; f < 20; f++) words.push(makeForcedWord(1000 + f));
     for (var g = 0; g < 20; g++) words.push(makeGrammarWord(2000 + g));
 
-    app.settings.forcedReviewRatio = 10;
+    app.settings.forcedReviewCount = 10;
     app.settings.specialReviewGrammarCount = 3;
     app.settings.specialReviewListeningCount = 2;
 
@@ -353,7 +353,7 @@ describe('grammar-review settings persistence and source loading', function() {
     document.getElementById('special-review-grammar-count-setting').value = '4';
     document.getElementById('special-review-listening-count-setting').value = '1';
     app.saveSettingsAndClose();
-    expect(app.settings.specialReviewTotal).toBe(13);
+    expect(app.settings.specialReviewTotal).toBe(23);
     expect(app.restart).toHaveBeenCalledTimes(1);
 
     var stored = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS));
@@ -379,18 +379,18 @@ describe('grammar-review settings persistence and source loading', function() {
 
     grammarSlider.value = '10';
     grammarSlider.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 17 題（🔤 5 ＋ 📝 10 ＋ 🎧 2）');
+    expect(document.getElementById('special-review-breakdown').textContent).toContain('內含 🔤 5 題（不增加總數）；額外 ⭐ 0 ＋ 📝 0 ＋ 🎧 0');
     expect(grammarSlider.getAttribute('aria-valuetext')).toBe('10 題');
     expect(hint.style.display).toBe('inline-flex');
 
     var phoneticInput = document.getElementById('special-review-phonetic-count-setting');
     phoneticInput.value = '8';
     phoneticInput.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 20 題（🔤 8 ＋ 📝 10 ＋ 🎧 2）');
+    expect(document.getElementById('special-review-breakdown').textContent).toContain('內含 🔤 8 題（不增加總數）');
 
     app.saveSettingsAndClose();
     expect(hint.style.display).toBe('none');
-    expect(app.settings.specialReviewTotal).toBe(20);
+    expect(app.settings.specialReviewTotal).toBe(30);
     expect(app.settings.specialReviewGrammarCount).toBe(10);
     expect(app.restart).toHaveBeenCalledTimes(1);
   });
@@ -435,11 +435,16 @@ describe('grammar-review settings persistence and source loading', function() {
     expect(markup).not.toContain('id="special-review-total-setting"');
     expect(markup).not.toContain('id="special-review-total-slider"');
     expect(markup).toContain('id="special-review-formula"');
-    expect(markup).toContain('特殊題合計 10 題（🔤 5 ＋ 📝 3 ＋ 🎧 2）');
+    expect(markup).toContain('最終測驗總數');
+    expect(markup).toContain('id="special-review-extra-total"');
     expect(markup).toContain('id="special-review-reference-count"');
-    expect(markup).toContain('>🔤</span>音標');
-    expect(markup).toContain('>📝</span>文法');
-    expect(markup).toContain('>🎧</span>聽力');
+    expect(markup).toContain('>🔤</span>音標測驗');
+    expect(markup).toContain('>📝</span>文法測驗');
+    expect(markup).toContain('>🎧</span>聽力測驗');
+    expect(markup).toContain('內含特殊題');
+    expect(markup).toContain('額外特殊題');
+    expect(markup).toContain('id="special-review-enabled-setting"');
+    expect(markup).not.toContain('forced-review-ratio-setting');
     expect(markup).toContain('id="review-count-settings"');
     expect(markup.indexOf('id="appearance-settings"')).toBeLessThan(markup.indexOf('id="functional-settings"'));
     expect(markup.indexOf('id="functional-settings"')).toBeLessThan(markup.indexOf('id="review-count-settings"'));
@@ -454,9 +459,9 @@ describe('grammar-review settings persistence and source loading', function() {
     grammarInput.dispatchEvent(new Event('input', { bubbles: true }));
     expect(document.getElementById('special-review-reference-count').textContent).toBe('5');
     expect(document.getElementById('special-review-grammar-count-slider').max).toBe('20');
-    expect(document.getElementById('special-review-formula').textContent).toBe('特殊題合計 27 題（🔤 5 ＋ 📝 20 ＋ 🎧 2）');
+    expect(document.getElementById('special-review-breakdown').textContent).toContain('內含 🔤 5 題（不增加總數）');
     app.saveSettingsAndClose();
-    expect(app.settings.specialReviewTotal).toBe(27);
+    expect(app.settings.specialReviewTotal).toBe(37);
   });
 
   test('loads the grammar worksheet only when explicitly selected', function() {

@@ -7,7 +7,7 @@
    *
    * @dependencies script-core.html (FlashcardApp, APP_CONSTANTS, formatDateYYYYMMDD, closeModalById)
    * @provides FlashcardApp.prototype: getTodayDateString, markWordAsReviewed,
-   *   syncReviewDates, getForcedReviewRatio, getForcedReviewQuota,
+   *   syncReviewDates, getForcedReviewCount, getForcedReviewQuota,
    *   selectForcedReviewWords, interleaveForcedReviewWords,
    *   getSpecialReviewCounts, getGrammarReviewQuota, selectGrammarReviewWords, applyAllFilters,
    *   getFilterCutoffDate, countWordsForFilter,
@@ -182,19 +182,23 @@
     }
   };
 
-  /**
-   * 取得強制複習（不熟程度 100）比例（百分比）。
-   * @returns {number} 0～100；無效值使用預設 10。
-   */
-  FlashcardApp.prototype.getForcedReviewRatio = function() {
-    var ratio = parseFloat(this.settings && this.settings.forcedReviewRatio);
-    if (!isFinite(ratio)) {
-      ratio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
+  FlashcardApp.prototype.isSpecialReviewEnabled = function() {
+    return !this.settings || this.settings.specialReviewEnabled !== false;
+  };
+
+  /** 新版直接讀取固定題數；舊百分比只在尚未再次儲存設定時換算。 */
+  FlashcardApp.prototype.getForcedReviewCount = function(normalWordCount) {
+    var savedCount = this.settings && this.settings.forcedReviewCount;
+    if (typeof savedCount === 'number' && isFinite(savedCount)) {
+      return this._normalizeSpecialReviewCount(savedCount, APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT);
     }
-    return Math.max(
-      APP_CONSTANTS.FORCED_REVIEW_RATIO_MIN,
-      Math.min(APP_CONSTANTS.FORCED_REVIEW_RATIO_MAX, ratio)
-    );
+    var ratio = this._legacyForcedReviewRatio;
+    if (typeof ratio !== 'number' || !isFinite(ratio)) ratio = APP_CONSTANTS.FORCED_REVIEW_RATIO_DEFAULT;
+    if (ratio <= 0) return 0;
+    var count = Number(normalWordCount);
+    if (!isFinite(count) || count < 0) count = 0;
+    if (count === 0) count = 1;
+    return Math.ceil(count * ratio / 100);
   };
 
   /** 將特殊題設定正規化為非負整數；損壞值使用對應預設題數。 */
@@ -255,6 +259,7 @@
 
   /** 文法題保留原方法名供其他流程使用，但名額現在直接來自題數設定。 */
   FlashcardApp.prototype.getGrammarReviewQuota = function(normalWordCount, availableGrammarCount) {
+    if (!this.isSpecialReviewEnabled()) return 0;
     var available = Number(availableGrammarCount);
     if (!isFinite(available) || available <= 0) return 0;
     return Math.min(available, this.getSpecialReviewCounts(normalWordCount).grammar);
@@ -287,6 +292,7 @@
    * @returns {number}
    */
   FlashcardApp.prototype.getKKPhoneticLearningQuota = function(normalWordCount, eligibleCount) {
+    if (!this.isSpecialReviewEnabled()) return 0;
     var available = Number(eligibleCount);
     if (!isFinite(available) || available <= 0) return 0;
     var count = Number(normalWordCount);
@@ -303,6 +309,7 @@
    */
   FlashcardApp.prototype.selectKKPhoneticLearningWords = function(normalWords, randomFn) {
     this._kkPhoneticLearningIds = {};
+    if (!this.isSpecialReviewEnabled()) return [];
     normalWords = normalWords || [];
     var self = this;
     var learnedSymbols = this._getLearnedKKPhoneticSymbols();
@@ -332,26 +339,18 @@
 
   /** 目前卡片是否為本回合抽中的音標拼音學習卡。 */
   FlashcardApp.prototype._isKKPhoneticLearningWord = function(word) {
-    return !!word && word.id !== undefined && word.id !== null &&
+    return this.isSpecialReviewEnabled() && !!word && word.id !== undefined && word.id !== null &&
       this._kkPhoneticLearningIds[word.id] === true;
   };
 
   /**
    * 計算要額外加入的強制複習單字數。
-   * 以一般會出現的單字數為基準，比例 10% 時 100 個 → 10 個。
-   * 數量向上取整；若沒有一般單字但有強制複習候選字，仍加入 1 個，避免無法複習。
+   * 新版直接使用設定題數；舊百分比僅在未完成遷移時依一般單字數換算。
    * @param {number} normalWordCount - 一般會出現的單字數
    * @returns {number} 強制複習單字數
    */
   FlashcardApp.prototype.getForcedReviewQuota = function(normalWordCount) {
-    var ratio = this.getForcedReviewRatio();
-    if (ratio <= 0) return 0;
-
-    var count = Number(normalWordCount);
-    if (!isFinite(count) || count < 0) count = 0;
-    if (count === 0) count = 1;
-
-    return Math.ceil(count * ratio / 100);
+    return this.isSpecialReviewEnabled() ? this.getForcedReviewCount(normalWordCount) : 0;
   };
 
   /**
@@ -362,7 +361,7 @@
    * @returns {Array} 選出的強制複習單字
    */
   FlashcardApp.prototype.selectForcedReviewWords = function(forcedReviewWords, normalWordCount) {
-    if (!forcedReviewWords || forcedReviewWords.length === 0) return [];
+    if (!this.isSpecialReviewEnabled() || !forcedReviewWords || forcedReviewWords.length === 0) return [];
 
     var quota = this.getForcedReviewQuota(normalWordCount);
     if (quota <= 0) return [];
@@ -450,6 +449,7 @@
     var listeningReviewCandidates = [];
     var includeGrammarReview = !options || options.includeGrammarReview !== false;
     var includeKKPhoneticLearning = !options || options.includeKKPhoneticLearning !== false;
+    var specialReviewEnabled = this.isSpecialReviewEnabled();
     var self = this;
     
     var VF = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
@@ -459,12 +459,13 @@
     for (var fw = 0; fw < words.length; fw++) {
       // KK -100 比較熟：保留在 this.words 作為音標練習的已學依據，但不進任何複習池。
       if (isKKPhoneticFamiliarWord(words[fw])) continue;
+      if (!specialReviewEnabled && isKKPhoneticFlashcardWord(words[fw])) continue;
       if (this.isListeningReviewWord(words[fw])) {
-        if (includeGrammarReview) listeningReviewCandidates.push(words[fw]);
+        if (includeGrammarReview && specialReviewEnabled) listeningReviewCandidates.push(words[fw]);
       } else if (isForcedReviewWord(words[fw])) {
         forcedReviewWords.push(words[fw]);
       } else if (this.isGrammarTransformationWord(words[fw])) {
-        if (includeGrammarReview) grammarReviewCandidates.push(words[fw]);
+        if (includeGrammarReview && specialReviewEnabled) grammarReviewCandidates.push(words[fw]);
       } else {
         filtered.push(words[fw]);
       }
@@ -540,7 +541,7 @@
     }
     
     // 原本一般單字數是兩種額外名額的共同計算基準。
-    // 強制複習與文法複習各自乘上自己的比例，不把另一種額外名額加入基準。
+    // 強制複習與文法複習各自使用設定題數，不把另一種額外名額加入計算基準。
     var grammarBaseCount = filtered.length;
     var selectedForcedReviewWords = this.selectForcedReviewWords(
       forcedReviewWords,
@@ -552,8 +553,10 @@
     this.sortWordsByReviewPriority(filtered);
 
     // 只轉換原本一般卡；強制與文法額外名額仍沿用同一個 grammarBaseCount。
-    if (includeKKPhoneticLearning) {
+    if (includeKKPhoneticLearning && specialReviewEnabled) {
       this.selectKKPhoneticLearningWords(filtered);
+    } else {
+      this._kkPhoneticLearningIds = {};
     }
 
     // 特殊題候選來自完整 words，因此一般篩選不會讓文法或聽力題消失。
@@ -639,7 +642,7 @@
     var words = this.words;
     var VF = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
 
-    // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
+    // 強制複習單字不列入篩選統計（但仍會依設定題數額外載入）
     var selfCounts = this;
     words = words.filter(function(w) {
       return !isForcedReviewWord(w) && !isKKPhoneticFamiliarWord(w) &&
@@ -910,7 +913,7 @@
   FlashcardApp.prototype.countWordsForDifficultyFilter = function(minLevel) {
     var words = this.words;
 
-    // 強制複習單字不列入篩選統計（但仍會依比例額外載入）
+    // 強制複習單字不列入篩選統計（但仍會依設定題數額外載入）
     var selfCounts = this;
     words = words.filter(function(w) {
       return !isForcedReviewWord(w) && !isKKPhoneticFamiliarWord(w) &&

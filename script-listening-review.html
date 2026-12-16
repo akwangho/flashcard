@@ -25,6 +25,7 @@
    * 兩類內部仍依複習優先度選取。
    */
   FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount) {
+    if (!this.isSpecialReviewEnabled()) return [];
     grammarWords = grammarWords || [];
     listeningWords = listeningWords || [];
     var counts = this.getSpecialReviewCounts(normalWordCount);
@@ -476,6 +477,10 @@
   FlashcardApp.prototype.showSpecialReviewCountBeforeFirstWord = function(onComplete) {
     onComplete = typeof onComplete === 'function' ? onComplete : function() {};
     this._cancelSpecialReviewCount();
+    if (!this.isSpecialReviewEnabled()) {
+      onComplete();
+      return false;
+    }
 
     var overlay = document.getElementById('special-review-count-overlay');
     var selection = this.getSpecialReviewSelection();

@@ -542,13 +542,31 @@
             <section class="special-review-settings" aria-labelledby="special-review-settings-title">
               <div class="special-review-heading">
                 <h3 id="special-review-settings-title">🎯 特殊題</h3>
+                <label class="switch special-review-master-switch" for="special-review-enabled-setting">
+                  <input type="checkbox" id="special-review-enabled-setting" checked aria-label="啟用全部特殊題" aria-describedby="special-review-master-help">
+                  <span class="slider"></span>
+                </label>
                 <span class="special-review-reference">目前一般單字 <strong id="special-review-reference-count">0</strong> 題</span>
               </div>
-              <p class="special-review-help" id="special-review-reference-help">音標從一般題轉換；文法與聽力額外加入。三類題數會自動加總，拖拉刻度以目前一般題數為參考，直接輸入可超過。</p>
+              <p class="special-review-help" id="special-review-master-help">總開關可一鍵停用或恢復全部特殊題，各項數字都會保留。關閉後不會出現先顯示音標、文法、聽力或不熟程度 100 的閃卡。</p>
+              <p class="special-review-help" id="special-review-reference-help">拖拉刻度以目前一般題數為參考，直接輸入可超過；最終總數會依實際可用題庫自動計算。</p>
 
+              <div id="special-review-options">
               <div class="special-review-type-list">
+                <div class="setting-group special-review-type-row special-review-forced-row">
+                  <label for="forced-review-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">⭐</span>強制複習 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="forced-review-count-slider" min="0" max="100" value="10" step="1" aria-label="強制複習額外特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="forced-review-count-setting" min="0" max="100000" value="10" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                  <small class="special-review-type-help">不熟程度 100；額外加入，優先選最久沒複習的單字</small>
+                </div>
+
                 <div class="setting-group special-review-type-row special-review-phonetic-row">
-                  <label for="special-review-phonetic-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🔤</span>音標</label>
+                  <label for="special-review-phonetic-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🔤</span>音標測驗 <span class="special-review-kind">內含特殊題</span></label>
                   <div class="setting-control special-review-count-control">
                     <input type="range" id="special-review-phonetic-count-slider" min="0" max="100" value="5" step="1" aria-label="音標特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
                     <div class="special-review-number-control">
@@ -556,10 +574,11 @@
                       <span>題</span>
                     </div>
                   </div>
+                  <small class="special-review-type-help">從現有一般卡轉換成先顯示音標，不新增總閃卡數量</small>
                 </div>
 
                 <div class="setting-group special-review-type-row special-review-grammar-row">
-                  <label for="special-review-grammar-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">📝</span>文法</label>
+                  <label for="special-review-grammar-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">📝</span>文法測驗 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
                   <div class="setting-control special-review-count-control">
                     <input type="range" id="special-review-grammar-count-slider" min="0" max="100" value="3" step="1" aria-label="文法特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
                     <div class="special-review-number-control">
@@ -567,10 +586,11 @@
                       <span>題</span>
                     </div>
                   </div>
+                  <small class="special-review-type-help">額外加入文法卡，會增加總閃卡數量</small>
                 </div>
 
                 <div class="setting-group special-review-type-row special-review-listening-row">
-                  <label for="special-review-listening-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🎧</span>聽力</label>
+                  <label for="special-review-listening-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🎧</span>聽力測驗 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
                   <div class="setting-control special-review-count-control">
                     <input type="range" id="special-review-listening-count-slider" min="0" max="100" value="2" step="1" aria-label="聽力特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
                     <div class="special-review-number-control">
@@ -578,23 +598,18 @@
                       <span>題</span>
                     </div>
                   </div>
+                  <small class="special-review-type-help">額外加入真人音檔聽力卡，會增加總閃卡數量</small>
                 </div>
               </div>
+              </div>
 
-              <output id="special-review-formula" class="special-review-formula" aria-live="polite" aria-label="特殊題合計與三類明細">特殊題合計 10 題（🔤 5 ＋ 📝 3 ＋ 🎧 2）</output>
+              <output id="special-review-formula" class="special-review-formula" aria-live="polite" aria-label="最終測驗總數與特殊題明細">
+                <span class="special-review-total-line">最終測驗總數 <strong id="special-review-final-total">0</strong> 題</span>
+                <strong id="special-review-extra-total" class="special-review-extra-total">額外 +0 題</strong>
+                <span id="special-review-breakdown" class="special-review-breakdown">內含音標不增加總數</span>
+              </output>
               <span class="ratio-reload-hint special-review-reload-hint" id="special-review-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
             </section>
-
-            <div class="setting-group forced-review-setting-group">
-              <label for="forced-review-ratio-setting">⭐ 強制複習比例 (%)</label>
-              <div class="setting-control ratio-setting-control">
-                <input type="number" id="forced-review-ratio-setting" min="0" max="100" value="10" step="1" class="forced-review-number-input">
-                <span class="ratio-reload-hint" id="forced-review-ratio-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
-              </div>
-              <div class="setting-help">
-                <small>一般每複習 100 個單字，額外加入設定比例的不熟程度 100 單字；優先選擇較久沒複習的，並隨機穿插在本次複習清單中。設為 0 可停用額外強制複習</small>
-              </div>
-            </div>
           </fieldset>
 
         </div>

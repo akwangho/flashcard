@@ -216,6 +216,7 @@
     color: var(--primary-color);
     font-size: var(--font-lg);
   }
+  .special-review-master-switch { flex: 0 0 auto; }
   .setting-control .special-review-reference,
   .special-review-reference {
     min-width: 0;
@@ -245,6 +246,7 @@
     border-radius: 9px;
     background: #222;
   }
+  .special-review-forced-row { --special-accent: #ff9f1c; }
   .special-review-grammar-row { --special-accent: #ffd166; }
   .special-review-listening-row { --special-accent: #80ed99; }
   .special-review-settings .special-review-type-label {
@@ -260,6 +262,26 @@
     line-height: 1;
     text-align: center;
   }
+  .special-review-kind {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(130, 207, 255, 0.14);
+    color: #bfe8ff;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .special-review-kind-extra {
+    background: rgba(255, 209, 102, 0.18);
+    color: #ffe08a;
+  }
+  .special-review-type-help {
+    display: block;
+    padding: 0 4px 6px;
+    color: #bbb;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .special-review-options-disabled .special-review-type-list { opacity: 0.55; }
   .special-review-count-control {
     display: grid;
     grid-template-columns: minmax(100px, 1fr) auto;
@@ -310,6 +332,34 @@
     font-size: 14px;
     font-weight: 700;
     text-align: center;
+  }
+  .special-review-total-line {
+    display: block;
+    color: #fff;
+    font-size: 18px;
+  }
+  .special-review-total-line strong {
+    color: var(--primary-color);
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  .special-review-extra-total {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 12px;
+    border: 2px solid #ffd166;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.16);
+    color: #ffe08a;
+    font-size: 18px;
+  }
+  .special-review-breakdown {
+    display: block;
+    margin-top: 8px;
+    color: #ddd;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.55;
   }
   .special-review-reload-hint {
     display: inline-flex;

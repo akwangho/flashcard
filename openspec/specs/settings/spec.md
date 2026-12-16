@@ -12,8 +12,9 @@ Defines the general and voice settings modals and the LocalStorage models persis
 - `delaySpeechInNormalMode: Boolean` (EN speech deferred to phase 2), `mustSpellChineseFirst: Boolean` (mixed mode: force Chinese-first for 衝刺要會拼單字 only; see `flashcard-core/spec.md`)
 - `showTimerProgressBar: Boolean`, `timerProgressBarOffset: Number` (0–2000 px), `smartTimerEnabled: Boolean`, `showKKPhonetic: Boolean` (see `kk-phonetic` spec)
 - `grammarAnnotationEnabled: Boolean` (automatic main-verb / auxiliary-verb / BE-verb colouring; see `grammar-annotation/spec.md`)
-- `forcedReviewRatio: Number` (0–100 percent; extra difficulty-100 review words relative to the normal review count; see `review-filter/spec.md`)
-- `specialReviewTotal: Number` (non-negative integer; sum of the three configured special-review counts)
+- `specialReviewEnabled: Boolean` (master switch for every special-review type, including forced review and dedicated KK review cards; configured counts are retained while disabled)
+- `forcedReviewCount: Number` (non-negative integer; exact requested number of extra difficulty-100 review words, capped by availability; legacy `forcedReviewRatio` is migration-only)
+- `specialReviewTotal: Number` (non-negative integer; sum of the four configured special-review counts, including forced review)
 - `specialReviewPhoneticCount: Number` (non-negative integer; normal cards converted to phonetic-first practice without increasing the pool size; see `kk-phonetic/spec.md`)
 - `specialReviewGrammarCount: Number` and `specialReviewListeningCount: Number` (non-negative integers; extra grammar and real-audio listening cards; see `grammar-transformation/spec.md` and `listening-review/spec.md`)
 - `specialReviewCountsVersion: Number` (count-based settings schema version; legacy percentage fields are read only for migration and are no longer displayed or edited)
@@ -36,16 +37,19 @@ Defines the general and voice settings modals and the LocalStorage models persis
 
 ### Requirement: General Settings Modal
 
-The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `複習題數設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `複習題數設定` SHALL group forced review and one unified special-review panel containing phonetic, grammar, and listening count controls plus a read-only derived total.
+The system SHALL provide a modal for configuring core carousel behaviour, grouped into `外觀設定`, `功能設定`, and `複習題數設定`. Appearance controls SHALL include font, visual phonetic/grammar display, and timer-bar presentation. `功能設定` SHALL group delay time, display mode (including its mixed-mode option), and smart timing. `複習題數設定` SHALL contain one unified special-review panel with a master switch and forced-review, phonetic, grammar, and listening count controls. Phonetic practice SHALL be labelled `內含特殊題` because it converts existing cards; forced review, grammar, and listening SHALL be labelled `額外特殊題` because they add cards.
 
 #### Scenario: Available controls
 
 - **WHEN** the general settings modal is open
-- **THEN** it offers the existing appearance and functional controls, a forced-review ratio input, and direct non-negative integer inputs plus paired draggable sliders for phonetic, grammar, and listening question counts
+- **THEN** it offers the existing appearance and functional controls, a special-review master switch, and direct non-negative integer inputs plus paired draggable sliders for forced-review, phonetic, grammar, and listening question counts
 - **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔤, 📝, and 🎧 icons respectively
 - **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the currently loaded normal-card count as its reference while direct number entry MAY exceed that scale
-- **WHEN** the user changes a phonetic, grammar, or listening count
-- **THEN** a read-only summary SHALL immediately show the sum of those three counts and their breakdown; there SHALL be no total-count input or slider
+- **WHEN** the user changes the master switch or any special-review count
+- **THEN** a read-only summary SHALL immediately show the projected final flashcard total after availability caps, the included phonetic count, and a visually highlighted extra-card count with its forced/grammar/listening breakdown; there SHALL be no final-total input or slider
+- **WHEN** the master switch is off
+- **THEN** all four count values SHALL be retained but their controls SHALL be disabled, and the projected final total SHALL contain ordinary cards only
+- **AND** if no ordinary cards remain, the round SHALL show the empty-pool notification rather than repeatedly starting another round
 - **WHEN** legacy percentage settings exist without count-based settings
 - **THEN** opening the panel SHALL show equivalent integer counts calculated from the current normal-card count, and saving SHALL persist only the count-based model
 - **WHEN** any control in `複習題數設定` differs from its saved value
@@ -86,7 +90,8 @@ The system SHALL persist all settings to LocalStorage and apply them on startup.
 
 - **WHEN** the user changes any setting and presses 儲存設定
 - **THEN** the settings are written to their LocalStorage key and applied; closing or canceling the modal discards unsaved changes; on startup saved settings are read and applied before the carousel begins
-- **WHEN** `forcedReviewRatio` or any of the three special-review counts changes and the user presses 儲存設定
+- **WHEN** `specialReviewEnabled`, `forcedReviewCount`, or any of the three other special-review counts changes and the user presses 儲存設定
 - **THEN** the system SHALL invoke the same word-reload flow as 重新載入單字, fetching the selected worksheets again and rebuilding the round with all newly saved values rather than merely rearranging the currently loaded pool
 - **AND** saving with none of those values changed SHALL NOT trigger this word reload; unrelated appearance or functional settings SHALL retain their existing apply behaviour
 - **AND** a legacy `reverseMode` boolean is silently migrated on load: `true` → `chinese-first`, `false` → `english-first`
+- **AND** a legacy forced-review percentage SHALL continue to determine the effective count until settings are saved, at which time the equivalent integer count for the current normal-card count is persisted and the percentage field is removed

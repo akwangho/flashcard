@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the filters restricting which words appear in the carousel, quiz, and listening practice: review-time, difficulty, must-spell, word-type, and tag. All active filters combine via intersection logic. Forced-review words (difficulty 100) bypass filters as candidates, but only a configurable ratio is added to each review pool.
+Defines the filters restricting which words appear in the carousel, quiz, and listening practice: review-time, difficulty, must-spell, word-type, and tag. All active filters combine via intersection logic. Forced-review words (difficulty 100) bypass filters as candidates, but only a configurable direct count is added to each review pool while the special-review master switch is enabled.
 
 ## Requirements
 
@@ -54,9 +54,9 @@ The system SHALL allow filtering words by tags (column H, split by `,` or `，`)
 - **THEN** a word is included if it has ANY selected tag; all unique tags from loaded words are listed sorted, each with its word count
 - **AND** with no tags selected the filter is inactive (all words shown); when no loaded words have tags, the modal displays "目前沒有任何標籤"
 
-### Requirement: Ratio-Based Forced Review
+### Requirement: Count-Based Forced Review
 
-The system SHALL treat every word whose difficulty is 100 as a forced-review candidate that bypasses the active filters, but SHALL add only the configured percentage of the filtered normal-word count to the review pool (default 10%, rounded up, capped by the available candidates). Words never reviewed or with the oldest `lastReviewDate` SHALL be selected first. Selected forced-review words SHALL be inserted at randomized positions throughout the review pool rather than always appearing first, while preserving the relative order of the normal words. A configured percentage of 0 SHALL disable these extra forced-review words.
+The system SHALL treat every word whose difficulty is 100 as a forced-review candidate that bypasses the active filters, but SHALL add only the configured direct question count (capped by available candidates). Words never reviewed or with the oldest `lastReviewDate` SHALL be selected first. Selected forced-review words SHALL be inserted at randomized positions throughout the review pool rather than always appearing first, while preserving the relative order of the normal words. A configured count of 0 or a disabled special-review master switch SHALL exclude every forced-review card, including when no ordinary card remains.
 
 #### Scenario: Extra words beyond the filtered set
 
@@ -64,17 +64,18 @@ The system SHALL treat every word whose difficulty is 100 as a forced-review can
 - **THEN** the 100 normal words are returned plus the 10 longest-unreviewed forced-review words, for 110 words total
 - **AND** the selected forced-review words occupy randomised positions throughout the 110-word pool instead of a fixed leading block
 - **AND** if fewer forced-review candidates are available than the ratio requires, all available candidates are added
-- **AND** if no normal words pass the filters but forced-review candidates exist and the ratio is above 0%, one candidate is added so forced review remains reachable
+- **AND** if no normal words pass the filters but forced-review candidates exist and the configured count is above 0, the configured candidates are added up to availability
+- **AND** disabling the special-review master switch removes all forced-review candidates without changing their saved count
 - **AND** the filter-option counts (`countWordsForFilter`, `countWordsForDifficultyFilter`) and SRS statistics count normal words only, so forced-review words do not change those numbers
 - **AND** the `★-` display indicates a forced-review word is excluded from statistics
 
 ### Requirement: Phonetic-First Pool Conversion
 
-The system SHALL convert at most the configured percentage of eligible normal cards into phonetic-first learning cards without adding cards or changing the normal, forced-review, or grammar quotas. The quota SHALL use `floor(normal count × percentage / 100)`, and SHALL be capped by the number of eligible cards. Forced-review and grammar cards SHALL NOT be selected. Among otherwise eligible normal cards, the difficulty criterion SHALL exclude only exactly `-999`; all other valid difficulties, including `-100`, SHALL remain eligible by that criterion.
+The system SHALL convert at most the configured direct count of eligible normal cards into phonetic-first learning cards without adding cards or changing the normal, forced-review, or grammar quotas. The count SHALL be capped by the normal-card count and the number of eligible cards. Forced-review and grammar cards SHALL NOT be selected. Among otherwise eligible normal cards, the difficulty criterion SHALL exclude only exactly `-999`; all other valid difficulties, including `-100`, SHALL remain eligible by that criterion.
 
 #### Scenario: Preserve the combined review total
 
-- **WHEN** 100 normal words, 10% forced review, 5% grammar review, and 5% phonetic-first learning are configured
+- **WHEN** 100 normal words, 10 forced-review cards, five combined grammar/listening cards, and 5 phonetic-first cards are configured
 - **THEN** the pool remains 100 + 10 + 5 = 115 cards, with up to 5 of the original 100 normal cards displayed in phonetic-first mode
 - **AND** difficulty `-100` cards from `猴猴教你KK音標` are excluded from both normal and forced-review pools but remain available as learned-phonetic evidence when selecting phonetic-first practice cards
 
