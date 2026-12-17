@@ -20,6 +20,35 @@
   #flashcard.has-image {
     background-color: rgba(0, 0, 0, 0.2);
   }
+
+  /* H 鍵：隱藏所有文字與文字控制層，只留下目前的背景圖片。 */
+  #flashcard.card-text-hidden .card-container,
+  #flashcard.card-text-hidden .grammar-legend,
+  #flashcard.card-text-hidden #kk-phonetic-anchor,
+  #flashcard.card-text-hidden #timer-progress-bar,
+  #flashcard.card-text-hidden .progress,
+  #flashcard.card-text-hidden .controls-wrapper,
+  #flashcard.card-text-hidden .quick-timer-dock,
+  #flashcard.card-text-hidden #restore-btn-container,
+  #flashcard.card-text-hidden #active-filters,
+  #flashcard.card-text-hidden #paused-indicator,
+  #flashcard.card-text-hidden #muted-indicator,
+  #flashcard.card-text-hidden .very-familiar-toast {
+    visibility: hidden;
+  }
+
+  /* 僅供螢幕閱讀器讀取，不影響「只剩下圖片」的視覺版面。 */
+  .card-text-visibility-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   
   .card-container {
     flex: 1;

@@ -15,6 +15,7 @@ var WEB_IMAGE_PATH = path.join(ROOT, 'data', 'grammar-web-images.json');
 var SHEET_IMAGE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-sheet-image-index.json');
 var HARD_WORDS_PATH = path.join(ROOT, 'data', 'grammar-hard-words.json');
 var SEED_PATH = path.join(ROOT, 'grammarFlashcards.gs');
+var MAINTENANCE_PATH = path.join(ROOT, 'grammarSheetMaintenance.gs');
 
 function loadCardData() {
   return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
@@ -30,6 +31,20 @@ function loadSeedModule() {
   vm.runInContext(
     source + '\nthis.__cards = GRAMMAR_TRANSFORMATION_CARDS;' +
     'this.__rows = buildGrammarTransformationRows_();',
+    sandbox
+  );
+  return sandbox;
+}
+
+function loadMaintenanceModule() {
+  var source = fs.readFileSync(MAINTENANCE_PATH, 'utf8');
+  var sandbox = {
+    console: { log: function() {}, error: function() {} },
+    SpreadsheetApp: {}
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    source + '\nthis.__removeFillInstruction = removeGrammarTransformationFillInstruction_;',
     sandbox
   );
   return sandbox;
@@ -323,6 +338,61 @@ describe('grammar transformation dataset', function() {
       expect(row[11]).toBe(card.rule);
       expect(row[12]).toBe(card.sourceSheetRows.join(', '));
     });
+  });
+
+  test('removes only legacy full-sentence fill instructions and keeps the Chinese hint', function() {
+    var removeInstruction = loadMaintenanceModule().__removeFillInstruction;
+    expect(removeInstruction('The juice ___ (很美味的). (填入正確動詞形式)'))
+      .toBe('The juice ___ (很美味的)');
+    expect(removeInstruction('I ___ (不學中文). (填入正確的 BE 或助動詞)'))
+      .toBe('I ___ (不學中文)');
+    expect(removeInstruction('___ (天氣潮濕嗎？). (填入正確的 BE 或助動詞)'))
+      .toBe('___ (天氣潮濕嗎？)');
+    expect(removeInstruction('He studies math. (改成現在進行式)'))
+      .toBe('He studies math. (改成現在進行式)');
+    expect(removeInstruction('My dad ___ (在門口揮手). (填入正確動詞形式)'))
+      .toBe('My dad ___ (在門口揮手)');
+  });
+
+  test('limits the legacy prompt migration to column B from row 202 onward', function() {
+    var sandbox = loadMaintenanceModule();
+    var prompts = [
+      ['My sister reads stories. (改成：我妹妹在讀什麼？) (改成 WH 疑問句)'],
+      ['He ___ (很生氣的). (填入正確動詞形式)'],
+      ['I ___ (不學中文). (填入正確的 BE 或助動詞)']
+    ];
+    var setValue = jest.fn();
+    var getRange = jest.fn(function(row) {
+      return {
+        getValues: function() { return prompts; },
+        setValue: setValue
+      };
+    });
+    sandbox.SpreadsheetApp = {
+      openById: function() {
+        return {
+          getSheetByName: function() {
+            return {
+              getLastRow: function() { return 204; },
+              getRange: getRange
+            };
+          }
+        };
+      }
+    };
+
+    var result = sandbox.cleanGrammarTransformationLegacyFillInstructions_();
+
+    expect(result).toEqual({
+      success: true,
+      startRow: 202,
+      scannedRows: 3,
+      updatedRows: 2
+    });
+    expect(getRange).toHaveBeenCalledWith(202, 2, 3, 1);
+    expect(setValue).toHaveBeenCalledTimes(2);
+    expect(setValue).toHaveBeenNthCalledWith(1, 'He ___ (很生氣的)');
+    expect(setValue).toHaveBeenNthCalledWith(2, 'I ___ (不學中文)');
   });
 });
 

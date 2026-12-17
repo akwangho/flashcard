@@ -74,6 +74,14 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 - **THEN** the new card's recording starts automatically 0.5 seconds later at normal speed (`1.0`)
 - **AND** the normal-speed control is selected while no turtle remains selected.
 
+#### Scenario: Image-only hide mode
+
+- **GIVEN** a listening-review card is displaying its speaker, turtle, or segment controls
+- **WHEN** the user presses `H` to leave only the card image visible
+- **THEN** those controls and the segment timeline are visually hidden while the current recording continues according to its existing playback rules
+- **WHEN** the user presses `H` again or navigation displays a different card
+- **THEN** the controls and timeline return according to the listening card's normal phase and playback state.
+
 ### Requirement: Halfway Playback Control Visibility
 
 The speaker and all turtle buttons SHALL be hidden when the English sentence and Chinese translation appear at the halfway point. Hiding the controls SHALL NOT stop the current recording or cancel its queued normal-speed replay. When the user presses `B` to pause during phase 2, the controls SHALL reappear for manual replay; resuming SHALL hide them again. Pausing during phase 1 SHALL leave the controls visible.

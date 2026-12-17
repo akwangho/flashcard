@@ -598,7 +598,7 @@
   /**
    * 顯示當前單字：共用前置作業 → 依模式委派至子函式。
    */
-  FlashcardApp.prototype.displayCurrentWord = function() {
+  FlashcardApp.prototype.displayCurrentWord = function(options) {
     // 顯示新卡片即代表倒數重新開始：清除任何殘留的暫停狀態，
     // 讓「已暫停」標示與倒數進度條保持同步（未暫停時為 no-op）。
     this._resumePlaybackState();
@@ -607,8 +607,14 @@
       this.startNewRound();
       return;
     }
-    
+
     var currentWord = this.currentWords[this.currentIndex];
+
+    // 顯示新題目時自動恢復文字；同一張卡的設定／編輯重繪則保留隱藏狀態。
+    var preserveCardTextVisibility = !!(options && options.preserveCardTextVisibility);
+    if (!preserveCardTextVisibility) {
+      this.restoreCardTextVisibility();
+    }
     var englishElement = document.getElementById('english-word');
     var chineseElement = document.getElementById('chinese-word');
 
@@ -1311,6 +1317,7 @@
       { codes: ['KeyD'], action: () => self.handleMarkVeryFamiliar() },
       { codes: ['KeyE'], action: () => self.openEditWordModal(), allowWhenPaused: true },
       { codes: ['KeyF'], action: () => self.toggleFullscreen(), allowWhenPaused: true },
+      { codes: ['KeyH'], action: () => self.toggleCardTextVisibility(), allowWhenPaused: true },
       { codes: ['KeyK'], action: () => self.toggleKKPhonetic(), allowWhenPaused: true },
       { codes: ['KeyP'], action: () => self.replayCurrentWordAudio(), allowWhenPaused: true }
     ];
@@ -1350,6 +1357,13 @@
         return;
       }
 
+      // Modal 開啟時不可切換背景卡片文字，避免在表單作業中改變底層畫面。
+      if (code === 'KeyH' &&
+          typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
+        event.preventDefault();
+        return;
+      }
+
       // 真人音檔聽力卡：F 分段、1–9 播段；其他卡片 F 仍切換全螢幕。
       if ((code === 'KeyF' || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
           typeof self.handleListeningReviewKeyDown === 'function' &&
@@ -1363,6 +1377,9 @@
       );
       if (!matched) return;
       if (self.isPaused && !matched.allowWhenPaused) return;
+
+      // 按住 H 時瀏覽器會重複發送 keydown；忽略 repeat，避免文字快速閃爍。
+      if (code === 'KeyH' && event.repeat) return;
 
       event.preventDefault();
       matched.action();

@@ -106,6 +106,14 @@ The system SHALL treat a tap on the word card as a pending-removal action.
 
 The system SHALL support manual navigation. Next reveals the second language when it is hidden (and confirms a pending removal when one is queued); otherwise it stops the timer and advances immediately (wrapping past the last word). Previous checks in order: cancel pending removal → single-use removal undo → pop the navigation history stack (word index and word sequence at that step).
 
+#### Scenario: Hidden card text follows actual question changes
+
+- **GIVEN** the current card's text is hidden with `H`
+- **WHEN** Next is pressed during phase 1, which only reveals phase 2 of the same question
+- **THEN** the text remains hidden
+- **WHEN** navigation actually changes to a different question, whether Next or Previous
+- **THEN** the new question's text is restored automatically.
+
 #### Scenario: Single-use removal undo
 
 - **GIVEN** the most recent word was confirmed-removed (snapshot stored in `removalUndoEntry`)

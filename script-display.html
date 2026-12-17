@@ -112,8 +112,54 @@
 
   };
 
+  /**
+   * 顯示或隱藏閃卡上的所有文字與文字控制層。
+   * 圖片是 flashcard 的背景圖，因此隱藏文字後可直接欣賞圖片；
+   * 本方法只切換顯示狀態，不修改單字資料或圖片。
+   * @param {boolean} hidden - true 表示隱藏文字
+   * @param {boolean} [announce] - 是否向螢幕閱讀器宣告狀態
+   * @returns {boolean} 套用後的隱藏狀態
+   */
+  FlashcardApp.prototype.setCardTextHidden = function(hidden, announce) {
+    this._cardTextHidden = !!hidden;
+    var flashcardDiv = document.getElementById('flashcard');
+    if (flashcardDiv) {
+      flashcardDiv.classList.toggle('card-text-hidden', this._cardTextHidden);
+      flashcardDiv.setAttribute('data-card-text-hidden', this._cardTextHidden ? 'true' : 'false');
+
+      // 隱藏可操作的按鈕時先移開焦點，避免焦點留在 visibility:hidden 的元素上。
+      if (this._cardTextHidden && document.activeElement &&
+          flashcardDiv.contains(document.activeElement) &&
+          typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+    if (announce) {
+      var statusElement = document.getElementById('card-text-visibility-status');
+      if (statusElement) {
+        statusElement.textContent = this._cardTextHidden
+          ? '卡片文字已隱藏，僅顯示圖片'
+          : '卡片文字已顯示';
+      }
+    }
+    return this._cardTextHidden;
+  };
+
+  /** H 鍵切換文字顯示；再次呼叫即可恢復。 */
+  FlashcardApp.prototype.toggleCardTextVisibility = function() {
+    return this.setCardTextHidden(!this._cardTextHidden, true);
+  };
+
+  /** 顯示新題目時恢復文字，並清除隱藏狀態。 */
+  FlashcardApp.prototype.restoreCardTextVisibility = function() {
+    return this.setCardTextHidden(false);
+  };
+
   // 處理flashcard點擊事件（檢查點擊位置）
   FlashcardApp.prototype.handleFlashcardClick = function(event) {
+    // 隱藏文字期間讓背景圖片保持純淨；點圖片不應意外翻面或暫時刪除卡片。
+    if (this._cardTextHidden) return;
+
     // 使用原生 closest() 一次判斷點擊是否落在控制元素上。
     const target = event.target;
     const controlSelector = [
@@ -1419,7 +1465,7 @@
     this.pendingRemoval = null;
     this.hideRestoreButton();
     
-    this.displayCurrentWord();
+    this.displayCurrentWord({ preserveCardTextVisibility: true });
   };
 
 </script>

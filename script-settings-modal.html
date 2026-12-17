@@ -103,12 +103,14 @@
 
     this.currentWords = updatedWords;
     this.currentIndex = 0;
+    var preservedCurrentWord = false;
 
     // 盡量留在原本正在看的單字；只有該字因比例改變被排除時才回到第一張。
     if (currentWordId !== null) {
       for (var c = 0; c < this.currentWords.length; c++) {
         if (this.currentWords[c].id === currentWordId) {
           this.currentIndex = c;
+          preservedCurrentWord = true;
           break;
         }
       }
@@ -128,7 +130,7 @@
 
     // displayCurrentWord 會重新啟動倒數；明確再更新一次進度，確保分母
     //（實際複習總數）立即反映新的強制複習題數。
-    this.displayCurrentWord();
+    this.displayCurrentWord({ preserveCardTextVisibility: preservedCurrentWord });
     this.updateProgress();
     this.updateActiveFilterDisplay();
 

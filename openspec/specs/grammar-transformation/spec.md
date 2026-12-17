@@ -19,7 +19,7 @@ The worksheet lives in the built-in `WordGo Data Sheet` spreadsheet (`1jrpECEaDg
 | H | Tags including `文法轉換` and the transformation category |
 | J–M | Source vocabulary from `單字庫`, transformation category, grammar rule, and the two recombined source worksheet rows (teacher reference) |
 
-Cell A1 contains `200`.
+Cell A1 contains `200`, representing the canonical dataset in rows 2–201. Rows 202 onward preserve 200 legacy grammar cards; the normal worksheet loader reads the full data range, so those legacy cards remain active flashcards alongside the canonical 200 even though A1 and reseeding refer only to the canonical set.
 
 ## Requirements
 
@@ -51,6 +51,18 @@ Transformation cards SHALL change tense, auxiliary structure, or interrogative f
 - **AND** `___ the basket on the chair? (籃子在椅子上嗎？). (填入正確的 BE 或助動詞)` SHALL have the answer `Is the basket on the chair?`
 - **AND** no prompt SHALL contain `原文：`, `目標：`, or `依中文提示`
 - **AND** every transformation SHALL change tense, auxiliary structure, or interrogative form rather than only changing `not`, word order, or punctuation.
+
+### Requirement: Legacy Full-Sentence Fill Prompt Cleanup
+
+The system SHALL provide an idempotent administrative migration for the preserved legacy cards in worksheet rows 202 and later. The migration SHALL remove a trailing fill-in instruction such as `(填入正確的 BE 或助動詞)` or `(填入正確動詞形式)` only when that instruction follows the complete-sentence Chinese hint, SHALL retain the Chinese hint, and SHALL NOT modify columns other than B. It SHALL NOT modify canonical rows 2–201, whose auxiliary, BE-verb, and verb-form fill prompts retain their instruction parentheses.
+
+#### Scenario: Remove only legacy fill instructions
+
+- **GIVEN** row 206 contains `He ___ (很生氣的). (填入正確動詞形式)` and row 207 contains `I ___ (不學中文). (填入正確的 BE 或助動詞)`
+- **WHEN** the legacy prompt migration runs
+- **THEN** row 206 column B becomes `He ___ (很生氣的)` and row 207 column B becomes `I ___ (不學中文)`
+- **AND** the answers, images, difficulty values, review dates, tags, and teacher-reference columns remain unchanged
+- **AND** running the migration again changes no additional rows.
 
 ### Requirement: Prompt-First Timed Reveal
 
