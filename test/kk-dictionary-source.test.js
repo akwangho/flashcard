@@ -80,6 +80,17 @@ describe('backend built-in lookup', () => {
     expect(spreadsheetOpenSpy).not.toHaveBeenCalled();
   });
 
+  test('combines exactly three semicolon-separated verb forms', () => {
+    const result = backend.queryKKPhonetic('hear; heard; heard');
+    expect(result).toMatchObject({
+      success: true,
+      source: 'dict',
+      candidates: ['hɪr hɝd hɝd']
+    });
+    expect(urlFetchSpy).not.toHaveBeenCalled();
+    expect(spreadsheetOpenSpy).not.toHaveBeenCalled();
+  });
+
   test('debug reports source-code dictionary size and query result', () => {
     const result = backend.debugKKPhonetics('prototype');
     expect(result.dictionary).toBe('source-code');

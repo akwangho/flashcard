@@ -9,7 +9,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.70.0';
+  var SERVER_VERSION = '1.71.1';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -17,7 +17,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-17 23:04';
+  var SERVER_BUILD_TIME = '2026-12-18 21:17';
 
   /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
@@ -253,6 +253,7 @@ function countValidWords(sheet) {
   * 組合音標的「可發音單元」數上限（與前端 APP_CONSTANTS.KK_PHONETIC_MAX_UNITS 一致）：
   * 只組合兩個單字/段（一個空格、hyphen 複合字算一個）；三個單字以上
   * （如 steamed pear with rock sugar）音標太長、畫面太雜亂 → 不查詢不顯示。
+  * 恰好兩個分號隔開的三個英文單字（原形／過去式／過去分詞）除外。
   */
   const KK_PHONETIC_MAX_COMBINE_UNITS = 2;
 
@@ -1636,7 +1637,7 @@ function countValidWords(sheet) {
   * 查詢單字的所有候選 KK 音標（前端主要進入點，google.script.run 呼叫）。
   * 查找順序：
   *   1. source code 內建固定字庫整串查找
-  *   1.5 單字型態列 → 拆段逐段查找後組合（上限 KK_PHONETIC_MAX_COMBINE_UNITS 段）
+  *   1.5 單字型態列 → 拆段逐段查找後組合（通常上限兩段；兩個分號的三段詞形列除外）
   *   1.75 片語 → 拆成各單字逐字查找後以空白組合（同上限；超過即不組合）
   *   2. 外部字典 REST API（Free Dictionary → moedict）；結果不寫回固定字庫
   * @param {string} word - 英文單字
@@ -1660,9 +1661,11 @@ function countValidWords(sheet) {
 
       // 1.5) 單字型態列（swing; swung; swung / woman / women）：
       //      整串在字庫查不到，拆成各段逐段查詢後組合。
-      //      段數超過 KK_PHONETIC_MAX_COMBINE_UNITS 不組合（與前端顯示上限一致）
+      //      一般段數超過上限不組合；兩個分號的三段英文詞形列是例外。
       var segments = splitWordFormList_(trimmed);
-      if (segments && segments.length <= KK_PHONETIC_MAX_COMBINE_UNITS) {
+      var isThreePartSemicolonWordFormList = segments && segments.length === 3 &&
+        trimmed.indexOf('/') === -1 && trimmed.split(';').length === 3;
+      if (segments && (segments.length <= KK_PHONETIC_MAX_COMBINE_UNITS || isThreePartSemicolonWordFormList)) {
         var segCandidates = [];
         var allFound = true;
         var anyWeb = false;

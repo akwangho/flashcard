@@ -19,9 +19,10 @@
    *     （updateWordProperties { kkPhonetic }）。
    *   - 片語（the Netherlands、hot dog 等以空白分隔的多字內容）由後端拆成
    *     各單字逐字查詢後以空白組合（如 ðə ˋnɛðɚlændz）；任一字查無 → 不顯示。
-   *   - 「可發音單元」數上限 KK_PHONETIC_MAX_UNITS = 2：兩個單字（一個空格，
+   *   - 一般「可發音單元」數上限 KK_PHONETIC_MAX_UNITS = 2：兩個單字（一個空格，
    *     hyphen 複合字算一個）才顯示；三個單字以上（兩個空格，如
    *     steamed pear with rock sugar）畫面太雜亂 → 不顯示、不查詢。
+   *     恰好兩個分號隔開的三個英文單字（如 hear; heard; heard）例外提供音標。
    *   - sentence 不顯示、不查詢、不 pre-cache。
    *   - API 失敗只記錄 console，不影響 Flashcard 原本功能。
    *   - 晚回來的回應可寫回原本單字資料（依列寫入），但不會顯示到目前卡片（token 比對）。
@@ -261,10 +262,27 @@
   };
 
   /**
+   * 原形／過去式／過去分詞型態列例外：恰好以兩個分號隔開三個英文單字。
+   * 不接受斜線、段內片語或超過三段，避免把一般長內容誤判為詞形變化。
+   */
+  FlashcardApp.prototype._isThreePartSemicolonWordFormList = function(english) {
+    var trimmed = (english || '').toString().trim();
+    if (!trimmed || trimmed.indexOf('/') !== -1) return false;
+    var sections = trimmed.split(';');
+    if (sections.length !== 3) return false;
+    var wordToken = /^[A-Za-z][A-Za-z'-]*$/;
+    for (var i = 0; i < sections.length; i++) {
+      if (!wordToken.test(sections[i].trim())) return false;
+    }
+    return true;
+  };
+
+  /**
    * 內容本身是否適用 KK 音標（不看功能開關）：
-   * word / phrase 皆可，但「可發音單元」數不得超過 KK_PHONETIC_MAX_UNITS（預設 2）
+   * word / phrase 皆可，但「可發音單元」數通常不得超過 KK_PHONETIC_MAX_UNITS（預設 2）
    * —— 兩個單字（中間一個空格，或 hyphen 複合字）可以有音標；
    * 三個單字以上（兩個空格）畫面太雜亂、不顯示（例：steamed pear with rock sugar）。
+   * 恰好兩個分號隔開的三個英文單字視為原形／過去式／過去分詞，屬於例外。
    * sentence 一律不適用。
    * @param {string} english - 英文內容
    * @returns {boolean}
@@ -273,6 +291,7 @@
     var trimmed = (english || '').toString().trim();
     if (!trimmed) return false;
     if (getWordType(trimmed) === 'sentence') return false;
+    if (this._isThreePartSemicolonWordFormList(trimmed)) return true;
     var maxUnits = (APP_CONSTANTS && APP_CONSTANTS.KK_PHONETIC_MAX_UNITS) || 2;
     return this._kkPhoneticUnitCount(trimmed) <= maxUnits;
   };

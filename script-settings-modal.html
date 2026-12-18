@@ -144,15 +144,14 @@
     }
   };
 
-  /** 目前一般題數是特殊題滑桿的刻度參考，不限制直接輸入更大的題數。 */
+  /** 暫時刪除前的篩選後題庫，是設定預覽與舊比例換算的共同基準。 */
   FlashcardApp.prototype._getSpecialReviewPreviewSource = function() {
-    var source = (this.currentWords && this.currentWords.length > 0) ? this.currentWords : (this.words || []);
-    if ((!this.currentWords || this.currentWords.length === 0) && this.removedWords && this.removedWords.length > 0) {
-      var removedIds = {};
-      for (var r = 0; r < this.removedWords.length; r++) removedIds[this.removedWords[r].id] = true;
-      source = source.filter(function(word) { return !removedIds[word.id]; });
+    var currentWords = this.currentWords || [];
+    var removedWords = this.removedWords || [];
+    if (currentWords.length > 0 || removedWords.length > 0) {
+      return currentWords.concat(removedWords);
     }
-    return source;
+    return this.applyAllFilters(this.words || [], { includeKKPhoneticLearning: false });
   };
 
   FlashcardApp.prototype.getSpecialReviewReferenceCount = function() {
@@ -192,15 +191,12 @@
     return counts;
   };
 
-  /** 可用特殊題來源；已暫時移除的卡片不再佔用預估名額。 */
+  /** 可用特殊題來源；預覽重新載入後的名額，因此暫時移除不影響計算。 */
   FlashcardApp.prototype._getSpecialReviewAvailability = function() {
-    var source = (this.words && this.words.length > 0) ? this.words : (this.currentWords || []);
-    var removedIds = {};
-    for (var r = 0; r < (this.removedWords || []).length; r++) removedIds[this.removedWords[r].id] = true;
+    var source = (this.words && this.words.length > 0) ? this.words : this._getSpecialReviewPreviewSource();
     var available = { forced: 0, grammar: 0, listening: 0 };
     for (var i = 0; i < source.length; i++) {
       var word = source[i];
-      if (removedIds[word.id]) continue;
       if (this.isListeningReviewWord(word)) available.listening++;
       else if (isForcedReviewWord(word)) available.forced++;
       else if (this.isGrammarTransformationWord(word)) available.grammar++;

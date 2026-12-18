@@ -77,8 +77,8 @@ A listening-review card SHALL hide both English and Chinese in phase 1 regardles
 #### Scenario: Image-only hide mode
 
 - **GIVEN** a listening-review card is displaying its speaker, turtle, or segment controls
-- **WHEN** the user presses `H` to leave only the card image visible
-- **THEN** those controls and the segment timeline are visually hidden while the current recording continues according to its existing playback rules
+- **WHEN** the user presses `H` to hide card text and controls for image viewing
+- **THEN** those controls and the segment timeline are visually hidden while the current recording continues according to its existing playback rules and an enabled timer progress bar remains visible
 - **WHEN** the user presses `H` again or navigation displays a different card
 - **THEN** the controls and timeline return according to the listening card's normal phase and playback state.
 

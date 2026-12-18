@@ -44,9 +44,10 @@ The system SHALL provide a modal for configuring core carousel behaviour, groupe
 - **WHEN** the general settings modal is open
 - **THEN** it offers the existing appearance and functional controls, a special-review master switch, and direct non-negative integer inputs plus paired draggable sliders for forced-review, phonetic, grammar, and listening question counts
 - **AND** the phonetic, grammar, and listening rows SHALL have distinct 🔤, 📝, and 🎧 icons respectively
-- **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the currently loaded normal-card count as its reference while direct number entry MAY exceed that scale
+- **AND** the special-review controls SHALL NOT display or accept percentages; their slider scale SHALL use the filtered normal-card count from before any temporary removals as its reference while direct number entry MAY exceed that scale
 - **WHEN** the user changes the master switch or any special-review count
 - **THEN** a read-only summary SHALL immediately show the projected final flashcard total after availability caps, the included phonetic count, and a visually highlighted extra-card count with its forced/grammar/listening breakdown; there SHALL be no final-total input or slider
+- **AND** ordinary-card totals, included-card calculations, and special-card availability SHALL be calculated from the original filtered round before temporary removals, so editing counts midway through a round does not shrink the calculation base
 - **WHEN** the master switch is off
 - **THEN** all four count values SHALL be retained but their controls SHALL be disabled, and the projected final total SHALL contain ordinary cards only
 - **AND** if no ordinary cards remain, the round SHALL show the empty-pool notification rather than repeatedly starting another round

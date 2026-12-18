@@ -6,8 +6,9 @@
  *  - 顯示開關（預設關閉；開啟時才顯示/查詢/pre-cache）
  *  - 只針對「單字與片語」（sentence 不顯示、不查詢、不 pre-cache；
  *    片語如 the Netherlands 由後端拆成各單字組合音標），
- *    且「可發音單元」上限 2 個（兩個單字：一個空格或 hyphen 複合字）；
- *    三個單字以上（兩個空格，如 steamed pear with rock sugar）太雜亂 → 不顯示
+ *    且一般「可發音單元」上限 2 個（兩個單字：一個空格或 hyphen 複合字）；
+ *    三個單字以上（兩個空格，如 steamed pear with rock sugar）太雜亂 → 不顯示；
+ *    兩個分號隔開的三段英文詞形列（如 hear; heard; heard）例外提供音標
  *  - I 欄（word.kkPhonetic）已有音標 → 直接顯示，不呼叫 GAS
  *  - I 欄沒有 → 從 GAS 查詢、顯示、寫回 Sheet I 欄與記憶體
  *  - pre-cache（目前 + 接下來 N 個單字）
@@ -107,12 +108,16 @@ describe('KK phonetic eligibility', function() {
     expect(app._isKKPhoneticEligible(makeWord({ english: 'steamed pear with rock sugar' }))).toBe(false); // 4 個單字
   });
 
-  test('eligible for word form lists up to two segments and hyphenated compounds', function() {
+  test('eligible for word form lists, three semicolon-separated verb forms, and hyphenated compounds', function() {
     app.settings.showKKPhonetic = true;
     expect(app._isKKPhoneticEligible(makeWord({ english: 'woman / women' }))).toBe(true);   // 2 段
     expect(app._isKKPhoneticEligible(makeWord({ english: 'twenty-five' }))).toBe(true);    // hyphen 複合字 = 1 單元
     expect(app._isKKPhoneticEligible(makeWord({ english: 'mother-in-law' }))).toBe(true);   // hyphen 複合字 = 1 單元
-    expect(app._isKKPhoneticEligible(makeWord({ english: 'swing; swung; swung' }))).toBe(false); // 3 段 → 太長
+    expect(app._isKKPhoneticEligible(makeWord({ english: 'hear; heard; heard' }))).toBe(true); // 原形／過去式／過去分詞例外
+    expect(app._isKKPhoneticEligible(makeWord({ english: 'swing; swung; swung' }))).toBe(true);
+    expect(app._isKKPhoneticEligible(makeWord({ english: 'woman / women / people' }))).toBe(false); // 斜線三段不適用例外
+    expect(app._isKKPhoneticEligible(makeWord({ english: 'take off; took off; taken off' }))).toBe(false); // 段內片語不適用
+    expect(app._isKKPhoneticEligible(makeWord({ english: 'be; am; is; are' }))).toBe(false); // 超過三段
     expect(app._isKKPhoneticEligible(makeWord({ english: 'take off / take out' }))).toBe(false);  // 4 單元 → 太長
   });
 
@@ -225,6 +230,17 @@ describe('KK phonetic display', function() {
     app._maybeShowKKPhonetic();
     expect(el.style.display).toBe('flex');
     expect(el.textContent).toBe('/əˈpɛl/');
+  });
+
+  test('shows the stored combined phonetic for hear; heard; heard without a GAS call', function() {
+    var el = document.getElementById('kk-phonetic-display');
+    app.settings.showKKPhonetic = true;
+    app.updateKKPhoneticDisplay(makeWord({ english: 'hear; heard; heard', kkPhonetic: 'hɪr hɝd hɝd' }));
+
+    app._maybeShowKKPhonetic();
+    expect(el.style.display).toBe('flex');
+    expect(el.textContent).toBe('/hɪr hɝd hɝd/');
+    expect(app._kkApiCalls).toEqual([]);
   });
 
   test('shows cached phonetic without GAS call', function() {

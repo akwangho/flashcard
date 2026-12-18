@@ -93,13 +93,29 @@ test('settings preview uses availability caps and highlights only actual extra c
   expect(document.getElementById('special-review-phonetic-count-setting').disabled).toBe(true);
 });
 
-test('preview does not count temporarily removed ordinary cards', function() {
-  app.words = [normal(1), normal(2)];
-  app.currentWords = [];
-  app.removedWords = app.words.slice();
-  app.settings.specialReviewEnabled = false;
+test('preview uses the original filtered totals before temporary removals for ordinary and special cards', function() {
+  app.words = [normal(1), normal(2), forced(3), grammar(4), listening(5), kk(6, 0)];
+  app.currentWords = [normal(1)];
+  app.removedWords = [normal(2), forced(3), grammar(4), listening(5), kk(6, 0)];
   app.applySettings();
-  expect(document.getElementById('special-review-final-total').textContent).toBe('0');
+
+  expect(document.getElementById('special-review-reference-count').textContent).toBe('2');
+  expect(document.getElementById('special-review-final-total').textContent).toBe('6');
+  expect(document.getElementById('special-review-extra-total').textContent).toBe('額外 +3 題');
+  expect(document.getElementById('special-review-breakdown').textContent).toContain('額外 ⭐ 1 ＋ 📝 1 ＋ 🎧 1');
+  expect(document.getElementById('special-review-breakdown').textContent).toContain('另有內含 KK 複習 1 題');
+});
+
+test('preview fallback applies filters before counting when no round pool exists', function() {
+  app.words = [normal(1), normal(2), word(3, { difficultyLevel: -999 })];
+  app.currentWords = [];
+  app.removedWords = [];
+  app.settings.specialReviewEnabled = false;
+
+  app.applySettings();
+
+  expect(document.getElementById('special-review-reference-count').textContent).toBe('2');
+  expect(document.getElementById('special-review-final-total').textContent).toBe('2');
 });
 
 test('an ordinary empty pool shows a notification instead of recursively starting another round', function() {

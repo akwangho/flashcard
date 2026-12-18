@@ -33,23 +33,29 @@ The system SHALL store each word's phonetic in column I (`KK音標`): a single v
 
 #### Scenario: Column I is empty
 
-- **WHEN** a word or phrase (not a sentence, at most two pronounceable units) is displayed and column I is empty
+- **WHEN** eligible word or phrase content (not a sentence, within the pronounceable-unit limit or the three-part semicolon word-form exception) is displayed and column I is empty
 - **THEN** the phonetic is fetched from the GAS API, the first candidate is displayed, and all found candidates are written back comma-joined (a single candidate stored as-is)
 
 ### Requirement: Word and Phrase Content
 
-The system SHALL restrict display, fetching, and pre-caching to words and phrases, never sentences, and SHALL cap content at **two pronounceable units** (`KK_PHONETIC_MAX_UNITS` = 2; a unit = one word, where a hyphenated compound such as `mother-in-law` is one unit, and `;`/`/` word-form lists count one unit per segment). Word-form lists (`woman / women`) and hyphenated compounds (`twenty-five`) count as words. Phrases (space-separated single-word tokens) are resolved per token and yield a phonetic only if **every** token resolves (combined space-joined; no partial phonetics). Content with three or more units (two or more spaces, e.g. `steamed pear with rock sugar`, `swing; swung; swung`) is never displayed or queried — the phonetic would be too long and clutter the card; a stored column-I value for such content is ignored for display, and the backend's combination step enforces the same cap.
+The system SHALL restrict display, fetching, and pre-caching to words and phrases, never sentences, and SHALL normally cap content at **two pronounceable units** (`KK_PHONETIC_MAX_UNITS` = 2; a unit = one word, where a hyphenated compound such as `mother-in-law` is one unit, and `;`/`/` word-form lists count one unit per segment). Word-form lists (`woman / women`) and hyphenated compounds (`twenty-five`) count as words. Exactly three single English word forms separated by two semicolons, such as `hear; heard; heard`, SHALL be exempt from that cap as a base-word / past-tense / past-participle list; slash-separated three-part lists and entries containing multi-word segments remain excluded. Phrases (space-separated single-word tokens) are resolved per token and yield a phonetic only if **every** token resolves (combined space-joined; no partial phonetics). Other content with three or more units (two or more spaces, e.g. `steamed pear with rock sugar`) is never displayed or queried — the phonetic would be too long and clutter the card; a stored column-I value for such content is ignored for display, and the backend's combination step enforces the same cap and semicolon exception.
 
 #### Scenario: Sentence excluded
 
 - **WHEN** the displayed content is a sentence
 - **THEN** no phonetic is displayed, fetched, or pre-cached
 
-#### Scenario: Three or more units excluded
+#### Scenario: Other content with three or more units excluded
 
-- **WHEN** the displayed content has more than two pronounceable units (e.g. `steamed pear with rock sugar`)
+- **WHEN** the displayed content has more than two pronounceable units and is not the three-part semicolon word-form exception (e.g. `steamed pear with rock sugar`)
 - **THEN** no phonetic is displayed, fetched, or pre-cached, even if column I or the cache already holds a value
 - **AND** the edit-modal refetch explains the content does not get a phonetic (manual entry remains available)
+
+#### Scenario: Three semicolon-separated word forms included
+
+- **WHEN** the displayed content is `hear; heard; heard` or another exactly three-part list of single English words separated by two semicolons
+- **THEN** every form is resolved and the combined phonetic is displayed, fetched, and pre-cached like other eligible word-form lists
+- **AND** a three-part slash-separated list or any list containing a multi-word segment remains excluded
 
 ### Requirement: Learned Phonetic Source and Familiarity Levels
 
@@ -139,7 +145,7 @@ The system SHALL expose `queryKKPhonetic(word)` (and `doGet` with `?action=kk&wo
 - **WHEN** a query is made
 - **THEN** the source-code dictionary in `kkPhoneticDictionary.gs` is searched first by lowercase word key, preserving every candidate from the 170,129-word / 179,196-candidate live export, including ordinary words named `constructor` or `prototype`
 - **AND** lookup SHALL NOT open, create, clear, or write any dictionary spreadsheet or worksheet
-- **AND** word-form lists and phrases missing from the dictionary are resolved per segment/token (capped at two units, matching the display rule), requiring every part to resolve
+- **AND** word-form lists and phrases missing from the dictionary are resolved per segment/token (capped at two units except for exactly three semicolon-separated single-word forms, matching the display rule), requiring every part to resolve
 - **AND** misses query external APIs server-side in order: Free Dictionary API (IPA converted to KK), then moedict; web results remain transient in the backend and are not appended to the fixed source-code dictionary, while the frontend's existing cache and column-I confirmation flow remain unchanged
 
 ### Requirement: Candidate Confirmation

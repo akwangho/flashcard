@@ -97,6 +97,26 @@ describe('modern keyboard shortcuts', () => {
     expect(document.getElementById('flashcard').classList.contains('card-text-hidden')).toBe(true);
   });
 
+  it('keeps an enabled timer progress bar visible in image-viewing mode', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'style-flashcard.html'), 'utf8');
+    app.settings.showTimerProgressBar = true;
+    app.applySettings();
+    app.startProgressBar(1);
+    const bar = document.getElementById('timer-progress-bar');
+    const width = bar.style.width;
+    const transition = bar.style.transition;
+
+    app.toggleCardTextVisibility();
+
+    expect(bar.classList.contains('timer-bar-hidden')).toBe(false);
+    expect(bar.style.width).toBe(width);
+    expect(bar.style.transition).toBe(transition);
+    expect(css).not.toContain('#flashcard.card-text-hidden #timer-progress-bar');
+    expect(css).toContain('#flashcard.card-text-hidden .progress');
+  });
+
   it('ignores H while a modal is open', () => {
     app._anyModalOpen = () => true;
 
