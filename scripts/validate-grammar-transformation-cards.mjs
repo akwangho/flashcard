@@ -13,6 +13,7 @@ const HARD_WORDS_PATH = path.join(ROOT, 'data', 'grammar-hard-words.json');
 const MAX_BASE_WORDS = 8;
 const MAX_ANSWER_WORDS = 11;
 const SUBORDINATE_MARKERS = /\b(?:that|which|who|whose|because|although|though|while|until|unless|if|when|where)\b/i;
+const INVALID_BARE_BENEFIT_SUBJECT = /^(?:fruit|fruits|vegetable|vegetables|food|foods|rice|water)\s+(?:is|was|are|were|will be)\s+(?:healthy|good|important|bad)\s+for\s+(?:our|your)\s+(?:body|health)\b/i;
 const EXPECTED_CATEGORY_COUNTS = {
   'be-present-to-past': 25,
   'be-present-to-future': 12,
@@ -209,6 +210,12 @@ cards.forEach((card, index) => {
   if (hardInPrompt.length) errors.push(`${label}: prompt contains 要會認 vocabulary: ${hardInPrompt.join(', ')}`);
   const hardInAnswer = hardMatches(card.answer);
   if (hardInAnswer.length) errors.push(`${label}: answer contains 要會認 vocabulary: ${hardInAnswer.join(', ')}`);
+  if (INVALID_BARE_BENEFIT_SUBJECT.test(card.prompt || '')) {
+    errors.push(`${label}: prompt uses a bare food subject for a human-health benefit predicate`);
+  }
+  if (INVALID_BARE_BENEFIT_SUBJECT.test(card.answer || '')) {
+    errors.push(`${label}: answer uses a bare food subject for a human-health benefit predicate`);
+  }
   const hardInSourceWords = [...new Set(card.sourceWords || [])].filter((word) => hardTokens.has(normalizeSentence(word)));
   if (hardInSourceWords.length) errors.push(`${label}: source vocabulary contains 要會認 words: ${hardInSourceWords.join(', ')}`);
 
@@ -272,6 +279,9 @@ allBases.forEach(({ base, family }) => {
   if (base.present.includes(',')) errors.push(`${base.id}: base sentence must not contain a comma`);
   const hardInBase = hardMatches(base.present);
   if (hardInBase.length) errors.push(`${base.id}: base sentence contains 要會認 vocabulary: ${hardInBase.join(', ')}`);
+  if (INVALID_BARE_BENEFIT_SUBJECT.test(base.present || '')) {
+    errors.push(`${base.id}: base sentence uses a bare food subject for a human-health benefit predicate`);
+  }
   if (liveSentenceMap.has(base.imageRow) && liveSentenceMap.get(base.imageRow) === normalizedBase) {
     errors.push(`${base.id}: base sentence directly copies 單字庫 row ${base.imageRow}`);
   }
@@ -362,6 +372,10 @@ const camelVerb = cards.find((card) => card.prompt === 'A camel ___ water at nig
 if (!camelVerb || camelVerb.answer !== 'A camel carries water at night.' || camelVerb.blankAnswer !== 'carries') {
   errors.push('missing or incorrect Chinese-hinted camel verb-form example');
 }
+const eatingFruitCards = cards.filter((card) => card.baseScenarioId === 'be-02');
+if (eatingFruitCards.length !== 4 || eatingFruitCards.some((card) => !/\b(?:Eating fruit|eating fruit)\b/.test(`${card.prompt} ${card.answer}`))) {
+  errors.push('be-02 must consistently use the logical action subject “Eating fruit”');
+}
 for (const answer of [
   'A camel is carrying water at night.',
   'The sun was bright over the trees yesterday.',
@@ -414,4 +428,4 @@ console.log('Exercise counts:', exerciseCounts);
 console.log('Family counts:', familyCounts);
 console.log('Transformation counts:', Object.fromEntries(TRANSFORMATIONS.map((key) => [key, subtypeCounts[key]])));
 console.log(`Images: ${Object.keys(imageUseCounts).length} unique scenario URLs, each used four times.`);
-console.log('All no-direct-copy, recombination-overlap, vocabulary-diversity, grammar metadata, translation-decision, fill-hint, agreement, and structural-challenge checks passed.');
+console.log('All no-direct-copy, recombination-overlap, vocabulary-diversity, grammar metadata, translation-decision, fill-hint, agreement, semantic-logic, and structural-challenge checks passed.');

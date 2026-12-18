@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "worksheet": "文法句型轉換",
+  "spreadsheetId": "1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM",
+  "corrections": [
+    {
+      "row": 24,
+      "scope": "canonical",
+      "baseScenarioId": "be-02",
+      "issue": "Bare food subject was used for a human-health benefit predicate.",
+      "oldPrompt": "Fruit is healthy for our body. (改成：明天水果會對我們的身體很健康) (改成未來式)",
+      "newPrompt": "Eating fruit is good for our body. (改成：明天吃水果會對我們的身體有益) (改成未來式)",
+      "oldAnswer": "Fruit will be healthy for our body tomorrow.",
+      "newAnswer": "Eating fruit will be good for our body tomorrow."
+    },
+    {
+      "row": 126,
+      "scope": "canonical",
+      "baseScenarioId": "be-02",
+      "issue": "Bare food subject was used for a human-health benefit predicate.",
+      "oldPrompt": "Fruit ___ healthy for our body. (水果對我們的身體很健康). (填入正確動詞形式)",
+      "newPrompt": "Eating fruit ___ good for our body. (吃水果對我們的身體有益). (填入正確動詞形式)",
+      "oldAnswer": "Fruit is healthy for our body.",
+      "newAnswer": "Eating fruit is good for our body."
+    },
+    {
+      "row": 172,
+      "scope": "canonical",
+      "baseScenarioId": "be-02",
+      "issue": "Bare food subject was used for a human-health benefit predicate.",
+      "oldPrompt": "Fruit is healthy for our body. (改成：昨天水果對我們的身體很健康) (改成過去式)",
+      "newPrompt": "Eating fruit is good for our body. (改成：昨天吃水果對我們的身體有益) (改成過去式)",
+      "oldAnswer": "Fruit was healthy for our body yesterday.",
+      "newAnswer": "Eating fruit was good for our body yesterday."
+    },
+    {
+      "row": 190,
+      "scope": "canonical",
+      "baseScenarioId": "be-02",
+      "issue": "Bare food subject was used for a human-health benefit predicate.",
+      "oldPrompt": "___ fruit healthy for our body? (水果對我們的身體很健康嗎？). (填入正確的 BE 或助動詞)",
+      "newPrompt": "___ eating fruit good for our body? (吃水果對我們的身體有益嗎？). (填入正確的 BE 或助動詞)",
+      "oldAnswer": "Is fruit healthy for our body?",
+      "newAnswer": "Is eating fruit good for our body?"
+    },
+    {
+      "row": 209,
+      "scope": "legacy",
+      "issue": "The prompt said my clothes while the Chinese target and answer said your clothes.",
+      "oldPrompt": "My clothes are clean. (改成：你的衣服有多乾淨？) (改成 WH 疑問句)",
+      "newPrompt": "My clothes are clean. (改成：我的衣服有多乾淨？) (改成 WH 疑問句)",
+      "oldAnswer": "How clean are your clothes?",
+      "newAnswer": "How clean are my clothes?"
+    },
+    {
+      "row": 336,
+      "scope": "legacy",
+      "issue": "The prompt said my shoes while the Chinese target and answer said your shoes.",
+      "oldPrompt": "My shoes are dirty. (改成：你的鞋子有多髒？) (改成 WH 疑問句)",
+      "newPrompt": "My shoes are dirty. (改成：我的鞋子有多髒？) (改成 WH 疑問句)",
+      "oldAnswer": "How dirty are your shoes?",
+      "newAnswer": "How dirty are my shoes?"
+    },
+    {
+      "row": 345,
+      "scope": "legacy",
+      "issue": "The Chinese target asked why while the answer asked what.",
+      "oldPrompt": "I pay for the camera. (改成：我要為什麼付錢？) (改成 WH 疑問句)",
+      "newPrompt": "I pay for the camera. (改成：我要付錢買什麼？) (改成 WH 疑問句)",
+      "oldAnswer": "What do I pay for?",
+      "newAnswer": "What do I pay for?"
+    }
+  ]
+}

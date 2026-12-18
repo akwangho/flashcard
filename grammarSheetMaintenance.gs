@@ -76,3 +76,78 @@ function cleanGrammarTransformationLegacyFillInstructions_() {
     return { success: false, error: error.message };
   }
 }
+
+/**
+ * 修正文法句型轉換工作表中已稽核出的語意邏輯問題。
+ *
+ * 每一筆修正都先比對目前的 B、C 欄：
+ * - 與舊值完全相同：列入待更新。
+ * - 與新值完全相同：視為已完成。
+ * - 其他值：視為衝突，整批停止，避免覆蓋老師後續修改。
+ *
+ * 只會寫入 B、C 欄；圖片、標籤、難度、複習日期等欄位完全不動。
+ * @returns {Object} { success, correctedRows, alreadyCorrectRows, conflicts? }
+ */
+function correctGrammarTransformationSemanticLogic_() {
+  try {
+    var spreadsheet = SpreadsheetApp.openById(GRAMMAR_SHEET_MAINTENANCE_SPREADSHEET_ID);
+    var sheet = spreadsheet.getSheetByName(GRAMMAR_SHEET_MAINTENANCE_WORKSHEET_NAME);
+    if (!sheet) {
+      return { success: false, error: '找不到工作表：' + GRAMMAR_SHEET_MAINTENANCE_WORKSHEET_NAME };
+    }
+
+    var corrections = typeof GRAMMAR_SEMANTIC_CORRECTIONS === 'undefined'
+      ? []
+      : GRAMMAR_SEMANTIC_CORRECTIONS;
+    var pending = [];
+    var alreadyCorrect = 0;
+    var conflicts = [];
+
+    corrections.forEach(function(correction) {
+      var values = sheet.getRange(correction.row, 2, 1, 2).getValues();
+      var currentPrompt = String(values[0][0] || '');
+      var currentAnswer = String(values[0][1] || '');
+      var isOldValue = currentPrompt === correction.oldPrompt && currentAnswer === correction.oldAnswer;
+      var isNewValue = currentPrompt === correction.newPrompt && currentAnswer === correction.newAnswer;
+
+      if (isNewValue) {
+        alreadyCorrect++;
+      } else if (isOldValue) {
+        pending.push(correction);
+      } else {
+        conflicts.push({
+          row: correction.row,
+          issue: correction.issue,
+          currentPrompt: currentPrompt,
+          currentAnswer: currentAnswer
+        });
+      }
+    });
+
+    if (conflicts.length > 0) {
+      return {
+        success: false,
+        error: '有列已被其他內容修改，為避免覆蓋而停止更新',
+        correctedRows: 0,
+        alreadyCorrectRows: alreadyCorrect,
+        conflicts: conflicts
+      };
+    }
+
+    pending.forEach(function(correction) {
+      sheet.getRange(correction.row, 2, 1, 2).setValues([[
+        correction.newPrompt,
+        correction.newAnswer
+      ]]);
+    });
+
+    return {
+      success: true,
+      correctedRows: pending.length,
+      alreadyCorrectRows: alreadyCorrect
+    };
+  } catch (error) {
+    console.error('correctGrammarTransformationSemanticLogic_ failed:', error);
+    return { success: false, error: error.message };
+  }
+}

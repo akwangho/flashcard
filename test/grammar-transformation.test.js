@@ -16,6 +16,8 @@ var SHEET_IMAGE_INDEX_PATH = path.join(ROOT, 'data', 'grammar-sheet-image-index.
 var HARD_WORDS_PATH = path.join(ROOT, 'data', 'grammar-hard-words.json');
 var SEED_PATH = path.join(ROOT, 'grammarFlashcards.gs');
 var MAINTENANCE_PATH = path.join(ROOT, 'grammarSheetMaintenance.gs');
+var SEMANTIC_CORRECTIONS_PATH = path.join(ROOT, 'data', 'grammar-semantic-corrections.json');
+var SEMANTIC_CORRECTIONS_SEED_PATH = path.join(ROOT, 'grammarSemanticCorrections.gs');
 
 function loadCardData() {
   return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
@@ -37,14 +39,17 @@ function loadSeedModule() {
 }
 
 function loadMaintenanceModule() {
-  var source = fs.readFileSync(MAINTENANCE_PATH, 'utf8');
+  var source = fs.readFileSync(SEMANTIC_CORRECTIONS_SEED_PATH, 'utf8') + '\n' +
+    fs.readFileSync(MAINTENANCE_PATH, 'utf8');
   var sandbox = {
     console: { log: function() {}, error: function() {} },
     SpreadsheetApp: {}
   };
   vm.createContext(sandbox);
   vm.runInContext(
-    source + '\nthis.__removeFillInstruction = removeGrammarTransformationFillInstruction_;',
+    source + '\nthis.__removeFillInstruction = removeGrammarTransformationFillInstruction_;' +
+    'this.__semanticCorrections = GRAMMAR_SEMANTIC_CORRECTIONS;' +
+    'this.__correctSemanticLogic = correctGrammarTransformationSemanticLogic_;',
     sandbox
   );
   return sandbox;
@@ -320,6 +325,36 @@ describe('grammar transformation dataset', function() {
     expect(loadSeedModule().__cards).toEqual(data.cards);
   });
 
+  test('uses an action subject for human-health benefit predicates', function() {
+    var invalidBareBenefitSubject = /^(?:fruit|fruits|vegetable|vegetables|food|foods|rice|water)\s+(?:is|was|are|were|will be)\s+(?:healthy|good|important|bad)\s+for\s+(?:our|your)\s+(?:body|health)\b/i;
+    data.cards.forEach(function(card) {
+      expect(card.prompt).not.toMatch(invalidBareBenefitSubject);
+      expect(card.answer).not.toMatch(invalidBareBenefitSubject);
+    });
+
+    var eatingFruitCards = data.cards.filter(function(card) { return card.baseScenarioId === 'be-02'; });
+    expect(eatingFruitCards).toHaveLength(4);
+    eatingFruitCards.forEach(function(card) {
+      expect(card.prompt + ' ' + card.answer).toMatch(/\b(?:Eating fruit|eating fruit)\b/);
+    });
+  });
+
+  test('keeps the semantic correction manifest in sync with canonical rows and Apps Script data', function() {
+    var manifest = JSON.parse(fs.readFileSync(SEMANTIC_CORRECTIONS_PATH, 'utf8'));
+    expect(loadMaintenanceModule().__semanticCorrections).toEqual(manifest.corrections);
+    expect(manifest.corrections).toHaveLength(7);
+
+    var canonical = manifest.corrections.filter(function(correction) { return correction.scope === 'canonical'; });
+    expect(canonical).toHaveLength(4);
+    canonical.forEach(function(correction) {
+      var card = data.cards[correction.row - 2];
+      var hint = card.translationHint ? ' (' + card.translationHint + ')' : '';
+      expect(card.baseScenarioId).toBe(correction.baseScenarioId);
+      expect(card.prompt + hint + ' (' + card.instruction + ')').toBe(correction.newPrompt);
+      expect(card.answer).toBe(correction.newAnswer);
+    });
+  });
+
   test('builds 200 image-bearing rows and clears every difficulty and review date', function() {
     var rows = loadSeedModule().__rows;
     expect(rows).toHaveLength(200);
@@ -393,6 +428,96 @@ describe('grammar transformation dataset', function() {
     expect(setValue).toHaveBeenCalledTimes(2);
     expect(setValue).toHaveBeenNthCalledWith(1, 'He ___ (很生氣的)');
     expect(setValue).toHaveBeenNthCalledWith(2, 'I ___ (不學中文)');
+  });
+
+  test('applies semantic corrections only to columns B and C and remains idempotent', function() {
+    var sandbox = loadMaintenanceModule();
+    var corrections = sandbox.__semanticCorrections;
+    var current = {};
+    corrections.forEach(function(correction) {
+      current[correction.row] = {
+        prompt: correction.oldPrompt,
+        answer: correction.oldAnswer
+      };
+    });
+    var setValues = jest.fn();
+    var getRange = jest.fn(function(row) {
+      return {
+        getValues: function() {
+          return [[current[row].prompt, current[row].answer]];
+        },
+        setValues: function(values) {
+          setValues(values);
+          current[row] = { prompt: values[0][0], answer: values[0][1] };
+        }
+      };
+    });
+    sandbox.SpreadsheetApp = {
+      openById: function() {
+        return {
+          getSheetByName: function() {
+            return { getRange: getRange };
+          }
+        };
+      }
+    };
+
+    var result = sandbox.__correctSemanticLogic();
+
+    expect(result).toEqual({ success: true, correctedRows: 7, alreadyCorrectRows: 0 });
+    expect(setValues).toHaveBeenCalledTimes(7);
+    corrections.forEach(function(correction) {
+      expect(getRange).toHaveBeenCalledWith(correction.row, 2, 1, 2);
+      expect(current[correction.row]).toEqual({
+        prompt: correction.newPrompt,
+        answer: correction.newAnswer
+      });
+    });
+
+    var secondResult = sandbox.__correctSemanticLogic();
+    expect(secondResult).toEqual({ success: true, correctedRows: 0, alreadyCorrectRows: 7 });
+    expect(setValues).toHaveBeenCalledTimes(7);
+  });
+
+  test('does not overwrite a semantic correction row that was edited by a teacher', function() {
+    var sandbox = loadMaintenanceModule();
+    var corrections = sandbox.__semanticCorrections;
+    var current = {};
+    corrections.forEach(function(correction) {
+      current[correction.row] = {
+        prompt: correction.oldPrompt,
+        answer: correction.oldAnswer
+      };
+    });
+    current[24].prompt = 'Teacher-edited prompt';
+    var setValues = jest.fn();
+    sandbox.SpreadsheetApp = {
+      openById: function() {
+        return {
+          getSheetByName: function() {
+            return {
+              getRange: function(row) {
+                return {
+                  getValues: function() {
+                    return [[current[row].prompt, current[row].answer]];
+                  },
+                  setValues: setValues
+                };
+              }
+            };
+          }
+        };
+      }
+    };
+
+    var result = sandbox.__correctSemanticLogic();
+
+    expect(result.success).toBe(false);
+    expect(result.correctedRows).toBe(0);
+    expect(result.alreadyCorrectRows).toBe(0);
+    expect(result.conflicts).toHaveLength(1);
+    expect(result.conflicts[0].row).toBe(24);
+    expect(setValues).not.toHaveBeenCalled();
   });
 });
 

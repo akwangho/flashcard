@@ -102,10 +102,10 @@ export const BE_BASES = [
   }),
   beBase({
     id: 'be-02', rows: [235, 236], image: 235,
-    present: 'Fruit is healthy for our body.', zh: '水果對我們的身體很健康', be: 'is',
-    past: 'Fruit was healthy for our body yesterday.', pastZh: '昨天水果對我們的身體很健康',
-    future: 'Fruit will be healthy for our body tomorrow.', futureZh: '明天水果會對我們的身體很健康',
-    wh: 'What is healthy for our body?', whZh: '什麼對我們的身體很健康？'
+    present: 'Eating fruit is good for our body.', zh: '吃水果對我們的身體有益', be: 'is',
+    past: 'Eating fruit was good for our body yesterday.', pastZh: '昨天吃水果對我們的身體有益',
+    future: 'Eating fruit will be good for our body tomorrow.', futureZh: '明天吃水果會對我們的身體有益',
+    wh: 'What is good for our body?', whZh: '什麼對我們的身體有益？'
   }),
   beBase({
     id: 'be-03', rows: [266, 270], image: 266,

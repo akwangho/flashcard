@@ -914,8 +914,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "future",
     "instruction": "改成未來式",
-    "prompt": "Fruit is healthy for our body.",
-    "answer": "Fruit will be healthy for our body tomorrow.",
+    "prompt": "Eating fruit is good for our body.",
+    "answer": "Eating fruit will be good for our body tomorrow.",
     "sourceWords": [
       "fruit",
       "tasty",
@@ -935,8 +935,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptContraction": null,
     "answerContraction": null,
     "blankAnswer": null,
-    "targetTranslation": "明天水果會對我們的身體很健康",
-    "translationHint": "改成：明天水果會對我們的身體很健康",
+    "targetTranslation": "明天吃水果會對我們的身體有益",
+    "translationHint": "改成：明天吃水果會對我們的身體有益",
     "needsTargetTranslation": true,
     "translationDecisionReason": "未來式題目未指定目標時間，單憑英文無法判定應使用 tomorrow、next week、next year 或其他未來時間；需目標翻譯鎖定時間。",
     "chineseHint": null
@@ -4991,8 +4991,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-present",
     "instruction": "填入正確動詞形式",
-    "prompt": "Fruit ___ healthy for our body. (水果對我們的身體很健康).",
-    "answer": "Fruit is healthy for our body.",
+    "prompt": "Eating fruit ___ good for our body. (吃水果對我們的身體有益).",
+    "answer": "Eating fruit is good for our body.",
     "sourceWords": [
       "fruit",
       "tasty",
@@ -5012,11 +5012,11 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptContraction": null,
     "answerContraction": null,
     "blankAnswer": "is",
-    "targetTranslation": "水果對我們的身體很健康",
+    "targetTranslation": "吃水果對我們的身體有益",
     "translationHint": null,
     "needsTargetTranslation": false,
     "translationDecisionReason": null,
-    "chineseHint": "水果對我們的身體很健康"
+    "chineseHint": "吃水果對我們的身體有益"
   },
   {
     "id": 126,
@@ -6826,8 +6826,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "simple-present",
     "answerType": "simple-past",
     "instruction": "改成過去式",
-    "prompt": "Fruit is healthy for our body.",
-    "answer": "Fruit was healthy for our body yesterday.",
+    "prompt": "Eating fruit is good for our body.",
+    "answer": "Eating fruit was good for our body yesterday.",
     "sourceWords": [
       "fruit",
       "tasty",
@@ -6847,8 +6847,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptContraction": null,
     "answerContraction": null,
     "blankAnswer": null,
-    "targetTranslation": "昨天水果對我們的身體很健康",
-    "translationHint": "改成：昨天水果對我們的身體很健康",
+    "targetTranslation": "昨天吃水果對我們的身體有益",
+    "translationHint": "改成：昨天吃水果對我們的身體有益",
     "needsTargetTranslation": true,
     "translationDecisionReason": "過去式題目未指定目標時間，單憑英文無法判定應使用 yesterday、last week、last year 或其他過去時間；需目標翻譯鎖定時間與 BE 主詞一致。",
     "chineseHint": null
@@ -7534,8 +7534,8 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptType": "question",
     "answerType": "question",
     "instruction": "填入正確的 BE 或助動詞",
-    "prompt": "___ fruit healthy for our body? (水果對我們的身體很健康嗎？).",
-    "answer": "Is fruit healthy for our body?",
+    "prompt": "___ eating fruit good for our body? (吃水果對我們的身體有益嗎？).",
+    "answer": "Is eating fruit good for our body?",
     "sourceWords": [
       "fruit",
       "tasty",
@@ -7555,11 +7555,11 @@ var GRAMMAR_TRANSFORMATION_CARDS = [
     "promptContraction": null,
     "answerContraction": null,
     "blankAnswer": "Is",
-    "targetTranslation": "水果對我們的身體很健康嗎？",
+    "targetTranslation": "吃水果對我們的身體有益嗎？",
     "translationHint": null,
     "needsTargetTranslation": false,
     "translationDecisionReason": null,
-    "chineseHint": "水果對我們的身體很健康嗎？"
+    "chineseHint": "吃水果對我們的身體有益嗎？"
   },
   {
     "id": 190,

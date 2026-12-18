@@ -29,6 +29,10 @@ The system SHALL provide exactly 200 teacher-curated cards across 50 visual scen
 
 The 50 scenarios SHALL draw from 72 distinct source rows and cover at least 140 distinct source vocabulary words. Canonical generation SHALL reject a base sentence copied from the live source index, a base that does not use vocabulary from both of its declared source rows, less than two overlapping source-vocabulary stems per base, a base longer than 8 words, a base containing a subordinate clause, a base or answer containing 「要會認」 vocabulary, duplicate base prompts, duplicate transformation answers, duplicate fill prompts, a vocabulary concentration ratio above 1.8, or a source vocabulary word repeated more than eight times.
 
+### Requirement: Coherent Semantic Logic and Target Consistency
+
+Every visible English sentence SHALL have a logically compatible subject and predicate, and every Chinese target SHALL preserve the same referents, point of view, tense intent, and WH-question focus as its English answer. A bare food or mass noun SHALL NOT be used as the subject of a human-health benefit predicate such as `Fruit is healthy for our body`; the system SHALL express the action instead, for example `Eating fruit is good for our body`. Canonical generation and automated validation SHALL reject this subject-predicate mismatch. A worksheet correction SHALL update only columns B and C, SHALL preserve images, tags, difficulty, review dates, and all other cells, and SHALL abort without writing if a target row no longer matches the audited old value.
+
 Transformation cards SHALL change tense, auxiliary structure, or interrogative form. They SHALL NOT be exercises whose only change is adding/removing `not`, or whose answer is the same words in a different order and punctuation. No transformation prompt SHALL display a translation of its current English sentence. Every transformation SHALL be judged individually: a `改成：…` target translation SHALL be present only when the answer would otherwise be underspecified or ambiguous, and SHALL use that exact label rather than `目標`. Fill-in prompts SHALL contain exactly one precise direct Chinese semantic hint and SHALL NOT contain a parenthesized English verb hint; their instructions SHALL NOT contain `依中文提示`. BE past answers SHALL use `was` with singular subjects and `were` with plural subjects. The worksheet SHALL target confusion between BE and do/does, when third-person singular main verbs take `-s`/`-es`, and when auxiliaries require the base verb. It SHALL include varied pronoun, singular-noun, plural-noun, and coordinated subjects. Every scenario SHALL have its own public web image URL served as a Wikimedia thumbnail (`thumb.wikimedia.org` with a `/thumb/` path) so the worksheet stays small; the canonical set SHALL use 50 distinct scenario images, each shared by its four related cards, and none of those images may already appear anywhere else in `WordGo Data Sheet`. Reseeding SHALL clear every data row's column-D difficulty and column-G last-review date, and SHALL NOT modify any worksheet row beyond row 201.
 
 #### Scenario: Worksheet creation and verification
@@ -112,6 +116,15 @@ The system SHALL load grammar cards through the same worksheet and word-object p
 - **THEN** the primary fields are labelled `題目` and `答案`, while fields irrelevant to complete sentences are hidden
 - **WHEN** the edited values are saved
 - **THEN** the prompt is written to column B and the English answer is written to column C using the existing sheet-update API.
+
+#### Scenario: Correct a semantic-logic defect
+
+- **GIVEN** an audited worksheet row contains a logically incompatible subject and predicate, an inconsistent personal pronoun, or a Chinese WH target whose focus differs from the answer
+- **WHEN** the semantic correction runs against the live worksheet
+- **THEN** only columns B and C are replaced with the audited values
+- **THEN** every other cell in the row remains unchanged
+- **WHEN** a target row has been edited since the audit
+- **THEN** the correction stops before writing any row and reports the conflicting row
 
 ### Requirement: Fresh Worksheet Reload and Priority Selection
 

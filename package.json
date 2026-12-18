@@ -16,6 +16,7 @@
     "test:watch": "jest --watch",
     "test:file": "jest --bail=1",
     "generate:grammar-cards": "node scripts/generate-grammar-transformation-cards.mjs",
+    "build:grammar-semantic-corrections": "node scripts/build-grammar-semantic-corrections.mjs",
     "validate:grammar-cards": "node scripts/validate-grammar-transformation-cards.mjs",
     "build:listening-cards": "node scripts/build-listening-review-seed.mjs",
     "build:kk-dictionary-source": "node scripts/build-kk-dictionary-source.mjs",
