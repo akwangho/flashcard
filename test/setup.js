@@ -30,6 +30,7 @@ function createDOMElements() {
     'paused-indicator', 'muted-indicator',
     'english-section', 'english-word', 'chinese-section', 'chinese-word',
     'grammar-legend', 'card-text-visibility-status',
+    'sentence-hint-status',
     'progress-area', 'progress-text', 'difficulty-display', 'difficulty-level',
     'must-spell-indicator', 'en-zh-indicator',
     // Filters

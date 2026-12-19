@@ -48,10 +48,10 @@ describe('modern keyboard shortcuts', () => {
     expect(togglePause).toHaveBeenCalledTimes(1);
   });
 
-  it('maps H to the card-text visibility toggle', () => {
+  it('maps I to the card-text visibility toggle', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       bubbles: true,
       cancelable: true
     }));
@@ -61,8 +61,8 @@ describe('modern keyboard shortcuts', () => {
     expect(flashcard.getAttribute('data-card-text-hidden')).toBe('true');
 
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       bubbles: true,
       cancelable: true
     }));
@@ -72,10 +72,10 @@ describe('modern keyboard shortcuts', () => {
     expect(document.getElementById('card-text-visibility-status').textContent).toBe('卡片文字已顯示');
   });
 
-  it('ignores repeated H keydown events', () => {
+  it('ignores repeated I keydown events', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       repeat: true,
       bubbles: true,
       cancelable: true
@@ -84,12 +84,12 @@ describe('modern keyboard shortcuts', () => {
     expect(document.getElementById('flashcard').classList.contains('card-text-hidden')).toBe(false);
   });
 
-  it('allows H while paused', () => {
+  it('allows I while paused', () => {
     app.isPaused = true;
 
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       bubbles: true,
       cancelable: true
     }));
@@ -117,12 +117,12 @@ describe('modern keyboard shortcuts', () => {
     expect(css).toContain('#flashcard.card-text-hidden .progress');
   });
 
-  it('ignores H while a modal is open', () => {
+  it('ignores I while a modal is open', () => {
     app._anyModalOpen = () => true;
 
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       bubbles: true,
       cancelable: true
     }));
@@ -253,8 +253,8 @@ describe('modern keyboard shortcuts', () => {
     input.focus();
 
     document.dispatchEvent(new KeyboardEvent('keydown', {
-      code: 'KeyH',
-      key: 'h',
+      code: 'KeyI',
+      key: 'i',
       bubbles: true,
       cancelable: true
     }));

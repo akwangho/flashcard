@@ -48,6 +48,19 @@
     white-space: nowrap;
     border: 0;
   }
+
+  /* 僅供螢幕閱讀器讀取（H 鍵長句提示狀態），不影響視覺版面。 */
+  .sentence-hint-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   
   .card-container {
     flex: 1;
@@ -539,6 +552,13 @@
   .word.show {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  /* H 鍵中翻英長句提示：答案揭曉前，提示文字以淡化樣式出現在答案區；
+     「＿」為未揭示單字的佔位符。答案揭曉時移除 .sentence-hint。 */
+  .word.sentence-hint {
+    color: var(--gray-color, rgba(255, 255, 255, 0.75));
+    font-style: italic;
   }
 
   /* ==========================================================================

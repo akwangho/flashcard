@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.72.0',
+    APP_VERSION: '1.73.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-18 21:34',
+    APP_BUILD_TIME: '2026-12-19 17:05',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -164,6 +164,8 @@
     // === UI 延遲與門檻 ===
     SAFE_AREA_DEFAULT_HEIGHT_PX: 120,  // 下方安全區域預設高度
     FOCUS_CLICK_GUARD_MS: 500,         // 視窗取得焦點後，保護同一次卡片點擊的時間窗
+    // 中翻英長句提示（H 鍵）：答案至少幾個單字才視為「太長的句子」提供提示
+    SENTENCE_HINT_MIN_WORDS: 4,
     SWIPE_THRESHOLD_PX: 50,            // 最小滑動距離（px）
     SWIPE_TIME_LIMIT_MS: 500,          // 最大滑動時間（ms）
     TOAST_CONFIRM_DURATION_MS: 1500,   // Toast 確認訊息顯示時間
@@ -527,6 +529,7 @@
     this.listenersSetup = false;
     this._focusClickGuardUntil = 0;
     this._cardTextHidden = false;
+    this._sentenceHint = null;
     this._vfSavedTimer = null;
     this._specialReviewCountTimer = null;
     this._specialReviewCountActive = false;

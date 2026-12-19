@@ -4,7 +4,7 @@
    * @module script-display
    * @description 閃卡顯示與互動模組：暫停/恢復計時器、單字點擊（暫時刪除）、
    *   翻譯顯示與排程、D 鍵雙按確認標記非常熟、通知、圖片預加載。
-   *   設定 modal → script-settings-modal.html
+   *   中翻英長句提示（H 鍵）、設定 modal → script-settings-modal.html
    *   不熟程度 → script-difficulty.html
    *   進度條 → script-progress-bar.html
    *
@@ -14,6 +14,8 @@
    *   onWordClick, confirmRemoval, cancelRemoval, undoLastConfirmedRemoval,
    *   _rollbackReviewDateOnSheet, isRemovalUndoEligible,
    *   _clearRemovalUndoHalfExpireTimer, _revealSecondPart,
+   *   revealSentenceHint, _buildSentenceHintPlan, _formatSentenceHint,
+   *   _resetSentenceHint, _getSentenceHintAnswer,
    *   showSecondPartAndScheduleNext, handleMarkVeryFamiliar, showNotification,
    *   preloadImage, preloadUpcomingImages, _finishPreloadImage ...
    */
@@ -153,6 +155,161 @@
   /** 顯示新題目時恢復文字，並清除隱藏狀態。 */
   FlashcardApp.prototype.restoreCardTextVisibility = function() {
     return this.setCardTextHidden(false);
+  };
+
+  // ==========================================================================
+  // 中翻英長句提示（H 鍵）
+  // ==========================================================================
+
+  /**
+   * 取得目前卡片適用「長句提示」的英文答案文字；不適用時回傳空字串。
+   * 適用條件：中翻英卡片（先中文／混合-中文先）、答案尚未揭曉（非聽力模式）、
+   * 且答案夠長（至少 SENTENCE_HINT_MIN_WORDS 個單字，視為句子）。
+   * @returns {string} 英文答案；不適用時為 ''
+   */
+  FlashcardApp.prototype._getSentenceHintAnswer = function() {
+    var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
+    if (!word) return '';
+    // 文法轉換／聽力複習卡流程不同，isReversedForCurrentWord 已排除。
+    if (!this.isReversedForCurrentWord()) return '';
+    // KK 音標學習卡先顯示音標、第二階段一次出現中英文，沒有「猜答案」階段。
+    if (typeof this._isKKPhoneticLearningWord === 'function' &&
+        this._isKKPhoneticLearningWord(word)) return '';
+    // 聽力模式第一階段刻意不顯示任何文字，提示不適用。
+    if (this.settings.listeningMode) return '';
+    // 答案揭曉後（第二階段）提示已完成任務。
+    if (this.showingChinese) return '';
+    var answer = this.displayTextFor(word, 'english');
+    if (!answer) return '';
+    // 「答案太長且是句子」：單字數達門檻才提供提示，短答案按 H 無效果。
+    if (answer.split(/\s+/).length < APP_CONSTANTS.SENTENCE_HINT_MIN_WORDS) return '';
+    return answer;
+  };
+
+  /**
+   * 把英文答案切成句子段並建立漸進提示順序。
+   * 以標點符號（, ; : . ! ? — –）把答案分成數段；第 1 輪依序出現
+   * 「整句第 1 個字、第 1 個標點後第 1 個字、第 2 個標點後第 1 個字……」，
+   * 沒有更多標點時，下一輪出現「整句第 2 個字、第 1 個標點後第 2 個字……」，
+   * 以此類推（某段沒有第 k 個字時跳過），逐漸補滿整句。
+   * @param {string} answer - 英文答案句子
+   * @returns {{segments: string[][], separators: string[], order: number[][], revealed: number}}
+   */
+  FlashcardApp.prototype._buildSentenceHintPlan = function(answer) {
+    var text = String(answer).replace(/\s+/g, ' ').trim();
+    // 保護小數點（3.5）：先把數字間的句點換成佔位符，切完再還原。
+    var DECIMAL_MARK = '\u0001';
+    text = text.replace(/(\d)\.(?=\d)/g, '$1' + DECIMAL_MARK);
+
+    var rawParts = text.split(/([,;:.!?]+|\u2014+|\u2013+)/);
+    var segments = [];
+    var separators = [];
+    for (var i = 0; i < rawParts.length; i++) {
+      if (i % 2 === 0) {
+        var seg = rawParts[i].trim();
+        if (seg) {
+          // 還原小數點佔位符（3.5 不被切成兩段）。
+          segments.push(seg.split(/\s+/).map(function(word) {
+            return word.split(DECIMAL_MARK).join('.');
+          }));
+        }
+      } else if (segments.length > 0) {
+        separators[segments.length - 1] = rawParts[i];
+      }
+    }
+
+    // 漸進揭示順序：第 k 輪（k 從 0 起）依段落順序揭示各段第 k+1 個字。
+    var order = [];
+    var maxWords = 0;
+    for (var s = 0; s < segments.length; s++) {
+      if (segments[s].length > maxWords) maxWords = segments[s].length;
+    }
+    for (var k = 0; k < maxWords; k++) {
+      for (var t = 0; t < segments.length; t++) {
+        if (k < segments[t].length) order.push([t, k]);
+      }
+    }
+    return { segments: segments, separators: separators, order: order, revealed: 0 };
+  };
+
+  /**
+   * 依已提示次數組出提示文字：已揭示的字原地顯示，未揭示的字以「＿」佔位，
+   * 標點符號保留；尚未開始揭示的後續段落以「…」代表。
+   * @param {Object} plan - _buildSentenceHintPlan 建立的提示計畫
+   * @returns {string} 提示文字（含 💡 前綴）
+   */
+  FlashcardApp.prototype._formatSentenceHint = function(plan) {
+    var BLANK = '\uFF3F';
+    var revealedKeys = {};
+    for (var i = 0; i < plan.revealed; i++) {
+      var key = plan.order[i];
+      revealedKeys[key[0] + ':' + key[1]] = true;
+    }
+    var lastActive = -1;
+    for (var s = plan.segments.length - 1; s >= 0; s--) {
+      var hasRevealed = false;
+      for (var w = 0; w < plan.segments[s].length; w++) {
+        if (revealedKeys[s + ':' + w]) { hasRevealed = true; break; }
+      }
+      if (hasRevealed) { lastActive = s; break; }
+    }
+    var parts = [];
+    for (var t = 0; t <= lastActive; t++) {
+      var words = plan.segments[t];
+      var shown = [];
+      for (var j = 0; j < words.length; j++) {
+        shown.push(revealedKeys[t + ':' + j] ? words[j] : BLANK);
+      }
+      parts.push(shown.join(' ') + (plan.separators[t] || ''));
+    }
+    var text = parts.join(' ');
+    if (lastActive < plan.segments.length - 1) {
+      text += (text ? ' ' : '') + '\u2026';
+    }
+    return '\uD83D\uDCA1 ' + text;
+  };
+
+  /** 把提示文字渲染到答案區（#chinese-word），並向螢幕閱讀器宣告。 */
+  FlashcardApp.prototype._renderSentenceHintElement = function(plan) {
+    var text = this._formatSentenceHint(plan);
+    var element = document.getElementById('chinese-word');
+    if (element) {
+      this.setCardText(element, text);
+      element.classList.add('sentence-hint');
+      element.classList.add('show');
+    }
+    var status = document.getElementById('sentence-hint-status');
+    if (status) {
+      status.textContent = '提示 ' + plan.revealed + '：' + text.replace(/\uFF3F/g, '空格');
+    }
+  };
+
+  /**
+   * H 鍵：中翻英長句漸進提示。每按一次多揭示一個字；
+   * 非中翻英卡片、答案太短或答案已揭曉時不做任何事。
+   * 暫停中也可以使用。
+   * @returns {boolean} 是否有有效提示被處理
+   */
+  FlashcardApp.prototype.revealSentenceHint = function() {
+    var answer = this._getSentenceHintAnswer();
+    if (!answer) return false;
+    if (!this._sentenceHint || this._sentenceHint.answer !== answer) {
+      this._sentenceHint = { answer: answer, plan: this._buildSentenceHintPlan(answer) };
+    }
+    var plan = this._sentenceHint.plan;
+    if (plan.revealed >= plan.order.length) return true;
+    plan.revealed++;
+    this._renderSentenceHintElement(plan);
+    return true;
+  };
+
+  /** 清除提示狀態與樣式；文字內容由呼叫端（換卡／揭曉答案）自行重寫。 */
+  FlashcardApp.prototype._resetSentenceHint = function() {
+    this._sentenceHint = null;
+    var element = document.getElementById('chinese-word');
+    if (element) element.classList.remove('sentence-hint');
+    var status = document.getElementById('sentence-hint-status');
+    if (status) status.textContent = '';
   };
 
   // 處理flashcard點擊事件（檢查點擊位置）
@@ -518,6 +675,8 @@
       this._revealListeningReviewSecondPart(currentWord);
       return;
     }
+    // 答案揭曉：清掉 H 鍵提示狀態與樣式（下方隨即改寫文字內容）。
+    this._resetSentenceHint();
     if (this._isKKPhoneticLearningWord(currentWord)) {
       this._revealKKPhoneticLearningSecondPart(currentWord);
       return;

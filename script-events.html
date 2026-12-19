@@ -8,7 +8,7 @@
    *
    * @dependencies script-core.html (FlashcardApp, APP_CONSTANTS)
    * @provides FlashcardApp.prototype: setupEventListeners, setupQuickTimerDock, handleKeyDown,
-   *   setupModalListeners, displayCurrentWord, startNewRound, shuffleArray,
+   *   setupModalListeners, displayCurrentWord（含換卡時清除長句提示）, startNewRound, shuffleArray,
    *   toggleMenu, closeMenu, hideLoading, showError, customConfirm ...
    */
 
@@ -631,6 +631,8 @@
     this.pendingRemoval = null;
     this._pKeyPressCount = 0;
     this._speechRateOverride = null;
+    // 換卡＝新題目：清除上一張卡的中翻英長句提示狀態與樣式。
+    this._resetSentenceHint();
     // 換卡＝新意圖：放棄進行中的「再按一下 D」待確認狀態
     // （不清掉的話，3 秒逾時會把「上一個字」快照的剩餘時間還原到目前這張卡）
     if (typeof this._clearPendingVeryFamiliar === 'function') {
@@ -1317,7 +1319,8 @@
       { codes: ['KeyD'], action: () => self.handleMarkVeryFamiliar() },
       { codes: ['KeyE'], action: () => self.openEditWordModal(), allowWhenPaused: true },
       { codes: ['KeyF'], action: () => self.toggleFullscreen(), allowWhenPaused: true },
-      { codes: ['KeyH'], action: () => self.toggleCardTextVisibility(), allowWhenPaused: true },
+      { codes: ['KeyI'], action: () => self.toggleCardTextVisibility(), allowWhenPaused: true },
+      { codes: ['KeyH'], action: () => self.revealSentenceHint(), allowWhenPaused: true },
       { codes: ['KeyK'], action: () => self.toggleKKPhonetic(), allowWhenPaused: true },
       { codes: ['KeyP'], action: () => self.replayCurrentWordAudio(), allowWhenPaused: true }
     ];
@@ -1357,8 +1360,8 @@
         return;
       }
 
-      // Modal 開啟時不可切換背景卡片文字，避免在表單作業中改變底層畫面。
-      if (code === 'KeyH' &&
+      // Modal 開啟時不可切換背景卡片文字或洩漏答案提示，避免在表單作業中改變底層畫面。
+      if ((code === 'KeyH' || code === 'KeyI') &&
           typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
         event.preventDefault();
         return;
@@ -1378,8 +1381,9 @@
       if (!matched) return;
       if (self.isPaused && !matched.allowWhenPaused) return;
 
-      // 按住 H 時瀏覽器會重複發送 keydown；忽略 repeat，避免文字快速閃爍。
-      if (code === 'KeyH' && event.repeat) return;
+      // 按住 H / I 時瀏覽器會重複發送 keydown；忽略 repeat，
+      // 避免提示一次連發到完整句或文字快速閃爍。
+      if ((code === 'KeyH' || code === 'KeyI') && event.repeat) return;
 
       event.preventDefault();
       matched.action();

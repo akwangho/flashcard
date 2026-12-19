@@ -22,7 +22,8 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 | `1`–`9` | On a segmented real-recorded-audio `聽力*` review card, play only the corresponding numbered segment at the card's selected rate; keys without a corresponding segment have no effect |
 | `D` | Mark as very familiar (-999); requires two presses within 3 s |
 | `E` | Open edit-word modal (works even while paused) |
-| `H` | Hide card text and text-bearing overlays to show the current image, while keeping the timer progress bar visible when enabled; press again to restore the text (works even while paused) |
+| `I` | Hide card text and text-bearing overlays to show the current image, while keeping the timer progress bar visible when enabled; press again to restore the text (works even while paused) |
+| `H` | Sentence hint for Chinese-to-English cards (works even while paused; see the Sentence Hint requirement) |
 | `P` | Replay the whole word only (EN/JA auto-detected; skips letter spell-out even when spell-out is enabled); odd press = normal rate, even press = fixed slow rate `0.05` (not scaled by the user's voice rate; half of the previous `0.1`); sentences always use normal rate; a re-press cancels the in-flight replay (works even while paused). On a `聽力*` review card, replay the real recording at the last selected rate (`1.0`, `0.85`, `0.675`, or `0.5`) without changing it; clicking the speaker explicitly selects `1.0` |
 | Escape | Close the topmost open modal (falls back to closing the menu when no modal is open) |
 
@@ -34,23 +35,23 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 #### Scenario: Restrictions
 
 - **WHEN** any modal is open and focus is inside a form control, or the carousel is paused
-- **THEN** shortcuts are suppressed — all of them in the modal case; while paused, only `B`, `E`, `F`, `H`, `K`, and `P` remain active, plus `1`–`9` when they address an existing segment on a real-recorded-audio listening-review card
+- **THEN** shortcuts are suppressed — all of them in the modal case (`H` and `I` included, so forms are never disturbed by background card changes or answer leaks); while paused, only `B`, `E`, `F`, `H`, `I`, `K`, and `P` remain active, plus `1`–`9` when they address an existing segment on a real-recorded-audio listening-review card
 
 ### Requirement: Card Text Visibility Toggle
 
-The system SHALL let the user hide and restore all flashcard text with the `H` shortcut without changing the underlying word data or the card's image.
+The system SHALL let the user hide and restore all flashcard text with the `I` shortcut without changing the underlying word data or the card's image.
 
 #### Scenario: Hide and restore text
 
-- **WHEN** the user presses `H` while a flashcard is visible
+- **WHEN** the user presses `I` while a flashcard is visible
 - **THEN** the English and Chinese text, KK phonetic, grammar legend, progress text, controls, filters, and other text-bearing flashcard overlays become invisible so the current background image is unobstructed, but an enabled timer progress bar remains visible and continues following its existing timing and pause state
-- **WHEN** the user presses `H` again
+- **WHEN** the user presses `I` again
 - **THEN** all of those elements become visible again with their existing content and state
 - **AND** the change is announced to assistive technology as `卡片文字已隱藏，僅顯示圖片` or `卡片文字已顯示`.
 
 #### Scenario: A new question restores text
 
-- **GIVEN** the current card's text is hidden with `H`
+- **GIVEN** the current card's text is hidden with `I`
 - **WHEN** navigation starts displaying a different question, whether moving forward or backward
 - **THEN** the new question's text is visible automatically and the hide-text toggle is reset.
 - **AND** a same-card settings refresh or edit redisplay preserves the current hide-text state.
@@ -58,9 +59,36 @@ The system SHALL let the user hide and restore all flashcard text with the `H` s
 
 #### Scenario: Image timing remains unchanged
 
-- **WHEN** `H` hides the text before the current card's image has appeared
+- **WHEN** `I` hides the text before the current card's image has appeared
 - **THEN** the system does not force the image to appear early or change the normal phase-2 image timing
 - **AND** a card without an image shows the normal background while hidden, with the enabled timer progress bar still visible.
+
+### Requirement: Sentence Hint for Chinese-to-English Cards
+
+The system SHALL provide a progressive hint (`H` shortcut) that gradually reveals the English answer while a Chinese-to-English card is asking for it, so long sentences stay memorable instead of overwhelming.
+
+#### Scenario: Eligibility
+
+- **GIVEN** the current card shows Chinese first (chinese-first mode, or a mixed-mode card drawn reversed), the English answer has not been revealed yet, and the answer has at least `SENTENCE_HINT_MIN_WORDS` words
+- **WHEN** the user presses `H` (even while paused)
+- **THEN** a hint appears in the answer area
+- **WHEN** the card is English-first, a grammar-transformation or listening card, in listening mode, a KK-phonetic learning card, the answer is already revealed, or the answer is shorter than the threshold
+- **THEN** pressing `H` has no effect
+
+#### Scenario: Progressive reveal order
+
+- **GIVEN** the English answer is split into segments at punctuation marks (`, ; : . ! ?` and dashes)
+- **WHEN** the user presses `H` repeatedly
+- **THEN** the first press reveals the first word of the sentence; the next presses reveal the first word after the 1st, 2nd, 3rd … punctuation mark in order
+- **AND** when every segment has shown its first word, the next press reveals the second word of the sentence, then the second word of the next segment that still has hidden words, and so on round by round until the whole sentence is revealed
+- **AND** the hint keeps the punctuation between segments, shows unrevealed words as `＿` placeholders, marks not-yet-started later segments with `…`, and prefixes the line with 💡
+- **AND** once the whole sentence is revealed, further presses change nothing
+
+#### Scenario: Hint lifecycle
+
+- **WHEN** a new question is displayed or the answer is revealed
+- **THEN** the hint state, styling, and announcement are cleared
+- **AND** the hint is announced to assistive technology as `提示 N：…` with placeholders read as 空格
 
 ### Requirement: Touch Swipe Gestures
 
