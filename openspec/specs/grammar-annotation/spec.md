@@ -107,6 +107,13 @@ Classification SHALL use sentence context so predicate adjectives after BE or li
 - **WHEN** the English text is `He doesn't like cold drinks.`
 - **THEN** `doesn't` is coloured as an auxiliary verb, `like` is coloured as a main verb, and `drinks` is not coloured as a verb.
 
+#### Scenario: Noun object after an object pronoun
+
+- **WHEN** the English text is `The branch gives us shade.`
+- **THEN** `gives` is coloured as a main verb and `shade` is not coloured as a verb because it is the noun object of the double-object structure; the same applies when only a prepositional phrase follows, as in `The tree gives us shade in summer.`
+- **WHEN** the pronoun before the candidate word is the subject, as in `I shade my eyes from the sun.` or `They shade us.`
+- **THEN** `shade` remains coloured as a main verb.
+
 #### Scenario: Compound noun head
 
 - **WHEN** the English text is `Check the schedule for our video call.`

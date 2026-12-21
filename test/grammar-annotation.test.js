@@ -191,8 +191,17 @@ describe('grammar annotation', function() {
     expect(annotationFor('All my teammates are cool.', 'all')).toBeNull();
     expect(annotationFor('Soon, the cat left the barn.', 'soon')).toBeNull();
     expect(annotationFor('Nice shot.', 'shot')).toBeNull();
+    expect(annotationFor('The branch gives us shade.', 'shade')).toBeNull();
+    expect(annotationFor('The branch gives us shade.', 'gives').role).toBe('verb');
+    expect(annotationFor('The branch gives us shade.', 'branch')).toBeNull();
+    expect(annotationFor('The tree gives us shade in summer.', 'shade')).toBeNull();
     expect(annotationFor('There are many items made of bamboo.', 'made')).toBeNull();
     expect(annotationFor('Computers connect us in a way called the Internet.', 'called')).toBeNull();
+  });
+
+  test('keeps real verb uses of shade after pronoun subjects', function() {
+    expect(annotationFor('I shade my eyes from the sun.', 'shade').role).toBe('verb');
+    expect(annotationFor('They shade us.', 'shade').role).toBe('verb');
   });
 
   test('treats compound noun heads as nouns instead of verbs', function() {

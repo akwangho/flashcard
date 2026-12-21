@@ -208,6 +208,74 @@ describe('combined grammar/listening quota', function() {
   });
 });
 
+describe('special review selection randomness and type diversity', function() {
+  function makeTypedGrammar(id, category, lastReviewDate) {
+    var word = makeGrammar(id);
+    word.tags = ['文法轉換', category];
+    word.lastReviewDate = lastReviewDate || '';
+    return word;
+  }
+
+  function dateDaysAgo(days) {
+    var d = new Date();
+    d.setDate(d.getDate() - days);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  beforeEach(function() {
+    app.settings.specialReviewEnabled = true;
+    app.settings.specialReviewGrammarCount = 4;
+    app.settings.specialReviewListeningCount = 0;
+  });
+
+  test('round-robin picks one card per transformation type first', function() {
+    var categories = ['BE現在式→過去式', 'BE現在式→未來式', 'BE現在式→WH疑問', '動詞形式填空'];
+    var pool = [];
+    var id = 1;
+    categories.forEach(function(category) {
+      for (var k = 0; k < 5; k++) pool.push(makeTypedGrammar(id++, category));
+    });
+    var result = app.selectSpecialReviewWords(pool, [], 100);
+    expect(result).toHaveLength(4);
+    var pickedTypes = result.map(function(word) { return app._specialReviewWordTypeKey(word); });
+    expect(new Set(pickedTypes).size).toBe(4);
+  });
+
+  test('staler cards stay ahead within their transformation type', function() {
+    var older = makeTypedGrammar(1, 'BE現在式→過去式', dateDaysAgo(30));
+    var recent = makeTypedGrammar(2, 'BE現在式→過去式', dateDaysAgo(1));
+    var otherType = [
+      makeTypedGrammar(4, 'BE現在式→未來式', dateDaysAgo(2)),
+      makeTypedGrammar(5, 'BE現在式→未來式', dateDaysAgo(2))
+    ];
+    var result = app.selectSpecialReviewWords([older, recent].concat(otherType), [], 100);
+    expect(result).toHaveLength(4);
+    expect(result).toContain(older);
+    // 同類型內維持優先度順序：30 天前複習的卡片排在 1 天前複習的卡片之前。
+    expect(result.indexOf(older)).toBeLessThan(result.indexOf(recent));
+  });
+
+  test('equal-priority picks are randomised instead of fixed alphabetical order', function() {
+    app.settings.specialReviewGrammarCount = 3;
+    var pool = [];
+    for (var i = 1; i <= 10; i++) pool.push(makeTypedGrammar(i, 'BE現在式→過去式'));
+    var seen = {};
+    for (var trial = 0; trial < 40; trial++) {
+      var result = app.selectSpecialReviewWords(pool, [], 100);
+      expect(result).toHaveLength(3);
+      seen[result.map(function(word) { return word.id; }).join(',')] = true;
+    }
+    expect(Object.keys(seen).length).toBeGreaterThan(1);
+  });
+
+  test('all candidates are returned when the quota exceeds the pool', function() {
+    var pool = [makeTypedGrammar(1, 'BE現在式→過去式'), makeTypedGrammar(2, 'BE現在式→未來式')];
+    var result = app.selectSpecialReviewWords(pool, [], 100);
+    expect(result).toHaveLength(2);
+  });
+});
+
 describe('real-audio card display and controls', function() {
   beforeEach(function() {
     jest.useFakeTimers();

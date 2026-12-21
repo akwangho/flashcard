@@ -118,7 +118,7 @@
   var GRAMMAR_NOUN_CONTEXT_WORDS = {
     'bikes': true, 'blocks': true, 'books': true, 'christmas': true,
     'drinks': true, 'hunt': true, 'known': true, 'market': true, 'net': true,
-    'plans': true, 'shot': true, 'show': true, 'vegetables': true,
+    'plans': true, 'shade': true, 'shot': true, 'show': true, 'vegetables': true,
     'view': true
   };
 
@@ -720,16 +720,52 @@
 
       if (!GRAMMAR_NOUN_CONTEXT_WORDS[word]) continue;
 
-      var previousIsModifier = previousTerm &&
+      // compromise 會同時給代名詞 Noun 標籤（us、my、they），
+      // 修飾語判斷必須排除 Pronoun，才不會把 `I shade my eyes` 的動詞誤清。
+      var hasPronounTag = function(term) {
+        return this._grammarTermHasTag(term, 'Pronoun');
+      }.bind(this);
+      var previousIsModifier = previousTerm && !hasPronounTag(previousTerm) &&
         (this._grammarTermHasTag(previousTerm, 'Determiner') ||
          this._grammarTermHasTag(previousTerm, 'Adjective') ||
          this._grammarTermHasTag(previousTerm, 'Adverb') ||
          this._grammarTermHasTag(previousTerm, 'Noun') ||
          this._grammarTermHasTag(previousTerm, 'Preposition'));
-      var nextIsNoun = nextTerm && this._grammarTermHasTag(nextTerm, 'Noun');
+      var nextIsNoun = nextTerm && !hasPronounTag(nextTerm) &&
+        this._grammarTermHasTag(nextTerm, 'Noun');
+      var nextIsPreposition = nextTerm &&
+        (this._grammarTermHasTag(nextTerm, 'Preposition') ||
+         this._grammarTermHasTag(nextTerm, 'Particle'));
       var atEnd = !nextTerm;
 
       if (previousIsModifier && (atEnd || nextIsNoun)) {
+        units[i].role = null;
+        continue;
+      }
+
+      // `gives us shade` 的 shade 是雙受詞結構中的名詞受詞：前方是受詞代名詞
+      // （代名詞再往前是主要動詞），且本字位於句尾或只接介詞片語
+      // （gives us shade in summer）時不是動詞。
+      // `They shade us.` 的 shade 是動詞本身，前方代名詞是主詞，不受影響。
+      var previousIsObjectPronoun = false;
+      if (previousTerm &&
+          previous.role !== GRAMMAR_ROLE_BE &&
+          previous.role !== GRAMMAR_ROLE_AUXILIARY &&
+          hasPronounTag(previousTerm)) {
+        for (var p = i - 2; p >= 0; p--) {
+          var beforeTerm = units[p].term;
+          if (this._grammarTermHasTag(beforeTerm, 'Adverb') ||
+              this._grammarTermHasTag(beforeTerm, 'Negative')) {
+            continue;
+          }
+          var beforeRole = units[p].role;
+          previousIsObjectPronoun = beforeRole === GRAMMAR_ROLE_VERB ||
+            beforeRole === GRAMMAR_ROLE_BE ||
+            beforeRole === GRAMMAR_ROLE_AUXILIARY;
+          break;
+        }
+      }
+      if (previousIsObjectPronoun && (atEnd || nextIsPreposition)) {
         units[i].role = null;
         continue;
       }

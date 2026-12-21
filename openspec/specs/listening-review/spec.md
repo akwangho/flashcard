@@ -37,7 +37,19 @@ The sheet-settings list SHALL show every `聽力`-prefixed worksheet from the cu
 
 ### Requirement: Combined Grammar and Listening Review Quota
 
-The persisted `specialReviewGrammarCount` and `specialReviewListeningCount` settings SHALL directly define the requested numbers of extra grammar-transformation and real-audio listening cards. Both counts SHALL be editable as integers through number inputs and paired draggable sliders in the unified special-review controls; no percentage control or percentage label SHALL be used. If one type has too few candidates, the other type SHALL fill the remaining combined grammar/listening quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards.
+The persisted `specialReviewGrammarCount` and `specialReviewListeningCount` settings SHALL directly define the requested numbers of extra grammar-transformation and real-audio listening cards. Both counts SHALL be editable as integers through number inputs and paired draggable sliders in the unified special-review controls; no percentage control or percentage label SHALL be used. If one type has too few candidates, the other type SHALL fill the remaining combined grammar/listening quota when candidates are available. Both types SHALL use review-priority selection and be interleaved among normal cards. Within each special type, cards with an equal review-priority score SHALL be shuffled randomly instead of following a fixed alphabetical order, and grammar cards SHALL be drawn round-robin across transformation types (the tags beyond `文法轉換`) so one selection does not concentrate on a single sentence pattern; staler and less-familiar cards SHALL still be drawn ahead of fresher cards within the same type.
+
+#### Scenario: Equal-priority candidates are randomised
+
+- **GIVEN** more never-reviewed grammar candidates than the configured grammar count
+- **WHEN** the special-review pool is built repeatedly
+- **THEN** the selected grammar cards are not always the same alphabetical cluster.
+
+#### Scenario: Transformation types are mixed
+
+- **GIVEN** candidates from several transformation types and a grammar count smaller than the candidate pool
+- **WHEN** the special-review pool is built
+- **THEN** the selected grammar cards come from different transformation types before any type contributes a second card.
 
 #### Scenario: Five combined cards
 

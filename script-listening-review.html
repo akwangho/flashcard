@@ -21,8 +21,74 @@
   };
 
   /**
-   * 文法與聽力直接使用各自設定的題數；某類來源不足時由另一類補滿，
-   * 兩類內部仍依複習優先度選取。
+   * 取得特殊題卡片的類型識別：文法卡取「文法轉換」以外的標籤（轉換類型），
+   * 聽力卡退回工作表名稱，讓不同類型的題目可以互相分散。
+   * @param {Object} word - 特殊題卡片
+   * @returns {string} 類型識別字串
+   */
+  FlashcardApp.prototype._specialReviewWordTypeKey = function(word) {
+    var tags = (word && word.tags) || [];
+    for (var i = 0; i < tags.length; i++) {
+      if (tags[i] && tags[i] !== APP_CONSTANTS.GRAMMAR_TRANSFORMATION_TAG) return tags[i];
+    }
+    return (word && word.sheetName) || '';
+  };
+
+  /**
+   * 從特殊題候選中挑選 N 題：保留複習優先度（越久沒複習、越不熟越優先），
+   * 但同優先度的卡片以亂數打散，並以「不同轉換類型輪流取名」提高題型隨機性，
+   * 避免每次選出的特殊題集中在同一種句型或同一組句子。
+   * @param {Array} pool - 特殊題候選卡片
+   * @param {number} count - 要挑選的題數
+   * @returns {Array} 挑選出的卡片
+   */
+  FlashcardApp.prototype._pickDiverseSpecialReviewWords = function(pool, count) {
+    if (!pool || !pool.length || count <= 0) return [];
+    var self = this;
+    var decorated = [];
+    for (var i = 0; i < pool.length; i++) {
+      decorated.push({
+        word: pool[i],
+        score: self.getReviewPriorityScore(pool[i]),
+        random: Math.random()
+      });
+    }
+    decorated.sort(function(a, b) {
+      if (b.score !== a.score) return b.score - a.score; // 優先度高在前
+      return a.random - b.random;                        // 同優先度隨機打散
+    });
+
+    // 依轉換類型分組；各組內維持優先度順序。
+    var queues = [];
+    var queueByType = {};
+    for (var d = 0; d < decorated.length; d++) {
+      var type = this._specialReviewWordTypeKey(decorated[d].word) || '';
+      if (!queueByType.hasOwnProperty(type)) {
+        queueByType[type] = [];
+        queues.push(queueByType[type]);
+      }
+      queueByType[type].push(decorated[d].word);
+    }
+
+    // 每一輪輪流從各類型取一題，直到額滿或候選用完。
+    var picked = [];
+    var hasRemaining = queues.length > 0;
+    while (picked.length < count && hasRemaining) {
+      hasRemaining = false;
+      for (var q = 0; q < queues.length && picked.length < count; q++) {
+        var card = queues[q].shift();
+        if (card) {
+          picked.push(card);
+          hasRemaining = true;
+        }
+      }
+    }
+    return picked;
+  };
+
+  /**
+   * 文法與聽力直接使用各自設定的題數；某類來源不足時由另一類補滿。
+   * 兩類內部依複習優先度選取，同優先度隨機打散並輪流跨轉換類型取名。
    */
   FlashcardApp.prototype.selectSpecialReviewWords = function(grammarWords, listeningWords, normalWordCount) {
     if (!this.isSpecialReviewEnabled()) return [];
@@ -43,9 +109,8 @@
     remaining -= extraGrammar;
     listeningCount += Math.min(remaining, listeningWords.length - listeningCount);
 
-    var orderedGrammar = this.getRecommendedWords(grammarWords);
-    var orderedListening = this.getRecommendedWords(listeningWords);
-    return orderedGrammar.slice(0, grammarCount).concat(orderedListening.slice(0, listeningCount));
+    return this._pickDiverseSpecialReviewWords(grammarWords, grammarCount)
+      .concat(this._pickDiverseSpecialReviewWords(listeningWords, listeningCount));
   };
 
   FlashcardApp.prototype.setupListeningReviewListeners = function() {
