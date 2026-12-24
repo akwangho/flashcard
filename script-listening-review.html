@@ -4,7 +4,7 @@
    * @module script-listening-review
    * @description 真人音檔聽力閃卡：聽力工作表辨識、文法／聽力混合名額、
    *   音檔播放／0.5 倍速、中央播放控制、兩階段答案揭曉，
-   *   以及 H 鍵填空提示（revealListeningHint／revealListeningHintBlank）。
+   *   以及 H 鍵填空提示（revealListeningHint／revealListeningHintBlank；空格可點擊揭示）。
    */
 
   /** 工作表名稱以「聽力」兩字開頭即屬於真人音檔聽力教材。 */
@@ -740,9 +740,12 @@
         continue;
       }
       var number = plan.numbers[part.wordIndex];
-      var blank = document.createElement('span');
+      // 按鈕讓空格可用滑鼠／觸控／鍵盤（Tab + Enter）點擊，等同按下對應數字鍵
+      var blank = document.createElement('button');
+      blank.type = 'button';
       blank.className = 'listening-blank';
-      blank.setAttribute('aria-label', '第 ' + number + ' 格空格');
+      blank.setAttribute('aria-label', '第 ' + number + ' 格空格，按 Enter 揭示');
+      blank.setAttribute('data-blank-number', String(number));
       var line = document.createElement('span');
       line.className = 'listening-blank-line';
       var width = Math.max(3, Math.min(12, part.core.length));
@@ -756,6 +759,17 @@
       blank.appendChild(line);
       blank.appendChild(num);
       element.appendChild(blank);
+    }
+    if (!this._listeningHintClickBound && element) {
+      this._listeningHintClickBound = true;
+      var self = this;
+      element.addEventListener('click', function(event) {
+        var target = event.target && event.target.closest ? event.target.closest('.listening-blank') : null;
+        if (!target || !element.contains(target)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        self.revealListeningHintBlank(Number(target.getAttribute('data-blank-number')));
+      });
     }
     var status = document.getElementById('listening-hint-status');
     if (status) {

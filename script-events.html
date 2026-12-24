@@ -1349,9 +1349,9 @@
         return;
       }
 
-      // 真人音檔聽力卡：F 新增分段、A–E 播第 1–5 段、1–9 揭示 H 提示空格；
-      // 需排在 KeyB 暫停與 keyMap 之前，讓聽力卡優先接管這些按鍵；其他卡片不受影響。
-      if ((code === 'KeyF' || /^Key[A-E]$/.test(code) || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
+      // 真人音檔聽力卡：F 新增分段、Z/X/C/V 播第 1–4 段、1–9 揭示 H 提示空格；
+      // 這些鍵在其他卡片無綁定，移到最前面攔截不影響全域快捷鍵。
+      if ((code === 'KeyF' || /^Key[ZXCV]$/.test(code) || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
           typeof self.handleListeningReviewKeyDown === 'function' &&
           self.handleListeningReviewKeyDown(code)) {
         event.preventDefault();

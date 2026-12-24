@@ -560,9 +560,23 @@
   .listening-blank {
     position: relative;
     display: inline-block;
-    padding-bottom: 0.42em;
+    padding: 0 0.05em 0.42em;
     margin: 0 0.08em;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
     white-space: nowrap;
+    border-radius: 3px;
+  }
+  .listening-blank:hover .listening-blank-line,
+  .listening-blank:focus-visible .listening-blank-line {
+    color: #4fc3f7;
+  }
+  .listening-blank:focus-visible {
+    outline: 2px solid #4fc3f7;
+    outline-offset: 1px;
   }
   .listening-blank-line {
     letter-spacing: 0.08em;

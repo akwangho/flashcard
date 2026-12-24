@@ -19,7 +19,7 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 | Enter / `S` / F5 | Increase difficulty; `S`/F5: a negative value jumps to 1, blocked during pending removal |
 | → / ← | Next / previous word |
 | `F` | Toggle fullscreen; on a real-recorded-audio `聽力*` review card, add a recording segment boundary at the current playback position instead (up to eight boundaries / nine segments) |
-| `A`–`E` | On a real-recorded-audio `聽力*` review card, play segment 1–5 at the card's selected rate (segments 6+ are pointer-only); elsewhere these keys keep their ordinary meaning |
+| `Z` / `X` / `C` / `V` | On a real-recorded-audio `聽力*` review card, play segment 1–4 at the card's selected rate (segments 5+ are pointer-only); elsewhere these keys have no binding |
 | `D` | Mark as very familiar (-999); requires two presses within 3 s |
 | `E` | Open edit-word modal (works even while paused) |
 | `I` | Hide card text and text-bearing overlays to show the current image, while keeping the timer progress bar visible when enabled; press again to restore the text (works even while paused) |
@@ -36,7 +36,7 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 #### Scenario: Restrictions
 
 - **WHEN** any modal is open and focus is inside a form control, or the carousel is paused
-- **THEN** shortcuts are suppressed — all of them in the modal case (`H` and `I` included, so forms are never disturbed by background card changes or answer leaks); while paused, only `B`, `E`, `F`, `H`, `I`, `K`, and `P` remain active, plus `A`–`E` (segment playback) and `1`–`9` (cloze blanks) on a real-recorded-audio listening-review card. On a listening-review card `A`–`E` shadow their ordinary meanings (`B` pause, `D` very-familiar, `E` edit), mirroring how `F` and the old digits were shadowed there
+- **THEN** shortcuts are suppressed — all of them in the modal case (`H` and `I` included, so forms are never disturbed by background card changes or answer leaks); while paused, only `B`, `E`, `F`, `H`, `I`, `K`, and `P` remain active, plus `Z`/`X`/`C`/`V` (segment playback) and `1`–`9` (cloze blanks) on a real-recorded-audio listening-review card
 
 ### Requirement: Card Text Visibility Toggle
 
@@ -104,8 +104,9 @@ The system SHALL provide a progressive cloze-style hint on real-recorded-audio `
 #### Scenario: Revealing a specific blank
 
 - **GIVEN** the hint is active with numbered blanks
-- **WHEN** the user presses a digit key `1`–`9` matching a blank's number
+- **WHEN** the user presses a digit key `1`–`9` matching a blank's number, or clicks the blank with the mouse or taps it on a touch screen
 - **THEN** exactly that blank is replaced by its word and all other blanks keep their numbers and positions
+- **AND** clicking a blank never triggers the card's flip / answer-reveal action
 
 #### Scenario: Hint ends with the reveal
 

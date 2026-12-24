@@ -127,6 +127,22 @@ describe('listening review H-key cloze hint', () => {
     expect(document.getElementById('listening-hint-status').textContent).toBe('');
   });
 
+  test('滑鼠點擊空格等同按下對應數字鍵，且不觸發翻卡', () => {
+    app.setupKeyboardListeners();
+    app.revealListeningHint();
+    const firstBlank = document.querySelector('.listening-blank');
+    expect(firstBlank).toBeTruthy();
+    const targetNumber = Number(firstBlank.getAttribute('data-blank-number'));
+    const flashcard = document.getElementById('flashcard');
+    const cardSpy = jest.fn();
+    flashcard.addEventListener('click', cardSpy);
+    const before = blankNumbers().length;
+    firstBlank.click();
+    expect(blankNumbers().length).toBe(before - 1);
+    expect(blankNumbers()).not.toContain(targetNumber);
+    expect(cardSpy).not.toHaveBeenCalled();
+  });
+
   test('非聽力卡不啟用聽力提示', () => {
     app.currentWords = [{
       id: 2, english: 'ordinary card sentence for testing purposes only today',

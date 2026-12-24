@@ -12,7 +12,7 @@ function makeListening(id = 1) {
 }
 
 function keyEvent(code) {
-  const letters = { KeyA: 'a', KeyB: 'b', KeyC: 'c', KeyD: 'd', KeyE: 'e', KeyF: 'f' };
+  const letters = { KeyZ: 'z', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyF: 'f' };
   const key = letters[code] || code.replace('Digit', '').replace('Numpad', '');
   return new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true });
 }
@@ -181,11 +181,13 @@ describe('listening review segments', () => {
     expect(app._listeningSegments).toEqual([5]);
 
     const segmentSpy = jest.spyOn(app, 'playListeningReviewSegment').mockImplementation(() => true);
-    document.dispatchEvent(keyEvent('KeyB'));
+    document.dispatchEvent(keyEvent('KeyX'));
     expect(segmentSpy).toHaveBeenCalledWith(2);
-    document.dispatchEvent(keyEvent('KeyA'));
+    document.dispatchEvent(keyEvent('KeyZ'));
     expect(segmentSpy).toHaveBeenCalledWith(1);
-    // 數字鍵改為聽力填空提示揭示，不再播放分段
+    // A–E 不再播放分段；數字鍵改為聽力填空提示揭示，也不再播放分段
+    document.dispatchEvent(keyEvent('KeyA'));
+    document.dispatchEvent(keyEvent('KeyE'));
     document.dispatchEvent(keyEvent('Digit2'));
     document.dispatchEvent(keyEvent('Numpad1'));
     expect(segmentSpy).toHaveBeenCalledTimes(2);

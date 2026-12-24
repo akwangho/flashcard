@@ -2,7 +2,7 @@
 <script>
   /**
    * @module script-listening-segments
-   * @description 真人音檔聽力卡的分段播放（A–E 鍵對應第 1–5 段）、可拖曳時間軸、音量波形與停頓山谷吸附。
+   * @description 真人音檔聽力卡的分段播放（Z／X／C／V 鍵對應第 1–4 段）、可拖曳時間軸、音量波形與停頓山谷吸附。
    *   波形只透過 fetch + decodeAudioData 分析，不將原播放器接入 Web Audio，避免影響播放相容性。
    */
 
@@ -198,8 +198,8 @@
   };
 
   /**
-   * 聽力卡攔截 F、A–E、1–9；其他卡片回傳 false，讓 F 維持全螢幕。
-   * F：新增分段標記；A–E：播放第 1–5 段（6 段以上只能用滑鼠點擊播放）；
+   * 聽力卡攔截 F、Z／X／C／V、1–9；其他卡片回傳 false，讓 F 維持全螢幕。
+   * F：新增分段標記；Z／X／C／V：播放第 1–4 段（第 5 段以上只能用滑鼠點擊播放）；
    * 1–9：揭示聽力填空提示對應編號的空格（H 鍵建立提示後才有作用）。
    */
   FlashcardApp.prototype.handleListeningReviewKeyDown = function(code) {
@@ -210,9 +210,10 @@
       this.addListeningReviewSegment();
       return true;
     }
-    var letterMatch = /^Key([A-E])$/.exec(code || '');
+    var letterMap = { KeyZ: 1, KeyX: 2, KeyC: 3, KeyV: 4 };
+    var letterMatch = letterMap[code];
     if (letterMatch) {
-      this.playListeningReviewSegment(letterMatch[1].charCodeAt(0) - 64);
+      this.playListeningReviewSegment(letterMatch);
       return true;
     }
     var digitMatch = /^(?:Digit|Numpad)([1-9])$/.exec(code || '');
@@ -250,7 +251,8 @@
       button.style.width = ((end - start) / duration * 100) + '%';
       button.dataset.segment = String(number);
       button.setAttribute('aria-label', '播放分段 ' + number + '，' + start.toFixed(3) + ' 到 ' + end.toFixed(3) + ' 秒');
-      var shortcut = number <= 5 ? String.fromCharCode(64 + number) : null;
+      var segmentKeys = ['Z', 'X', 'C', 'V'];
+      var shortcut = number <= segmentKeys.length ? segmentKeys[number - 1] : null;
       button.title = (shortcut ? '按 ' + shortcut + ' 播放此段' : '第 ' + number + ' 段（無鍵盤快捷鍵）') +
         '（' + start.toFixed(2) + '–' + end.toFixed(2) + ' 秒）';
       var label = document.createElement('span');
