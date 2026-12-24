@@ -312,6 +312,19 @@
     if (status) status.textContent = '';
   };
 
+  /**
+   * H 鍵提示的統一入口：聽力真人音檔卡片走填空提示（revealListeningHint），
+   * 其他卡片沿用中翻英長句提示。
+   * @returns {boolean} 是否有有效提示被處理
+   */
+  FlashcardApp.prototype.revealPhaseHint = function() {
+    var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
+    if (typeof this.isListeningReviewWord === 'function' && this.isListeningReviewWord(word)) {
+      return this.revealListeningHint();
+    }
+    return this.revealSentenceHint();
+  };
+
   // 處理flashcard點擊事件（檢查點擊位置）
   FlashcardApp.prototype.handleFlashcardClick = function(event) {
     // 隱藏文字期間讓背景圖片保持純淨；點圖片不應意外翻面或暫時刪除卡片。
@@ -677,6 +690,7 @@
     }
     // 答案揭曉：清掉 H 鍵提示狀態與樣式（下方隨即改寫文字內容）。
     this._resetSentenceHint();
+    if (typeof this._resetListeningHint === 'function') this._resetListeningHint();
     if (this._isKKPhoneticLearningWord(currentWord)) {
       this._revealKKPhoneticLearningSecondPart(currentWord);
       return;

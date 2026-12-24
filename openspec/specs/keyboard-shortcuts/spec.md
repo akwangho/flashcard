@@ -19,11 +19,12 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 | Enter / `S` / F5 | Increase difficulty; `S`/F5: a negative value jumps to 1, blocked during pending removal |
 | → / ← | Next / previous word |
 | `F` | Toggle fullscreen; on a real-recorded-audio `聽力*` review card, add a recording segment boundary at the current playback position instead (up to eight boundaries / nine segments) |
-| `1`–`9` | On a segmented real-recorded-audio `聽力*` review card, play only the corresponding numbered segment at the card's selected rate; keys without a corresponding segment have no effect |
+| `A`–`E` | On a real-recorded-audio `聽力*` review card, play segment 1–5 at the card's selected rate (segments 6+ are pointer-only); elsewhere these keys keep their ordinary meaning |
 | `D` | Mark as very familiar (-999); requires two presses within 3 s |
 | `E` | Open edit-word modal (works even while paused) |
 | `I` | Hide card text and text-bearing overlays to show the current image, while keeping the timer progress bar visible when enabled; press again to restore the text (works even while paused) |
-| `H` | Sentence hint for Chinese-to-English cards (works even while paused; see the Sentence Hint requirement) |
+| `H` | Progressive hint, works even while paused: Chinese-to-English cards get the sentence hint (see the Sentence Hint requirement); `聽力*` review cards (phase 1, answer hidden) get the cloze hint (see the Listening Cloze Hint requirement) |
+| `1`–`9` | On a `聽力*` review card, reveal the blank numbered 1–9 created by the cloze hint (see the Listening Cloze Hint requirement); on other cards these keys have no effect |
 | `P` | Replay the whole word only (EN/JA auto-detected; skips letter spell-out even when spell-out is enabled); odd press = normal rate, even press = fixed slow rate `0.05` (not scaled by the user's voice rate; half of the previous `0.1`); sentences always use normal rate; a re-press cancels the in-flight replay (works even while paused). On a `聽力*` review card, replay the real recording at the last selected rate (`1.0`, `0.85`, `0.675`, or `0.5`) without changing it; clicking the speaker explicitly selects `1.0` |
 | Escape | Close the topmost open modal (falls back to closing the menu when no modal is open) |
 
@@ -35,7 +36,7 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 #### Scenario: Restrictions
 
 - **WHEN** any modal is open and focus is inside a form control, or the carousel is paused
-- **THEN** shortcuts are suppressed — all of them in the modal case (`H` and `I` included, so forms are never disturbed by background card changes or answer leaks); while paused, only `B`, `E`, `F`, `H`, `I`, `K`, and `P` remain active, plus `1`–`9` when they address an existing segment on a real-recorded-audio listening-review card
+- **THEN** shortcuts are suppressed — all of them in the modal case (`H` and `I` included, so forms are never disturbed by background card changes or answer leaks); while paused, only `B`, `E`, `F`, `H`, `I`, `K`, and `P` remain active, plus `A`–`E` (segment playback) and `1`–`9` (cloze blanks) on a real-recorded-audio listening-review card. On a listening-review card `A`–`E` shadow their ordinary meanings (`B` pause, `D` very-familiar, `E` edit), mirroring how `F` and the old digits were shadowed there
 
 ### Requirement: Card Text Visibility Toggle
 
@@ -89,6 +90,27 @@ The system SHALL provide a progressive hint (`H` shortcut) that gradually reveal
 - **WHEN** a new question is displayed or the answer is revealed
 - **THEN** the hint state, styling, and announcement are cleared
 - **AND** the hint is announced to assistive technology as `提示 N：…` with placeholders read as 空格
+
+### Requirement: Listening Cloze Hint for Listening-Review Cards
+
+The system SHALL provide a progressive cloze-style hint on real-recorded-audio `聽力*` review cards during phase 1 (before the answer is revealed), triggered by the `H` shortcut, so a learner can be asked which word belongs in which blank while listening.
+
+#### Scenario: Activating the hint
+
+- **WHEN** the user presses `H` on a `聽力*` review card before the answer is revealed
+- **THEN** some words of the English answer are shown at random, the remaining words are replaced by numbered underline blanks, and every blank keeps its number for the rest of the card
+- **AND** pressing `H` again reveals more words (each press reveals a larger cumulative set), never renumbering the remaining blanks
+
+#### Scenario: Revealing a specific blank
+
+- **GIVEN** the hint is active with numbered blanks
+- **WHEN** the user presses a digit key `1`–`9` matching a blank's number
+- **THEN** exactly that blank is replaced by its word and all other blanks keep their numbers and positions
+
+#### Scenario: Hint ends with the reveal
+
+- **WHEN** the card reaches phase 2 (answer shown) or a new card starts
+- **THEN** the hint state is discarded and the full sentence is shown; pressing `H` afterwards does nothing on that card
 
 ### Requirement: Touch Swipe Gestures
 

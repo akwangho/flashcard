@@ -126,17 +126,40 @@ The speaker button SHALL select normal (`1.0`) playback and immediately replay t
 
 ### Requirement: Interactive Recording Segments
 
-On a real-recorded-audio listening-review card, `F` SHALL add a segment boundary at the closest qualifying low-energy valley to the recording's current playback position instead of toggling fullscreen; outside these cards, `F` SHALL retain its fullscreen action. Waveform analysis SHALL begin when the card appears so the first boundary can snap immediately. If analysis is still pending, the boundary SHALL be placed provisionally and corrected when analysis finishes without overwriting a subsequent manual drag or recreating a deleted boundary. If analysis is unavailable, the current playback position SHALL remain the fallback. The first boundary SHALL open a visual timeline with segments numbered from left to right. For projector readability, the panel SHALL NOT display total-duration text, segment-count text, keyboard instructions, or transient status sentences; its only persistent textual control SHALL be `✕ 清除`; the separate `刪除` context action appears only when explicitly requested on a marker. Numeric region labels, the waveform, playhead, and boundary markers remain visual. Each additional boundary SHALL be inserted in chronological order, and the card SHALL support at most nine segments (eight interior boundaries). Number keys `1` through `9` SHALL play their corresponding existing segment from its start to its end at the card's currently selected playback rate, without replaying the following segment or invoking ordinary TTS. Segment definitions SHALL reset when the card changes.
+On a real-recorded-audio listening-review card, `F` SHALL add a segment boundary at the closest qualifying low-energy valley to the recording's current playback position instead of toggling fullscreen; outside these cards, `F` SHALL retain its fullscreen action. Waveform analysis SHALL begin when the card appears so the first boundary can snap immediately. If analysis is still pending, the boundary SHALL be placed provisionally and corrected when analysis finishes without overwriting a subsequent manual drag or recreating a deleted boundary. If analysis is unavailable, the current playback position SHALL remain the fallback. The first boundary SHALL open a visual timeline with segments numbered from left to right. For projector readability, the panel SHALL NOT display total-duration text, segment-count text, keyboard instructions, or transient status sentences; its only persistent textual control SHALL be `✕ 清除`; the separate `刪除` context action appears only when explicitly requested on a marker. Numeric region labels, the waveform, playhead, and boundary markers remain visual. Each additional boundary SHALL be inserted in chronological order, and the card SHALL support at most nine segments (eight interior boundaries). The letter keys `A` through `E` SHALL play segments 1 through 5 from their start to their end at the card's currently selected playback rate, without replaying the following segment or invoking ordinary TTS; segments beyond the fifth have no keyboard shortcut and remain pointer-only. Segment definitions SHALL reset when the card changes. The digit keys `1`–`9` instead reveal the numbered blanks of the cloze hint (see the Listening Cloze Hint requirement).
 
 #### Scenario: Add boundaries and play numbered segments
 
 - **GIVEN** a listening-review recording is playing at a known duration
 - **WHEN** the user presses `F` at two different positions
 - **THEN** the timeline displays two draggable boundaries and three regions numbered `1`, `2`, and `3` in chronological order
-- **WHEN** the user presses `2` after selecting a turtle rate
+- **WHEN** the user presses `B` after selecting a turtle rate
 - **THEN** only the audio between the first and second boundaries plays at that selected rate
 - **WHEN** eight boundaries already exist and the user presses `F` again
 - **THEN** no additional boundary is added and the nine existing segments remain available.
+
+### Requirement: Listening Cloze Hint (H)
+
+On a listening-review card in phase 1 (before the answer is revealed), pressing `H` SHALL start a cloze-style hint on the hidden English sentence, so a learner can be asked which word belongs in which numbered blank while listening.
+
+Rules:
+
+- The first `H` press SHALL reveal a random minority of the words; every other word SHALL become an underline blank carrying a fixed number, assigned in reading order at creation and never renumbered afterwards.
+- Each subsequent `H` press SHALL reveal additional words (never fewer than one, and cumulatively strictly more), keeping the remaining blanks and their numbers stable.
+- Pressing a digit key `1`–`9` SHALL reveal exactly the blank with that number; blanks numbered above 9 (possible in very long sentences) can be revealed only by further `H` presses.
+- The blanks SHALL render as underscores with their number beneath each blank.
+- The hint SHALL be available only during phase 1; once the answer is revealed or the card changes, the hint state SHALL reset.
+- After the hint becomes active, `A`–`E` still play segments 1–5, and `F` still adds a segment boundary.
+
+#### Scenario: Progressive reveal with stable numbers
+
+- **GIVEN** a listening card whose English sentence is hidden in phase 1
+- **WHEN** the user presses `H`
+- **THEN** some words appear and the remaining words become numbered blanks in reading order
+- **WHEN** the user presses `3`
+- **THEN** only the blank numbered `3` is replaced by its word and all other blanks keep their numbers
+- **WHEN** the user presses `H` repeatedly
+- **THEN** more words appear each press while the remaining blanks keep their numbers
 
 ### Requirement: Draggable Waveform Boundaries with Valley Snapping
 

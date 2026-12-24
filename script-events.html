@@ -1320,7 +1320,7 @@
       { codes: ['KeyE'], action: () => self.openEditWordModal(), allowWhenPaused: true },
       { codes: ['KeyF'], action: () => self.toggleFullscreen(), allowWhenPaused: true },
       { codes: ['KeyI'], action: () => self.toggleCardTextVisibility(), allowWhenPaused: true },
-      { codes: ['KeyH'], action: () => self.revealSentenceHint(), allowWhenPaused: true },
+      { codes: ['KeyH'], action: () => self.revealPhaseHint(), allowWhenPaused: true },
       { codes: ['KeyK'], action: () => self.toggleKKPhonetic(), allowWhenPaused: true },
       { codes: ['KeyP'], action: () => self.replayCurrentWordAudio(), allowWhenPaused: true }
     ];
@@ -1349,6 +1349,15 @@
         return;
       }
 
+      // 真人音檔聽力卡：F 新增分段、A–E 播第 1–5 段、1–9 揭示 H 提示空格；
+      // 需排在 KeyB 暫停與 keyMap 之前，讓聽力卡優先接管這些按鍵；其他卡片不受影響。
+      if ((code === 'KeyF' || /^Key[A-E]$/.test(code) || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
+          typeof self.handleListeningReviewKeyDown === 'function' &&
+          self.handleListeningReviewKeyDown(code)) {
+        event.preventDefault();
+        return;
+      }
+
       if (code === 'KeyB') {
         // Modal 凍結輪播時不可在背景恢復播放或切換資料。
         if (typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
@@ -1363,14 +1372,6 @@
       // Modal 開啟時不可切換背景卡片文字或洩漏答案提示，避免在表單作業中改變底層畫面。
       if ((code === 'KeyH' || code === 'KeyI') &&
           typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
-        event.preventDefault();
-        return;
-      }
-
-      // 真人音檔聽力卡：F 分段、1–9 播段；其他卡片 F 仍切換全螢幕。
-      if ((code === 'KeyF' || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
-          typeof self.handleListeningReviewKeyDown === 'function' &&
-          self.handleListeningReviewKeyDown(code)) {
         event.preventDefault();
         return;
       }

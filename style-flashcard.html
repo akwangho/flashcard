@@ -556,6 +556,28 @@
 
   /* H 鍵中翻英長句提示：答案揭曉前，提示文字以淡化樣式出現在答案區；
      「＿」為未揭示單字的佔位符。答案揭曉時移除 .sentence-hint。 */
+  /* 聽力填空提示（H 鍵）：底線空格＋固定編號 */
+  .listening-blank {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.42em;
+    margin: 0 0.08em;
+    white-space: nowrap;
+  }
+  .listening-blank-line {
+    letter-spacing: 0.08em;
+  }
+  .listening-blank-num {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    font-size: 0.32em;
+    line-height: 1;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
   .word.sentence-hint {
     color: var(--gray-color, rgba(255, 255, 255, 0.75));
     font-style: italic;

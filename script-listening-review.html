@@ -3,7 +3,8 @@
   /**
    * @module script-listening-review
    * @description 真人音檔聽力閃卡：聽力工作表辨識、文法／聽力混合名額、
-   *   音檔播放／0.5 倍速、中央播放控制與兩階段答案揭曉。
+   *   音檔播放／0.5 倍速、中央播放控制、兩階段答案揭曉，
+   *   以及 H 鍵填空提示（revealListeningHint／revealListeningHintBlank）。
    */
 
   /** 工作表名稱以「聽力」兩字開頭即屬於真人音檔聽力教材。 */
@@ -595,6 +596,7 @@
     var englishElement = document.getElementById('english-word');
     var chineseElement = document.getElementById('chinese-word');
     var self = this;
+    this._resetListeningHint();
     if (typeof this._resetListeningReviewSegments === 'function') {
       this._resetListeningReviewSegments();
     }
@@ -625,6 +627,7 @@
   FlashcardApp.prototype._revealListeningReviewSecondPart = function(currentWord) {
     var englishElement = document.getElementById('english-word');
     var chineseElement = document.getElementById('chinese-word');
+    this._resetListeningHint();
     this.setCardText(englishElement, this.displayTextFor(currentWord, 'english'));
     this.setCardText(chineseElement, this.displayTextFor(currentWord, 'chinese'));
     englishElement.classList.add('show');
@@ -635,4 +638,185 @@
     if (currentWord.image) this.setFlashcardImage(currentWord.image);
     else this.clearFlashcardImage();
   };
+
+  // ===========================================================================
+  // 聽力卡 H 鍵填空提示（cloze hint）
+  // 第一階段（答案揭曉前）按 H：隨機揭示少許單字，其餘以底線空格代替，
+  // 每個空格有固定編號；按數字鍵 1-9 揭示對應空格；再按 H 逐步多揭示更多單字，
+  // 已揭示的空格編號不會改變。第二階段（答案完整顯示）此提示不再作用。
+  // ===========================================================================
+
+  /** 目前是否為可使用填空提示的聽力卡（第一階段、有英文答案）。 */
+  FlashcardApp.prototype._getListeningHintAnswer = function() {
+    var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
+    if (!isListeningReviewWord(word)) return '';
+    if (this.showingChinese) return '';
+    var answer = this.displayTextFor(word, 'english');
+    return answer || '';
+  };
+
+  /** 將答案拆成「文字 / 單字」片段；單字定義為連續的英數字（可含內部 ' 或 -）。 */
+  FlashcardApp.prototype._tokenizeListeningHint = function(answer) {
+    var DECIMAL_MARK = '\u0001';
+    var text = String(answer).replace(/(\d)\.(?=\d)/g, '$1' + DECIMAL_MARK);
+    var regex = /[A-Za-z0-9]+(?:[\u2019'-][A-Za-z0-9]+)*/g;
+    var parts = [];
+    var last = 0;
+    var wordIndex = 0;
+    var match;
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > last) {
+        parts.push({ type: 'text', value: text.slice(last, match.index) });
+      }
+      parts.push({ type: 'word', core: match[0].split(DECIMAL_MARK).join('.'), wordIndex: wordIndex++ });
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) {
+      parts.push({ type: 'text', value: text.slice(last) });
+    }
+    return parts;
+  };
+
+  /** 建立提示計畫：隨機決定最初揭示哪些字、其餘空格的固定編號。 */
+  FlashcardApp.prototype._buildListeningHintPlan = function(answer) {
+    var parts = this._tokenizeListeningHint(answer);
+    var wordIndices = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'word') wordIndices.push(parts[i].wordIndex);
+    }
+    var totalWords = wordIndices.length;
+    var shuffled = wordIndices.slice();
+    for (var j = shuffled.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = shuffled[j]; shuffled[j] = shuffled[k]; shuffled[k] = tmp;
+    }
+    var initialCount = totalWords <= 1 ? totalWords : Math.max(1, Math.min(totalWords - 1, Math.round(totalWords * 0.2)));
+    var revealed = {};
+    var queue = [];
+    for (var m = 0; m < shuffled.length; m++) {
+      if (m < initialCount) revealed[shuffled[m]] = true;
+      else queue.push(shuffled[m]);
+    }
+    // 編號以閱讀順序指派給最初被隱藏的單字，之後不再變動。
+    var numbers = {};
+    var hiddenReadingOrder = shuffled.slice(initialCount).slice().sort(function(a, b) { return a - b; });
+    for (var n = 0; n < hiddenReadingOrder.length; n++) {
+      numbers[hiddenReadingOrder[n]] = n + 1;
+    }
+    return {
+      answer: answer,
+      parts: parts,
+      totalWords: totalWords,
+      revealed: revealed,
+      queue: queue,
+      numbers: numbers
+    };
+  };
+
+  FlashcardApp.prototype._listeningHintHiddenCount = function(plan) {
+    var hidden = 0;
+    for (var key in plan.numbers) {
+      if (Object.prototype.hasOwnProperty.call(plan.numbers, key) && !plan.revealed[key]) hidden++;
+    }
+    return hidden;
+  };
+
+  /** 依目前計畫渲染英文答案區：已揭示＝原文，未揭示＝底線空格＋固定編號。 */
+  FlashcardApp.prototype._renderListeningHint = function() {
+    var plan = this._listeningHint;
+    var element = document.getElementById('english-word');
+    if (!plan || !element) return;
+    while (element.firstChild) element.removeChild(element.firstChild);
+    element.classList.add('show');
+    element.classList.remove('word-empty');
+    for (var i = 0; i < plan.parts.length; i++) {
+      var part = plan.parts[i];
+      if (part.type === 'text') {
+        element.appendChild(document.createTextNode(part.value));
+        continue;
+      }
+      if (plan.revealed[part.wordIndex]) {
+        element.appendChild(document.createTextNode(part.core));
+        continue;
+      }
+      var number = plan.numbers[part.wordIndex];
+      var blank = document.createElement('span');
+      blank.className = 'listening-blank';
+      blank.setAttribute('aria-label', '第 ' + number + ' 格空格');
+      var line = document.createElement('span');
+      line.className = 'listening-blank-line';
+      var width = Math.max(3, Math.min(12, part.core.length));
+      var underscores = '';
+      for (var u = 0; u < width; u++) underscores += '_';
+      line.textContent = underscores;
+      var num = document.createElement('span');
+      num.className = 'listening-blank-num';
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = String(number);
+      blank.appendChild(line);
+      blank.appendChild(num);
+      element.appendChild(blank);
+    }
+    var status = document.getElementById('listening-hint-status');
+    if (status) {
+      var shown = plan.totalWords - this._listeningHintHiddenCount(plan);
+      status.textContent = '聽力提示：已顯示 ' + shown + '/' + plan.totalWords +
+        ' 個單字，剩餘 ' + this._listeningHintHiddenCount(plan) + ' 格空格';
+    }
+  };
+
+  /** H 鍵：第一次建立計畫並揭示少許單字；之後每按一次多揭示一批。全部揭示後不再改變。 */
+  FlashcardApp.prototype.revealListeningHint = function() {
+    var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
+    if (!isListeningReviewWord(word)) return false;
+    if (this.showingChinese) return true; // 答案已揭曉，H 不再有作用
+    var answer = this._getListeningHintAnswer();
+    if (!answer) return true;
+    if (!this._listeningHint || this._listeningHint.answer !== answer) {
+      this._listeningHint = this._buildListeningHintPlan(answer);
+      this._renderListeningHint();
+      return true;
+    }
+    var plan = this._listeningHint;
+    if (!plan.queue.length) return true;
+    var batch = Math.max(1, Math.ceil(plan.totalWords * 0.15));
+    var count = 0;
+    while (plan.queue.length && count < batch) {
+      var next = plan.queue.shift();
+      if (plan.revealed[next]) continue; // 已被數字鍵揭示，跳過
+      plan.revealed[next] = true;
+      count++;
+    }
+    this._renderListeningHint();
+    return true;
+  };
+
+  /** 數字鍵 1–9：揭示編號對應的空格；編號在整個提示過程中保持不變。 */
+  FlashcardApp.prototype.revealListeningHintBlank = function(number) {
+    var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
+    if (!isListeningReviewWord(word)) return false;
+    if (this.showingChinese) return true;
+    var plan = this._listeningHint;
+    if (!plan) return true; // 尚未按 H，數字鍵無作用
+    var target = null;
+    for (var key in plan.numbers) {
+      if (Object.prototype.hasOwnProperty.call(plan.numbers, key) &&
+          plan.numbers[key] === number && !plan.revealed[key]) {
+        target = Number(key);
+        break;
+      }
+    }
+    if (target === null) return true;
+    plan.revealed[target] = true;
+    this._renderListeningHint();
+    return true;
+  };
+
+  /** 清除聽力提示狀態與狀態文字；英文答案區由後續渲染覆寫。 */
+  FlashcardApp.prototype._resetListeningHint = function() {
+    this._listeningHint = null;
+    var status = document.getElementById('listening-hint-status');
+    if (status) status.textContent = '';
+  };
+
 </script>

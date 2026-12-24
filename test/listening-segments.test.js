@@ -12,7 +12,8 @@ function makeListening(id = 1) {
 }
 
 function keyEvent(code) {
-  const key = code === 'KeyF' ? 'f' : code.replace('Digit', '').replace('Numpad', '');
+  const letters = { KeyA: 'a', KeyB: 'b', KeyC: 'c', KeyD: 'd', KeyE: 'e', KeyF: 'f' };
+  const key = letters[code] || code.replace('Digit', '').replace('Numpad', '');
   return new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true });
 }
 
@@ -180,10 +181,14 @@ describe('listening review segments', () => {
     expect(app._listeningSegments).toEqual([5]);
 
     const segmentSpy = jest.spyOn(app, 'playListeningReviewSegment').mockImplementation(() => true);
-    document.dispatchEvent(keyEvent('Digit2'));
+    document.dispatchEvent(keyEvent('KeyB'));
     expect(segmentSpy).toHaveBeenCalledWith(2);
-    document.dispatchEvent(keyEvent('Numpad1'));
+    document.dispatchEvent(keyEvent('KeyA'));
     expect(segmentSpy).toHaveBeenCalledWith(1);
+    // 數字鍵改為聽力填空提示揭示，不再播放分段
+    document.dispatchEvent(keyEvent('Digit2'));
+    document.dispatchEvent(keyEvent('Numpad1'));
+    expect(segmentSpy).toHaveBeenCalledTimes(2);
 
     app.currentWords = [{ english: 'ordinary', chinese: '一般', sheetName: 'Vocabulary' }];
     const fullscreenSpy = jest.spyOn(app, 'toggleFullscreen').mockImplementation(() => {});
