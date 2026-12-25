@@ -250,14 +250,14 @@
       button.style.left = (start / duration * 100) + '%';
       button.style.width = ((end - start) / duration * 100) + '%';
       button.dataset.segment = String(number);
-      button.setAttribute('aria-label', '播放分段 ' + number + '，' + start.toFixed(3) + ' 到 ' + end.toFixed(3) + ' 秒');
       var segmentKeys = ['Z', 'X', 'C', 'V'];
       var shortcut = number <= segmentKeys.length ? segmentKeys[number - 1] : null;
+      button.setAttribute('aria-label', '播放分段 ' + number + (shortcut ? '（按 ' + shortcut + '）' : '') + '，' + start.toFixed(3) + ' 到 ' + end.toFixed(3) + ' 秒');
       button.title = (shortcut ? '按 ' + shortcut + ' 播放此段' : '第 ' + number + ' 段（無鍵盤快捷鍵）') +
         '（' + start.toFixed(2) + '–' + end.toFixed(2) + ' 秒）';
       var label = document.createElement('span');
       label.className = 'listening-segment-number';
-      label.textContent = String(number);
+      label.textContent = shortcut || String(number);
       button.appendChild(label);
       regions.appendChild(button);
     });

@@ -97,8 +97,8 @@ describe('listening review segments', () => {
     expect(document.getElementById('listening-segment-count')).toBeNull();
     expect(document.querySelector('#listening-segment-panel .listening-segment-header').textContent.trim()).toBe('✕ 清除');
     expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
-    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('1');
-    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('2');
+    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('Z');
+    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('X');
     expect(document.querySelectorAll('.listening-segment-marker')).toHaveLength(1);
     expect(app._loadListeningReviewWaveform).toHaveBeenCalledWith(word);
   });
@@ -334,8 +334,8 @@ describe('listening review segments', () => {
     document.getElementById('listening-segment-delete').click();
     expect(app._listeningSegments).toEqual([6]);
     expect(document.querySelectorAll('.listening-segment-region')).toHaveLength(2);
-    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('1');
-    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('2');
+    expect(document.querySelectorAll('.listening-segment-number')[0].textContent).toBe('Z');
+    expect(document.querySelectorAll('.listening-segment-number')[1].textContent).toBe('X');
     expect(menu.style.display).toBe('none');
     expect(audio.pause).toHaveBeenCalledTimes(1);
     expect(cardClick).not.toHaveBeenCalled();
