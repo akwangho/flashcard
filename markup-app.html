@@ -1,0 +1,253 @@
+<!-- markup-app.html: #app 主畫面：loading / error / flashcard（卡片、控制列、選單、指示器、KK 音標、特殊題數預告、計時進度條） -->
+  <div id="app">
+    <div id="loading">
+      <div class="loading-word-display">
+        <div class="loading-word-english" id="loading-word-english">Ready</div>
+        <div class="loading-word-chinese" id="loading-word-chinese">準備好的；有準備的</div>
+      </div>
+      <script>
+        // 嘗試從 localStorage 讀取上次顯示的單字（在 FlashcardApp 初始化前執行）
+        try {
+          var lastWord = JSON.parse(localStorage.getItem('flashcard-last-word'));
+          if (lastWord && lastWord.english && lastWord.chinese) {
+            document.getElementById('loading-word-english').textContent = lastWord.english;
+            document.getElementById('loading-word-chinese').textContent = lastWord.chinese;
+          }
+        } catch (e) {}
+      </script>
+      <div id="loading-progress-container" class="loading-progress-container">
+        <div class="loading-progress-bar indeterminate" id="loading-progress-bar">
+          <div class="loading-progress-fill" id="loading-progress-fill"></div>
+        </div>
+        <div class="loading-status-text" id="loading-status-text">載入中...</div>
+        <div id="loading-sheet-list" class="loading-sheet-list"></div>
+        <div id="loading-version" style="margin-top: 12px; font-size: 11px; color: #555; white-space: pre-line; text-align: center;"></div>
+      </div>
+    </div>
+    
+    <!-- 錯誤顯示區域 -->
+    <div id="error" style="display: none; padding: 20px; background: #ffebee; border: 1px solid #f44336; border-radius: 8px; margin: 20px; color: #333;">
+      <h2 style="color: #f44336; margin-top: 0;">發生錯誤</h2>
+      <p>載入時發生問題，請檢查您的網路連接或重新整理頁面。</p>
+    </div>
+    
+    <div id="flashcard" style="display: none;">
+
+      <!-- 新回合特殊題數預告：第一張卡片計時／播放前，以電視可讀的大數字呈現。 -->
+      <div id="special-review-count-overlay" class="special-review-count-overlay" role="status" aria-live="polite" aria-label="本回合特殊題數" aria-hidden="true" style="display: none;">
+        <div class="special-review-count-panel">
+          <div class="special-review-count-title">本回合特殊題數</div>
+          <div class="special-review-count-items">
+            <div id="special-review-grammar-item" class="special-review-count-item">
+              <span class="special-review-count-label">文法句型轉換</span>
+              <strong id="special-review-grammar-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+            <div id="special-review-listening-item" class="special-review-count-item">
+              <span class="special-review-count-label">聽力</span>
+              <strong id="special-review-listening-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+            <div id="special-review-kk-review-item" class="special-review-count-item">
+              <span class="special-review-count-label">KK 音標複習</span>
+              <strong id="special-review-kk-review-count" class="special-review-count-number special-review-count-kk-composite" aria-label="KK 音標複習：額外 0 題、內含 0 題"><span id="special-review-kk-forced-count">0</span><span class="special-review-count-plus" aria-hidden="true">+</span><span id="special-review-kk-included-count" class="special-review-count-included">0</span></strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+            <div id="special-review-phonetic-only-item" class="special-review-count-item">
+              <span class="special-review-count-label">只顯示音標</span>
+              <strong id="special-review-phonetic-only-count" class="special-review-count-number">0</strong>
+              <span class="special-review-count-unit">題</span>
+            </div>
+          </div>
+          <div class="special-review-count-start" id="special-review-count-start">即將開始</div>
+          <div class="special-review-count-actions" aria-label="特殊題數預告控制">
+            <button type="button" id="special-review-count-pause" class="special-review-count-button" aria-pressed="false" title="暫停預告倒數">⏸ 暫停</button>
+            <button type="button" id="special-review-count-skip" class="special-review-count-button special-review-count-skip" title="略過預告，直接開始">略過並開始 ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已暫停指示器 -->
+      <div id="paused-indicator" class="paused-indicator" style="display: none;">
+        <div class="paused-content">
+          <span class="paused-icon">⏸️</span>
+          <span class="paused-text">已暫停</span>
+        </div>
+      </div>
+      
+      <!-- 已靜音指示器 -->
+      <div id="muted-indicator" class="muted-indicator" style="display: none;">
+        <div class="muted-content">
+          <span class="muted-icon">🔇</span>
+          <span class="muted-text">已靜音</span>
+        </div>
+      </div>
+
+      <!-- 英文語法角色圖例：動詞／助動詞／BE 動詞 -->
+      <div id="grammar-legend" class="grammar-legend">
+        <span class="grammar-legend-item grammar-verb">動詞</span>
+        <span class="grammar-legend-item grammar-auxiliary">助動詞</span>
+        <span class="grammar-legend-item grammar-be">BE</span>
+      </div>
+
+      <!-- H 鍵切換文字顯示時，提供螢幕閱讀器狀態提示；視覺上保持隱藏。 -->
+      <div id="card-text-visibility-status" class="card-text-visibility-status"
+           role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- H 鍵中翻英長句提示時，提供螢幕閱讀器狀態提示；視覺上保持隱藏。 -->
+      <div id="sentence-hint-status" class="sentence-hint-status"
+           role="status" aria-live="polite" aria-atomic="true"></div>
+      <!-- H 鍵聽力填空提示時，提供螢幕閱讀器狀態提示；視覺上保持隱藏。 -->
+      <div id="listening-hint-status" class="sentence-hint-status"
+           role="status" aria-live="polite" aria-atomic="true"></div>
+      
+      <div class="card-container">
+        <div class="card-section" id="english-section">
+          <div class="word" id="english-word"></div>
+        </div>
+        
+        <div class="card-section" id="chinese-section">
+          <div class="word" id="chinese-word"></div>
+        </div>
+      </div>
+      
+      <!-- KK 音標垂直置中容器：以上方文字區+下方文字區的整體為基準取正中 -->
+      <div id="kk-phonetic-anchor" class="kk-phonetic-anchor">
+        <!-- KK 音標顯示（畫面正中央；僅在 KK 音標功能開啟且內容為單字時顯示） -->
+        <div id="kk-phonetic-display" class="kk-phonetic-display" style="display: none;"></div>
+        <div id="listening-review-controls" class="listening-review-controls" style="display: none;" aria-label="聽力播放控制">
+          <button type="button" id="listening-review-speaker" class="listening-review-speaker" title="正常速度 1.0 播放（每張新卡預設正常速度，P 鍵沿用本卡選速）" aria-label="以正常速度 1.0 播放或重播真人音檔；每張新卡預設正常速度，P 鍵沿用本卡選速" aria-pressed="false">🔊</button>
+          <button type="button" id="listening-review-turtle-small" class="listening-review-turtle listening-review-turtle-small" title="小烏龜：0.85 倍速播放" aria-label="小烏龜，以 0.85 倍速播放" aria-pressed="false">🐢</button>
+          <button type="button" id="listening-review-turtle-medium" class="listening-review-turtle listening-review-turtle-medium" title="中烏龜：0.675 倍速播放" aria-label="中烏龜，以 0.675 倍速播放" aria-pressed="false">🐢</button>
+          <button type="button" id="listening-review-turtle-large" class="listening-review-turtle listening-review-turtle-large" title="大烏龜：0.5 倍速播放（最慢）" aria-label="大烏龜，以 0.5 倍速播放，最慢" aria-pressed="false">🐢</button>
+        </div>
+        <div id="listening-segment-panel" class="listening-segment-panel" role="group" aria-label="聽力分段播放" aria-hidden="true" style="display: none;">
+          <div class="listening-segment-header">
+            <button type="button" id="listening-segment-clear" class="listening-segment-clear" title="清除本張卡片的全部聽力分段" aria-label="清除本張卡片的全部聽力分段">✕ 清除</button>
+          </div>
+          <div id="listening-segment-track" class="listening-segment-track" aria-label="音檔波形與分段時間軸">
+            <canvas id="listening-segment-waveform" class="listening-segment-waveform" aria-hidden="true"></canvas>
+            <div id="listening-segment-regions" class="listening-segment-regions"></div>
+            <div id="listening-segment-playhead" class="listening-segment-playhead" aria-hidden="true"></div>
+            <div id="listening-segment-markers" class="listening-segment-markers"></div>
+          </div>
+          <div id="listening-segment-context-menu" class="listening-segment-context-menu" role="menu" aria-hidden="true" style="display: none;">
+            <button type="button" id="listening-segment-delete" role="menuitem" aria-label="刪除此分段標記">刪除</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 主畫面快速計時（左緣 hover 或觸控 ⏱ 展開） -->
+      <div id="quick-timer-dock" class="quick-timer-dock">
+        <div class="quick-timer-dock-inner">
+          <div class="quick-timer-hover-zone" aria-hidden="true"></div>
+          <button type="button" id="quick-timer-touch-toggle" class="quick-timer-touch-toggle" title="計時快速設定" aria-label="計時快速設定">⏱</button>
+          <div class="quick-timer-panel">
+            <div class="quick-timer-panel-title">延遲 (秒)</div>
+            <div class="quick-timer-slider-row">
+              <div class="quick-timer-slider-wrap">
+                <input type="range" id="quick-delay-setting" min="1" max="10" value="4.5" step="0.5">
+              </div>
+              <span id="quick-delay-value" class="quick-timer-delay-value">4.5</span>
+            </div>
+            <div class="quick-timer-smart-row">
+              <span class="quick-timer-smart-label" id="quick-timer-smart-label">智慧計時</span>
+              <label class="switch quick-timer-smart-switch">
+                <input type="checkbox" id="quick-smart-timer-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 計時器進度條（畫面最上方水平線，由左到右成長，左端有光暈圓點） -->
+      <div id="timer-progress-bar"></div>
+      
+      <div class="progress" id="progress-area">
+        <span id="progress-text">0/0</span>
+        <span id="difficulty-display" class="difficulty-display"><span class="difficulty-star-icon">★</span><span id="difficulty-level">0</span></span>
+        <span id="must-spell-indicator" class="must-spell-indicator" style="display: none;">✍️要會拼</span>
+        <span id="en-zh-indicator" class="en-zh-indicator" style="display: none;">👁英翻中</span>
+      </div>
+      
+      <!-- 篩選指示器 -->
+      <div id="active-filters" class="active-filters" style="display: none;">
+        <span id="active-filters-text"></span>
+        <button id="clear-filters-btn" class="clear-filters-btn">✕ 清除</button>
+      </div>
+
+      <!-- 非常熟標記提示 (D鍵雙按確認) -->
+      <div id="very-familiar-toast" class="very-familiar-toast" style="display: none;"></div>
+      
+      <!-- 恢復按鈕 -->
+      <div id="restore-btn-container" class="restore-btn-container" style="display: none;">
+        <button id="restore-btn" class="restore-btn">
+          <span class="restore-icon">↶</span>
+          <span class="restore-text">恢復單字</span>
+        </button>
+      </div>
+      
+      <div class="controls-wrapper">
+        <div class="controls">
+          <button id="prev-btn">上一個</button>
+          <button id="next-btn">下一個</button>
+          <button id="voice-toggle-btn" title="切換語音播放" aria-label="切換語音播放">🔊</button>
+          <button id="pause-btn" title="暫停/恢復" aria-label="暫停或恢復播放">⏸️</button>
+          
+          <!-- 選單系統（分類整理） -->
+          <div class="menu-container">
+            <button id="menu-btn" class="menu-toggle">選單 ▼</button>
+            <div class="menu-dropdown" id="menu-dropdown">
+              <div class="menu-flyout">
+                <button class="menu-item menu-flyout-trigger">◂ 篩選</button>
+                <div class="menu-flyout-sub">
+                  <button id="difficulty-filter-btn" class="menu-item">⭐ 不熟程度篩選</button>
+                  <button id="review-filter-btn" class="menu-item">📅 複習時間篩選</button>
+                  <button id="must-spell-filter-btn" class="menu-item">✍️ 要會拼篩選</button>
+                  <button id="type-filter-btn" class="menu-item">📝 類型篩選</button>
+                  <button id="tag-filter-btn" class="menu-item">🏷️ 標籤篩選</button>
+                </div>
+              </div>
+              <button id="srs-review-btn" class="menu-item">📖 快速複習</button>
+              <div class="menu-flyout">
+                <button class="menu-item menu-flyout-trigger">◂ 測驗</button>
+                <div class="menu-flyout-sub">
+                  <button id="quick-quiz-btn" class="menu-item">🎯 快速測驗 (10題)</button>
+                  <button id="full-quiz-btn" class="menu-item">📝 完整測驗</button>
+                  <button id="listen-choose-btn" class="menu-item">👂 聽音辨字</button>
+                  <button id="listen-spell-btn" class="menu-item">✍️ 聽音拼字</button>
+                </div>
+              </div>
+              <div class="menu-divider"></div>
+              <button id="edit-word-btn" class="menu-item">✏️ 編輯當前單字</button>
+              <button id="search-word-btn" class="menu-item">🔍 搜尋單字</button>
+              <button id="export-btn" class="menu-item">📤 匯出單字</button>
+              <button id="restart-btn" class="menu-item">🔄 重新載入單字</button>
+              <div class="menu-divider"></div>
+              <div class="menu-flyout">
+                <button class="menu-item menu-flyout-trigger">◂ 快速設定</button>
+                <div class="menu-flyout-sub">
+                  <button id="quick-mode-1-btn" class="menu-item">🎧 用聽的背單字</button>
+                  <button id="quick-mode-2-btn" class="menu-item">👂 用聽的認識單字</button>
+                  <button id="quick-mode-3-btn" class="menu-item">📝 日常複習</button>
+                  <button id="quick-mode-4-btn" class="menu-item">🎧 聽力訓練</button>
+                  <button id="quick-mode-5-btn" class="menu-item">🔄 輪播記憶</button>
+                </div>
+              </div>
+              <div class="menu-divider"></div>
+              <button id="sheet-settings-btn" class="menu-item">📋 單字檔設定</button>
+              <div class="menu-flyout">
+                <button class="menu-item menu-flyout-trigger">◂ 設定</button>
+                <div class="menu-flyout-sub">
+                  <button id="voice-settings-btn" class="menu-item">🔊 語音設定</button>
+                  <button id="settings-btn" class="menu-item">⚙️ 一般設定</button>
+                </div>
+              </div>
+              <button id="fullscreen-btn" class="menu-item">📺 全螢幕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>

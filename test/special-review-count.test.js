@@ -241,9 +241,8 @@ test('uses grey for included KK and phonetic-only counts while keeping extra cou
 });
 
 test('removes keyboard shortcut instructions from the preview while keeping its controls', function() {
-  var fs = require('fs');
-  var path = require('path');
-  var markup = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  // index.html 為純 shell；檢查最終 DOM 內容請用 include 組合後的 markup
+  var markup = require('./markup-sources.js').combinedMarkup();
   expect(markup).not.toContain('special-review-count-keyboard-hint');
   expect(markup).not.toContain('B 鍵也可暫停／繼續');
   expect(markup).not.toContain('（B 鍵）');

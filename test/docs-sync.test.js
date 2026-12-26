@@ -127,15 +127,17 @@ describe('AGENTS.md 架構事實 ↔ 程式碼', () => {
   const includes = [...indexSrc.matchAll(/include\('([^']+)'\)/g)].map((m) => m[1]);
   const scriptIncludes = includes.filter((n) => n.startsWith('script-'));
   const styleIncludes = includes.filter((n) => n.startsWith('style-'));
-  const vendored = includes.filter((n) => !n.startsWith('script-') && !n.startsWith('style-'));
+  const markupIncludes = includes.filter((n) => n.startsWith('markup-'));
+  const vendored = includes.filter((n) => !n.startsWith('script-') && !n.startsWith('style-') && !n.startsWith('markup-'));
 
   test('AGENTS.md 的 .html 模組數與 index.html include() 實況一致', () => {
-    const m = agentsMd.match(/(\d+) `\.html` modules \((\d+) script \+ (\d+) style \+ (\d+) vendored/);
+    const m = agentsMd.match(/(\d+) `\.html` modules \((\d+) script \+ (\d+) style \+ (\d+) markup \+ (\d+) vendored/);
     expect(m).not.toBeNull();
     expect(Number(m[1])).toBe(includes.length);
     expect(Number(m[2])).toBe(scriptIncludes.length);
     expect(Number(m[3])).toBe(styleIncludes.length);
-    expect(Number(m[4])).toBe(vendored.length);
+    expect(Number(m[4])).toBe(markupIncludes.length);
+    expect(Number(m[5])).toBe(vendored.length);
   });
 
   test('index.html 的每個 include 模組檔案都存在', () => {

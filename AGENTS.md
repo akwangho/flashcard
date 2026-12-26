@@ -23,7 +23,7 @@ For corporate networks with SSL inspection, see the `deploy.sh` comments for CA 
 
 ## Architecture
 
-**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files: `code.gs` (entry point: versioning, `include()`, `doGet()`), `sheet-utils.gs`, `sheet-data.gs`, `duplicate-handling.gs`, `kk-phonetic-service.gs`, plus generated `grammarFlashcards.gs`, `listeningFlashcards.gs`, `kkPhoneticDictionary.gs`; frontend is 36 `.html` modules (30 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
+**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files: `code.gs` (entry point: versioning, `include()`, `doGet()`), `sheet-utils.gs`, `sheet-data.gs`, `duplicate-handling.gs`, `kk-phonetic-service.gs`, plus generated `grammarFlashcards.gs`, `listeningFlashcards.gs`, `kkPhoneticDictionary.gs`; frontend is 46 `.html` modules (32 script + 5 style + 8 markup + 1 vendored library) included via `<?!= include(); ?>` in `index.html`. Markup modules (`markup-*`) hold the DOM blocks (app shell / modal groups) in DOM order; `index.html` is a pure shell.
 
 **Frontend JS Pattern:**
 - All methods mounted on `FlashcardApp.prototype` (prototype-based OOP, single constructor)

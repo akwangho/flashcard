@@ -1,0 +1,120 @@
+<!-- markup-modals-word.html: 編輯單字 / 搜尋單字 兩個 modal -->
+  <!-- 編輯單字模態框 -->
+  <div id="edit-word-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="edit-word-title">✏️ 編輯單字</h2>
+        <button id="close-edit-word" class="close-btn" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group edit-word-sheet-info">
+          <span class="edit-word-sheet-label">工作表：</span>
+          <span id="edit-word-sheet-name" class="edit-word-sheet-value"></span>
+        </div>
+        <div class="setting-group">
+          <label id="edit-word-english-label" for="edit-word-english">單字</label>
+          <div class="setting-control">
+            <input type="text" id="edit-word-english" placeholder="英文單字" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="setting-group">
+          <label id="edit-word-chinese-label" for="edit-word-chinese">翻譯</label>
+          <div class="setting-control">
+            <input type="text" id="edit-word-chinese" placeholder="中文翻譯" autocomplete="off">
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="edit-word-difficulty">不熟程度</label>
+          <div class="setting-control edit-word-difficulty-control">
+            <input type="range" id="edit-word-difficulty" min="-1" max="10" value="0" step="1">
+            <input type="number" id="edit-word-difficulty-number" min="-999" max="100" value="0" step="1" style="width: 60px; padding: 4px 6px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center; margin-left: 8px;">
+            <span id="edit-word-difficulty-value" class="edit-word-difficulty-value">★0</span>
+          </div>
+        </div>
+        <div class="setting-group" id="edit-word-must-spell-group">
+          <label for="edit-word-must-spell">✍️ 要會拼</label>
+          <div class="setting-control">
+            <select id="edit-word-must-spell">
+              <option value="0">不需</option>
+              <option value="1">衝刺要會拼單字</option>
+              <option value="0.5">隨機要會拼單字</option>
+              <option value="-1">看懂就好（先英文，不用中翻英）</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-group" id="edit-word-image-group">
+          <label for="edit-word-image">圖片 URL</label>
+          <div class="setting-control">
+            <input type="text" id="edit-word-image" placeholder="圖片網址（可留空）" autocomplete="off">
+          </div>
+          <div id="edit-word-image-preview" class="edit-word-image-preview" style="display: none;">
+            <!-- 不寫靜態 src=""：空 src 會被解析成頁面網址發出多餘請求，src 由 JS 在預覽時設定 -->
+            <img id="edit-word-image-preview-img" alt="圖片預覽">
+            <div id="edit-word-image-preview-error" class="edit-word-image-preview-error" style="display: none;">圖片載入失敗</div>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="edit-word-tags">🏷️ 標籤</label>
+          <div class="setting-control">
+            <input type="text" id="edit-word-tags" placeholder="標籤（以逗號分隔，如：動詞,基礎）" autocomplete="off">
+          </div>
+        </div>
+        <div class="setting-group" id="edit-word-kk-group">
+          <label>🔤 KK 音標（I 欄）</label>
+          <div class="setting-control edit-word-kk-control">
+            <span id="edit-word-kk-value" class="edit-word-kk-value">—</span>
+            <button type="button" id="edit-word-kk-refetch" class="secondary-btn edit-word-kk-refetch-btn">重新抓取 KK 音標</button>
+          </div>
+          <div class="setting-group edit-word-kk-input-group">
+            <label for="edit-word-kk-input">✍️ 手動輸入</label>
+            <div class="setting-control">
+              <input type="text" id="edit-word-kk-input" class="edit-word-kk-input" placeholder="ˋæpḷ,https://example.com/apple.mp3（網址可留空）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </div>
+          </div>
+          <div id="edit-word-kk-status" class="edit-word-kk-status" style="display: none;"></div>
+          <div id="edit-word-kk-candidates" class="edit-word-kk-candidates" style="display: none;"></div>
+          <div class="setting-help">
+            <small>可輸入「KK 音標,音檔網址」（例如 ˋæpḷ,https://example.com/apple.mp3），逗號後使用 http/https 網址時，自動發音與 P 鍵重播會優先播放該音檔，中央音標以青綠色標示；不填網址則維持原 TTS。多候選音標仍可點選填入；修改單字本身時會自動清除舊音標與音檔網址</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-edit-word" class="secondary-btn">取消</button>
+        <button id="save-edit-word" class="primary-btn">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 字庫搜尋單字 -->
+  <div id="search-word-modal" class="modal" style="display: none;">
+    <div class="modal-content search-word-modal-content">
+      <div class="modal-header">
+        <h2 id="search-word-heading">🔍 搜尋單字</h2>
+        <button id="close-search-word" class="close-btn" aria-label="關閉視窗" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <search>
+          <form id="search-word-form" action="" method="get" aria-labelledby="search-word-heading">
+            <div class="setting-group search-word-input-row">
+              <label for="search-word-input">關鍵字</label>
+              <div class="setting-control search-word-control-row">
+                <input type="search" id="search-word-input" name="q" placeholder="英文或中文（部分符合）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <button type="submit" id="search-word-run" class="primary-btn">搜尋</button>
+              </div>
+            </div>
+          </form>
+        </search>
+        <div class="setting-group search-word-exact-row">
+          <label class="search-word-exact-label">
+            <input type="checkbox" id="search-word-exact-match" name="exact">
+            <span>完全符合（僅比對 B 欄英文，與輸入字串需完全一致）</span>
+          </label>
+        </div>
+        <p id="search-word-summary" class="search-word-summary"></p>
+        <div id="search-word-results" class="search-word-results"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="close-search-word-footer" type="button" class="secondary-btn">關閉</button>
+      </div>
+    </div>
+  </div>

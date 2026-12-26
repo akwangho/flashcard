@@ -428,7 +428,8 @@ describe('grammar-review settings persistence and source loading', function() {
   });
 
   test('settings markup uses icons and count controls without legacy percentage fields', function() {
-    var markup = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    // index.html 為純 shell；檢查最終 DOM 內容請用 include 組合後的 markup
+    var markup = require('./markup-sources.js').combinedMarkup();
     expect(markup).not.toContain('id="grammar-review-ratio-setting"');
     expect(markup).not.toContain('id="grammar-special-share-setting"');
     expect(markup).not.toContain('id="kk-phonetic-learning-ratio-setting"');

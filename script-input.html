@@ -1,0 +1,322 @@
+<!-- script-input.html -->
+<script>
+  /**
+   * @module script-input
+   * @description 使用者輸入與視窗控制：鍵盤快捷鍵（KeyboardEvent.code）、觸控滑動手勢、
+   *   全螢幕進出與按鈕狀態、iOS 裝置偵測。
+   *
+   * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
+   * @provides FlashcardApp.prototype: setupKeyboardListeners, setupSwipeListeners,
+   *   _isIOSDevice, enterFullscreen, exitFullscreen, isFullscreen, toggleFullscreen,
+   *   updateFullscreenButtonText
+   */
+
+  // 鍵盤監聽器：使用標準 KeyboardEvent.code / key，不依賴已淘汰的 keyCode。
+  FlashcardApp.prototype.setupKeyboardListeners = function() {
+    const self = this;
+    const keyMap = [
+      { codes: ['Enter'], keys: ['UIKeyInputUpArrow'],
+        action: () => self.toggleDifficultCurrentWord() },
+      { codes: ['Space'], keys: ['UIKeyInputDownArrow'],
+        action: () => self.onWordClick() },
+      { codes: ['ArrowLeft'], keys: ['UIKeyInputLeftArrow'],
+        action: () => self.previousWord() },
+      { codes: ['ArrowUp'], action: () => self.previousWord() },
+      { codes: ['ArrowRight'], keys: ['UIKeyInputRightArrow'],
+        action: () => self.nextWord() },
+      { codes: ['ArrowDown'], action: () => self.nextWord() },
+      { codes: ['F5', 'KeyS'], action: () => self.increaseDifficulty() },
+      { codes: ['KeyD'], action: () => self.handleMarkVeryFamiliar() },
+      { codes: ['KeyE'], action: () => self.openEditWordModal(), allowWhenPaused: true },
+      { codes: ['KeyF'], action: () => self.toggleFullscreen(), allowWhenPaused: true },
+      { codes: ['KeyI'], action: () => self.toggleCardTextVisibility(), allowWhenPaused: true },
+      { codes: ['KeyH'], action: () => self.revealPhaseHint(), allowWhenPaused: true },
+      { codes: ['KeyK'], action: () => self.toggleKKPhonetic(), allowWhenPaused: true },
+      { codes: ['KeyP'], action: () => self.replayCurrentWordAudio(), allowWhenPaused: true }
+    ];
+
+    const handleKeyDown = (event) => {
+      const code = event.code || '';
+      const key = event.key || '';
+
+      if (code === 'Escape' || key === 'Escape') {
+        if (self._closeTopmostModal()) {
+          event.preventDefault();
+          return;
+        }
+        self.closeMenu();
+        event.preventDefault();
+        return;
+      }
+
+      const activeElement = document.activeElement;
+      if (activeElement && (
+          activeElement.tagName === 'SELECT' ||
+          activeElement.tagName === 'INPUT' ||
+          activeElement.tagName === 'TEXTAREA' ||
+          activeElement.contentEditable === 'true'
+      )) {
+        return;
+      }
+
+      // 真人音檔聽力卡：F 新增分段、Z/X/C/V 播第 1–4 段、1–9 揭示 H 提示空格；
+      // 這些鍵在其他卡片無綁定，移到最前面攔截不影響全域快捷鍵。
+      if ((code === 'KeyF' || /^Key[ZXCV]$/.test(code) || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
+          typeof self.handleListeningReviewKeyDown === 'function' &&
+          self.handleListeningReviewKeyDown(code)) {
+        event.preventDefault();
+        return;
+      }
+
+      if (code === 'KeyB') {
+        // Modal 凍結輪播時不可在背景恢復播放或切換資料。
+        if (typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
+          event.preventDefault();
+          return;
+        }
+        event.preventDefault();
+        self.togglePause();
+        return;
+      }
+
+      // Modal 開啟時不可切換背景卡片文字或洩漏答案提示，避免在表單作業中改變底層畫面。
+      if ((code === 'KeyH' || code === 'KeyI') &&
+          typeof self._anyModalOpen === 'function' && self._anyModalOpen()) {
+        event.preventDefault();
+        return;
+      }
+
+      const matched = keyMap.find((entry) =>
+        entry.codes.includes(code) || entry.keys?.includes(key)
+      );
+      if (!matched) return;
+      if (self.isPaused && !matched.allowWhenPaused) return;
+
+      // 按住 H / I 時瀏覽器會重複發送 keydown；忽略 repeat，
+      // 避免提示一次連發到完整句或文字快速閃爍。
+      if ((code === 'KeyH' || code === 'KeyI') && event.repeat) return;
+
+      event.preventDefault();
+      matched.action();
+    };
+
+    if (this._keyboardKeyHandler) {
+      document.removeEventListener('keydown', this._keyboardKeyHandler);
+    }
+    this._keyboardKeyHandler = handleKeyDown;
+    document.addEventListener('keydown', handleKeyDown);
+    console.log('鍵盤事件監聽器已設置');
+  };
+  
+  // 觸控滑動手勢監聽器（支援 smartphone, iPhone, Android, iPad）
+  FlashcardApp.prototype.setupSwipeListeners = function() {
+    var self = this;
+    var flashcardDiv = document.getElementById('flashcard');
+    if (!flashcardDiv) {
+      console.log('找不到 flashcard 元素，跳過滑動手勢設置');
+      return;
+    }
+
+    var touchStartX = 0;
+    var touchStartY = 0;
+    var touchStartTime = 0;
+    var isSwiping = false;
+    var SWIPE_THRESHOLD = APP_CONSTANTS.SWIPE_THRESHOLD_PX;
+    var SWIPE_TIME_LIMIT = APP_CONSTANTS.SWIPE_TIME_LIMIT_MS;
+
+    flashcardDiv.addEventListener('touchstart', function(e) {
+      if (!e.touches || e.touches.length === 0) return;
+      var touch = e.touches[0];
+      touchStartX = touch.pageX;
+      touchStartY = touch.pageY;
+      touchStartTime = new Date().getTime();
+      isSwiping = false;
+    });
+
+    flashcardDiv.addEventListener('touchmove', function(e) {
+      // 偵測水平滑動時防止頁面捲動
+      if (!e.touches || e.touches.length === 0) return;
+      var touch = e.touches[0];
+      var deltaX = touch.pageX - touchStartX;
+      var deltaY = touch.pageY - touchStartY;
+
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+        isSwiping = true;
+        if (e.preventDefault) {
+          e.preventDefault();
+        } else {
+          e.returnValue = false;
+        }
+      }
+    });
+
+    flashcardDiv.addEventListener('touchend', function(e) {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      var touch = e.changedTouches[0];
+      var deltaX = touch.pageX - touchStartX;
+      var deltaY = touch.pageY - touchStartY;
+      var deltaTime = new Date().getTime() - touchStartTime;
+
+      // 滑動距離太短或時間太長，不視為滑動
+      if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+      if (deltaTime > SWIPE_TIME_LIMIT) return;
+
+      // 水平滑動距離必須大於垂直滑動距離（避免與上下捲動衝突）
+      if (Math.abs(deltaX) < Math.abs(deltaY)) return;
+
+      // 暫停時不處理滑動
+      if (self.isPaused) return;
+
+      // 阻止後續的 click 事件（避免滑動同時觸發點擊）
+      if (e.preventDefault) {
+        e.preventDefault();
+      } else {
+        e.returnValue = false;
+      }
+
+      // 往左滑 → 下一個字（等於按下鍵盤右鍵 →）
+      if (deltaX < 0) {
+        console.log('偵測到往左滑動，切換到下一個單字');
+        self.nextWord();
+      }
+      // 往右滑 → 上一個字（等於按下鍵盤左鍵 ←）
+      else {
+        console.log('偵測到往右滑動，切換到上一個單字');
+        self.previousWord();
+      }
+    });
+
+    console.log('觸控滑動手勢監聽器已設置');
+  };
+  // ===========================================
+  // 全螢幕控制（從 script-voice.html 搬移）
+  // ===========================================
+
+  FlashcardApp.prototype._isIOSDevice = function() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent);
+  };
+
+  FlashcardApp.prototype.enterFullscreen = function() {
+    console.log('嘗試進入全螢幕模式');
+    
+    if (this._isIOSDevice()) {
+      if (window.navigator.standalone) {
+        alert('目前已是全螢幕模式（從主畫面開啟）');
+      } else {
+        alert(
+          'iPhone / iPad 的瀏覽器不支援網頁全螢幕。\n\n' +
+          '如需全螢幕體驗，請在 Safari 中：\n' +
+          '1. 點選底部「分享」按鈕\n' +
+          '2. 選擇「加入主畫面」\n' +
+          '3. 從主畫面開啟此 App'
+        );
+      }
+      return;
+    }
+    
+    var docElement = document.documentElement;
+    
+    try {
+      if (docElement.requestFullscreen) {
+        docElement.requestFullscreen();
+      } else if (docElement.webkitRequestFullscreen) {
+        docElement.webkitRequestFullscreen();
+      } else if (docElement.webkitRequestFullScreen) {
+        docElement.webkitRequestFullScreen();
+      } else if (docElement.mozRequestFullScreen) {
+        docElement.mozRequestFullScreen();
+      } else if (docElement.msRequestFullscreen) {
+        docElement.msRequestFullscreen();
+      } else {
+        console.log('此瀏覽器不支援全螢幕 API');
+        alert('此瀏覽器不支援全螢幕功能');
+        return;
+      }
+      
+      console.log('全螢幕請求已發送');
+      
+      // 監聽器防洩漏：remove 必須傳入「上次加入」的同一個函式參考。
+      // （先前用剛建立的 closure 去 remove 是 no-op，每次進入全螢幕
+      //   都會累積 4 個 fullscreenchange 監聽器）
+      if (this._fullscreenChangeHandler) {
+        document.removeEventListener('fullscreenchange', this._fullscreenChangeHandler);
+        document.removeEventListener('webkitfullscreenchange', this._fullscreenChangeHandler);
+        document.removeEventListener('mozfullscreenchange', this._fullscreenChangeHandler);
+        document.removeEventListener('MSFullscreenChange', this._fullscreenChangeHandler);
+      }
+      
+      var self = this;
+      this._fullscreenChangeHandler = function() {
+        var isFullscreen = document.fullscreenElement || 
+                          document.webkitFullscreenElement || 
+                          document.mozFullScreenElement || 
+                          document.msFullscreenElement;
+        
+        if (isFullscreen) {
+          console.log('已進入全螢幕模式');
+        } else {
+          console.log('已退出全螢幕模式');
+        }
+        
+        self.updateFullscreenButtonText();
+      };
+      
+      document.addEventListener('fullscreenchange', this._fullscreenChangeHandler);
+      document.addEventListener('webkitfullscreenchange', this._fullscreenChangeHandler);
+      document.addEventListener('mozfullscreenchange', this._fullscreenChangeHandler);
+      document.addEventListener('MSFullscreenChange', this._fullscreenChangeHandler);
+      
+    } catch (error) {
+      console.error('進入全螢幕時發生錯誤:', error);
+      alert('無法進入全螢幕模式，請檢查瀏覽器設定');
+    }
+  };
+
+  FlashcardApp.prototype.exitFullscreen = function() {
+    console.log('嘗試退出全螢幕模式');
+    try {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (document.webkitCancelFullScreen) {
+        document.webkitCancelFullScreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      } else {
+        console.log('此瀏覽器不支援退出全螢幕 API');
+      }
+      console.log('退出全螢幕請求已發送');
+    } catch (error) {
+      console.error('退出全螢幕時發生錯誤:', error);
+    }
+  };
+
+  FlashcardApp.prototype.isFullscreen = function() {
+    return !!(document.fullscreenElement || 
+             document.webkitFullscreenElement || 
+             document.mozFullScreenElement || 
+             document.msFullscreenElement);
+  };
+
+  FlashcardApp.prototype.toggleFullscreen = function() {
+    if (this.isFullscreen()) {
+      this.exitFullscreen();
+    } else {
+      this.enterFullscreen();
+    }
+  };
+
+  FlashcardApp.prototype.updateFullscreenButtonText = function() {
+    var fullscreenBtn = document.getElementById('fullscreen-btn');
+    if (fullscreenBtn) {
+      if (this.isFullscreen()) {
+        fullscreenBtn.textContent = '退出全螢幕';
+      } else {
+        fullscreenBtn.textContent = '全螢幕';
+      }
+    }
+  };
+</script>

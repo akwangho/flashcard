@@ -1,0 +1,105 @@
+<!-- markup-modals-export.html: 匯出 / 覆寫確認 / 重複單字 三個 modal -->
+    <!-- 匯出單字 Modal -->
+    <div id="export-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>匯出單字</h2>
+          <button id="close-export-modal" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <label>匯出內容</label>
+            <div class="setting-control">
+              <label><input type="radio" name="export-type" id="export-type-remaining" value="remaining" checked> 剩餘單字</label>
+              <label><input type="radio" name="export-type" id="export-type-difficult" value="difficult"> 不熟單字（★1 以上）</label>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="export-sheet-name">工作表名稱</label>
+            <div class="setting-control">
+              <input type="text" id="export-sheet-name" placeholder="請輸入工作表名稱">
+              <div id="sheet-name-hint" class="sheet-name-hint normal">
+                💡 如果工作表已存在，系統會詢問您是否要覆寫
+              </div>
+            </div>
+          </div>
+          
+          <!-- 匯出進度顯示 -->
+          <div class="setting-group" id="export-progress-container" style="display: none;">
+            <label>匯出進度</label>
+            <div class="export-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" id="export-progress-fill"></div>
+              </div>
+              <div class="progress-text">
+                <span id="export-progress-text">準備中...</span>
+                <span id="export-progress-count"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-export" class="secondary-btn">取消</button>
+          <button id="confirm-export" class="primary-btn">匯出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 覆寫確認 Modal -->
+    <div id="overwrite-confirm-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚠️ 工作表已存在</h2>
+          <button id="close-overwrite-confirm" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="overwrite-warning">
+            <p>工作表 <strong id="existing-sheet-name"></strong> 已存在。</p>
+            <p>您希望如何處理？</p>
+            <div class="warning-box">
+              <p>⚠️ <strong>警告：</strong>覆寫將會永久刪除現有工作表的所有內容！</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="use-different-name" class="secondary-btn">使用不同名稱</button>
+          <button id="overwrite-confirm" class="danger-btn">覆寫現有工作表</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 新增：重複單字處理 Modal -->
+    <div id="duplicate-words-modal" class="modal" style="display: none;">
+      <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+          <h2>發現重複單字</h2>
+          <button id="close-duplicate-modal" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="duplicate-info">
+            <p id="duplicate-summary">找到 <span id="duplicate-count">0</span> 組重複單字，請選擇處理方式：</p>
+          </div>
+          
+          <div class="duplicate-word-container" id="duplicate-word-container">
+            <!-- 重複單字項目將在這裡動態生成 -->
+          </div>
+          
+          <div class="duplicate-actions" id="duplicate-actions" style="display: none;">
+            <div class="current-duplicate-info">
+              <h3>處理單字：<strong id="current-duplicate-english"></strong></h3>
+              <div id="duplicate-options-container">
+                <!-- 處理選項將在這裡動態生成 -->
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button id="skip-duplicates" class="secondary-btn">跳過，稍後處理</button>
+          <button id="process-all-duplicates" class="primary-btn">開始處理</button>
+          <button id="confirm-duplicate-action" class="primary-btn" style="display: none;">確認操作</button>
+          <button id="next-duplicate" class="primary-btn" style="display: none;">下一個</button>
+        </div>
+      </div>
+    </div>

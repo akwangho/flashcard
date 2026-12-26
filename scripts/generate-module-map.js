@@ -109,6 +109,11 @@ function buildModuleMapMarkdown(rootDir) {
       const desc = parseHtmlCommentHeader(raw) || '（CSS 模組，缺少檔頭描述註解）';
       return { module: name, file, kind: 'CSS', purpose: desc, exports: '—' };
     }
+    if (name.startsWith('markup-')) {
+      const desc = parseHtmlCommentHeader(raw) || '（markup 模組，缺少檔頭描述註解）';
+      const ids = [...raw.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+      return { module: name, file, kind: 'Markup', purpose: desc, exports: 'DOM ids ×' + ids.length };
+    }
     if (name.startsWith('vendor-')) {
       const desc = parseHtmlCommentHeader(raw) || '（vendored library）';
       return { module: name, file, kind: 'vendored', purpose: desc + '（vendored，不列入函式盤點）', exports: '—' };
@@ -152,7 +157,7 @@ function buildModuleMapMarkdown(rootDir) {
   md.push('此文件由 `scripts/generate-module-map.js` 自程式碼產生（不要手編）。');
   md.push('模組、方法或 `@module` 標頭變更後執行 `npm run docs:map`；`test/module-map.test.js` 會比對漂移。');
   md.push('');
-  md.push(`- 前端：${frontendRows.length} 個 include 模組（JS ${frontendRows.filter((r) => r.kind === 'JS').length} · CSS ${frontendRows.filter((r) => r.kind === 'CSS').length} · vendored ${frontendRows.filter((r) => r.kind === 'vendored').length}），順序 = \`index.html\` include 順序`);
+  md.push(`- 前端：${frontendRows.length} 個 include 模組（JS ${frontendRows.filter((r) => r.kind === 'JS').length} · CSS ${frontendRows.filter((r) => r.kind === 'CSS').length} · Markup ${frontendRows.filter((r) => r.kind === 'Markup').length} · vendored ${frontendRows.filter((r) => r.kind === 'vendored').length}），順序 = \`index.html\` include 順序`);
   md.push(`- 後端：${backendRows.length} 個根目錄 \`.gs\`（GAS 單一全域命名空間，檔案順序不影響行為）`);
   md.push('');
   md.push('## Frontend modules（依載入順序）');

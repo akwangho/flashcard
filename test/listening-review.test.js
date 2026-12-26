@@ -530,7 +530,8 @@ describe('real-audio card display and controls', function() {
   });
 
   test('orders controls from speaker to small medium and large turtles', function() {
-    var markup = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    // index.html 為純 shell；DOM 順序要依 include 組合後的內容判斷
+    var markup = require('./markup-sources.js').combinedMarkup();
     var speaker = markup.indexOf('id="listening-review-speaker"');
     var small = markup.indexOf('id="listening-review-turtle-small"');
     var medium = markup.indexOf('id="listening-review-turtle-medium"');

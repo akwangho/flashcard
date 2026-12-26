@@ -544,7 +544,8 @@ function getIncludedScriptModules() {
   var re = /include\('([^']+)'\)/g;
   var m;
   while ((m = re.exec(indexSrc)) !== null) {
-    if (m[1].indexOf('style-') === 0) continue;
+    // 只載入 JS：script-* 模組與 vendored library；style-*/markup-* 是 CSS/HTML，不參與 JS 載入
+    if (m[1].indexOf('script-') !== 0 && m[1].indexOf('vendor-') !== 0) continue;
     modules.push(m[1]);
   }
   if (modules.length === 0) {

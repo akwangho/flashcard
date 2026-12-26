@@ -1,0 +1,403 @@
+<!-- markup-modals-settings.html: 工作表設定 / 一般設定 / 語音設定 三個 modal -->
+    <!-- 新增Google Sheet設定畫面 -->
+    <div id="sheet-settings-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>單字檔設定</h2>
+          <button id="close-sheet-settings" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <!-- 新增：預設單字檔清單 -->
+          <div class="setting-group" id="default-sheets-group">
+            <label>預設單字檔</label>
+            <div class="sheet-history-list" id="default-sheets-list">
+              <!-- 預設檔案將在這裡動態生成 -->
+            </div>
+          </div>
+          
+          <!-- 新增：最近使用的非預設單字檔清單 -->
+          <div class="setting-group" id="recent-sheets-group">
+            <label>最近使用的非預設單字檔</label>
+            <div class="sheet-history-list" id="recent-sheets-list">
+              <!-- 歷史記錄將在這裡動態生成 -->
+            </div>
+          </div>
+          
+          <div class="setting-group" id="sheet-id-group">
+            <label for="sheet-id-input">Google Sheet ID 或 URL</label>
+            <div class="setting-control">
+              <input type="text" id="sheet-id-input" placeholder="請輸入 Google Sheet ID 或完整 URL" value="1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM">
+              <!-- 浮動提示容器 -->
+              <div id="sheet-id-tooltip" class="sheet-id-tooltip" style="display:none;">
+                <small style="color: #888;">
+                  可輸入以下任一格式：<br>
+                  • Sheet ID: <strong>1ABC123DEF456</strong><br>
+                  • 完整 URL: <strong>https://docs.google.com/spreadsheets/d/ID/edit</strong>
+                </small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="setting-group" id="load-sheets-group">
+            <button id="load-sheets-btn" class="test-btn">載入工作表清單</button>
+          </div>
+          
+          <div class="setting-group" id="sheets-selection-group" style="display: none;">
+            <!-- label 內不可放 button（隱式控制項會綁到第一個按鈕，點文字會誤觸全選），
+                 全選/清除按鈕移到 label 外 -->
+            <label>選擇工作表 <span id="selected-count">(已選 0 個)</span></label>
+            <button type="button" id="toggle-select-all-btn" class="toggle-select-all-btn">全選</button> <button type="button" id="clear-all-btn" class="toggle-select-all-btn" style="display: none;">清除</button>
+            <div class="sheets-list" id="sheets-list">
+              <!-- 工作表清單將在這裡動態生成 -->
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button id="cancel-sheet-settings" class="secondary-btn">取消</button>
+          <button id="save-sheet-settings" class="primary-btn" disabled>載入單字</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 新增設定畫面 -->
+    <div id="settings-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>設定</h2>
+          <button id="close-settings" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <fieldset class="settings-category" id="appearance-settings">
+            <legend>外觀設定</legend>
+          <div class="setting-group">
+            <label for="font-size-setting">字體大小</label>
+            <div class="setting-control">
+              <input type="range" id="font-size-setting" min="20" max="120" value="96" step="4">
+              <span id="font-size-value">96px</span>
+            </div>
+          </div>
+          
+          <div class="setting-group">
+            <label for="font-family-setting">字型選擇</label>
+            <div class="setting-control">
+              <select id="font-family-setting">
+                <option value="system-default">系統預設</option>
+                <option value="microsoft-yahei">微軟正黑體</option>
+                <option value="songti">宋體</option>
+                <option value="kaiti">楷體</option>
+                <option value="arial">Arial</option>
+                <option value="helvetica">Helvetica</option>
+                <option value="times">Times New Roman</option>
+                <option value="courier">Courier New</option>
+                <option value="verdana">Verdana</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="font-preview">字型預覽</label>
+            <div class="setting-control">
+              <div id="font-preview" class="font-preview">
+                <div class="preview-english">Hello World; Campfire; Apple</div>
+                <div class="preview-chinese">你好世界; 營火; 蘋果</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="kk-phonetic-setting">🔤 KK 音標</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="kk-phonetic-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，單字與片語（不含句子）會顯示 KK 音標於畫面中央；缺音標的單字會自動從線上字典查詢並寫回單字檔 I 欄</small>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="grammar-annotation-setting">🎨 自動標注動詞</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="grammar-annotation-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>以不同顏色標示 <span class="grammar-verb">動詞</span>、<span class="grammar-auxiliary">助動詞</span> 與 <span class="grammar-be">BE 動詞</span>。先顯示英文時會等中文出現才標注；先顯示中文時，英文一出現就已完成標注</small>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="show-timer-progress-setting">⏱️ 顯示計時進度條</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="show-timer-progress-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="setting-group" id="timer-offset-group">
+            <label for="timer-offset-setting">⏱️ 進度條頂部偏移 (px)</label>
+            <div class="setting-control">
+              <input type="number" id="timer-offset-setting" min="0" max="2000" value="0" step="1" style="width: 70px; padding: 6px 8px; font-size: 14px; background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; text-align: center;">
+              <span style="color: #888; font-size: 12px; margin-left: 6px;">投影到電視時可調整</span>
+            </div>
+          </div>
+          </fieldset>
+
+          <fieldset class="settings-category" id="functional-settings">
+            <legend>功能設定</legend>
+          <div class="setting-group">
+            <label for="delay-setting">單字卡延遲時間 (秒)</label>
+            <div class="setting-control">
+              <input type="range" id="delay-setting" min="1" max="10" value="4.5" step="0.5">
+              <span id="delay-value">4.5</span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>🔄 顯示模式</label>
+            <div class="setting-control" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+              <label style="display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #FFFF00;">
+                <input type="radio" name="display-mode" value="english-first" style="margin-right: 8px;"> 先顯示英文
+              </label>
+              <label style="display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #FFFF00;">
+                <input type="radio" name="display-mode" value="chinese-first" style="margin-right: 8px;"> 先顯示中文
+              </label>
+              <label style="display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #FFFF00;">
+                <input type="radio" name="display-mode" value="mixed" style="margin-right: 8px;"> 隨機混合
+              </label>
+            </div>
+          </div>
+          
+          <div class="setting-group" id="must-spell-chinese-first-group" style="display: none;">
+            <label for="must-spell-chinese-first-setting">✍️ 混合模式下，衝刺要會拼單字強制先顯示中文</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="must-spell-chinese-first-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>只影響「衝刺要會拼單字」（考前衝刺）；「隨機要會拼單字」（初學或已熟練）仍隨機決定先中文或先英文，避免小朋友總是先看到中文，反而看到英文時一時反應不過來正確意思</small>
+            </div>
+          </div>
+          
+          <div class="setting-group">
+            <label for="smart-timer-setting">⏱️ 智慧計時</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="smart-timer-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，根據翻譯文字長度自動縮短等待時間；要會拼且不熟程度大於0、或不熟程度≥3時不加速</small>
+            </div>
+          </div>
+          </fieldset>
+
+          <fieldset class="settings-category" id="review-count-settings">
+            <legend>複習題數設定</legend>
+            <p class="settings-category-help">直接設定要練幾題，不必再換算。儲存後會重新載入單字並套用新配置。</p>
+
+            <section class="special-review-settings" aria-labelledby="special-review-settings-title">
+              <div class="special-review-heading">
+                <h3 id="special-review-settings-title">🎯 特殊題</h3>
+                <label class="switch special-review-master-switch" for="special-review-enabled-setting">
+                  <input type="checkbox" id="special-review-enabled-setting" checked aria-label="啟用全部特殊題" aria-describedby="special-review-master-help">
+                  <span class="slider"></span>
+                </label>
+                <span class="special-review-reference">原本一般單字 <strong id="special-review-reference-count">0</strong> 題</span>
+              </div>
+              <p class="special-review-help" id="special-review-master-help">總開關可一鍵停用或恢復全部特殊題，各項數字都會保留。關閉後不會出現先顯示音標、文法、聽力或不熟程度 100 的閃卡。</p>
+              <p class="special-review-help" id="special-review-reference-help">拖拉刻度以暫時刪除前的篩選後一般題數為參考，直接輸入可超過；最終總數會依原本可用題庫自動計算。</p>
+
+              <div id="special-review-options">
+              <div class="special-review-type-list">
+                <div class="setting-group special-review-type-row special-review-forced-row">
+                  <label for="forced-review-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">⭐</span>強制複習 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="forced-review-count-slider" min="0" max="100" value="10" step="1" aria-label="強制複習額外特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="forced-review-count-setting" min="0" max="100000" value="10" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                  <small class="special-review-type-help">不熟程度 100；額外加入，優先選最久沒複習的單字</small>
+                </div>
+
+                <div class="setting-group special-review-type-row special-review-phonetic-row">
+                  <label for="special-review-phonetic-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🔤</span>音標測驗 <span class="special-review-kind">內含特殊題</span></label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-phonetic-count-slider" min="0" max="100" value="5" step="1" aria-label="音標特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-phonetic-count-setting" min="0" max="100000" value="5" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                  <small class="special-review-type-help">從現有一般卡轉換成先顯示音標，不新增總閃卡數量</small>
+                </div>
+
+                <div class="setting-group special-review-type-row special-review-grammar-row">
+                  <label for="special-review-grammar-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">📝</span>文法測驗 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-grammar-count-slider" min="0" max="100" value="3" step="1" aria-label="文法特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-grammar-count-setting" min="0" max="100000" value="3" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                  <small class="special-review-type-help">額外加入文法卡，會增加總閃卡數量</small>
+                </div>
+
+                <div class="setting-group special-review-type-row special-review-listening-row">
+                  <label for="special-review-listening-count-setting" class="special-review-type-label"><span class="special-review-type-icon" aria-hidden="true">🎧</span>聽力測驗 <span class="special-review-kind special-review-kind-extra">額外特殊題</span></label>
+                  <div class="setting-control special-review-count-control">
+                    <input type="range" id="special-review-listening-count-slider" min="0" max="100" value="2" step="1" aria-label="聽力特殊題題數滑桿" aria-describedby="special-review-reference-help special-review-formula">
+                    <div class="special-review-number-control">
+                      <input type="number" id="special-review-listening-count-setting" min="0" max="100000" value="2" step="1" inputmode="numeric" aria-describedby="special-review-reference-help special-review-formula">
+                      <span>題</span>
+                    </div>
+                  </div>
+                  <small class="special-review-type-help">額外加入真人音檔聽力卡，會增加總閃卡數量</small>
+                </div>
+              </div>
+              </div>
+
+              <output id="special-review-formula" class="special-review-formula" aria-live="polite" aria-label="最終測驗總數與特殊題明細">
+                <span class="special-review-total-line">最終測驗總數 <strong id="special-review-final-total">0</strong> 題</span>
+                <strong id="special-review-extra-total" class="special-review-extra-total">額外 +0 題</strong>
+                <span id="special-review-breakdown" class="special-review-breakdown">內含音標不增加總數</span>
+              </output>
+              <span class="ratio-reload-hint special-review-reload-hint" id="special-review-reload-hint" role="status" aria-hidden="true" style="display: none;">儲存後會重新載入單字</span>
+            </section>
+          </fieldset>
+
+        </div>
+        
+        <div class="modal-footer">
+          <button id="cancel-settings" class="secondary-btn">取消</button>
+          <button id="save-settings" class="primary-btn">儲存設定</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 新增語音設定畫面 -->
+    <div id="voice-settings-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>語音設定</h2>
+          <button id="close-voice-settings" class="close-btn" aria-label="關閉視窗">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <label for="speech-enabled-setting">啟用英日文發音</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="speech-enabled-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="voice-rate-setting">發音速度</label>
+            <div class="setting-control">
+              <input type="range" id="voice-rate-setting" min="0.1" max="1" value="0.8" step="0.1">
+              <span id="voice-rate-value">0.8</span>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="voice-select-setting">英文語音腔調</label>
+            <div class="setting-control">
+              <select id="voice-select-setting"></select>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="japanese-voice-select-setting">日文語音腔調</label>
+            <div class="setting-control">
+              <select id="japanese-voice-select-setting"></select>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="delay-speech-setting">⏱️ 顯示英文時延遲發音</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="delay-speech-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，在先顯示英文時，英文單字出現時不發音，而是在中文翻譯出現時才發音</small>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="spell-out-letters-setting">🔤 唸出每一個英文字母</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="spell-out-letters-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，在唸英文單字前會先逐字母拼讀（例如：h-e-l-l-o），有助於記憶單字拼寫</small>
+            </div>
+          </div>
+          <div class="setting-group" id="spell-out-scope-group" style="display: none;">
+            <label for="spell-out-scope-setting">🔤 逐字拼讀的範圍</label>
+            <div class="setting-control">
+              <select id="spell-out-scope-setting">
+                <option value="all">所有單字</option>
+                <option value="must-spell-all">所有要會拼單字</option>
+                <option value="must-spell-random">隨機要會拼單字</option>
+                <option value="must-spell-sprint">衝刺要會拼單字</option>
+              </select>
+            </div>
+            <div class="setting-help">
+              <small>選擇哪些單字要逐字母拼讀：所有單字、所有要會拼單字、隨機要會拼單字（0.5）或衝刺要會拼單字（1）</small>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="chinese-speech-enabled-setting">🗣️ 啟用中文發音</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="chinese-speech-enabled-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，顯示中文翻譯時也會朗讀中文內容</small>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="chinese-voice-select-setting">中文語音腔調</label>
+            <div class="setting-control">
+              <select id="chinese-voice-select-setting"></select>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="listening-mode-setting">🎧 聽力模式（先聽後看）</label>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="listening-mode-setting">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-help">
+              <small>啟用後，每張單字卡一開始只播放英文語音不顯示文字，等時間過半才同時顯示單字與翻譯</small>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-voice-settings" class="secondary-btn">取消</button>
+          <button id="save-voice-settings" class="primary-btn">儲存語音設定</button>
+        </div>
+      </div>
+    </div>
