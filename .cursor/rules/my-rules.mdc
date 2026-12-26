@@ -3,6 +3,6 @@ description:
 globs: 
 alwaysApply: true
 ---
-- 每次新增、修改功能或調整程式碼時，都要同步更新 `openspec/specs/` 下對應能力的 `spec.md`（能力對照見 `openspec/AGENTS.md`；專案背景與架構見 `openspec/project.md`）
-- 每次新增、修改功能、修復Bug或調整程式碼時，都要同步更新版本號跟build time
-- 版本號與建置時間集中管理在 `script-core.html` 的 `APP_CONSTANTS.APP_VERSION` 與 `APP_CONSTANTS.APP_BUILD_TIME`，載入畫面會自動同步。更新版本時至少改這兩項；若行為或文件有變，一併更新 `openspec/` 內受影響的規格（例如相關 `openspec/specs/**/spec.md` 或 `openspec/project.md`）
+- 行為變更時同步更新 `openspec/specs/` 對應能力的 `spec.md`（能力對照 `openspec/AGENTS.md`；專案背景 `openspec/project.md`）。
+- 版本只改兩處：`script-core.html` 的 `APP_CONSTANTS.APP_VERSION`／`APP_BUILD_TIME` 與 `code.gs` 的 `SERVER_VERSION`／`SERVER_BUILD_TIME`；兩兩一致性由 `test/app-update.test.js` 驗證。
+- 文件事實（模組數、sub-init 數、預設值表、skill 數字）由 `test/docs-sync.test.js` 對照程式碼驗證；`npm test` 失敗時，先修錯的那一邊。

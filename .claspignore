@@ -26,6 +26,9 @@ deploy.sh
 data/**
 scripts/**
 
+# Local sheet backups
+backups/**
+
 # Generated media and local review artifacts
 artifacts/**
 

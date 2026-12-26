@@ -23,7 +23,7 @@ For corporate networks with SSL inspection, see the `deploy.sh` comments for CA 
 
 ## Architecture
 
-**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files include `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs`; frontend is 29 `.html` modules (23 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
+**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files include `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs`; frontend is 30 `.html` modules (24 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
 
 **Frontend JS Pattern:**
 - All methods mounted on `FlashcardApp.prototype` (prototype-based OOP, single constructor)
@@ -52,9 +52,13 @@ Current deployed behavior is documented in `openspec/specs/<capability>/spec.md`
 
 Each code change should update:
 - `APP_CONSTANTS.APP_VERSION` **and** `APP_CONSTANTS.APP_BUILD_TIME` in `script-core.html` (the build time is how the user tells builds apart on the loading screen — never leave it stale)
-- `SERVER_VERSION` and `SERVER_BUILD_TIME` in `code.gs` — both must stay identical to their `script-core.html` counterparts. The frontend's automatic new-version check (see `openspec/specs/app-update/spec.md`) reloads the page whenever the versions differ, and `test/app-update.test.js` fails the build if they drift. The **deploy time needs no manual update**: `recordDeployTime()` in `code.gs` stamps it automatically into Script Properties the first time a version is requested.
+- `SERVER_VERSION` and `SERVER_BUILD_TIME` in `code.gs`, identical to their `script-core.html` counterparts; `test/app-update.test.js` fails the build on drift. Deploy time needs no manual update: `recordDeployTime()` in `code.gs` stamps it automatically.
 - Corresponding `openspec/specs/` spec file(s) if behavior or docs changed
+
+## Documentation Invariants
+
+Factual claims in `AGENTS.md`, `openspec/project.md`, and `.cursor/skills/` (module counts, sub-init counts, npm script names, the `project.md` defaults table, skill pipeline numbers) are enforced against the code by `test/docs-sync.test.js`. When it fails, fix whichever side is wrong. Text that cannot be executed — external-service workarounds and policy decisions — is intentionally kept as prose.
 
 ## Test Setup
 
-Tests use Jest + jsdom with a custom environment (`test/environment.js`) that caches ~730KB of script content to avoid repeated file I/O. `test/setup.js` creates mock DOM elements, mocks `google.script.run` and `speechSynthesis`, loads all script files by stripping `<script>` tags, and provides a `createApp()` helper.
+Tests use Jest + jsdom with a custom environment (`test/environment.js`) that caches all script content to avoid repeated file I/O. `test/setup.js` creates mock DOM elements, mocks `google.script.run` and `speechSynthesis`, loads all script files by stripping `<script>` tags, and provides a `createApp()` helper.
