@@ -23,15 +23,19 @@ For corporate networks with SSL inspection, see the `deploy.sh` comments for CA 
 
 ## Architecture
 
-**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files include `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs`; frontend is 30 `.html` modules (24 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
+**Pattern:** Frontend-backend split via Google Apps Script HTML Service. Backend files: `code.gs` (entry point: versioning, `include()`, `doGet()`), `sheet-utils.gs`, `sheet-data.gs`, `duplicate-handling.gs`, `kk-phonetic-service.gs`, plus generated `grammarFlashcards.gs`, `listeningFlashcards.gs`, `kkPhoneticDictionary.gs`; frontend is 36 `.html` modules (30 script + 5 style + 1 vendored library) included via `<?!= include(); ?>` in `index.html`.
 
 **Frontend JS Pattern:**
 - All methods mounted on `FlashcardApp.prototype` (prototype-based OOP, single constructor)
 - 100+ instance properties split across 7 sub-init functions
 - State stored as properties on the `FlashcardApp` instance
-- `APP_CONSTANTS` in `script-core.html` centralizes all magic numbers, timeouts, SRS intervals, quiz settings, localStorage keys, etc.
+- `APP_CONSTANTS` in `script-constants.html` centralizes all magic numbers, timeouts, SRS intervals, quiz settings, localStorage keys, etc.
 
-**Backend:** `code.gs`, `grammarFlashcards.gs`, and `listeningFlashcards.gs` run ES6+ on Google servers. Runtime functions are wrapped in try-catch. Frontend calls via `google.script.run.withSuccessHandler()`. Worksheets whose names start with `聽力` are real-audio listening sources in `WordGo Data Sheet`; their column I stores the audio URL.
+**Backend:** `code.gs` and the split service files (`sheet-utils.gs`, `sheet-data.gs`, `duplicate-handling.gs`, `kk-phonetic-service.gs`) plus the generated `grammarFlashcards.gs`, `listeningFlashcards.gs`, `kkPhoneticDictionary.gs` run ES6+ on Google servers (one global namespace across `.gs` files). Runtime functions are wrapped in try-catch. Frontend calls via `google.script.run.withSuccessHandler()`. Worksheets whose names start with `聽力` are real-audio listening sources in `WordGo Data Sheet`; their column I stores the audio URL.
+
+## Module Map
+
+`docs/module-map.md` is a generated, per-module map (purpose + function inventory) for every `.html` module and `.gs` file. After adding/renaming modules or methods, or editing any `@module` header, regenerate it with `npm run docs:map`; `test/module-map.test.js` fails on drift. `test/setup.js` derives its script-module list from the `index.html` includes — never hardcode module filenames in tests.
 
 ## Browser Support and Frontend JS
 
@@ -51,8 +55,8 @@ Current deployed behavior is documented in `openspec/specs/<capability>/spec.md`
 ## Versioning
 
 Each code change should update:
-- `APP_CONSTANTS.APP_VERSION` **and** `APP_CONSTANTS.APP_BUILD_TIME` in `script-core.html` (the build time is how the user tells builds apart on the loading screen — never leave it stale)
-- `SERVER_VERSION` and `SERVER_BUILD_TIME` in `code.gs`, identical to their `script-core.html` counterparts; `test/app-update.test.js` fails the build on drift. Deploy time needs no manual update: `recordDeployTime()` in `code.gs` stamps it automatically.
+- `APP_CONSTANTS.APP_VERSION` **and** `APP_CONSTANTS.APP_BUILD_TIME` in `script-constants.html` (the build time is how the user tells builds apart on the loading screen — never leave it stale)
+- `SERVER_VERSION` and `SERVER_BUILD_TIME` in `code.gs`, identical to their `script-constants.html` counterparts; `test/app-update.test.js` fails the build on drift. Deploy time needs no manual update: `recordDeployTime()` in `code.gs` stamps it automatically.
 - Corresponding `openspec/specs/` spec file(s) if behavior or docs changed
 
 ## Documentation Invariants
@@ -61,4 +65,4 @@ Factual claims in `AGENTS.md`, `openspec/project.md`, and `.cursor/skills/` (mod
 
 ## Test Setup
 
-Tests use Jest + jsdom with a custom environment (`test/environment.js`) that caches all script content to avoid repeated file I/O. `test/setup.js` creates mock DOM elements, mocks `google.script.run` and `speechSynthesis`, loads all script files by stripping `<script>` tags, and provides a `createApp()` helper.
+Tests use Jest + jsdom with a custom environment (`test/environment.js`) that caches all script content to avoid repeated file I/O. `test/setup.js` creates mock DOM elements, mocks `google.script.run` and `speechSynthesis`, loads all script modules listed in `index.html` (order preserved) by stripping `<script>` tags, and provides a `createApp()` helper. `test/backend-syntax.test.js` parses every root `.gs` file so backend syntax errors fail before push.

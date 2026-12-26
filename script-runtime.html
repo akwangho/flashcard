@@ -1,5 +1,14 @@
 <!-- script-runtime.html -->
 <script>
+  /**
+   * @module script-runtime
+   * @description 最早載入的執行期設定：正式環境（無 ?debug=1）抑制 console.log，
+   *   測試環境（jest）不受影響。
+   *
+   * @dependencies 無（必須在所有應用模組之前）
+   * @provides （無全域；僅調整 console.log 行為）
+   */
+
   // Runtime-only setup that must run before application modules.
   // Production console.log output is suppressed unless ?debug=1 is present.
   (() => {

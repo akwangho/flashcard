@@ -1,0 +1,565 @@
+<!-- script-word-load.html -->
+<script>
+  /**
+   * @module script-word-load
+   * @description 單字載入管線：逐表載入與進度條、載入完成收尾、客戶端重複偵測與合併、
+   *   有效工作表清單（一般選擇 + KK 來源；文法／聽力來源僅在選取時納入）。
+   *
+   * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
+   * @provides FlashcardApp.prototype: loadWords, _loadWordsFromSheets, loadWordsProgressively,
+   *   finishProgressiveLoading, getEffectiveSelectedSheetsForReview, updateLoadingProgress,
+   *   updateLoadingSheetList, findDuplicateGroupsInMemory, detectAndHandleDuplicatesInMemory,
+   *   mergeDuplicateWordMetadata, applyMergedMetadataToWord, normalizeMustSpell
+   */
+
+  // 更新載入畫面進度條
+  FlashcardApp.prototype.updateLoadingProgress = function(completed, total, statusText) {
+    var fillEl = document.getElementById('loading-progress-fill');
+    var textEl = document.getElementById('loading-status-text');
+    var barEl = document.getElementById('loading-progress-bar');
+    
+    if (fillEl && barEl) {
+      if (completed <= 0 && total > 0) {
+        // 不確定進度：使用動畫
+        barEl.className = 'loading-progress-bar indeterminate';
+      } else {
+        // 確定進度：顯示百分比
+        barEl.className = 'loading-progress-bar';
+        var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        fillEl.style.width = pct + '%';
+      }
+    }
+    
+    if (textEl && statusText) {
+      textEl.textContent = statusText;
+    }
+  };
+
+  /**
+   * 渲染載入畫面中的工作表名稱清單，顯示各表載入狀態。
+   * @param {string[]} sheets - 所有預計載入的工作表名稱
+   * @param {Object} status - { sheetName: 'loading'|'done'|'error' }
+   * @param {Object} [wordCounts] - { sheetName: number } 各表已載入單字數
+   */
+  FlashcardApp.prototype.updateLoadingSheetList = function(sheets, status, wordCounts) {
+    var container = document.getElementById('loading-sheet-list');
+    if (!container) return;
+    var html = '';
+    for (var i = 0; i < sheets.length; i++) {
+      var name = sheets[i];
+      var displayName = name === APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS ? '聽力工作表（全部）' : name;
+      var s = status[name] || 'loading';
+      var icon = s === 'done' ? '✓' : s === 'error' ? '✗' : '⏳';
+      var suffix = '';
+      if (s === 'done' && wordCounts && wordCounts[name] !== undefined) {
+        suffix = ' (' + wordCounts[name] + ' 個單字)';
+      }
+      html += '<div class="loading-sheet-item ' + s + '">' + icon + ' ' + displayName + suffix + '</div>';
+    }
+    container.innerHTML = html;
+  };
+  
+  /**
+   * 客戶端偵測重複單字群組（與自動合併邏輯相同規則：英文 trim 後相同即為重複，中文比對不分大小寫）。
+   * @param {Array} allWords - 已帶 id 的單字陣列
+   * @returns {Array<{english:string,words:Array,isSameDefinition:boolean}>}
+   */
+  FlashcardApp.prototype.findDuplicateGroupsInMemory = function(allWords) {
+    var duplicatesMap = {};
+    var i, j, key, word;
+    for (i = 0; i < allWords.length; i++) {
+      word = allWords[i];
+      // 真人音檔聽力卡是獨立教材，不可與一般單字合併而丟失音檔或來源列。
+      if (typeof isListeningReviewWord === 'function' && isListeningReviewWord(word)) continue;
+      // 鍵值加前綴：純物件以英文單字當鍵，遇 'constructor'/'toString'/'__proto__'
+      // 等原型屬性名會撞上繼承值（truthy）→ .push TypeError 或設到原型上，
+      // 而且例外發生在 GAS success handler 內無人捕捉 → 載入畫面永久卡死
+      key = 'w:' + word.english.trim();
+      if (!duplicatesMap[key]) {
+        duplicatesMap[key] = [];
+      }
+      duplicatesMap[key].push(word);
+    }
+    var duplicates = [];
+    for (key in duplicatesMap) {
+      if (duplicatesMap.hasOwnProperty(key) && duplicatesMap[key].length > 1) {
+        var wordsList = duplicatesMap[key];
+        var firstDef = wordsList[0].chinese.toLowerCase().trim();
+        var isSameDefinition = true;
+        for (j = 1; j < wordsList.length; j++) {
+          if (wordsList[j].chinese.toLowerCase().trim() !== firstDef) {
+            isSameDefinition = false;
+            break;
+          }
+        }
+        duplicates.push({
+          english: wordsList[0].english,
+          words: wordsList,
+          isSameDefinition: isSameDefinition
+        });
+      }
+    }
+    return duplicates;
+  };
+
+  /**
+   * 正規化「要會拼」值為 -1 / 0 / 0.5 / 1。
+   *   - 空 / 0 → 0（不需會拼）
+   *   - -1 → -1「看懂就好單字」：只要求看得懂英文，不要求中翻英/會拼；
+   *          混合模式時強制先顯示英文（視為非要會拼，不列入要會拼篩選；
+   *          左下角顯示「👁英翻中」指示器，而非「✍️要會拼」）。
+   *   - 0.5 → 0.5「隨機要會拼單字」：可代表「初學要會拼」或「已熟練要會拼」，
+   *          混合模式即使開啟「強制先中文」仍以隨機順序出現，避免小朋友因為
+   *          總是先看到中文，反而在看到英文時一時反應不過來正確意思。
+   *   - 1 → 1「衝刺要會拼單字」：考試前衝刺、要熟悉的要會拼單字，
+   *          混合模式開啟「強制先中文」時固定先顯示中文。
+   *   - 其他非空值（含 true）→ 1（相容舊布林資料，一律視為衝刺要會拼單字）
+   * @param {*} raw 原始值
+   * @returns {number} -1 | 0 | 0.5 | 1
+   */
+  FlashcardApp.prototype.normalizeMustSpell = function(raw) {
+    if (raw === undefined || raw === null || raw === '' || raw === false) return 0;
+    if (raw === true) return 1;
+    var s = ('' + raw).replace(/^\s+|\s+$/g, '');
+    if (s === '' || s === '0') return 0;
+    if (s === '-1') return -1;
+    if (s === '0.5') return 0.5;
+    return 1;
+  };
+
+  /**
+   * 合併重複單字群組的中繼資料，避免去重/合併時遺失欄位。
+   * 規則：
+   *   - 不熟程度(difficultyLevel)：取群組最大值（最不熟者優先，確保仍會被複習）
+   *   - 圖片(image) / 圖片公式(imageFormula)：取第一個非空值（依群組順序，目標單字優先）
+   *   - 標籤(tags)：聯集，去重並保留出現順序
+   *   - 要會拼(mustSpell)：取最嚴等級（任一為 1「衝刺要會拼單字」→ 1；否則任一為 0.5「隨機要會拼單字」→ 0.5；否則若任一為 -1「看懂就好」且無更嚴者 → -1；否則 0）
+   * 複習日期(lastReviewDate)不在此合併，沿用目標單字原值以避免影響 SRS 排程。
+   * @param {Array} groupWords 同一英文單字的重複群組
+   * @returns {Object} { difficultyLevel, image, imageFormula, mustSpell, tags }
+   */
+  FlashcardApp.prototype.mergeDuplicateWordMetadata = function(groupWords) {
+    var merged = {
+      difficultyLevel: undefined,
+      image: '',
+      imageFormula: '',
+      mustSpell: 0,
+      tags: []
+    };
+    var seenTags = {};
+    for (var i = 0; i < groupWords.length; i++) {
+      var w = groupWords[i];
+      if (!w) continue;
+
+      if (w.difficultyLevel !== undefined && w.difficultyLevel !== null) {
+        if (merged.difficultyLevel === undefined || w.difficultyLevel > merged.difficultyLevel) {
+          merged.difficultyLevel = w.difficultyLevel;
+        }
+      }
+
+      if (!merged.image && w.image) {
+        merged.image = w.image;
+      }
+      if (!merged.imageFormula && w.imageFormula) {
+        merged.imageFormula = w.imageFormula;
+      }
+
+      var ms = this.normalizeMustSpell(w.mustSpell);
+      if (ms === 1) {
+        merged.mustSpell = 1;
+      } else if (ms === 0.5 && merged.mustSpell !== 1) {
+        merged.mustSpell = 0.5;
+      } else if (ms === -1 && merged.mustSpell === 0) {
+        merged.mustSpell = -1;
+      }
+
+      if (w.tags && w.tags.length) {
+        for (var t = 0; t < w.tags.length; t++) {
+          var tag = w.tags[t];
+          // 前綴同 findDuplicateGroupsInMemory：標籤名為 'constructor' 等時
+          // seenTags[tag] 會撞上原型 truthy 值而被靜默丟棄
+          if (tag && !seenTags['t:' + tag]) {
+            seenTags['t:' + tag] = true;
+            merged.tags.push(tag);
+          }
+        }
+      }
+    }
+    if (merged.difficultyLevel === undefined) {
+      merged.difficultyLevel = 0;
+    }
+    return merged;
+  };
+
+  /**
+   * 以目標單字為基礎，套用群組合併後的中繼資料，回傳新物件（不修改原物件）。
+   * @param {Object} targetWord 保留的目標單字
+   * @param {Array} groupWords 同一英文單字的重複群組
+   * @returns {Object} 套用合併中繼資料後的新單字物件
+   */
+  FlashcardApp.prototype.applyMergedMetadataToWord = function(targetWord, groupWords) {
+    var result = {};
+    for (var key in targetWord) {
+      if (targetWord.hasOwnProperty(key)) {
+        result[key] = targetWord[key];
+      }
+    }
+    var merged = this.mergeDuplicateWordMetadata(groupWords);
+    result.difficultyLevel = merged.difficultyLevel;
+    result.image = merged.image;
+    result.imageFormula = merged.imageFormula;
+    result.mustSpell = merged.mustSpell;
+    result.tags = merged.tags;
+    return result;
+  };
+
+  // 客戶端重複單字偵測與自動處理
+  FlashcardApp.prototype.detectAndHandleDuplicatesInMemory = function(allWords) {
+    var duplicates = this.findDuplicateGroupsInMemory(allWords);
+    var i, j, word;
+    
+    if (duplicates.length === 0) {
+      return { words: allWords, autoHandled: false, autoResults: null };
+    }
+    
+    // 在記憶體中自動處理重複
+    var wordsToRemoveIds = {};
+    var wordsToModify = {};
+    var successCount = 0;
+    
+    for (i = 0; i < duplicates.length; i++) {
+      var dup = duplicates[i];
+      if (dup.isSameDefinition) {
+        // 中文相同：保留第一個，移除其餘（仍合併中繼資料避免遺失欄位）
+        wordsToModify[dup.words[0].id] = { chinese: null, group: dup.words };
+        for (j = 1; j < dup.words.length; j++) {
+          wordsToRemoveIds[dup.words[j].id] = true;
+        }
+        successCount++;
+      } else {
+        // 中文不同：合併定義到第一個
+        var allDefs = [];
+        for (j = 0; j < dup.words.length; j++) {
+          allDefs.push((j + 1) + '. ' + dup.words[j].chinese.trim());
+        }
+        var mergedDef = allDefs.join('\n');
+        wordsToModify[dup.words[0].id] = { chinese: mergedDef, group: dup.words };
+        for (j = 1; j < dup.words.length; j++) {
+          wordsToRemoveIds[dup.words[j].id] = true;
+        }
+        successCount++;
+      }
+    }
+    
+    // 建立處理後的單字陣列
+    var processedWords = [];
+    for (i = 0; i < allWords.length; i++) {
+      word = allWords[i];
+      if (wordsToRemoveIds[word.id]) continue;
+      if (wordsToModify.hasOwnProperty(String(word.id))) {
+        // 複製並合併中繼資料（不熟程度、圖片、標籤、要會拼）
+        var mod = wordsToModify[word.id];
+        var modifiedWord = this.applyMergedMetadataToWord(word, mod.group);
+        if (mod.chinese) {
+          modifiedWord.chinese = mod.chinese;
+        }
+        processedWords.push(modifiedWord);
+      } else {
+        processedWords.push(word);
+      }
+    }
+    
+    var removedCount = allWords.length - processedWords.length;
+    console.log('客戶端重複偵測完成：發現', duplicates.length, '組重複，移除', removedCount, '個');
+    
+    return {
+      words: processedWords,
+      autoHandled: true,
+      autoResults: {
+        success: true,
+        successCount: successCount,
+        totalCount: duplicates.length,
+        originalCount: allWords.length,
+        processedCount: processedWords.length,
+        removedCount: removedCount
+      }
+    };
+  };
+  
+  /**
+   * 取得本次實際要載入的工作表名稱。
+   * 文法與聽力嚴格遵循使用者的逐表勾選；只有 KK 音標學習表仍自動加入，
+   * 供已學音標判斷與 KK 複習使用。舊版內部「全部聽力」token 不再由前端送出，
+   * 避免未勾選的聽力工作表被整批載入。
+   */
+  FlashcardApp.prototype.getEffectiveSelectedSheetsForReview = function() {
+    var selectedSheets = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
+    var effectiveSheets = [];
+    for (var i = 0; i < selectedSheets.length; i++) {
+      var name = selectedSheets[i];
+      if (name !== APP_CONSTANTS.LISTENING_REVIEW_ALL_SHEETS && effectiveSheets.indexOf(name) === -1) {
+        effectiveSheets.push(name);
+      }
+    }
+    var kkSheetName = APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;
+    if (effectiveSheets.indexOf(kkSheetName) === -1) {
+      effectiveSheets.push(kkSheetName);
+    }
+    return effectiveSheets;
+  };
+
+  // 逐表載入單字（含真實進度條）
+  FlashcardApp.prototype.loadWordsProgressively = function(callback) {
+    var self = this;
+    var selectedSheets = this.getEffectiveSelectedSheetsForReview();
+    var sheetId = this.sheetSettings.sheetId;
+    var allWords = [];
+    var completed = 0;
+    var total = selectedSheets.length;
+
+    // 追蹤每張工作表的載入狀態與單字數
+    var sheetStatus = {};
+    var sheetWordCounts = {};
+    for (var s = 0; s < selectedSheets.length; s++) {
+      sheetStatus[selectedSheets[s]] = 'loading';
+    }
+    
+    // 顯示初始進度
+    this.updateLoadingProgress(0, total, '正在連接 Google Sheet...');
+    this.updateLoadingSheetList(selectedSheets, sheetStatus, sheetWordCounts);
+    
+    // 整體超時；finished 防護避免逾時後晚到的成功/失敗回呼再次觸發完成流程
+    // （否則 callback/handleLoadingComplete 會跑兩次 → startNewRound/重複視窗重複出現）
+    var finished = false;
+    var finishOnce = function(hadWords) {
+      if (finished) return;
+      finished = true;
+      if (hadWords) {
+        self.finishProgressiveLoading(allWords, callback);
+      } else {
+        self.handleLoadingComplete(false, true);
+      }
+    };
+    var loadTimeout = setTimeout(function() {
+      console.error('載入單字超時 (' + APP_CONSTANTS.LOAD_TIMEOUT_MS + 'ms)');
+      finishOnce(allWords.length > 0);
+    }, APP_CONSTANTS.LOAD_TIMEOUT_MS);
+    
+    // 並行載入各工作表
+    for (var i = 0; i < selectedSheets.length; i++) {
+      (function(sheetName, index) {
+        google.script.run
+          .withSuccessHandler(function(result) {
+            // 30 秒逾時後才晚到的回應：整體載入已完成，不得再改動 allWords
+            // （no-duplicates 路徑 allWords 即 this.words 本體；晚到資料會帶著
+            //  後端 id=0 直接插入進行中的陣列 → 與新配置的 id 衝突、繞過去重）
+            if (finished) return;
+            var count = 0;
+            if (result && result.success && result.words) {
+              count = result.words.length;
+              for (var j = 0; j < count; j++) {
+                allWords.push(result.words[j]);
+              }
+              console.log('工作表', sheetName, '載入成功，', count, '個單字');
+            } else {
+              console.warn('工作表', sheetName, '載入結果異常:', result);
+            }
+            
+            completed++;
+            // 後端對「找不到工作表」回傳 {success:false}（非例外）：
+            // 標記為 error（紅字），不得顯示綠色 ✓ 假裝載入完成
+            sheetStatus[sheetName] = (result && result.success) ? 'done' : 'error';
+            sheetWordCounts[sheetName] = count;
+            self.updateLoadingProgress(completed, total,
+              '載入工作表 ' + completed + '/' + total + '...');
+            self.updateLoadingSheetList(selectedSheets, sheetStatus, sheetWordCounts);
+            
+            if (completed >= total) {
+              clearTimeout(loadTimeout);
+              finishOnce(true);
+            }
+          })
+          .withFailureHandler(function(error) {
+            // 逾時後晚到的失敗回應同樣丟棄（finished 已為 true）
+            if (finished) return;
+            console.error('載入工作表失敗:', sheetName, error);
+            completed++;
+            sheetStatus[sheetName] = 'error';
+            
+            self.updateLoadingProgress(completed, total,
+              '載入工作表 ' + completed + '/' + total + '...');
+            self.updateLoadingSheetList(selectedSheets, sheetStatus, sheetWordCounts);
+            
+            if (completed >= total) {
+              clearTimeout(loadTimeout);
+              finishOnce(allWords.length > 0);
+            }
+          })
+          .getWordsFromSingleSheet(sheetId, sheetName);
+      })(selectedSheets[i], i);
+    }
+  };
+  
+  // 完成逐表載入後的處理
+  FlashcardApp.prototype.finishProgressiveLoading = function(allWords, callback) {
+    // 依「選擇的工作表順序 + 列號」排序：並行載入的回應到達順序否則會讓
+    // 跨表重複單字的保留目標（第一個出現者）與 id 指派在每次載入間漂移，
+    // 導致難度/SRS 寫入目標列在不同天落在不同實體列上
+    var selectedSheetsOrder = (this.sheetSettings && this.sheetSettings.selectedSheets) || [];
+    allWords.sort(function(a, b) {
+      var oa = selectedSheetsOrder.indexOf(a.sheetName);
+      var ob = selectedSheetsOrder.indexOf(b.sheetName);
+      if (oa === -1) oa = 100000;
+      if (ob === -1) ob = 100000;
+      if (oa !== ob) return oa - ob;
+      return (a.originalRowIndex || 0) - (b.originalRowIndex || 0);
+    });
+
+    // 重新分配唯一 ID
+    for (var i = 0; i < allWords.length; i++) {
+      allWords[i].id = i;
+    }
+    
+    if (allWords.length === 0) {
+      this.handleLoadingComplete(false, true);
+      return;
+    }
+    
+    this.updateLoadingProgress(1, 1, '處理資料中...');
+    
+    // 客戶端偵測並自動處理重複單字（使用者可選「下次不自動合併」：下次載入改為跳出合併視窗）
+    var result;
+    var skipAutoMerge = false;
+    try {
+      if (typeof localStorage !== 'undefined' &&
+          localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.NO_AUTO_MERGE) === 'true') {
+        skipAutoMerge = true;
+      }
+    } catch (e) {
+      skipAutoMerge = false;
+    }
+    if (skipAutoMerge) {
+      var dupGroups = this.findDuplicateGroupsInMemory(allWords);
+      if (dupGroups.length > 0) {
+        this.words = allWords;
+        this.duplicateWords = dupGroups;
+        this.currentDuplicateIndex = 0;
+        this.duplicateProcessingResults = [];
+        this.updateLoadingProgress(1, 1, '載入完成！');
+        callback(true);
+        if (document.readyState === 'complete') {
+          this.showDuplicateModal();
+        } else {
+          var selfModal = this;
+          window.addEventListener('load', function() {
+            selfModal.showDuplicateModal();
+          });
+        }
+        return;
+      }
+      result = { words: allWords, autoHandled: false, autoResults: null };
+    } else {
+      result = this.detectAndHandleDuplicatesInMemory(allWords);
+    }
+    this.words = result.words;
+    
+    if (result.autoHandled && result.autoResults && result.autoResults.successCount > 0) {
+      this.showAutoProcessingNotification(result.autoResults);
+    }
+    
+    this.updateLoadingProgress(1, 1, '載入完成！');
+    callback(false);
+  };
+  
+  // 載入單字
+  // 每次重新抓取工作表前，先將尚未寫回的複習日期同步完成，
+  // 確保 D／G 欄（不熟程度、最後複習日期）是最新的，優先順序才正確。
+  FlashcardApp.prototype.loadWords = function(isInitialLoad, callback) {
+    var self = this;
+    callback = callback || function() {};
+    
+    // 清理先前預加載的圖片缓存
+    this.preloadedImages = {};
+    this._preloadingImages = {};
+    // 新資料載入完成後會重新建池並重挑 KK 拼音卡；先清除舊選取，避免
+    // 載入期間或失敗時沿用已失效的 word id。
+    this._kkPhoneticLearningIds = {};
+    
+    if (!(this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0)) {
+      // 未設定 Sheet（正式流程不會到達：所有呼叫端皆有設定才會呼叫 loadWords）：
+      // 直接開啟設定畫面。不得走舊的 getWordsFromSheet() 後備——它載入的是
+      // 硬編碼的示範試算表，會靜默載入與使用者無關的單字
+      self.handleLoadingComplete(false, true);
+      return;
+    }
+
+    var loadSheets = function() {
+      self._loadWordsFromSheets(isInitialLoad, callback);
+    };
+    if (typeof this.syncReviewDates === 'function') {
+      this.syncReviewDates(loadSheets);
+    } else {
+      loadSheets();
+    }
+  };
+
+  // 實際向 Google Sheet 抓取單字（loadWords 已先同步複習日期）
+  FlashcardApp.prototype._loadWordsFromSheets = function(isInitialLoad, callback) {
+    var self = this;
+    callback = callback || function() {};
+
+    if (isInitialLoad) {
+      // 初始載入：逐表載入，顯示真實進度
+      this.loadWordsProgressively(callback);
+      return;
+    }
+
+    // 非初始載入（從設定重新載入）：使用單次呼叫
+    google.script.run
+      .withSuccessHandler(function(result) {
+        console.log('載入結果:', result);
+
+        if (result && result.words && result.words.length > 0) {
+          self.words = result.words;
+          
+          if (result.autoHandled) {
+            console.log('重複單字已自動處理:', result.autoResults);
+            if (result.autoResults && result.autoResults.successCount > 0) {
+              self.showAutoProcessingNotification(result.autoResults);
+            }
+            callback(false);
+          } else if (result.hasDuplicates && result.duplicates.length > 0) {
+            console.log('發現重複單字需要手動處理:', result.duplicates);
+            self.duplicateWords = result.duplicates;
+            self.currentDuplicateIndex = 0;
+            self.duplicateProcessingResults = [];
+            
+            if (document.readyState === 'complete') {
+              self.showDuplicateModal();
+            } else {
+              window.addEventListener('load', function() {
+                self.showDuplicateModal();
+              });
+            }
+            callback(true);
+            return;
+          } else {
+            callback(false);
+          }
+        } else {
+          // 後端回傳空字陣列：success handler 內的例外不會進 failure handler
+          // （伺服器呼叫本身成功），必須直接開設定畫面，否則載入畫面永久卡住
+          self.handleLoadingComplete(false, true);
+        }
+      })
+      .withFailureHandler(function(error) {
+        console.error('載入單字失敗:', error);
+        self.handleLoadingComplete(false, true);
+      })
+      .getWordsFromSheetsWithDuplicateDetection(
+        self.sheetSettings.sheetId,
+        self.getEffectiveSelectedSheetsForReview(),
+        false
+      );
+  };
+</script>

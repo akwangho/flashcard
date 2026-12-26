@@ -479,9 +479,11 @@ describe('grammar-review settings persistence and source loading', function() {
   });
 
   test('backend routes grammar reads and writes to the dedicated source spreadsheet', function() {
-    var source = fs.readFileSync(path.join(__dirname, '..', 'code.gs'), 'utf8');
-    expect(source).toContain('resolveSpreadsheetIdForSheetName');
-    expect(source).toContain('GRAMMAR_ROUTING_SPREADSHEET_ID');
-    expect(source).toContain('resolveSpreadsheetIdForSheetName(cleanSheetId, sheetName)');
+    // 後端自 refactor 起拆分：路由常數與 resolver 在 sheet-utils.gs，讀寫呼叫端在 sheet-data.gs
+    var utils = fs.readFileSync(path.join(__dirname, '..', 'sheet-utils.gs'), 'utf8');
+    var data = fs.readFileSync(path.join(__dirname, '..', 'sheet-data.gs'), 'utf8');
+    expect(utils).toContain('resolveSpreadsheetIdForSheetName');
+    expect(utils).toContain('GRAMMAR_ROUTING_SPREADSHEET_ID');
+    expect(data).toContain('resolveSpreadsheetIdForSheetName(cleanSheetId, sheetName)');
   });
 });

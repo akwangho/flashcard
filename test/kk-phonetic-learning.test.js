@@ -193,7 +193,8 @@ describe('KK worksheet difficulty -100 and source loading', function() {
   });
 
   test('frontend and backend preserve -100, normalise legacy 200, and route KK to WordGo', function() {
-    var source = fs.readFileSync(path.join(__dirname, '..', 'code.gs'), 'utf8');
+    // 後端自 refactor 起拆分：normalizeDifficultyLevel / resolveSpreadsheetIdForSheetName 在 sheet-utils.gs
+    var source = require('./backend-sources.js').backendSources();
     var backend = new Function(source + '\nreturn {' +
       'normalizeDifficultyLevel: normalizeDifficultyLevel,' +
       'resolveSpreadsheetIdForSheetName: resolveSpreadsheetIdForSheetName' +

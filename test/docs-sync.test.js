@@ -54,8 +54,9 @@ function evalLiteral(literal, scope) {
   return new Function(...names, 'return (' + literal + ')')(...vals);
 }
 
+const constantsSrc = read('script-constants.html'); // APP_CONSTANTS 自 refactor 起獨立成模組
 const coreSrc = read('script-core.html');
-const APP_CONSTANTS = evalLiteral(extractObjectLiteral(coreSrc, 'var APP_CONSTANTS = {'));
+const APP_CONSTANTS = evalLiteral(extractObjectLiteral(constantsSrc, 'var APP_CONSTANTS = {'));
 const settingsDefaults = evalLiteral(
   extractObjectLiteral(coreSrc, 'this.settings = {'), { APP_CONSTANTS });
 const voiceDefaults = evalLiteral(

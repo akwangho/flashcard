@@ -15,6 +15,7 @@
     "test": "jest --verbose",
     "test:watch": "jest --watch",
     "test:file": "jest --bail=1",
+    "docs:map": "node scripts/generate-module-map.js",
     "generate:grammar-cards": "node scripts/generate-grammar-transformation-cards.mjs",
     "build:grammar-semantic-corrections": "node scripts/build-grammar-semantic-corrections.mjs",
     "validate:grammar-cards": "node scripts/validate-grammar-transformation-cards.mjs",

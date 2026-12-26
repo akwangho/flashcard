@@ -1,0 +1,235 @@
+<!-- script-constants.html -->
+<script>
+  /**
+   * @module script-constants
+   * @description 全域常數 APP_CONSTANTS：版本號、逾時、SRS、測驗、聽力、篩選、KK 音標、
+   *   文法轉換、特殊題數與所有 localStorage 鍵名。所有 magic numbers 集中於此。
+   *
+   * @dependencies 無（所有模組之前最先載入）
+   * @provides APP_CONSTANTS
+   */
+
+  // =====================================================================
+  // 全域常數定義（集中管理所有 magic numbers，方便維護）
+  // =====================================================================
+  var APP_CONSTANTS = {
+    // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
+    APP_VERSION: '1.79.0',
+
+    /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
+    APP_BUILD_TIME: '2026-12-26 21:14',
+    // === 超時設定（毫秒） ===
+    LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
+    PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
+    PHASE2_TIMEOUT_MS: 30000,        // Sheet 資訊載入超時（Phase 2）
+    SPEECH_WAIT_TIMEOUT_MS: 60000,   // 語音等待最長時間
+    VERY_FAMILIAR_TIMEOUT_MS: 3000,  // D 鍵雙按確認等待時間
+    DUPLICATE_TIMEOUT_MS: 30000,     // 重複處理超時
+    SPEECH_DELAY_MS: 500,            // 語音播放延遲
+    TRANSITION_DELAY_MS: 300,        // 轉場動畫延遲
+    IMAGE_PREVIEW_DEBOUNCE_MS: 500,  // 圖片預覽防抖
+    NOTIFICATION_DURATION_MS: 5000,  // 通知自動消失時間
+    NOTIFICATION_FADE_MS: 300,       // 通知淡出動畫時間
+    CHINESE_SPEECH_POLL_MS: 100,     // 中文語音輪詢間隔
+    CHINESE_SPEECH_MAX_WAIT_MS: 10000, // 等英文/日文播完再播中文的最長等待（防 speaking 卡死）
+    SPEECH_WAIT_POLL_MS: 100,        // 語音等待輪詢間隔
+    AUDIO_WATCHDOG_INTERVAL_MS: 10000, // 音頻監控間隔
+    KEEP_ALIVE_INTERVAL_MS: 30000,   // Keep-alive 間隔
+    SPECIAL_REVIEW_COUNT_DISPLAY_MS: 3000, // 新回合文法／聽力大數字題數預告
+
+    // === 篩選天數 ===
+    FILTER_DAYS: {
+      '2weeks': 14,
+      '1month': 30,
+      '3months': 90,
+      '6months': 180
+    },
+
+    // === SRS 間隔重複系統 ===
+    SRS_COUNT_OPTIONS: [10, 20, 30, 50, 100],
+    SRS_BOX_INTERVALS: { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14, 6: 30, 7: 60, 8: 120 },
+    SRS_MAX_BOX: 8,
+
+    // === 強制複習（不熟程度 100）題數；舊百分比僅供遷移 ===
+    FORCED_REVIEW_COUNT_DEFAULT: 10,
+    FORCED_REVIEW_RATIO_DEFAULT: 10,
+
+    // === 特殊題題數（音標轉換一般卡；文法／聽力額外加入） ===
+    SPECIAL_REVIEW_COUNTS_VERSION: 1,
+    SPECIAL_REVIEW_TOTAL_DEFAULT: 20,
+    SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT: 5,
+    SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT: 3,
+    SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT: 2,
+    SPECIAL_REVIEW_COUNT_MIN: 0,
+    SPECIAL_REVIEW_COUNT_MAX: 100000, // 單一類別直接輸入的安全上限；滑桿上限動態參考目前一般題數
+
+    // === 舊版百分比設定：僅供一次性遷移，不再提供百分比 UI ===
+    GRAMMAR_REVIEW_RATIO_DEFAULT: 5,
+    GRAMMAR_REVIEW_RATIO_MIN: 0,
+    GRAMMAR_REVIEW_RATIO_MAX: 100,
+    GRAMMAR_REVIEW_RATIO_SETTING_VERSION: 2,
+    GRAMMAR_SPECIAL_SHARE_DEFAULT: 50,
+    GRAMMAR_SPECIAL_SHARE_MIN: 0,
+    GRAMMAR_SPECIAL_SHARE_MAX: 100,
+    KK_PHONETIC_LEARNING_RATIO_DEFAULT: 5,
+    KK_PHONETIC_LEARNING_RATIO_MIN: 0,
+    KK_PHONETIC_LEARNING_RATIO_MAX: 100,
+
+    // === 複習優先分數（決定每天輪播與快速複習的單字順序） ===
+    // 分數越高越優先出現。score = staleness(天) + difficultyComponent。
+    // 「不熟程度數字大」與「很久沒複習」都會推高分數；「最近剛複習 + 數字小」分數低，排到後面。
+    REVIEW_PRIORITY: {
+      NEVER_REVIEWED_DAYS: 365,   // 從未複習（欄G為空）視為的 staleness 天數（=最久）
+      MAX_STALENESS_DAYS: 365,    // staleness 上限，避免極舊日期蓋過不熟程度
+      UNFAMILIAR_DAY_WEIGHT: 15,  // 不熟程度 > 0 時，每 +1 等同的 staleness 天數
+      FAMILIAR_DAY_WEIGHT: 8       // 不熟程度 < 0 時，每 -1 扣除的 staleness 天數（越熟越往後）
+    },
+
+    // === 測驗 ===
+    QUIZ_MIN_WORDS: 3,
+    QUIZ_QUICK_COUNT: 10,
+    QUIZ_POINTS_PER_QUESTION: 10,
+    QUIZ_MAX_WRONG_OPTION_ATTEMPTS: 100,
+    QUIZ_WRONG_OPTIONS_COUNT: 3,
+    QUIZ_GENERIC_OPTIONS_ZH: ['桌子', '電腦', '書本', '水果', '動物', '顏色', '天氣', '時間'],
+    QUIZ_GENERIC_OPTIONS_EN: ['table', 'computer', 'book', 'fruit', 'animal', 'color', 'weather', 'time'],
+
+    // === 聽力練習 ===
+    LISTENING_QUICK_COUNT: 10,
+    LISTENING_MIN_WORDS: 3,
+
+    // === 匯出 ===
+    EXPORT_BATCH_SIZE: 15,
+    EXPORT_BATCH_DELAY_MS: 300,
+
+    // === 預設 Sheet ===
+    DEFAULT_SHEETS: [
+      { id: '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM', name: 'WordGo Data Sheet' },
+      { id: '1hX2Ux2__5F-jdhfegmzMBZ7bg3faOt06ARb7ezC8Yzg', name: '小學生教育部規定1200單字' }
+    ],
+
+    // === 文法句型轉換閃卡（WordGo Data Sheet 內的專用工作表） ===
+    GRAMMAR_TRANSFORMATION_SHEET_NAME: '文法句型轉換',
+    GRAMMAR_TRANSFORMATION_TAG: '文法轉換',
+    // B 欄題目可包含必要的「改成：…」目標翻譯括號與尾端中文指示；
+    // 語音朗讀時整組移除，避免中文內容被英文語音讀出
+    GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN: '\\s*(?:\\([^)]*[\\u3400-\\u9fff][^)]*\\)[.!?]?\\s*)?\\((?:改成現在進行式|改成過去式|改成未來式|改成 WH 疑問句|填入正確的 BE 或助動詞|填入正確動詞形式)\\)\\s*$',
+    KK_PHONETIC_FLASHCARD_SHEET_NAME: '猴猴教你KK音標',
+
+    // === 真人音檔聽力閃卡（WordGo Data Sheet 內所有「聽力」前綴工作表） ===
+    LISTENING_WORKSHEET_PREFIX: '聽力',
+    LISTENING_REVIEW_ALL_SHEETS: '__聽力全部__',
+    LISTENING_REVIEW_TAG: '聽力測驗',
+    LISTENING_REVIEW_RATES: {
+      NORMAL: 1.0,
+      LARGE_TURTLE: 0.5,
+      MEDIUM_TURTLE: 0.675,
+      SMALL_TURTLE: 0.85
+    },
+    // 聽力卡開場先停頓 0.5 秒，讓使用者準備好再自動以正常速度播放，避免一開卡就錯過開頭。
+    LISTENING_REVIEW_AUTOPLAY_DELAY_MS: 500,
+    LISTENING_REVIEW_MAX_SEGMENTS: 9,
+    LISTENING_SEGMENT_MIN_DURATION_S: 0.12,
+    LISTENING_SEGMENT_SNAP_RADIUS_S: 0.16,
+    LISTENING_SEGMENT_VALLEY_PROMINENCE_S: 0.4,
+    LISTENING_SEGMENT_VALLEY_RATIO: 0.55,
+    LISTENING_WAVEFORM_PEAK_BINS: 720,
+    LISTENING_WAVEFORM_ENVELOPE_BIN_MS: 20,
+    // macOS 標準音量鍵每次 1/16；兩次為 +0.125（防止休眠的靜音音訊除外）
+    AUDIO_VOLUME_BOOST: 0.125,
+
+    // === 歷史記錄 ===
+    HISTORY_MAX_ITEMS: 10,
+    NAV_HISTORY_MAX: 20,
+
+    // === 排除的工作表 ===
+    EXCLUDED_SHEETS: ['記事'],
+
+    // === 複習同步 ===
+    REVIEW_SYNC_THRESHOLD: 20,
+    REVIEW_SYNC_LOW_WORDS_TRIGGER: 3,
+
+    // === 智慧計時器 ===
+    // 中文（第二語言為中文時）
+    SMART_TIMER_BASE_TIME: 1.0,            // 中文基本記憶吸收時間（秒）
+    SMART_TIMER_PER_CHAR_TIME: 0.15,       // 中文每字元閱讀時間（秒）
+    SMART_TIMER_MIN_TIME: 1.2,             // 中文最短等待時間（秒）
+    // 英文（第二語言為英文時）
+    SMART_TIMER_EN_BASE_TIME: 0.5,         // 英文基本辨識時間（秒）
+    SMART_TIMER_EN_PER_LETTER_TIME: 0.3,   // 英文每字母閱讀時間（秒）
+    SMART_TIMER_EN_MIN_TIME: 1.2,          // 英文最短等待時間（秒）
+
+    // === UI 延遲與門檻 ===
+    SAFE_AREA_DEFAULT_HEIGHT_PX: 120,  // 下方安全區域預設高度
+    FOCUS_CLICK_GUARD_MS: 500,         // 視窗取得焦點後，保護同一次卡片點擊的時間窗
+    // 中翻英長句提示（H 鍵）：答案至少幾個單字才視為「太長的句子」提供提示
+    SENTENCE_HINT_MIN_WORDS: 4,
+    SWIPE_THRESHOLD_PX: 50,            // 最小滑動距離（px）
+    SWIPE_TIME_LIMIT_MS: 500,          // 最大滑動時間（ms）
+    TOAST_CONFIRM_DURATION_MS: 1500,   // Toast 確認訊息顯示時間
+    SPELL_LETTER_GAP_MS: 100,          // 拼讀字母與單字之間的間隔
+    // P 鍵第二次（偶數次）按下時的慢速速率（固定值，不受語音速率設定影響）
+    // 對齊 Google 字典喇叭「連點變慢」的體感：0.05 速最慢（0.1 的一半），方便逐音節聽清楚
+    SLOW_SPEECH_RATE: 0.05,
+    // P 鍵重播前等待 speechSynthesis.cancel() 生效的輪詢間隔與上限：
+    // iOS Safari 的 cancel() 是非同步的，同一個 tick 內立刻 speak() 會被一起清掉（完全無聲），
+    // 因此發音中重播必須等 speaking/pending 歸零後再播。
+    SPEECH_RESTART_POLL_MS: 20,
+    SPEECH_RESTART_MAX_WAIT_MS: 300,
+    UI_ANIMATION_DELAY_MS: 100,        // 一般 UI 動畫延遲
+    IMAGE_PRELOAD_COUNT: 10,           // 單字圖片批次預載數量（目前 + 接下來 N 張）
+    LISTENING_AUDIO_DELAY_MS: 300,     // 聽力練習播放音訊前延遲
+    LISTENING_FEEDBACK_DELAY_MS: 1200, // 聽力練習回饋顯示時間
+
+    // === KK 音標 ===
+    KK_PHONETIC_PRECACHE_COUNT: 5,        // KK 音標 pre-cache 數量（目前 + 接下來 N 個單字）
+    KK_PHONETIC_API_TIMEOUT_MS: 10000,    // 單次 KK 音標 API 查詢逾時（防呆，逾時仍保留等待回呼）
+    KK_PHONETIC_CACHE_MAX: 500,           // localStorage 音標快取上限（超過時保留最新 N 筆）
+    KK_PHONETIC_DELIMITER: ',',           // I 欄多候選音標分隔符（與後端 KK_PHONETIC_DELIMITER 一致）
+    KK_PHONETIC_MAX_UNITS: 2,            // 一般內容的發音單元上限；兩個分號的三段英文詞形列除外
+    KK_PHONETIC_LONG_LENGTH: 14,         // 音標超過此字數（片語組合音標）→ 維持字級並換行顯示
+    // 完整 KK 音標清單；多字元組合排在前面，供資格判斷以最長匹配切分。
+    KK_PHONETIC_SYMBOLS: [
+      'tʃ', 'dʒ', 'aɪ', 'aʊ', 'ɔɪ',
+      'p', 'b', 't', 'd', 'k', 'g', 'f', 'v', 'm', 'n', 'l', 'r',
+      's', 'z', 'h', 'w', 'ŋ', 'ʃ', 'ʒ', 'θ', 'ð', 'j',
+      'i', 'ɪ', 'u', 'ʊ', 'o', 'ɔ', 'e', 'ɛ', 'æ', 'ʌ',
+      'ə', 'ɚ', 'ɝ', 'ɑ'
+    ],
+
+    // === 不熟程度 ===
+    DIFFICULTY_VERY_FAMILIAR: -999,    // 「非常熟」門檻值
+    DIFFICULTY_FORCED_REVIEW: 100,     // 強制複習：依設定題數額外載入、顯示 ★-、不列入統計，複習/移除不改變此值
+    DIFFICULTY_KK_PHONETIC_FAMILIAR: -100, // KK 專用：比較熟，不進複習池，但可作為音標練習的已學依據
+
+    // === 時間單位 ===
+    MS_PER_DAY: 86400000,             // 一天的毫秒數 (24*60*60*1000)
+
+    // === 自動檢查新版本（P 鍵/暫停/喚醒後） ===
+    // 使用情境：電腦不關機、刪到剩一個單字後暫停、蓋上螢幕睡 12~24 小時、
+    // 開蓋後按「重新載入單字」。因此檢查間隔必須長於一個學習回合，
+    // 且只在閒置（已暫停）或使用者主動要求重載時才進行，避免每次操作都打後端。
+    APP_UPDATE_CHECK_INTERVAL_MS: 6 * 60 * 60 * 1000,  // 兩次檢查的最小間隔（6 小時）
+    APP_UPDATE_WAKE_HIDDEN_MIN_MS: 30 * 60 * 1000,     // 隱藏超過 30 分鐘視為「開蓋喚醒」
+    APP_UPDATE_STARTUP_DELAY_MS: 10000,                // 載入完成後延遲多久開始背景檢查
+    APP_UPDATE_TIMEOUT_MS: 15000,                     // 後端 getServerVersion 回應逾時
+    APP_UPDATE_FORCE_RELOAD: true,                    // 找到新版是否自動重新整理（false = 只提示）
+
+    // === localStorage 鍵名 ===
+    STORAGE_KEYS: {
+      SETTINGS: 'flashcard-settings',
+      VOICE_SETTINGS: 'flashcard-voice-settings',
+      SHEET_SETTINGS: 'flashcard-sheet-settings',
+      SHEET_HISTORY: 'flashcard-sheet-history',
+      LAST_WORD: 'flashcard-last-word',
+      SRS: 'flashcard-srs',
+      FILTER_SETTINGS: 'flashcard-filter-settings',
+      NO_AUTO_MERGE: 'flashcard-no-auto-merge',
+      KK_PHONETIC_CACHE: 'flashcard-kk-phonetic-cache-v2', // v2： IPA→KK 轉換規則修正（əˈpɛl→ˋæpḷ），棄用 v1 舊資料
+      APP_UPDATE_CHECK: 'flashcard-app-update-check'      // 上次檢查新版的時間戳（ms）
+    }
+  };
+
+  // 載入畫面的版本／建置／部署時間由 script-app-update.html 負責渲染
+  //（版本相關邏輯集中在同一個模組：renderLoadingVersion / fetchAppDeployInfo）
+</script>

@@ -1,9 +1,10 @@
 /**
- * WordGo Data Sheet / 文法句型轉換 maintenance helpers.
- *
- * This file is intentionally separate from grammarFlashcards.gs because that
- * module is generated from data/grammar-transformation-cards.json and may be
- * rebuilt by scripts/build-grammar-transformation-seed.mjs.
+ * @module grammar-sheet-maintenance
+ * @description WordGo Data Sheet / 文法句型轉換 maintenance helpers.
+ *   This file is intentionally separate from grammarFlashcards.gs because that
+ *   module is generated from data/grammar-transformation-cards.json and may be
+ *   rebuilt by scripts/build-grammar-transformation-seed.mjs.
+ * @provides （維護用私有函式，詳見檔案內容）
  */
 
 var GRAMMAR_SHEET_MAINTENANCE_SPREADSHEET_ID = '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';

@@ -533,55 +533,39 @@ function loadScriptFile(filename) {
 }
 
 /**
- * Load FlashcardApp code from either:
- * - The monolithic script.html (if it exists)
- * - The split module files
+ * Derive the script module list from index.html — single source of truth.
+ * 新增／改名前端模組時只需要改 index.html（與 project.md 文件清單），測試自動跟隨。
+ * 載入順序＝index.html 的 include() 順序（style-* 除外，CSS 不參與 JS 載入）。
+ */
+function getIncludedScriptModules() {
+  var indexPath = path.join(__dirname, '..', 'index.html');
+  var indexSrc = fs.readFileSync(indexPath, 'utf8');
+  var modules = [];
+  var re = /include\('([^']+)'\)/g;
+  var m;
+  while ((m = re.exec(indexSrc)) !== null) {
+    if (m[1].indexOf('style-') === 0) continue;
+    modules.push(m[1]);
+  }
+  if (modules.length === 0) {
+    throw new Error('index.html 沒有解析到任何 script include，請檢查 include() 區塊');
+  }
+  return modules;
+}
+
+/**
+ * Load FlashcardApp code from the module files referenced by index.html.
  * Returns the concatenated JS code.
  */
 function loadAllScripts() {
-  // Try split files first
-  var splitFiles = [
-    'script-runtime.html',
-    'vendor-compromise.html',
-    'script-core.html',
-    'script-grammar.html',
-    'script-events.html',
-    'script-settings-modal.html',
-    'script-difficulty.html',
-    'script-display.html',
-    'script-progress-bar.html',
-    'script-voice.html',
-    'script-export.html',
-    'script-sheets.html',
-    'script-duplicates.html',
-    'script-filter.html',
-    'script-edit-word.html',
-    'script-kk-phonetic.html',
-    'script-search-word.html',
-    'script-srs.html',
-    'script-app-update.html',
-    'script-screen-awake.html',
-    'script-quiz.html',
-    'script-listening.html',
-    'script-listening-review.html',
-    'script-listening-segments.html',
-    'script-bootstrap.html'
-  ];
-
-  var splitContent = splitFiles.map(function(f) { return loadScriptFile(f); });
-  var allSplitExist = splitContent.every(function(c) { return c !== null; });
-
-  if (allSplitExist) {
-    return splitContent.join('\n');
-  }
-
-  // Fall back to monolithic file
-  var mono = loadScriptFile('script.html');
-  if (mono) {
-    return mono;
-  }
-
-  throw new Error('Cannot find script files. Need either script.html or split module files.');
+  var modules = getIncludedScriptModules();
+  return modules.map(function(name) {
+    var js = loadScriptFile(name + '.html');
+    if (js === null) {
+      throw new Error('index.html include 的模組檔案不存在: ' + name + '.html（請確認檔案存在，或同步更新 index.html）');
+    }
+    return js;
+  }).join('\n');
 }
 
 // ============================================

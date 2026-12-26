@@ -4,7 +4,10 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const dictionarySource = fs.readFileSync(path.join(ROOT, 'kkPhoneticDictionary.gs'), 'utf8');
-const backendSource = fs.readFileSync(path.join(ROOT, 'code.gs'), 'utf8');
+// 後端自 refactor 起拆分；用共用 helper 取得 code.gs + 服務檔的組合，再接上內建字庫
+const backendCombined = require('./backend-sources.js').backendSources() + '\n' + dictionarySource;
+const allBackendSource = fs.readdirSync(ROOT).filter((f) => f.endsWith('.gs'))
+  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 const canonical = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/kk-phonetics.json'), 'utf8'));
 
 let dictionary;
@@ -24,7 +27,7 @@ beforeAll(() => {
     getActiveSpreadsheet: () => { throw new Error('Spreadsheet must not be opened'); }
   };
   global.UrlFetchApp = { fetch: urlFetchSpy };
-  backend = new Function(`${dictionarySource}\n${backendSource}\nreturn { lookupKKPhoneticAnywhere, queryKKPhonetic, debugKKPhonetics };`)();
+  backend = new Function(`${backendCombined}\nreturn { lookupKKPhoneticAnywhere, queryKKPhonetic, debugKKPhonetics };`)();
 });
 
 afterAll(() => {
@@ -54,8 +57,8 @@ describe('generated fixed KK dictionary', () => {
 
   test('source generator is reproducible and Sheet importer is retired', () => {
     expect(fs.existsSync(path.join(ROOT, 'importKKPhonetics.gs'))).toBe(false);
-    expect(backendSource).not.toContain('function saveKKPhoneticToDictionary');
-    expect(backendSource).not.toContain('function setKKDictSpreadsheet');
+    expect(allBackendSource).not.toContain('function saveKKPhoneticToDictionary');
+    expect(allBackendSource).not.toContain('function setKKDictSpreadsheet');
     const flashcardImporter = fs.readFileSync(path.join(ROOT, 'importKKFlashcards.gs'), 'utf8');
     expect(flashcardImporter).not.toContain('getKKDictTargetSpreadsheet_');
   });

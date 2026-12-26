@@ -1,5 +1,6 @@
 /**
- * KK 音標閃卡字庫匯入工具（在 Apps Script 編輯器手動執行）。
+ * @module import-kk-flashcards
+ * @description KK 音標閃卡字庫匯入工具（在 Apps Script 編輯器手動執行）。
  *
  * 對象：國小五年級，一週學一個 KK 音標，共 41 週（五階段：送分題子音 → 好寫好記子音 →
  * 特殊符號子音 → 長短對稱母音 → 雙母音與輕母音）。

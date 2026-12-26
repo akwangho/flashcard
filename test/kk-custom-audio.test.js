@@ -81,7 +81,8 @@ afterEach(function() {
 
 describe('backend column-I custom audio parsing', function() {
   function backend() {
-    var source = fs.readFileSync(path.join(__dirname, '..', 'code.gs'), 'utf8');
+    // 欄位解析工具自 refactor 起在 sheet-utils.gs；用共用 helper 載入完整後端組合
+    var source = require('./backend-sources.js').backendSources();
     return new Function(source + '\nreturn { parse: parseKKPhoneticCell, create: createWordObject, cell: kkPhoneticCellFromWord };')();
   }
 

@@ -1,0 +1,628 @@
+<!-- script-settings.html -->
+<script>
+  /**
+   * @module script-settings
+   * @description 設定資料層：一般／語音／工作表設定的載入與儲存、Sheet 歷史與預設清單、
+   *   applySettings 套用（字級、字型、顯示模式、圖片填滿）與 select 保護。
+   *
+   * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
+   * @provides FlashcardApp.prototype: loadSettings, saveSettings, loadSheetSettings,
+   *   saveSheetSettings, applySettings, applyFontFamily, applyImageFitMode, updateFontPreview,
+   *   loadSheetHistory, saveSheetHistory, addToSheetHistory, displaySheetHistory,
+   *   displayDefaultSheets, displayRecentSheets, removeFromSheetHistory, selectSheetFromHistory
+   */
+
+  /**
+   * 從 localStorage 載入使用者設定（顯示模式、延遲時間、語音等）。
+   * 支援舊版 reverseMode → displayMode 的向後相容遷移。
+   */
+  FlashcardApp.prototype.loadSettings = function() {
+    try {
+      var savedSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS) || '{}');
+      
+      // 向後相容：將舊版 reverseMode (boolean) 遷移至新版 displayMode (string)
+      if (savedSettings.hasOwnProperty('reverseMode') && !savedSettings.hasOwnProperty('displayMode')) {
+        savedSettings.displayMode = savedSettings.reverseMode ? 'chinese-first' : 'english-first';
+        delete savedSettings.reverseMode;
+      }
+      
+      // 舊版百分比只在這裡讀取；設定畫面與儲存模型一律使用整數題數。
+      var hasCountModel = savedSettings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION;
+      var hasLegacyModel = savedSettings.hasOwnProperty('kkPhoneticLearningRatio') ||
+        savedSettings.hasOwnProperty('grammarReviewRatio') ||
+        savedSettings.hasOwnProperty('grammarSpecialShare');
+      if (!hasCountModel && hasLegacyModel) {
+        var legacyGrammarRatio = savedSettings.grammarReviewRatio;
+        // 保留舊版 v1 預設 10% → v2 預設 5% 的一次性遷移語意。
+        if (savedSettings.grammarReviewRatioVersion !== APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_SETTING_VERSION &&
+            Number(legacyGrammarRatio) === 10) {
+          legacyGrammarRatio = APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT;
+        }
+        var legacyKKRatio = savedSettings.kkPhoneticLearningRatio;
+        var legacyGrammarShare = savedSettings.grammarSpecialShare;
+        this.settings.specialReviewCountsVersion = 0;
+        this._legacySpecialReviewSettings = {
+          kkPhoneticLearningRatio: (typeof legacyKKRatio === 'number' && isFinite(legacyKKRatio) &&
+            legacyKKRatio >= 0 && legacyKKRatio <= 100) ? legacyKKRatio : APP_CONSTANTS.KK_PHONETIC_LEARNING_RATIO_DEFAULT,
+          grammarReviewRatio: (typeof legacyGrammarRatio === 'number' && isFinite(legacyGrammarRatio) &&
+            legacyGrammarRatio >= 0 && legacyGrammarRatio <= 100) ? legacyGrammarRatio : APP_CONSTANTS.GRAMMAR_REVIEW_RATIO_DEFAULT,
+          grammarSpecialShare: (typeof legacyGrammarShare === 'number' && isFinite(legacyGrammarShare) &&
+            legacyGrammarShare >= 0 && legacyGrammarShare <= 100) ? legacyGrammarShare : APP_CONSTANTS.GRAMMAR_SPECIAL_SHARE_DEFAULT
+        };
+      }
+
+      for (var key in savedSettings) {
+        if (savedSettings.hasOwnProperty(key) && this.settings.hasOwnProperty(key)) {
+          this.settings[key] = savedSettings[key];
+        }
+      }
+
+      // 舊版只有百分比時，先沿用其有效題數；下次儲存設定會轉成固定數字。
+      if (!savedSettings.hasOwnProperty('forcedReviewCount') &&
+          typeof savedSettings.forcedReviewRatio === 'number' &&
+          isFinite(savedSettings.forcedReviewRatio) && savedSettings.forcedReviewRatio >= 0 &&
+          savedSettings.forcedReviewRatio <= 100) {
+        this._legacyForcedReviewRatio = savedSettings.forcedReviewRatio;
+        this.settings.forcedReviewCount = null;
+      } else {
+        this.settings.forcedReviewCount = this._normalizeSpecialReviewCount(
+          this.settings.forcedReviewCount,
+          APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT
+        );
+      }
+
+      if (this.settings.specialReviewCountsVersion === APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION) {
+        var countFields = [
+          { key: 'specialReviewPhoneticCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT },
+          { key: 'specialReviewGrammarCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT },
+          { key: 'specialReviewListeningCount', fallback: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT }
+        ];
+        for (var cf = 0; cf < countFields.length; cf++) {
+          var field = countFields[cf];
+          var savedCount = this.settings[field.key];
+          if (typeof savedCount !== 'number' || !isFinite(savedCount) || savedCount < 0 ||
+              savedCount > APP_CONSTANTS.SPECIAL_REVIEW_COUNT_MAX || Math.floor(savedCount) !== savedCount) {
+            this.settings[field.key] = field.fallback;
+          }
+        }
+        this.settings.specialReviewTotal = this.getForcedReviewCount(0) + this.settings.specialReviewPhoneticCount +
+          this.settings.specialReviewGrammarCount + this.settings.specialReviewListeningCount;
+      }
+      
+      var savedVoiceSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.VOICE_SETTINGS) || '{}');
+      for (var key in savedVoiceSettings) {
+        if (savedVoiceSettings.hasOwnProperty(key) && this.voiceSettings.hasOwnProperty(key)) {
+          this.voiceSettings[key] = savedVoiceSettings[key];
+        }
+      }
+    } catch (e) {
+      console.log('載入設定失敗，使用預設值');
+    }
+  };
+  
+  // 載入Sheet設定
+  FlashcardApp.prototype.loadSheetSettings = function() {
+    try {
+      var savedSheetSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_SETTINGS) || '{}');
+      for (var key in savedSheetSettings) {
+        if (savedSheetSettings.hasOwnProperty(key) && this.sheetSettings.hasOwnProperty(key)) {
+          this.sheetSettings[key] = savedSheetSettings[key];
+        }
+      }
+    } catch (e) {
+      console.log('載入Sheet設定失敗');
+    }
+  };
+  
+  /**
+   * 將目前的設定與語音設定儲存到 localStorage。
+   */
+  FlashcardApp.prototype.saveSettings = function() {
+    // Safari 私密模式（目標平台）localStorage 會丟 QuotaExceededError，不能讓它炸掉呼叫端
+    try {
+      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SETTINGS, JSON.stringify(this.settings));
+      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.VOICE_SETTINGS, JSON.stringify(this.voiceSettings));
+    } catch (e) {
+      console.warn('儲存設定失敗（localStorage 不可用）:', e);
+    }
+  };
+  
+  // 儲存Sheet設定
+  FlashcardApp.prototype.saveSheetSettings = function() {
+    try {
+      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_SETTINGS, JSON.stringify(this.sheetSettings));
+    } catch (e) {
+      console.warn('儲存 Sheet 設定失敗（localStorage 不可用）:', e);
+    }
+  };
+  
+  // 獲取預設Sheet列表
+  FlashcardApp.prototype.getDefaultSheets = function() {
+    var result = [];
+    for (var i = 0; i < APP_CONSTANTS.DEFAULT_SHEETS.length; i++) {
+      var s = APP_CONSTANTS.DEFAULT_SHEETS[i];
+      result.push({ id: s.id, name: s.name, isDefault: true });
+    }
+    return result;
+  };
+  
+  // 檢查是否為預設Sheet
+  FlashcardApp.prototype.isDefaultSheet = function(sheetId) {
+    var defaultSheets = this.getDefaultSheets();
+    for (var i = 0; i < defaultSheets.length; i++) {
+      if (defaultSheets[i].id === sheetId) {
+        return true;
+      }
+    }
+    return false;
+  };
+  
+  /**
+   * HTML 跳脫：工作表名稱/ID 等使用者可控字串插入 innerHTML 前必須跳脫，
+   * 否則名稱含雙引號會破壞 data-* 屬性（點擊選到錯誤項目）並允許標記注入
+   * @param {*} s - 要跳脫的值（null/undefined 視為空字串）
+   * @returns {string} 跳脫後的安全字串
+   */
+  FlashcardApp.prototype._escapeHtml = function(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+  
+  // 載入Sheet歷史記錄（不包含預設檔案）
+  FlashcardApp.prototype.loadSheetHistory = function() {
+    try {
+      var history = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_HISTORY) || '[]');
+      
+      // 過濾掉任何可能混入的預設檔案
+      var filteredHistory = [];
+      for (var i = 0; i < history.length; i++) {
+        if (!this.isDefaultSheet(history[i].id)) {
+          filteredHistory.push(history[i]);
+        }
+      }
+      
+      return filteredHistory;
+    } catch (e) {
+      console.log('載入Sheet歷史記錄失敗，返回空陣列');
+      return [];
+    }
+  };
+  
+  // 儲存Sheet歷史記錄
+  FlashcardApp.prototype.saveSheetHistory = function(history) {
+    try {
+      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_HISTORY, JSON.stringify(history));
+    } catch (e) {
+      console.error('儲存Sheet歷史記錄失敗:', e);
+    }
+  };
+  
+  // 添加到Sheet歷史記錄
+  FlashcardApp.prototype.addToSheetHistory = function(sheetId, sheetName) {
+    try {
+      console.log('添加到歷史記錄:', sheetId, sheetName);
+      
+      // 檢查是否為預設檔案，如果是則不添加
+      if (this.isDefaultSheet(sheetId)) {
+        console.log('這是預設檔案，不添加到歷史記錄');
+        return;
+      }
+      
+      var history = this.loadSheetHistory();
+      
+      // 檢查是否已存在
+      var existingIndex = -1;
+      for (var i = 0; i < history.length; i++) {
+        if (history[i].id === sheetId) {
+          existingIndex = i;
+          break;
+        }
+      }
+      
+      if (existingIndex !== -1) {
+        // 如果已存在，更新名稱並移到最前面
+        history[existingIndex].name = sheetName;
+        history[existingIndex].lastUsed = new Date().toISOString();
+        var item = history.splice(existingIndex, 1)[0];
+        history.unshift(item);
+      } else {
+        // 新項目，添加到最前面
+        history.unshift({
+          id: sheetId,
+          name: sheetName,
+          isDefault: false,
+          lastUsed: new Date().toISOString()
+        });
+      }
+      
+      // 限制歷史記錄數量
+      if (history.length > APP_CONSTANTS.HISTORY_MAX_ITEMS) {
+        history = history.slice(0, APP_CONSTANTS.HISTORY_MAX_ITEMS);
+      }
+      
+      this.saveSheetHistory(history);
+      console.log('歷史記錄已更新，總數:', history.length);
+    } catch (e) {
+      console.error('添加到歷史記錄失敗:', e);
+    }
+  };
+  
+  // 顯示Sheet歷史記錄
+  FlashcardApp.prototype.displaySheetHistory = function() {
+    // 顯示預設檔案
+    this.displayDefaultSheets();
+    
+    // 顯示最近使用的檔案
+    this.displayRecentSheets();
+  };
+  
+  // 顯示預設檔案列表
+  FlashcardApp.prototype.displayDefaultSheets = function() {
+    var defaultList = document.getElementById('default-sheets-list');
+    if (!defaultList) {
+      console.error('找不到default-sheets-list元素');
+      return;
+    }
+    
+    var defaultSheets = this.getDefaultSheets();
+    console.log('顯示預設檔案，總數:', defaultSheets.length);
+    
+    var html = '';
+    for (var i = 0; i < defaultSheets.length; i++) {
+      var item = defaultSheets[i];
+      
+      html += '<div class="sheet-history-item default-sheet" data-sheet-id="' + this._escapeHtml(item.id) + '">';
+      html += '  <div class="sheet-history-info">';
+      html += '    <div class="sheet-history-name">' + this._escapeHtml(item.name) + '</div>';
+      html += '    <div class="sheet-history-id">' + this._escapeHtml(item.id) + '</div>';
+      html += '  </div>';
+      html += '  <span class="sheet-history-badge">預設</span>';
+      html += '</div>';
+    }
+    
+    defaultList.innerHTML = html;
+    
+    // 添加點擊事件
+    var self = this;
+    var items = defaultList.querySelectorAll('.sheet-history-item');
+    for (var i = 0; i < items.length; i++) {
+      (function(item) {
+        item.addEventListener('click', function() {
+          var sheetId = item.getAttribute('data-sheet-id');
+          self.selectSheetFromHistory(sheetId);
+        });
+      })(items[i]);
+    }
+  };
+  
+  // 顯示最近使用的檔案列表
+  FlashcardApp.prototype.displayRecentSheets = function() {
+    var recentList = document.getElementById('recent-sheets-list');
+    if (!recentList) {
+      console.error('找不到recent-sheets-list元素');
+      return;
+    }
+    
+    var history = this.loadSheetHistory();
+    console.log('顯示最近使用的檔案，總數:', history.length);
+    
+    if (history.length === 0) {
+      recentList.innerHTML = '<div class="sheet-history-empty">尚無使用記錄</div>';
+      return;
+    }
+    
+    var html = '';
+    for (var i = 0; i < history.length; i++) {
+      var item = history[i];
+      
+      html += '<div class="sheet-history-item recent-sheet" data-sheet-id="' + this._escapeHtml(item.id) + '">';
+      html += '  <div class="sheet-history-info">';
+      html += '    <div class="sheet-history-name">' + this._escapeHtml(item.name) + '</div>';
+      html += '    <div class="sheet-history-id">' + this._escapeHtml(item.id) + '</div>';
+      html += '  </div>';
+      html += '  <button class="sheet-history-delete" data-sheet-id="' + this._escapeHtml(item.id) + '" title="刪除">🗑️</button>';
+      html += '</div>';
+    }
+    
+    recentList.innerHTML = html;
+    
+    // 添加點擊事件（選擇檔案）
+    var self = this;
+    var items = recentList.querySelectorAll('.sheet-history-item');
+    for (var i = 0; i < items.length; i++) {
+      (function(item) {
+        item.addEventListener('click', function(e) {
+          // 如果點擊的是刪除按鈕，不執行選擇操作
+          if (e.target.classList.contains('sheet-history-delete')) {
+            return;
+          }
+          var sheetId = item.getAttribute('data-sheet-id');
+          self.selectSheetFromHistory(sheetId);
+        });
+      })(items[i]);
+    }
+    
+    // 添加刪除按鈕事件
+    var deleteButtons = recentList.querySelectorAll('.sheet-history-delete');
+    for (var i = 0; i < deleteButtons.length; i++) {
+      (function(button) {
+        button.addEventListener('click', function(e) {
+          e.stopPropagation(); // 防止觸發父元素的點擊事件
+          var sheetId = button.getAttribute('data-sheet-id');
+          self.removeFromSheetHistory(sheetId);
+        });
+      })(deleteButtons[i]);
+    }
+  };
+  
+  // 從歷史記錄中刪除
+  FlashcardApp.prototype.removeFromSheetHistory = function(sheetId) {
+    try {
+      console.log('從歷史記錄刪除:', sheetId);
+      
+      var history = this.loadSheetHistory();
+      var newHistory = [];
+      
+      for (var i = 0; i < history.length; i++) {
+        if (history[i].id !== sheetId) {
+          newHistory.push(history[i]);
+        }
+      }
+      
+      this.saveSheetHistory(newHistory);
+      console.log('已刪除，剩餘記錄數:', newHistory.length);
+      
+      // 重新顯示列表
+      this.displayRecentSheets();
+    } catch (e) {
+      console.error('刪除歷史記錄失敗:', e);
+    }
+  };
+  
+  // 從歷史記錄選擇Sheet
+  FlashcardApp.prototype.selectSheetFromHistory = function(sheetId) {
+    console.log('從歷史記錄選擇Sheet:', sheetId);
+    
+    var sheetIdInput = document.getElementById('sheet-id-input');
+    if (sheetIdInput) {
+      sheetIdInput.value = sheetId;
+      
+      // 自動載入工作表清單（隱藏非必要區塊的邏輯已移至 updateSheetLoadingUI）
+      this.loadSheetsList();
+    }
+  };
+  
+  // 應用設定
+  FlashcardApp.prototype.applySettings = function() {
+    var englishWord = document.getElementById('english-word');
+    var chineseWord = document.getElementById('chinese-word');
+    var loadingText = document.querySelector('#loading p');
+    var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
+
+    // 應用字體大小
+    if (englishWord) englishWord.style.fontSize = this.settings.fontSize + 'px';
+    if (chineseWord) chineseWord.style.fontSize = this.settings.fontSize + 'px';
+    if (loadingText) loadingText.style.fontSize = this.settings.fontSize + 'px';
+    // KK 音標字體大小跟隨設定（與中英文單字一致），不再固定於 --font-4xl
+    if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = this.settings.fontSize + 'px';
+    
+    // 應用字型
+    this.applyFontFamily();
+    
+    var delaySlider = document.getElementById('delay-setting');
+    var fontSizeSlider = document.getElementById('font-size-setting');
+    var fontFamilySelect = document.getElementById('font-family-setting');
+    var delaySpeechToggle = document.getElementById('delay-speech-setting');
+    var delayValue = document.getElementById('delay-value');
+    var fontSizeValue = document.getElementById('font-size-value');
+    
+    if (delaySlider && delayValue) {
+      delaySlider.value = this.settings.delayTime;
+      // 修復浮點數精度問題
+      var step = parseFloat(delaySlider.step) || 0.5;
+      var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
+      var formattedDelayTime = parseFloat(this.settings.delayTime.toFixed(decimalPlaces));
+      delayValue.textContent = formattedDelayTime;
+    }
+    if (fontSizeSlider && fontSizeValue) {
+      fontSizeSlider.value = this.settings.fontSize;
+      fontSizeValue.textContent = this.settings.fontSize + 'px';
+    }
+    if (fontFamilySelect) {
+      fontFamilySelect.value = this.settings.fontFamily;
+    }
+    // 設定顯示模式 radio buttons
+    var displayModeRadios = document.querySelectorAll('input[name="display-mode"]');
+    for (var i = 0; i < displayModeRadios.length; i++) {
+      displayModeRadios[i].checked = (displayModeRadios[i].value === this.settings.displayMode);
+    }
+    if (delaySpeechToggle) delaySpeechToggle.checked = this.settings.delaySpeechInNormalMode;
+    
+    // 設定要會拼強制先中文開關（僅混合模式時顯示）
+    var mustSpellChineseFirstToggle = document.getElementById('must-spell-chinese-first-setting');
+    if (mustSpellChineseFirstToggle) mustSpellChineseFirstToggle.checked = this.settings.mustSpellChineseFirst;
+    var mustSpellGroup = document.getElementById('must-spell-chinese-first-group');
+    if (mustSpellGroup) {
+      mustSpellGroup.style.display = this.settings.displayMode === 'mixed' ? '' : 'none';
+    }
+    
+    // 設定智慧計時開關
+    var smartTimerToggle = document.getElementById('smart-timer-setting');
+    if (smartTimerToggle) smartTimerToggle.checked = this.settings.smartTimerEnabled;
+
+    // 設定 KK 音標顯示開關
+    var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
+    if (kkPhoneticToggle) kkPhoneticToggle.checked = !!this.settings.showKKPhonetic;
+
+    // 設定英文語法角色自動標注開關
+    var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
+    if (grammarAnnotationToggle) {
+      grammarAnnotationToggle.checked = this.settings.grammarAnnotationEnabled !== false;
+    }
+    if (typeof this.updateGrammarLegendVisibility === 'function') {
+      this.updateGrammarLegendVisibility();
+    }
+
+    // 特殊題總開關與四類題數；舊強制複習百分比會依目前一般題數換算後顯示。
+    var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
+    if (specialReviewEnabledToggle) specialReviewEnabledToggle.checked = this.settings.specialReviewEnabled !== false;
+    if (typeof this._syncSpecialReviewControls === 'function') {
+      var specialReviewReferenceCount = this.getSpecialReviewReferenceCount();
+      var specialReviewControlCounts = this.getSpecialReviewCounts(specialReviewReferenceCount);
+      specialReviewControlCounts.forced = this.getForcedReviewCount(specialReviewReferenceCount);
+      this._syncSpecialReviewControls(specialReviewControlCounts, specialReviewReferenceCount);
+    }
+
+    // 主畫面快速計時區（與 delay-setting / smart-timer-setting 同步）
+    var quickDelaySlider = document.getElementById('quick-delay-setting');
+    var quickDelayValue = document.getElementById('quick-delay-value');
+    var quickSmartToggle = document.getElementById('quick-smart-timer-setting');
+    if (quickDelaySlider && quickDelayValue) {
+      quickDelaySlider.value = this.settings.delayTime;
+      var qStep = parseFloat(quickDelaySlider.step) || 0.5;
+      var qDec = qStep.toString().indexOf('.') !== -1 ? qStep.toString().split('.')[1].length : 0;
+      quickDelayValue.textContent = parseFloat(this.settings.delayTime.toFixed(qDec));
+    }
+    if (quickSmartToggle) quickSmartToggle.checked = this.settings.smartTimerEnabled;
+    
+    // 設定計時進度條開關
+    var showTimerToggle = document.getElementById('show-timer-progress-setting');
+    if (showTimerToggle) showTimerToggle.checked = this.settings.showTimerProgressBar;
+    
+    // 設定計時進度條偏移量輸入
+    var timerOffsetInput = document.getElementById('timer-offset-setting');
+    if (timerOffsetInput) timerOffsetInput.value = this.settings.timerProgressBarOffset || 0;
+    
+    // 應用計時進度條顯示/隱藏 + 偏移量
+    var timerBar = document.getElementById('timer-progress-bar');
+    if (timerBar) {
+      if (this.settings.showTimerProgressBar) {
+        timerBar.className = timerBar.className.replace(/\btimer-bar-hidden\b/g, '').replace(/\s{2,}/g, ' ');
+      } else {
+        if (timerBar.className.indexOf('timer-bar-hidden') === -1) {
+          timerBar.className = (timerBar.className + ' timer-bar-hidden').replace(/^\s+/, '');
+        }
+      }
+      var offset = parseInt(this.settings.timerProgressBarOffset, 10) || 0;
+      timerBar.style.top = offset + 'px';
+    }
+    
+    // 依進度條開關顯示/隱藏偏移量設定
+    var timerOffsetGroup = document.getElementById('timer-offset-group');
+    if (timerOffsetGroup) {
+      timerOffsetGroup.style.display = this.settings.showTimerProgressBar ? '' : 'none';
+    }
+    
+    if (typeof this._updateRatioReloadHints === 'function') {
+      this._updateRatioReloadHints();
+    }
+
+    // 更新字型預覽
+    this.updateFontPreview();
+    
+    // 應用圖片縮放設定（永遠使用不裁切模式）
+    this.applyImageFitMode();
+  };
+  
+  // 應用圖片縮放設定（永遠使用不裁切模式）
+  FlashcardApp.prototype.applyImageFitMode = function() {
+    var flashcardDiv = document.getElementById('flashcard');
+    if (flashcardDiv) {
+      // 永遠使用contain模式（不裁切）
+      flashcardDiv.classList.add('image-fit-contain');
+      flashcardDiv.classList.remove('image-fit-cover');
+    }
+  };
+  
+  // 應用字型設定
+  FlashcardApp.prototype.applyFontFamily = function() {
+    var fontFamily = this.fontFamilyMap[this.settings.fontFamily] || this.fontFamilyMap['system-default'];
+    
+    // 應用到主要元素
+    var elements = [
+      document.getElementById('english-word'),
+      document.getElementById('chinese-word'),
+      document.getElementById('kk-phonetic-display'),
+      document.querySelector('#loading p'),
+      document.body // 應用到整個body作為fallback
+    ];
+    
+    for (var i = 0; i < elements.length; i++) {
+      if (elements[i]) {
+        elements[i].style.fontFamily = fontFamily;
+      }
+    }
+    
+    console.log('已應用字型:', this.settings.fontFamily, '→', fontFamily);
+  };
+  
+  // 更新字型預覽
+  FlashcardApp.prototype.updateFontPreview = function() {
+    var previewEnglish = document.querySelector('.preview-english');
+    var previewChinese = document.querySelector('.preview-chinese');
+    var fontFamily = this.fontFamilyMap[this.settings.fontFamily] || this.fontFamilyMap['system-default'];
+    
+    if (previewEnglish) {
+      previewEnglish.style.fontFamily = fontFamily;
+    }
+    if (previewChinese) {
+      previewChinese.style.fontFamily = fontFamily;
+    }
+  };
+  
+  // 判斷是否在測驗進行中
+  FlashcardApp.prototype.isQuizInProgress = function() {
+    var progressScreen = document.getElementById('quiz-progress-screen');
+    return progressScreen && progressScreen.style.display !== 'none';
+  };
+  
+  // 保護select元素不受全域事件干擾
+  FlashcardApp.prototype.protectSelectElement = function(selectElement) {
+    if (!selectElement) return;
+    
+    console.log('為select元素添加保護:', selectElement.id || selectElement.className);
+    
+    // 阻止所有可能導致問題的事件冒泡
+    var eventsToProtect = ['click', 'mousedown', 'mouseup', 'focus', 'blur'];
+    
+    for (var i = 0; i < eventsToProtect.length; i++) {
+      var eventType = eventsToProtect[i];
+      
+      (function(eventName) {
+        selectElement.addEventListener(eventName, function(e) {
+          console.log('Select ' + eventName + ' 事件，阻止冒泡');
+          e.stopPropagation();
+          
+          // 對於focus事件，確保select獲得焦點
+          if (eventName === 'focus') {
+            console.log('Select獲得焦點');
+          }
+          // 對於blur事件，記錄失去焦點
+          else if (eventName === 'blur') {
+            console.log('Select失去焦點');
+          }
+        }, true); // 使用捕獲階段
+      })(eventType);
+    }
+    
+    // 特別處理鍵盤事件
+    selectElement.addEventListener('keydown', function(e) {
+      console.log('Select keydown 事件:', e.keyCode);
+      e.stopPropagation();
+      // 不調用preventDefault，讓select正常處理鍵盤輸入
+    }, true);
+    
+    selectElement.addEventListener('keyup', function(e) {
+      e.stopPropagation();
+    }, true);
+    
+    // 確保select元素有正確的樣式
+    selectElement.style.position = 'relative';
+    selectElement.style.zIndex = '2100';
+  };
+  
+</script>

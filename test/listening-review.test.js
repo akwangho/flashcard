@@ -7,6 +7,10 @@ var ROOT = path.join(__dirname, '..');
 var app;
 var originalAudio;
 
+// 後端自 refactor 起拆分為多個 .gs（同一 GAS 全域命名空間）；
+// 測試要執行後端函式時，用共用 helper 載入完整後端組合。
+var backendSources = require('./backend-sources.js').backendSources;
+
 function makeNormal(id) {
   return {
     id: id, english: 'normal' + id, chinese: '一般', difficultyLevel: 0,
@@ -126,7 +130,7 @@ describe('listening worksheet identification and loading', function() {
       } }
     };
     vm.createContext(sandbox);
-    var source = fs.readFileSync(path.join(ROOT, 'code.gs'), 'utf8');
+    var source = backendSources();
     vm.runInContext(source + '\nthis.result = getWordsFromAllListeningReviewSheets_();', sandbox);
     expect(sandbox.openedId).toBe('1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM');
     expect(sandbox.result.success).toBe(true);
@@ -139,7 +143,7 @@ describe('listening worksheet identification and loading', function() {
   });
 
   test('backend routes any listening prefix worksheet to WordGo', function() {
-    var source = fs.readFileSync(path.join(ROOT, 'code.gs'), 'utf8');
+    var source = backendSources();
     var backend = new Function(source + '\nreturn resolveSpreadsheetIdForSheetName;')();
     expect(backend('another-sheet', '聽力99')).toBe('1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM');
     expect(backend('another-sheet', '我的聽力99')).toBe('another-sheet');

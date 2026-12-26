@@ -1,7 +1,13 @@
-.freebuff/
-
 # Node.js
 node_modules/
+
+# Generated media / review artifacts and local sheet backups
+artifacts/
+backups/
+
+# OS files
+.DS_Store
+.freebuff/
 
 # 本機部署設定（含 CA 路徑等，不要提交）
 deploy.local.sh
@@ -9,15 +15,3 @@ deploy.local.sh
 
 # clasp 認證（含敏感資訊，不要提交）
 .clasprc.json
-
-# clasp 專案設定（含 Script ID，可選擇是否提交）
-# .clasp.json
-
-# Generated image/audio artifacts and review contact sheets
-artifacts/
-
-# OS files
-.DS_Store
-
-# Local sheet backups
-backups/

@@ -10,7 +10,7 @@
    *   （FlashcardApp.prototype.restart → loadWords），不會重新載入頁面本身，
    *   所以舊的 JS 會一直留在記憶體裡，部署的新功能永遠看不到。
    *
-   * @dependencies script-core.html (FlashcardApp, APP_CONSTANTS)
+   * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
    * @provides FlashcardApp.prototype: renderLoadingVersion, fetchAppDeployInfo,
    *   setupAppUpdateWatcher, checkForAppUpdate, applyServerVersion,
    *   _appUpdateReloadUrl, _navigateToAppVersion, getLastAppUpdateCheckTime,
