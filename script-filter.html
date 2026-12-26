@@ -583,6 +583,8 @@
     this.removedWords = [];
     this._clearRemovalUndoHalfExpireTimer();
     this.removalUndoEntry = null;
+    // 重建複習池 = 新回合：混合模式每張卡的顯示順序重新安排。
+    this._clearRoundWordDirections();
 
     if (this.currentWords.length === 0) {
       alert('沒有符合篩選條件的單字！篩選已重設為「全部」。');

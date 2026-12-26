@@ -435,6 +435,8 @@
   FlashcardApp.prototype.startNewRound = function() {
     // 題數預告期間不得讓上一張卡片的計時或音檔繼續播放。
     this.clearAllTimersAndSpeech();
+    // 新回合：重新安排混合模式每張卡先顯示英文/中文（回合內原本是固定的）。
+    this._clearRoundWordDirections();
     // _srsRestorePending：loadFilterSettings() 或 _flagSrsRestoreBeforeNewRound() 設置的一次性旗標
     var restoreSrs = this._srsRestorePending && this._srsSelectedCount > 0;
     this._srsRestorePending = false;
@@ -594,6 +596,27 @@
     }
   };
 
+  /**
+   * 混合模式「先英文/先中文」回合內快取的 key：優先使用單字 id，
+   * 沒有 id 時退回「英文＋中文」組合（與 previousWord 的比對基準一致）。
+   * @param {Object=} word - 目標單字
+   * @returns {string|null} 快取 key；無法識別時回傳 null（該卡不快取，每次顯示重新隨機）
+   */
+  FlashcardApp.prototype._roundDirectionKey = function(word) {
+    if (!word) return null;
+    if (word.id !== undefined && word.id !== null) return 'id:' + String(word.id);
+    if (word.english !== undefined) return 'text:' + String(word.english) + '\u0000' + String(word.chinese);
+    return null;
+  };
+
+  /**
+   * 清除混合模式回合內的顯示順序安排（新回合開始時呼叫）：
+   * 下一輪所有卡片重新隨機決定先顯示英文或中文。
+   */
+  FlashcardApp.prototype._clearRoundWordDirections = function() {
+    this._roundWordDirections = {};
+  };
+
   // 顯示當前單字
   /**
    * 顯示當前單字：共用前置作業 → 依模式委派至子函式。
@@ -653,7 +676,10 @@
     englishElement.style.color = '';
     chineseElement.style.color = '';
     
-    // 混合模式：每張卡片隨機決定顯示順序
+    // 混合模式：每張卡片的顯示順序在「一回合內」固定（先英文/先中文），
+    // 直到回合結束（全部卡片走過、重新洗牌）才重新隨機安排。
+    // 固定到回合結束的用意：按左鍵回到上一張再前進時，同一張卡不得改變先顯示面，
+    // 否則返回前已看過的答案會提前洩漏，測驗效果大打折扣。
     // 「看懂就好單字」（等級 -1）強制先英文（只要求看得懂，不要求中翻英），優先於衝刺先中文規則；
     // 僅「衝刺要會拼單字」（等級 1）在 mustSpellChineseFirst 開啟時強制先中文；
     // 「隨機要會拼單字」（等級 0.5，可為初學或已熟練）即使勾選仍以隨機方式出現，
@@ -665,7 +691,16 @@
       } else if (currentWord && ms === 1 && this.settings.mustSpellChineseFirst) {
         this.currentWordReversed = true;
       } else {
-        this.currentWordReversed = Math.random() < 0.5;
+        var dirKey = this._roundDirectionKey(currentWord);
+        if (dirKey !== null && this._roundWordDirections.hasOwnProperty(dirKey)) {
+          // 回合內已安排過 → 沿用原安排（返回上一張再前進也不改變）
+          this.currentWordReversed = this._roundWordDirections[dirKey];
+        } else {
+          this.currentWordReversed = Math.random() < 0.5;
+          if (dirKey !== null) {
+            this._roundWordDirections[dirKey] = this.currentWordReversed;
+          }
+        }
       }
     }
     
@@ -1036,11 +1071,14 @@
         }
         var englishWord = document.getElementById('english-word');
         var chineseWord = document.getElementById('chinese-word');
+        var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
         var previewEnglish = document.querySelector('.preview-english');
         var previewChinese = document.querySelector('.preview-chinese');
-        
+
         if (englishWord) englishWord.style.fontSize = e.target.value + 'px';
         if (chineseWord) chineseWord.style.fontSize = e.target.value + 'px';
+        // KK 音標字體大小即時跟隨設定（與中英文單字一致）
+        if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = e.target.value + 'px';
         if (previewEnglish) previewEnglish.style.fontSize = Math.max(16, e.target.value * 0.2) + 'px';
         if (previewChinese) previewChinese.style.fontSize = Math.max(14, e.target.value * 0.18) + 'px';
       });

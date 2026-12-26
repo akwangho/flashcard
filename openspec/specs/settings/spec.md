@@ -8,7 +8,7 @@ Defines the general and voice settings modals and the LocalStorage models persis
 
 ### General Settings (`flashcard-settings`)
 
-- `delayTime: Number` (1–10 s, step 0.5), `fontSize: Number` (20–120 px, step 4), `displayMode: String` (`'english-first'` | `'chinese-first'` | `'mixed'`), `fontFamily: String` (font code; see Font Family Mapping)
+- `delayTime: Number` (1–10 s, step 0.5), `fontSize: Number` (20–120 px, step 4; applies to the English and Chinese card text AND the centred KK phonetic display), `displayMode: String` (`'english-first'` | `'chinese-first'` | `'mixed'`), `fontFamily: String` (font code; see Font Family Mapping)
 - `delaySpeechInNormalMode: Boolean` (EN speech deferred to phase 2), `mustSpellChineseFirst: Boolean` (mixed mode: force Chinese-first for 衝刺要會拼單字 only; see `flashcard-core/spec.md`)
 - `showTimerProgressBar: Boolean`, `timerProgressBarOffset: Number` (0–2000 px), `smartTimerEnabled: Boolean`, `showKKPhonetic: Boolean` (see `kk-phonetic` spec)
 - `grammarAnnotationEnabled: Boolean` (automatic main-verb / auxiliary-verb / BE-verb colouring; see `grammar-annotation/spec.md`)

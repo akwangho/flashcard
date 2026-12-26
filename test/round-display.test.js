@@ -169,6 +169,55 @@ describe('displayCurrentWord and startNewRound', function() {
   });
 
   // ===========================================
+  // 混合模式：回合內固定先顯示面（返回上一張不重抽，新回合才重新安排）
+  // ===========================================
+  describe('mixed-mode round-stable direction', function() {
+    beforeEach(function() {
+      app.settings.displayMode = 'mixed';
+      app.settings.mustSpellChineseFirst = false;
+    });
+
+    afterEach(function() {
+      if (Math.random.mockRestore) Math.random.mockRestore();
+    });
+
+    test('reuses the round assignment when the same card is re-displayed', function() {
+      jest.spyOn(Math, 'random').mockReturnValue(0.9); // → 先英文 (false)
+      app.displayCurrentWord();
+      expect(app.currentWordReversed).toBe(false);
+      expect(app._roundWordDirections['id:0']).toBe(false);
+
+      Math.random.mockReturnValue(0.1); // 若重抽會變成先中文 (true)
+      app.displayCurrentWord();
+      // 同一回合內重新顯示同一張卡（返回上一張再前進）不得改變先顯示面
+      expect(app.currentWordReversed).toBe(false);
+    });
+
+    test('re-draws the assignment after the round cache is cleared', function() {
+      jest.spyOn(Math, 'random').mockReturnValue(0.9);
+      app.displayCurrentWord();
+      expect(app.currentWordReversed).toBe(false);
+
+      Math.random.mockReturnValue(0.1);
+      app._clearRoundWordDirections();
+      app.displayCurrentWord();
+      // 新回合：重新隨機安排
+      expect(app.currentWordReversed).toBe(true);
+    });
+
+    test('startNewRound clears the round assignment', function() {
+      jest.spyOn(Math, 'random').mockReturnValue(0.9);
+      app.displayCurrentWord();
+      expect(app._roundWordDirections['id:0']).toBe(false);
+
+      app.startNewRound();
+      // 舊回合的安排已清除；新回合第一張顯示的卡（洗牌後可能是任一張）
+      // 會立即記錄自己的新安排，但絕不會殘留舊回合的 id:0
+      expect(app._roundWordDirections['id:0']).toBeUndefined();
+    });
+  });
+
+  // ===========================================
   // startNewRound
   // ===========================================
   describe('startNewRound', function() {

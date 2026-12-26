@@ -38,6 +38,13 @@ describe('applySettings', function() {
     expect(el.style.fontSize).toBe('80px');
   });
 
+  test('applies font size to kk-phonetic-display element', function() {
+    app.settings.fontSize = 64;
+    app.applySettings();
+    var el = document.getElementById('kk-phonetic-display');
+    expect(el.style.fontSize).toBe('64px');
+  });
+
   test('sets delay slider value', function() {
     app.settings.delayTime = 6;
     app.applySettings();

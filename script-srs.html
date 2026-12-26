@@ -370,6 +370,8 @@
     this.removedWords = [];
     this._clearRemovalUndoHalfExpireTimer();
     this.removalUndoEntry = null;
+    // 開始快速複習 = 新回合：混合模式每張卡的顯示順序重新安排。
+    this._clearRoundWordDirections();
     this.srsReviewActive = true;
     this.saveFilterSettings();
 

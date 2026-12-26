@@ -16,10 +16,10 @@
   // =====================================================================
   var APP_CONSTANTS = {
     // === 應用程式版本（唯一版本來源，更新時只改這裡） ===
-    APP_VERSION: '1.77.0',
+    APP_VERSION: '1.78.0',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-25 12:19',
+    APP_BUILD_TIME: '2026-12-26 12:47',
     // === 超時設定（毫秒） ===
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
@@ -526,6 +526,10 @@
     this._pauseRemainingMs = 0;
     this.progressTimer = null;
     this.currentWordReversed = false;
+    // 混合模式「本回合每張卡先顯示英文/中文」的固定安排（word key → 是否先中文）。
+    // 回合結束（全部卡片走過、重新洗牌）時整批清除重抽；回合內前後巡覽不得重抽，
+    // 否則按左鍵回到上一張再前進時會先看到答案（見 flashcard-core spec: Display Modes）。
+    this._roundWordDirections = {};
     this.listenersSetup = false;
     this._focusClickGuardUntil = 0;
     this._cardTextHidden = false;
@@ -1371,11 +1375,14 @@
     var englishWord = document.getElementById('english-word');
     var chineseWord = document.getElementById('chinese-word');
     var loadingText = document.querySelector('#loading p');
-    
+    var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
+
     // 應用字體大小
     if (englishWord) englishWord.style.fontSize = this.settings.fontSize + 'px';
     if (chineseWord) chineseWord.style.fontSize = this.settings.fontSize + 'px';
     if (loadingText) loadingText.style.fontSize = this.settings.fontSize + 'px';
+    // KK 音標字體大小跟隨設定（與中英文單字一致），不再固定於 --font-4xl
+    if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = this.settings.fontSize + 'px';
     
     // 應用字型
     this.applyFontFamily();

@@ -405,7 +405,9 @@ describe('KK phonetic display', function() {
 
     expect(el.textContent).toBe('/ˈfloʊtɪŋ ˈmɑrkɪt/');
     expect(el.classList.contains('kk-phonetic-long')).toBe(true);
-    expect(el.style.fontSize).toBe('');
+    // 音標字體大小跟隨設定（applySettings 的 inline style = 設定字級，預設 96px）；
+    // kk-phonetic-long 只改換行、不縮小字級（見下一個 CSS 測試）
+    expect(el.style.fontSize).toBe('96px');
   });
 
   test('long phonetic CSS wraps without shrinking the font', function() {

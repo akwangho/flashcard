@@ -38,12 +38,19 @@ The system SHALL display the first language (0.5 s fade-in), then the second lan
 
 ### Requirement: Display Modes
 
-The system SHALL support `english-first` (default), `chinese-first`, and `mixed` (each card independently 50/50, consistent for its whole display cycle). With `mustSpellChineseFirst` enabled in mixed mode: `mustSpell` = 1 → always Chinese-first; 0.5 → stays random; -1 → always English-first, overriding the sprint rule.
+The system SHALL support `english-first` (default), `chinese-first`, and `mixed` (each card independently 50/50). In mixed mode the 50/50 assignment SHALL be fixed per card for the whole round — from the round's pool build until the pool is reshuffled after every card has been traversed — and re-drawn only when a new round starts. Re-displaying a card (including `previousWord` back-navigation followed by moving forward again) SHALL reuse the same first-shown part instead of re-randomizing. With `mustSpellChineseFirst` enabled in mixed mode: `mustSpell` = 1 → always Chinese-first; 0.5 → stays random; -1 → always English-first, overriding the sprint rule.
 
 #### Scenario: Mixed-mode rules
 
 - **WHEN** display mode is `mixed` with `mustSpellChineseFirst` enabled
 - **THEN** `mustSpell` 1 → Chinese-first · 0.5 → random · -1 → English-first (overrides the sprint rule)
+
+#### Scenario: Round-stable first-shown part
+
+- **WHEN** a mixed-mode card is shown again in the same round (back-navigation via the left button, settings redisplay, or edit-word redraw)
+- **THEN** the card shows the same first part (English-first or Chinese-first) it was assigned earlier in the round
+- **WHEN** the round ends (pool reshuffled after the last card, or a new round/review session starts)
+- **THEN** every card's first-shown part is re-drawn randomly for the new round
 
 #### Scenario: Phonetic-first learning card
 
