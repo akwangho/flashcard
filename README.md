@@ -44,7 +44,7 @@ npm run docs:map     # 重新產生 docs/module-map.md（模組地圖）
 
 ## Tests
 
-Jest + jsdom；`test/setup.js` 依 `index.html` 的 include 順序載入所有前端模組（單一來源，不用另外維護清單），並 mock `google.script.run`、`speechSynthesis`。`test/docs-sync.test.js` 把文件斷言變成可執行檢查；`test/backend-syntax.test.js` 解析每個根目錄 `.gs`。
+Jest + jsdom；`test/setup.js` 依 `index.html` 的 include 順序載入所有前端模組（單一來源，不用另外維護清單），並 mock `google.script.run`、`speechSynthesis`。`test/docs-sync.test.js` 把文件斷言變成可執行檢查；`test/backend-syntax.test.js` 解析每個根目錄 `.gs`；`test/test-harness.test.js` 與 `test/module-boundaries.test.js` 鎖住測試環境與模組邊界合約。
 
 ```sh
 npm test                    # 全部

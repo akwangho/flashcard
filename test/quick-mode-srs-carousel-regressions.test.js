@@ -1,5 +1,6 @@
 /**
- * Tests for v1.16.0 features:
+ * 快速模式／SRS／輪播記憶模式的行為迴歸批次。
+ * （原檔名 test/v1160.test.js — v1.16.0 修復批次；改名以利以行為檢索，涵蓋不變）
  * - Bug 1: Pause indicator sync after SRS review start
  * - Bug 2: Daily review mode sets delayTime to 10
  * - Bug 3: Skip decreaseDifficulty if lastReviewDate is today

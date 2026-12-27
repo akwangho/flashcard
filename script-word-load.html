@@ -151,7 +151,8 @@
       var w = groupWords[i];
       if (!w) continue;
 
-      if (w.difficultyLevel !== undefined && w.difficultyLevel !== null) {
+      // 與後端 mergeDuplicateMetadata 同步：空字串視同「無值」跳過，不會被存成 difficultyLevel
+      if (w.difficultyLevel !== undefined && w.difficultyLevel !== null && w.difficultyLevel !== '') {
         if (merged.difficultyLevel === undefined || w.difficultyLevel > merged.difficultyLevel) {
           merged.difficultyLevel = w.difficultyLevel;
         }

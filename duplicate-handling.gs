@@ -76,7 +76,7 @@
   * @returns {Object} { difficultyLevel, image, mustSpell, tags }
   */
   function mergeDuplicateMetadata(groupWords) {
-    var merged = { difficultyLevel: undefined, image: '', mustSpell: 0, tags: [] };
+    var merged = { difficultyLevel: undefined, image: '', imageFormula: '', mustSpell: 0, tags: [] };
     var seenTags = {};
     for (var i = 0; i < groupWords.length; i++) {
       var w = groupWords[i];
@@ -93,6 +93,10 @@
       if (!merged.image && img) {
         merged.image = img.toString().trim();
       }
+      // 與前端 mergeDuplicateWordMetadata 同步：合併時保留 F 欄圖片公式，避免自動合併後圖片失效
+      if (!merged.imageFormula && w.imageFormula) {
+        merged.imageFormula = w.imageFormula.toString().trim();
+      }
 
       var ms = normalizeMustSpell(w.mustSpell);
       if (ms === 1) {
@@ -106,8 +110,9 @@
       if (w.tags && w.tags.length) {
         for (var t = 0; t < w.tags.length; t++) {
           var tag = (w.tags[t] || '').toString().trim();
-          if (tag && !seenTags[tag]) {
-            seenTags[tag] = true;
+          // 前綴同前端：標籤名為 'constructor' 等時，seenTags[tag] 會撞上原型 truthy 值而被靜默丟棄
+          if (tag && !seenTags['t:' + tag]) {
+            seenTags['t:' + tag] = true;
             merged.tags.push(tag);
           }
         }
