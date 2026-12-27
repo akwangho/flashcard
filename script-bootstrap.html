@@ -9,13 +9,10 @@
    * @provides window.app (FlashcardApp 實例)
    */
 
-  // 全域變數
   var app;
   
-  // 頁面載入完成後啟動
   window.addEventListener('load', function() {
     try {
-      console.log('頁面載入完成，啟動FlashcardApp');
       app = new FlashcardApp();
       
       // 語音列表載入後填充語音腔調選單
@@ -50,5 +47,4 @@
     }
   });
   
-  console.log('FlashcardApp 已載入');
 </script>

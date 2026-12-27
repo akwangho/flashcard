@@ -9,23 +9,18 @@
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp, formatDateYYYYMMDD, closeModalById)
    * @provides FlashcardApp.prototype: getBoxInterval, getInitialBox,
    *   loadSrsData, saveSrsData, getSrsForWord, updateSrsData,
-   *   getDueWords, getDueWordCount, _buildPriorityList,
+   *   getDueWords, _buildPriorityList,
    *   getRecommendedWords, getRecommendedWordsWithPriority,
    *   _prepareSrsReviewWordsForDisplay, startSrsReview, openSrsReviewModal, renderSrsCountOptions,
    *   closeSrsReviewModal, calculateSrsStats, renderSrsStats,
    *   renderWordPriorityList
    */
 
-  // ==========================================================================
-  // 間隔重複系統 (Spaced Repetition System - Leitner Box)
-  // ==========================================================================
 
-  // Box 等級對應的複習間隔天數
   FlashcardApp.prototype.getBoxInterval = function(box) {
     return APP_CONSTANTS.SRS_BOX_INTERVALS[box] || 1;
   };
 
-  // 根據難度決定初始 Box 等級
   FlashcardApp.prototype.getInitialBox = function(difficulty) {
     if (difficulty < 0) return 7;  // 非常熟 → 60 天後複習
     if (difficulty === 0) return 4;   // 無標記 → 7 天後複習
@@ -33,7 +28,6 @@
     return 1; // difficulty >= 4，很不熟 → 1 天後複習
   };
 
-  // 從 localStorage 載入 SRS 資料
   FlashcardApp.prototype.loadSrsData = function() {
     try {
       var data = localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SRS);
@@ -43,7 +37,6 @@
     }
   };
 
-  // 將 SRS 資料儲存到 localStorage
   FlashcardApp.prototype.saveSrsData = function() {
     try {
       localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SRS, JSON.stringify(this.srsData));
@@ -52,14 +45,12 @@
     }
   };
 
-  // 取得單字的 SRS 資料
   FlashcardApp.prototype.getSrsForWord = function(word) {
     if (!word || !word.sheetName) return null;
     var key = word.sheetName + ':' + word.originalRowIndex;
     return this.srsData[key] || null;
   };
 
-  // 更新單字的 SRS 資料（複習後呼叫）
   FlashcardApp.prototype.updateSrsData = function(word) {
     if (!word || !word.sheetName || word.sheetName === 'Demo') return;
 
@@ -68,21 +59,15 @@
     var difficulty = (word.difficultyLevel !== undefined && word.difficultyLevel !== null) ? word.difficultyLevel : 0;
 
     if (!entry) {
-      // 首次進入 SRS：根據難度決定初始 Box
       entry = { box: this.getInitialBox(difficulty) };
     } else {
-      // 根據難度調整 Box
       if (difficulty <= 5) {
-        // 熟悉或中等（≤5）：Box 上升（最高 SRS_MAX_BOX）
         entry.box = Math.min(APP_CONSTANTS.SRS_MAX_BOX, (entry.box || 1) + 1);
       } else if (difficulty >= 8) {
-        // 非常不熟（≥8）：回到 Box 1
         entry.box = 1;
       }
-      // difficulty 6-7：仍在學習中，Box 不變
     }
 
-    // 計算下次複習日期（依難度覆寫間隔）
     var today = new Date();
     var interval;
     if (difficulty > 0) {
@@ -120,11 +105,6 @@
     return dueWords;
   };
 
-  // 取得需要複習的單字數量（預設為全部已載入單字）
-  FlashcardApp.prototype.getDueWordCount = function() {
-    return this.getDueWords().length;
-  };
-
   // 計算某日期字串（YYYY-MM-DD）距今的天數（以本地日期為準，未來日期回傳負數）
   FlashcardApp.prototype._daysSinceDate = function(dateStr) {
     if (!dateStr) return null;
@@ -144,7 +124,6 @@
   //   分數越高越優先。score = staleness(天) + difficultyComponent。
   //   - 從未複習：staleness 視為最久（NEVER_REVIEWED_DAYS）
   //   - 不熟程度 > 0：強力加分（數字越大越優先）
-  //   - 不熟程度 < 0（越熟）：扣分，往後排；非常熟(-999)沉到最底
   FlashcardApp.prototype.getReviewPriorityScore = function(word) {
     if (!word) return 0;
     var RP = APP_CONSTANTS.REVIEW_PRIORITY;
@@ -213,7 +192,6 @@
       var priority;
       var nextReview;
 
-      // 顯示分類（label 用）
       if (isNeverReviewed && diff > 0) {
         priority = 0;
         nextReview = '';
@@ -300,11 +278,8 @@
     var limit = Math.max(0, Math.min(count, recommendedWords.length));
     var result = recommendedWords.slice(0, limit);
 
-    // 只轉換實際選入的 N 張一般卡；不影響後續強制／文法額外名額。
     this.selectKKPhoneticLearningWords(result);
 
-    // 強制複習字與文法題都不佔用 N 個一般名額。
-    // 兩者各自依實際選到的 N 張原本一般單字計算比例，不互相加入計算基準。
     var grammarBaseCount = result.length;
     var selectedForcedReviewWords = this.selectForcedReviewWords(
       forcedReviewWords,
@@ -380,7 +355,6 @@
     // 重置暫停狀態，確保新複習開始時計時器與暫停指示同步
     this._resumePlaybackState();
 
-    // 直接關閉 modal（不經 closeModalById → resumeTimer 以免雙重計時器）
     var modal = document.getElementById('srs-review-modal');
     if (modal) modal.style.display = 'none';
 
@@ -392,7 +366,6 @@
       self.updatePauseButtonState();
 
       self.showNotification('開始複習 ' + reviewWords.length + ' 個單字', 'success');
-      console.log('快速複習模式啟動，共', reviewWords.length, '個單字（已套用篩選條件）');
     });
   };
 
@@ -454,7 +427,6 @@
     modal.style.display = 'flex';
   };
 
-  // 渲染 SRS 數量選項
   FlashcardApp.prototype.renderSrsCountOptions = function(totalAvailable) {
     var container = document.getElementById('srs-count-buttons');
     if (!container) return;
@@ -483,7 +455,6 @@
           self._srsSelectedCount = c;
           self.saveFilterSettings();
         };
-        // 預選上次儲存的數量
         if (c === savedCount) {
           btn.classList.add('selected');
           matchedSaved = true;
@@ -492,14 +463,11 @@
       })(counts[i]);
     }
 
-    // 如果總數不在預設選項中且 <= 100，加入「全部」按鈕
     if (totalAvailable <= 100) {
       var allBtn = document.createElement('button');
       allBtn.className = 'srs-count-btn';
       allBtn.textContent = '全部 (' + totalAvailable + ')';
       allBtn.setAttribute('data-count', totalAvailable);
-      // 上次儲存的數量就是全部時，預選「全部」按鈕；
-      // 沒有這個比對的話會落進「預設選第一個」分支，把使用者選的「全部」改掉
       if (savedCount === totalAvailable) {
         allBtn.classList.add('selected');
         matchedSaved = true;
@@ -574,7 +542,6 @@
     }
   };
 
-  // 關閉 SRS 複習模態框
   FlashcardApp.prototype.closeSrsReviewModal = function() {
     closeModalById(this, 'srs-review-modal');
   };
@@ -608,7 +575,6 @@
     var reviewCounts = [0, 0, 0, 0];
     var neverReviewed = 0;
 
-    // difficulty buckets: mastered(-999), 0(-1~0), 1-2, 3-4, 5-6, 7-8, 9-10
     var diffBuckets = [
       { label: '非常熟', min: -Infinity, max: APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, count: 0, color: '#00CC00' },
       { label: '★0', min: APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR + 1, max: 0, count: 0, color: '#666' },
@@ -622,7 +588,6 @@
     for (var i = 0; i < words.length; i++) {
       var word = words[i];
 
-      // --- Review coverage ---
       if (word.lastReviewDate) {
         var parts = word.lastReviewDate.split('-');
         var reviewDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -636,7 +601,6 @@
         neverReviewed++;
       }
 
-      // --- Difficulty distribution ---
       var level = (word.difficultyLevel !== undefined && word.difficultyLevel !== null) ? word.difficultyLevel : 0;
       for (var d = 0; d < diffBuckets.length; d++) {
         if (level >= diffBuckets[d].min && level <= diffBuckets[d].max) {
@@ -664,7 +628,6 @@
     };
   };
 
-  // 渲染 SRS 統計數據到模態框
   FlashcardApp.prototype.renderSrsStats = function(stats) {
     var container = document.getElementById('srs-stats');
     if (!container) return;
@@ -676,10 +639,8 @@
 
     var html = '';
 
-    // --- Total ---
     html += '<p class="srs-stats-total">共 ' + stats.total + ' 個單字</p>';
 
-    // --- Review Coverage ---
     html += '<div class="srs-stats-section">';
     html += '<div class="srs-stats-title">複習進度</div>';
     for (var i = 0; i < stats.reviewStats.length; i++) {
@@ -696,7 +657,6 @@
     html += '</div>';
     html += '</div>';
 
-    // --- Difficulty Distribution ---
     html += '<div class="srs-stats-section">';
     html += '<div class="srs-stats-title">難度分佈</div>';
     for (var j = 0; j < stats.diffBuckets.length; j++) {

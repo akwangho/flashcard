@@ -73,10 +73,8 @@ describe('sentence hint (H key)', () => {
   });
 
   it('reveals the complete sentence after all presses', () => {
-    // 4 + 3 + 3 + 2 + 2 + 1 + 1 = 16 個可揭示的字
     for (let i = 0; i < 16; i++) app.revealSentenceHint();
     expect(hintText()).toBe(FULL_HINT);
-    // 再按不會改變
     app.revealSentenceHint();
     expect(hintText()).toBe(FULL_HINT);
   });

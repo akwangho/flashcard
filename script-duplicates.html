@@ -13,11 +13,8 @@
    *   processAllDuplicates, confirmDuplicateAction, finishDuplicateProcessing ...
    */
 
-  // 重複處理相關（完整版本）
   FlashcardApp.prototype.showAutoProcessingNotification = function(results) {
-    console.log('顯示自動處理通知:', results);
     
-    // 創建通知元素
     var notification = document.createElement('div');
     notification.className = 'auto-processing-notification';
     notification.innerHTML = 
@@ -60,8 +57,6 @@
     notification.addEventListener('mouseenter', cancelAutoHide);
     notification.addEventListener('mouseleave', scheduleHide);
     
-    // 以「本通知節點內」的 querySelector 取按鈕：5 秒顯示期內若有前一則通知
-    // 還在 DOM 裡，getElementById 會抓到舊通知的按鈕 → 新通知的按鈕沒綁到事件
     var optOutBtn = notification.querySelector('#auto-merge-opt-out');
     if (optOutBtn) {
       optOutBtn.addEventListener('click', function() {
@@ -76,7 +71,6 @@
       });
     }
     
-    // 手動關閉通知（同上：以本節點為範圍查詢）
     var closeBtn = notification.querySelector('#close-notification');
     if (closeBtn) {
       closeBtn.addEventListener('click', function() {
@@ -90,14 +84,12 @@
       });
     }
     
-    // 顯示動畫
     setTimeout(function() {
       notification.classList.add('show');
     }, APP_CONSTANTS.UI_ANIMATION_DELAY_MS);
   };
   
   FlashcardApp.prototype.showDuplicateModal = function() {
-    console.log('顯示重複處理模態框');
     
     // 全新的處理回合：重置「已採取動作」旗標（X／ESC 未動作關閉時
     // closeDuplicateModal 依此判斷是否要視同「跳過」執行記憶體去重）
@@ -107,7 +99,6 @@
     
     var modal = document.getElementById('duplicate-words-modal');
     if (modal) {
-      // 重置 modal-body 的 HTML 內容為原始狀態
       var modalBody = modal.querySelector('.modal-body');
       if (modalBody) {
         modalBody.innerHTML = 
@@ -127,7 +118,6 @@
           '</div>';
       }
       
-      // 重置 modal-footer 的 HTML 內容為原始狀態
       var modalFooter = modal.querySelector('.modal-footer');
       if (modalFooter) {
         modalFooter.innerHTML = 
@@ -140,13 +130,11 @@
       
       openModalById(this, 'duplicate-words-modal');
       
-      // 更新重複單字數量
       var duplicateCountElement = document.getElementById('duplicate-count');
       if (duplicateCountElement) {
         duplicateCountElement.textContent = this.duplicateWords.length;
       }
       
-      // 渲染重複單字清單
       this.renderDuplicateWordsList();
       
       this.setupDuplicateModalEvents();
@@ -164,7 +152,6 @@
       });
     }
     
-    // 開始處理按鈕
     var processBtn = document.getElementById('process-all-duplicates');
     if (processBtn) {
       processBtn.addEventListener('click', function() {
@@ -172,7 +159,6 @@
       });
     }
     
-    // 確認操作按鈕
     var confirmBtn = document.getElementById('confirm-duplicate-action');
     if (confirmBtn) {
       confirmBtn.addEventListener('click', function() {
@@ -180,7 +166,6 @@
       });
     }
     
-    // 下一個按鈕
     var nextBtn = document.getElementById('next-duplicate');
     if (nextBtn) {
       nextBtn.addEventListener('click', function() {
@@ -188,7 +173,6 @@
       });
     }
     
-    // 關閉按鈕
     var closeBtn = document.getElementById('close-duplicate-modal');
     if (closeBtn) {
       closeBtn.addEventListener('click', function() {
@@ -226,7 +210,6 @@
   
   // 跳過重複處理（自動處理）
   FlashcardApp.prototype.skipDuplicates = function() {
-    console.log('跳過重複處理 - 執行本地自動處理邏輯（僅記憶體處理）');
     
     // 已採取動作（跳過）：之後的完成按鈕關閉視窗時不得再觸發 closeDuplicateModal 的視同跳過
     this._duplicateModalActionTaken = true;
@@ -238,7 +221,6 @@
           // 更新當前單字陣列
           this.words = result.processedWords;
           
-          // 顯示成功結果
         var modal = document.getElementById('duplicate-words-modal');
         var modalBody = modal.querySelector('.modal-body');
         var modalFooter = modal.querySelector('.modal-footer');
@@ -275,10 +257,8 @@
       }
   };
     
-  // 在記憶體中處理重複單字
   FlashcardApp.prototype.processDuplicatesInMemory = function(allWords, duplicates) {
       try {
-        console.log('在前端記憶體中自動處理重複單字，總數:', duplicates.length);
         
       var results = [];
       var wordsToRemove = []; // 記錄要從記憶體中移除的單字ID
@@ -286,18 +266,15 @@
       
       for (var i = 0; i < duplicates.length; i++) {
         var duplicate = duplicates[i];
-          console.log('處理重複單字:', duplicate.english, '是否相同定義:', duplicate.isSameDefinition);
           
           if (duplicate.isSameDefinition) {
             // 中文意義相同：保留第一個工作表的，移除其他（仍合併中繼資料避免遺失欄位）
           var keepWord = duplicate.words[0];
           var removeWords = duplicate.words.slice(1);
             
-            console.log('相同定義，保留第一個工作表:', keepWord.sheetName);
             
           wordsToModify[keepWord.id] = { chinese: null, group: duplicate.words };
             
-            // 記錄要移除的單字ID
           for (var j = 0; j < removeWords.length; j++) {
             wordsToRemove.push(removeWords[j].id);
           }
@@ -310,23 +287,18 @@
               removedCount: removeWords.length
             });
           } else {
-            // 中文意義不同：合併定義到第一個工作表的單字
           var targetWord = duplicate.words[0];
           var mergeWords = duplicate.words.slice(1);
             
-            console.log('不同定義，合併到第一個工作表:', targetWord.sheetName);
             
-            // 準備合併後的定義
           var allDefinitions = [];
           for (var k = 0; k < duplicate.words.length; k++) {
             allDefinitions.push((k + 1) + '. ' + duplicate.words[k].chinese.trim());
           }
           var mergedDefinition = allDefinitions.join('\n');
             
-            // 記錄要修改的單字
           wordsToModify[targetWord.id] = { chinese: mergedDefinition, group: duplicate.words };
             
-            // 記錄要移除的單字ID
           for (var l = 0; l < mergeWords.length; l++) {
             wordsToRemove.push(mergeWords[l].id);
           }
@@ -353,7 +325,6 @@
           }
           
         if (wordsToModify.hasOwnProperty(word.id)) {
-            // 合併中繼資料（不熟程度、圖片、標籤、要會拼），必要時更新定義
           var mod = wordsToModify[word.id];
           var modifiedWord = this.applyMergedMetadataToWord(word, mod.group);
           if (mod.chinese) {
@@ -361,7 +332,6 @@
           }
             processedWords.push(modifiedWord);
           } else {
-            // 保持原樣
             processedWords.push(word);
           }
         }
@@ -389,9 +359,7 @@
     }
   };
   
-  // 開始處理所有重複
   FlashcardApp.prototype.processAllDuplicates = function() {
-    console.log('開始處理重複');
     if (this.duplicateWords.length > 0) {
       this.currentDuplicateIndex = 0;
       this.duplicateProcessingResults = [];
@@ -399,7 +367,6 @@
     }
   };
   
-  // 渲染重複單字清單
   FlashcardApp.prototype.renderDuplicateWordsList = function() {
     var container = document.getElementById('duplicate-word-container');
     if (!container) return;
@@ -442,17 +409,13 @@
     }
   };
   
-  // 選擇要處理的重複單字
   FlashcardApp.prototype.selectDuplicateWord = function(index) {
-    console.log('選擇重複單字，索引:', index);
     
-    // 清除之前的選中狀態
     var items = document.querySelectorAll('.duplicate-word-item');
     for (var i = 0; i < items.length; i++) {
       items[i].classList.remove('selected');
     }
     
-    // 選中當前項目
     var selectedItem = document.querySelector('[data-index="' + index + '"]');
     if (selectedItem) {
       selectedItem.classList.add('selected');
@@ -460,7 +423,6 @@
     
     this.currentDuplicateIndex = index;
     
-    // 更新按鈕狀態
     var processBtn = document.getElementById('process-all-duplicates');
     var confirmBtn = document.getElementById('confirm-duplicate-action');
     var nextBtn = document.getElementById('next-duplicate');
@@ -473,11 +435,9 @@
     }
     if (nextBtn) nextBtn.style.display = 'none';
     
-    // 顯示處理選項
     this.showDuplicateOptions(this.duplicateWords[index]);
   };
   
-  // 顯示重複單字處理選項
   FlashcardApp.prototype.showDuplicateOptions = function(duplicate) {
     var actionsDiv = document.getElementById('duplicate-actions');
     var englishSpan = document.getElementById('current-duplicate-english');
@@ -528,7 +488,6 @@
     }
     optionsContainer.appendChild(keepOption);
 
-    // 定義不同時，額外提供「合併所有定義」選項
     if (!duplicate.isSameDefinition) {
       var mergeOption = document.createElement('div');
       mergeOption.className = 'duplicate-option';
@@ -556,15 +515,12 @@
     }
   };
     
-    // 確認處理當前重複項目
   FlashcardApp.prototype.confirmDuplicateAction = function() {
     var confirmBtn = document.getElementById('confirm-duplicate-action');
       if (confirmBtn && confirmBtn.disabled) {
-        console.log('處理已在進行中，忽略重複調用');
         return;
       }
   
-    console.log('確認處理重複單字');
       
     var duplicate = this.duplicateWords[this.currentDuplicateIndex];
     var actionRadio = document.querySelector('input[name="duplicate-action"]:checked');
@@ -589,21 +545,15 @@
         }
       }
       
-      // 顯示處理中狀態
       this.showProcessingIndicator();
       
-      // 準備處理參數
     var targetWord = duplicate.words[targetIndex];
     var otherWords = duplicate.words.filter(function(word, index) { return index !== targetIndex; });
       
-      console.log('目標單字:', targetWord);
-      console.log('要刪除的單字:', otherWords);
       
-      // 設置超時機制，防止永久卡住
     var self = this;
     // settle 旗標：逾時已顯示失敗後，晚到的成功/失敗回呼不得再結算
     // （showProcessingResult 會 splice 目前群組；晚到回呼會移除錯的群組、
-    //  並把幻影結果推進 duplicateProcessingResults 污染完成摘要）
     var settled = false;
     var timeoutId = setTimeout(function() {
         if (settled) return;
@@ -612,12 +562,10 @@
       self.showProcessingResult(false, '處理超時，請檢查網路連接後重試');
       }, APP_CONSTANTS.DUPLICATE_TIMEOUT_MS);
       
-      // 定義成功處理函數
     var handleSuccess = function(result) {
         if (settled) return;
         settled = true;
         clearTimeout(timeoutId);
-        console.log('處理成功回調被觸發，結果:', result);
       
       var isSuccess = false;
       var deletedCount = 0;
@@ -639,7 +587,6 @@
           deletedCount = isSuccess ? otherWords.length : 0;
         }
         
-        console.log('解析後的結果 - 成功:', isSuccess, '刪除數量:', deletedCount);
         
         if (isSuccess) {
         var message = action === 'merge' 
@@ -682,7 +629,6 @@
         });
       };
       
-      // 檢查必要的參數
       if (!this.sheetSettings.sheetId) {
         handleFailure(new Error('Google Sheet ID 未設定'));
         return;
@@ -693,7 +639,6 @@
         return;
       }
       
-      // 檢查 Google Apps Script 是否可用
       if (typeof google === 'undefined' || !google.script || !google.script.run) {
         handleFailure(new Error('Google Apps Script 環境不可用'));
         return;
@@ -702,14 +647,11 @@
       try {
         if (action === 'keep') {
           // 保留一個，刪除其他
-          console.log('調用 handleDuplicateWordKeepOne');
           google.script.run
             .withSuccessHandler(handleSuccess)
             .withFailureHandler(handleFailure)
             .handleDuplicateWordKeepOne(this.sheetSettings.sheetId, targetWord, otherWords);
         } else if (action === 'merge') {
-          // 合併定義
-          console.log('調用 handleDuplicateWordMerge');
           google.script.run
             .withSuccessHandler(handleSuccess)
             .withFailureHandler(handleFailure)
@@ -721,7 +663,6 @@
       }
   };
     
-    // 顯示處理中指示器
   FlashcardApp.prototype.showProcessingIndicator = function() {
     var optionsContainer = document.getElementById('duplicate-options-container');
     optionsContainer.innerHTML = 
@@ -742,7 +683,6 @@
       }
   };
     
-    // 顯示處理結果
   FlashcardApp.prototype.showProcessingResult = function(success, message) {
     var optionsContainer = document.getElementById('duplicate-options-container');
     optionsContainer.innerHTML = 
@@ -751,7 +691,6 @@
       '</div>';
     
       if (success) {
-      // 從重複清單中移除這個項目
         this.duplicateWords.splice(this.currentDuplicateIndex, 1);
         
         // 調整當前索引
@@ -759,17 +698,14 @@
           this.currentDuplicateIndex = this.duplicateWords.length - 1;
         }
         
-        // 重新渲染重複清單
         this.renderDuplicateWordsList();
         
-        // 更新重複數量顯示
       var duplicateCount = document.getElementById('duplicate-count');
         if (duplicateCount) {
           duplicateCount.textContent = this.duplicateWords.length;
         }
       }
       
-      // 更新按鈕狀態
     var confirmBtn = document.getElementById('confirm-duplicate-action');
     var nextBtn = document.getElementById('next-duplicate');
       
@@ -788,9 +724,7 @@
     }
   };
     
-    // 處理下一個重複項目
   FlashcardApp.prototype.nextDuplicate = function() {
-    console.log('處理下一個重複項目');
       
       if (this.duplicateWords.length === 0 || this.currentDuplicateIndex >= this.duplicateWords.length) {
         this.finishDuplicateProcessing();
@@ -809,11 +743,8 @@
       }
   };
     
-    // 完成重複處理
   FlashcardApp.prototype.finishDuplicateProcessing = function() {
-      console.log('完成重複處理');
       
-      // 顯示處理摘要
     var successCount = this.duplicateProcessingResults ? 
       this.duplicateProcessingResults.filter(function(r) { return r.success; }).length : 0;
     var totalCount = this.duplicateProcessingResults ? this.duplicateProcessingResults.length : 0;
@@ -823,24 +754,18 @@
       // 已採取動作（逐項處理完成）：關閉視窗不得再觸發視同跳過的去重+重開輪播
       this._duplicateModalActionTaken = true;
       
-      // 關閉Modal
       this.closeDuplicateModal();
       
-      // 重新載入單字（以反映更改）
       this.reloadWordsAfterDuplicateProcessing();
   };
     
-    // 重複處理後重新載入單字
   FlashcardApp.prototype.reloadWordsAfterDuplicateProcessing = function() {
-      console.log('重複處理後重新載入單字');
       
-      // 顯示載入狀態
     var loadingDiv = document.getElementById('loading');
     var flashcardDiv = document.getElementById('flashcard');
     if (loadingDiv) loadingDiv.style.display = 'flex';
     if (flashcardDiv) flashcardDiv.style.display = 'none';
     
-    // 重新載入單字
     var self = this;
     this.loadWords(false, function(hasDuplicates) {
       self.setupEventListeners();

@@ -8,9 +8,6 @@
  */
 
 
-  // ===========================================
-  // 工作表基礎操作
-  // ===========================================
 
   /**
   * 僅取得工作表名稱（不讀取單字數量，用於快速取得清單）
@@ -46,9 +43,6 @@
     }
   }
 
-  /**
-  * 取得單一工作表的單字數量（讀取 A1）
-  */
   function getSheetWordCount(sheetId, sheetName) {
     try {
       const cleanSheetId = validateAndCleanSheetId(sheetId);
@@ -155,9 +149,6 @@
     }
   }
 
-  /**
-  * 從指定的工作表載入單字
-  */
   function getWordsFromSheets(sheetId, sheetNames) {
     try {
       console.log('開始載入單字，Sheet ID:', sheetId, '工作表:', sheetNames);
@@ -224,11 +215,6 @@
     }
   }
 
-  /**
-  * 更新單字不熟程度（-999~10，或 100 強制複習）
-  * difficultyLevel: -999 表示非常熟（已掌握），KK 的 -100 表示比較熟，0 表示已熟悉，1-10 表示不熟程度，100 表示強制複習
-  * 寫入時以數字為主（向後相容讀取 * 符號）
-  */
   function updateWordDifficulty(sheetId, sheetName, rowIndex, difficultyLevel) {
     try {
       console.log('更新不熟程度，Sheet ID:', sheetId, '工作表:', sheetName, '行索引:', rowIndex, '不熟程度:', difficultyLevel);
@@ -374,9 +360,6 @@
     return updateWordDifficulty(sheetId, sheetName, rowIndex, level);
   }
 
-  /**
-  * 匯出單字到新工作表
-  */
   function exportWordsToSheet(words, sheetName, targetSheetId, overwrite = false, isFirstBatch = true) {
     try {
       console.log('匯出單字，目標 Sheet ID:', targetSheetId, '工作表名稱:', sheetName, '覆寫模式:', overwrite, '是否第一批次:', isFirstBatch, '單字數量:', words.length);
@@ -385,7 +368,6 @@
       const SHEET_ID = targetSheetId || '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';
       const ss = SpreadsheetApp.openById(SHEET_ID);
       
-      // 檢查工作表是否已存在
       let targetSheet = ss.getSheetByName(sheetName);
       const sheetExists = targetSheet !== null;
       
@@ -401,16 +383,13 @@
       // 覆寫模式只有第一批次能刪除重建；後續批次一律附加，
       // 否則批次匯出會把前面批次的資料清掉
       if (sheetExists && overwrite && isFirstBatch) {
-        // 覆寫模式：刪除現有工作表並重新創建
         console.log('覆寫模式：刪除現有工作表');
         ss.deleteSheet(targetSheet);
         targetSheet = ss.insertSheet(sheetName);
         console.log('覆寫模式：已創建新工作表');
       } else if (sheetExists && !overwrite) {
-        // 附加模式：附加到已存在的工作表
         console.log('附加模式：附加到已存在的工作表');
       } else if (!sheetExists) {
-        // 創建新工作表
         console.log('創建新工作表：', sheetName);
         targetSheet = ss.insertSheet(sheetName);
       }
@@ -451,7 +430,6 @@
       }
       
       // A1 總數修正：每批附加後都重新計算實際資料列數，
-      // 多批匯出時 A1 才不會只停在第一批的數量
       targetSheet.getRange(1, 1).setValue(Math.max(targetSheet.getLastRow() - 1, 0));
       
       let actionText;
@@ -480,9 +458,6 @@
     }
   }
 
-  // ===========================================
-  // 複習日期更新
-  // ===========================================
 
   /**
   * 批次更新複習日期到 Google Sheet G 欄（第7欄）
@@ -500,7 +475,6 @@
 
       const cleanSheetId = validateAndCleanSheetId(sheetId);
 
-      // 按工作表名稱分組
       const groupedBySheet = {};
       for (let i = 0; i < updates.length; i++) {
         const update = updates[i];

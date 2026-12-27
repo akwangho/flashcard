@@ -4,13 +4,11 @@
  * as ★-, and protected from review-related difficulty changes.
  * Spec: openspec/specs/difficulty-marking/spec.md, review-filter/spec.md, srs/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   app.difficultyFilter = 0;
   app.reviewFilter = 'all';
@@ -41,7 +39,6 @@ function makeWord(id, english, difficultyLevel, overrides) {
   return word;
 }
 
-// 產生固定的 YYYY-MM-DD 字串；offset 越大代表日期越新。
 function reviewDate(offset) {
   var d = new Date(2000, 0, 1 + offset);
   var month = d.getMonth() + 1;

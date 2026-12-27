@@ -9,9 +9,6 @@
  *   getAppDeployInfo, recordDeployTime, include, doGet
  */
 
-  // ===========================================
-  // HTML 服務和基本設定
-  // ===========================================
 
   /**
    * 已部署版本號（單一版本來源）。
@@ -20,7 +17,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.81.0';
+  var SERVER_VERSION = '1.81.1';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -28,9 +25,8 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-27 08:18';
+  var SERVER_BUILD_TIME = '2026-12-27 13:00';
 
-  /** Script Properties 中記錄各版本部署時間的 key 前綴 */
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
 
   /** 舊版前端（部署前已載入頁面的舊 JS）仍會呼叫此函式 → 保留相容性 */
@@ -38,11 +34,6 @@
     return SERVER_VERSION;
   }
 
-  /**
-   * 版面資訊：版本 + 建置時間 + 部署時間。
-   * 前端用 version 做自動更新比對，並在載入畫面同時顯示後兩者。
-   * @returns {{version: string, buildTime: string, deployTime: string}}
-   */
   function getAppDeployInfo() {
     return {
       version: SERVER_VERSION,
@@ -101,7 +92,6 @@
   // 欄位常數（Google Sheet 欄位對照）
   // 格式：A=要會拼, B=單字, C=翻譯, D=不熟程度, E=圖片URL, F=圖片, G=複習日期, H=標籤
   // I 一般為 KK 音標；「聽力」前綴工作表則為真人音檔 URL。
-  // ===========================================
 
   /** 0-based 欄位索引（用於 getValues() 陣列存取） */
   var COL = {
@@ -129,19 +119,12 @@
     KK_PHONETIC: 9     // I 欄：KK 音標
   };
 
-  /** 「非常熟」門檻值（與前端 APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR 一致） */
   var DIFFICULTY_VERY_FAMILIAR = -999;
 
-  /** 「強制複習」等級（與前端 APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW 一致） */
   var DIFFICULTY_FORCED_REVIEW = 100;
-  /** KK 音標專用工作表；-100「比較熟」沿用一般負數範圍，讀寫時原值保留。 */
   var KK_PHONETIC_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
 
 
-  /**
-  * REST 端點：doGet 支援 ?action=kk&word=apple 直接以 HTTP 查詢 KK 音標。
-  * 回傳 JSON：{ success, word, candidates, source }
-  */
   function doGet(e) {
     try {
       var action = e && e.parameter ? e.parameter.action : null;

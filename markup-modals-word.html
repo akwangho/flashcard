@@ -1,5 +1,4 @@
 <!-- markup-modals-word.html: 編輯單字 / 搜尋單字 兩個 modal -->
-  <!-- 編輯單字模態框 -->
   <div id="edit-word-modal" class="modal" style="display: none;">
     <div class="modal-content">
       <div class="modal-header">
@@ -48,7 +47,6 @@
             <input type="text" id="edit-word-image" placeholder="圖片網址（可留空）" autocomplete="off">
           </div>
           <div id="edit-word-image-preview" class="edit-word-image-preview" style="display: none;">
-            <!-- 不寫靜態 src=""：空 src 會被解析成頁面網址發出多餘請求，src 由 JS 在預覽時設定 -->
             <img id="edit-word-image-preview-img" alt="圖片預覽">
             <div id="edit-word-image-preview-error" class="edit-word-image-preview-error" style="display: none;">圖片載入失敗</div>
           </div>
@@ -85,7 +83,6 @@
     </div>
   </div>
 
-  <!-- 字庫搜尋單字 -->
   <div id="search-word-modal" class="modal" style="display: none;">
     <div class="modal-content search-word-modal-content">
       <div class="modal-header">

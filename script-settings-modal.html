@@ -7,11 +7,10 @@
    *
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp, openModalById, closeModalById)
    * @provides FlashcardApp.prototype: openSettings, closeSettings,
-   *   _refreshReviewPoolForRatioChange, saveSettingsAndClose, resetSettings, applyQuickMode,
+   *   saveSettingsAndClose, resetSettings, applyQuickMode,
    *   openSheetSettings, closeSheetSettings, enhanceSliderInteraction
    */
 
-  // 開啟設定
   FlashcardApp.prototype.openSettings = function() {
     var modal = openModalById(this, 'settings-modal');
     if (modal) {
@@ -19,7 +18,6 @@
     }
   };
   
-  // 關閉設定
   FlashcardApp.prototype.closeSettings = function(shouldRedisplay) {
     closeModalById(this, 'settings-modal');
     if (shouldRedisplay) {
@@ -27,123 +25,6 @@
     }
   };
   
-  /**
-   * 強制複習／特殊題題數變更後，立即重算目前複習池。
-   * 一般單字維持目前複習清單與順序，只重新挑選強制複習字與文法＋聽力特殊題並隨機穿插；
-   * 快速複習仍保留原本選擇的 N 個一般單字，不會退回一般輪播模式。
-   */
-  FlashcardApp.prototype._refreshReviewPoolForRatioChange = function() {
-    if (!this.words || this.words.length === 0) return;
-
-    // 正常情況下 currentWords 已包含目前篩選結果；空清單時重新套用一次篩選。
-    if (!this.currentWords || this.currentWords.length === 0) {
-      this.currentWords = this.applyAllFilters(this.words);
-    }
-
-    var currentWord = this.currentWords[this.currentIndex];
-    var currentWordId = (currentWord && currentWord.id !== undefined && currentWord.id !== null)
-      ? currentWord.id
-      : null;
-
-    // 保留目前仍要複習的一般單字；它們已套用過篩選，且不應因改比例而被重選。
-    var normalWords = [];
-    for (var i = 0; i < this.currentWords.length; i++) {
-      if (!isForcedReviewWord(this.currentWords[i]) &&
-          !this.isGrammarTransformationWord(this.currentWords[i]) &&
-          !this.isListeningReviewWord(this.currentWords[i])) {
-        normalWords.push(this.currentWords[i]);
-      }
-    }
-
-    // 強制複習字與文法題可略過一般篩選，但本回合已移除的字不可再加入。
-    var removedIds = {};
-    if (this.removedWords && this.removedWords.length > 0) {
-      for (var r = 0; r < this.removedWords.length; r++) {
-        removedIds[this.removedWords[r].id] = true;
-      }
-    }
-
-    var forcedReviewCandidates = [];
-    var grammarReviewCandidates = [];
-    var listeningReviewCandidates = [];
-    for (var w = 0; w < this.words.length; w++) {
-      var word = this.words[w];
-      if (removedIds[word.id]) continue;
-      if (this.isListeningReviewWord(word)) {
-        listeningReviewCandidates.push(word);
-      } else if (isForcedReviewWord(word)) {
-        forcedReviewCandidates.push(word);
-      } else if (this.isGrammarTransformationWord(word)) {
-        grammarReviewCandidates.push(word);
-      }
-    }
-
-    // 強制複習與文法複習各自依原本一般單字數計算，兩者不互相加入計算基準。
-    var grammarBaseCount = normalWords.length;
-    this.selectKKPhoneticLearningWords(normalWords);
-    var selectedForcedReviewWords = this.selectForcedReviewWords(
-      forcedReviewCandidates,
-      grammarBaseCount
-    );
-
-    var selectedSpecialReviewWords = this.selectSpecialReviewWords(
-      grammarReviewCandidates,
-      listeningReviewCandidates,
-      grammarBaseCount
-    );
-    var updatedWords = this.interleaveForcedReviewWords(normalWords, selectedForcedReviewWords);
-    updatedWords = this.interleaveForcedReviewWords(updatedWords, selectedSpecialReviewWords);
-
-    // 清掉舊清單的復原／待移除狀態，避免索引與新清單不一致。
-    this._clearRemovalUndoHalfExpireTimer();
-    this.removalUndoEntry = null;
-    this.pendingRemoval = null;
-    this.navigationHistory = [];
-    this.hideRestoreButton();
-
-    this.currentWords = updatedWords;
-    this.currentIndex = 0;
-    var preservedCurrentWord = false;
-
-    // 盡量留在原本正在看的單字；只有該字因比例改變被排除時才回到第一張。
-    if (currentWordId !== null) {
-      for (var c = 0; c < this.currentWords.length; c++) {
-        if (this.currentWords[c].id === currentWordId) {
-          this.currentIndex = c;
-          preservedCurrentWord = true;
-          break;
-        }
-      }
-    }
-
-    // 若強制複習設為 0 且原本只有強制複習字，會得到空複習池；
-    // 不進入 displayCurrentWord（空池會觸發新回合重載），只更新空狀態提示。
-    if (this.currentWords.length === 0) {
-      this.currentIndex = -1;
-      this.updateProgress();
-      this.updateActiveFilterDisplay();
-      if (typeof this.showNotification === 'function') {
-        this.showNotification('目前沒有可複習的單字', 'info');
-      }
-      return;
-    }
-
-    // displayCurrentWord 會重新啟動倒數；明確再更新一次進度，確保分母
-    //（實際複習總數）立即反映新的強制複習題數。
-    this.displayCurrentWord({ preserveCardTextVisibility: preservedCurrentWord });
-    this.updateProgress();
-    this.updateActiveFilterDisplay();
-
-    if (typeof this.showNotification === 'function') {
-      var counts = this.getSpecialReviewCounts(grammarBaseCount);
-      this.showNotification(
-        '複習題數已更新，共 ' + this.currentWords.length + ' 個單字（🔤 ' + counts.phonetic +
-          '、📝 ' + counts.grammar + '、🎧 ' + counts.listening + '）',
-        'success'
-      );
-    }
-  };
-
   /** 暫時刪除前的篩選後題庫，是設定預覽與舊比例換算的共同基準。 */
   FlashcardApp.prototype._getSpecialReviewPreviewSource = function() {
     var currentWords = this.currentWords || [];
@@ -191,7 +72,6 @@
     return counts;
   };
 
-  /** 可用特殊題來源；預覽重新載入後的名額，因此暫時移除不影響計算。 */
   FlashcardApp.prototype._getSpecialReviewAvailability = function() {
     var source = (this.words && this.words.length > 0) ? this.words : this._getSpecialReviewPreviewSource();
     var available = { forced: 0, grammar: 0, listening: 0 };
@@ -204,7 +84,6 @@
     return available;
   };
 
-  /** 以目前一般卡與可用題庫，計算儲存後實際會得到的總閃卡數。 */
   FlashcardApp.prototype.getSpecialReviewTotalPreview = function(rawCounts, enabled) {
     var reference = this.getSpecialReviewReferenceCount();
     var source = this._getSpecialReviewPreviewSource();
@@ -300,7 +179,6 @@
     this._updateSpecialReviewTotalPreview(counts, enabled);
   };
 
-  /** 總開關或任何題數與已儲存值不同時，提示儲存後會重新載入單字。 */
   FlashcardApp.prototype._updateRatioReloadHints = function() {
     var specialHint = document.getElementById('special-review-reload-hint');
     if (!specialHint) return;
@@ -317,7 +195,6 @@
     specialHint.setAttribute('aria-hidden', specialChanged ? 'false' : 'true');
   };
 
-  // 儲存設定並關閉
   FlashcardApp.prototype.saveSettingsAndClose = function() {
     var delaySlider = document.getElementById('delay-setting');
     var fontSizeSlider = document.getElementById('font-size-setting');
@@ -334,37 +211,29 @@
     if (fontSizeSlider) this.settings.fontSize = parseInt(fontSizeSlider.value);
     if (fontFamilySelect) this.settings.fontFamily = fontFamilySelect.value;
     
-    // 讀取顯示模式 radio buttons
     var selectedMode = document.querySelector('input[name="display-mode"]:checked');
     if (selectedMode) this.settings.displayMode = selectedMode.value;
     
-    // 讀取要會拼強制先中文開關
     var mustSpellChineseFirstToggle = document.getElementById('must-spell-chinese-first-setting');
     if (mustSpellChineseFirstToggle) this.settings.mustSpellChineseFirst = mustSpellChineseFirstToggle.checked;
     
-    // 讀取智慧計時開關
     var smartTimerToggle = document.getElementById('smart-timer-setting');
     if (smartTimerToggle) this.settings.smartTimerEnabled = smartTimerToggle.checked;
     
-    // 讀取計時進度條開關
     var showTimerToggle = document.getElementById('show-timer-progress-setting');
     if (showTimerToggle) this.settings.showTimerProgressBar = showTimerToggle.checked;
     
-    // 讀取計時進度條偏移量
     var timerOffsetInput = document.getElementById('timer-offset-setting');
     if (timerOffsetInput) this.settings.timerProgressBarOffset = parseInt(timerOffsetInput.value, 10) || 0;
     
-    // 讀取 KK 音標顯示開關
     var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
     if (kkPhoneticToggle) this.settings.showKKPhonetic = kkPhoneticToggle.checked;
 
-    // 讀取英文語法角色自動標注開關
     var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
     if (grammarAnnotationToggle) {
       this.settings.grammarAnnotationEnabled = grammarAnnotationToggle.checked;
     }
 
-    // 四類題數為唯一儲存來源；總開關不覆寫各項數字，舊百分比不再寫回。
     var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
     this.settings.specialReviewEnabled = specialReviewEnabledToggle ? specialReviewEnabledToggle.checked : true;
     var newSpecialReviewCounts = this._readSpecialReviewCountsFromControls(oldSpecialReviewCounts);
@@ -395,7 +264,6 @@
     } else if (oldDisplayMode !== this.settings.displayMode ||
                oldFontFamily !== this.settings.fontFamily ||
                oldGrammarAnnotationEnabled !== (this.settings.grammarAnnotationEnabled !== false)) {
-      // 如果顯示模式或字型改變，重新顯示當前單字
       this.redisplayCurrentWord();
     }
   };
@@ -447,7 +315,6 @@
     this.closeSettings();
   };
   
-  // 快速模式切換
   FlashcardApp.prototype.applyQuickMode = function(mode) {
     var details = [];
 
@@ -548,7 +415,6 @@
       ];
     }
 
-    // 非輪播模式時自動關閉輪播旗標
     if (mode !== 5 && this.settings.carouselMemoryMode) {
       this.settings.carouselMemoryMode = false;
     }
@@ -570,13 +436,10 @@
     this.updatePauseButtonState();
   };
 
-  // 開啟Google Sheet設定
   FlashcardApp.prototype.openSheetSettings = function() {
-    console.log('開啟 Google Sheet 設定畫面');
     var modal = openModalById(this, 'sheet-settings-modal');
     if (modal) {
       
-      // 還原所有區塊的可見性（上次選擇預設檔後可能被隱藏）
       var showIds = ['default-sheets-group', 'recent-sheets-group', 'sheet-id-group', 'load-sheets-group'];
       for (var i = 0; i < showIds.length; i++) {
         var el = document.getElementById(showIds[i]);
@@ -598,17 +461,14 @@
         saveBtn.disabled = true;
       }
       
-      // 顯示歷史記錄
       this.displaySheetHistory();
     }
   };
   
-  // 關閉Google Sheet設定
   FlashcardApp.prototype.closeSheetSettings = function() {
     closeModalById(this, 'sheet-settings-modal');
   };
 
-  // 增強滑桿交互體驗（點擊/觸摸任意位置即可跳到對應值）
   FlashcardApp.prototype.enhanceSliderInteraction = function(slider, valueElementId, unit) {
     if (!slider) return;
     
@@ -686,7 +546,6 @@
     slider.addEventListener('click', handleClick);
     slider.addEventListener('touchstart', handleTouchStart);
     
-    console.log('已增強滑塊交互體驗:', slider.id);
   };
 
 </script>

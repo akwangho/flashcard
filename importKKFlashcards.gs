@@ -21,14 +21,11 @@
  *   - verifyKKFlashcards()                  讀回全部列印，檢查 41 張完整
  */
 
-/** 閃卡工作表名稱（使用者已將原名「KK音標閃卡」改名） */
 var KK_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
 var KK_FLASHCARD_SPREADSHEET_ID = '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';
 
-/** data/kk-flashcards.json 的 GitHub raw 位址 */
 var KK_FLASHCARD_JSON_URL = 'https://raw.githubusercontent.com/akwangho/flashcard/master/data/kk-flashcards.json';
 
-/** KK 教學閃卡仍存於 WordGo；與已內建的固定音標查詢字庫無關。 */
 function getKKFlashcardTargetSpreadsheet_() {
   return SpreadsheetApp.openById(KK_FLASHCARD_SPREADSHEET_ID);
 }
@@ -39,7 +36,6 @@ var KK_FLASHCARD_HEADERS = [
   '例字', '例字音標', '自然發音對應', '注音輔助', '發音小訣竅', '延伸單字'
 ];
 
-/** 取得（或建立）閃卡工作表 */
 function getOrCreateKKFlashcardSheet_(ss) {
   var sheet = ss.getSheetByName(KK_FLASHCARD_SHEET_NAME);
   if (!sheet) {
@@ -52,7 +48,6 @@ function getOrCreateKKFlashcardSheet_(ss) {
   return sheet;
 }
 
-/** 讀取現有「週次 → 列號」索引（upsert 去重用） */
 function loadKKFlashcardWeekRows_(sheet) {
   var map = {};
   var lastRow = sheet.getLastRow();
@@ -117,11 +112,6 @@ function writeKKFlashcards_(parsed) {
   };
 }
 
-/**
- * 從 GitHub raw 匯入 41 張閃卡。Apps Script 編輯器 → 選 importKKFlashcardsFromGitHub → 執行。
- * @param {string} [jsonUrl] - 自訂 JSON 位址（預設 KK_FLASHCARD_JSON_URL）
- * @returns {Object} { success, added, updated, rows, sheet }
- */
 function importKKFlashcardsFromGitHub(jsonUrl) {
   var url = jsonUrl || KK_FLASHCARD_JSON_URL;
   console.log('下載閃卡 JSON:', url);
@@ -132,11 +122,6 @@ function importKKFlashcardsFromGitHub(jsonUrl) {
   return writeKKFlashcards_(JSON.parse(resp.getContentText()));
 }
 
-/**
- * 從 Google Drive 檔案匯入（先把 data/kk-flashcards.json 上傳 Drive 並開「知道連結的任何人」檢視）。
- * @param {string} fileId - Drive 檔案 ID
- * @returns {Object} { success, added, updated, rows, sheet }
- */
 function importKKFlashcardsFromDriveFile(fileId) {
   if (!fileId) throw new Error('需要 Drive 檔案 ID');
   var file = DriveApp.getFileById(fileId);
@@ -153,10 +138,6 @@ function importKKFlashcardsFromJson(jsonString) {
   return writeKKFlashcards_(JSON.parse(jsonString));
 }
 
-/**
- * 清空閃卡工作表資料（保留標題列；重新匯入前使用）。
- * @returns {Object} { success, clearedRows }
- */
 function clearKKFlashcards() {
   var ss = getKKFlashcardTargetSpreadsheet_();
   var sheet = getOrCreateKKFlashcardSheet_(ss);
@@ -167,10 +148,6 @@ function clearKKFlashcards() {
   return { success: true, clearedRows: cleared };
 }
 
-/**
- * 驗證：讀回閃卡工作表全部內容並列印摘要（檢查 41 張是否完整）。
- * @returns {Object} { success, count, missingWeeks }
- */
 function verifyKKFlashcards() {
   var ss = getKKFlashcardTargetSpreadsheet_();
   var sheet = ss.getSheetByName(KK_FLASHCARD_SHEET_NAME);

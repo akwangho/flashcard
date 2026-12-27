@@ -3,14 +3,12 @@
  * handleMarkVeryFamiliar, confirmMarkVeryFamiliar, cancelMarkVeryFamiliar
  * Spec: openspec/specs/difficulty-marking/spec.md (Increase / auto-decrease / mark very familiar)
  */
+var createApp = require('./setup').createApp;
 var app;
 var sampleWords;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   sampleWords = [
     { id: 0, english: 'apple', chinese: '蘋果', difficultyLevel: 0, sheetName: 'Sheet1', originalRowIndex: 2 },
@@ -26,7 +24,6 @@ beforeEach(function() {
 
 // ============================================================
 // increaseDifficulty — openspec/specs/difficulty-marking/spec.md
-// ============================================================
 describe('increaseDifficulty', function() {
 
   test('increases difficulty by 1', function() {
@@ -94,7 +91,6 @@ describe('increaseDifficulty', function() {
 
 // ============================================================
 // decreaseDifficulty — openspec/specs/difficulty-marking/spec.md
-// ============================================================
 describe('decreaseDifficulty', function() {
 
   test('decreases difficulty by 1', function() {
@@ -142,7 +138,6 @@ describe('decreaseDifficulty', function() {
 
 // ============================================================
 // handleMarkVeryFamiliar (D key double-press) — openspec/specs/difficulty-marking/spec.md
-// ============================================================
 describe('handleMarkVeryFamiliar', function() {
 
   test('shows confirmation on first press', function() {
@@ -195,7 +190,6 @@ describe('handleMarkVeryFamiliar', function() {
 
 // ============================================================
 // confirmMarkVeryFamiliar — openspec/specs/difficulty-marking/spec.md
-// ============================================================
 describe('confirmMarkVeryFamiliar', function() {
 
   test('enters pending removal state with isVeryFamiliar flag', function() {
@@ -248,7 +242,6 @@ describe('confirmMarkVeryFamiliar', function() {
 
 // ============================================================
 // confirmMarkVeryFamiliar – edge cases
-// ============================================================
 describe('confirmMarkVeryFamiliar edge cases', function() {
 
   test('syncs to backend when setting -999 in difficultyFilter mode', function() {
@@ -326,7 +319,6 @@ describe('confirmMarkVeryFamiliar edge cases', function() {
 
 // ============================================================
 // cancelMarkVeryFamiliar — openspec/specs/difficulty-marking/spec.md
-// ============================================================
 describe('cancelMarkVeryFamiliar', function() {
 
   test('clears pending state', function() {

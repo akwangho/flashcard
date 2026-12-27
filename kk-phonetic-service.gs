@@ -21,7 +21,6 @@
   //
   // REST 端點（Google Web App JSONP / doGet）: doGet 支援 ?action=kk&word=apple
   // 回傳 ContentService JSON，可讓外部程式或測試腳本直接查詢 KK 音標。
-  // ===========================================
 
   /**
   * 從 source code 內建字庫查找，完全不開啟或寫入使用者試算表。
@@ -60,10 +59,6 @@
     'ː': '', '(': '', ')': '', '.': ''
   };
 
-  /**
-  * ɝ 依重音分流：帶重音符（ˈ/ˌ）的音節裡保留 ɝ，其餘 → ɚ。
-  * 例：world /ˈwɝɫd/ → ˋwɝld；letter /ˈlɛtɝ/ → ˋlɛtɚ。
-  */
   function splitStressedEr_(s) {
     var out = '';
     var lastStressIdx = -1;
@@ -102,7 +97,6 @@
       } else if (/[a-zA-Z']/.test(ch)) {
         out += ch; // 一般子音字母直接保留
       }
-      // 其餘未知 IPA 符號（長音符、聲調等）捨棄
     }
     return out;
   }
@@ -124,7 +118,6 @@
       return { candidates: candidates, sources: sources };
     }
 
-    // 來源 1：Free Dictionary API（dictionaryapi.dev）
     try {
       var url1 = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(trimmed.toLowerCase());
       var resp1 = UrlFetchApp.fetch(url1, { muteHttpExceptions: true, followRedirects: true });
@@ -148,7 +141,6 @@
       console.warn('KK 音標外部查詢（Free Dictionary）失敗:', webError1);
     }
 
-    // 來源 2：moedict 英文 API（教育部；備援，原生 KK 音標）
     if (candidates.length === 0) {
       try {
         var url2 = 'https://www.moedict.tw/e/' + encodeURIComponent(trimmed) + '.json';
@@ -196,7 +188,6 @@
         return { success: false, word: word, candidates: [], source: 'none', error: '缺少單字' };
       }
 
-      // 1) 字庫工作表（TextFinder 快速查找，含 12.6 萬單字完整字庫）
       var key = trimmed.toLowerCase();
       var dictCandidates = lookupKKPhoneticAnywhere(key, wordsSheetId);
       if (dictCandidates.length > 0) {
@@ -238,7 +229,6 @@
       // 1.75) 片語（the Netherlands、hot dog 等以空白分隔的多字內容）：
       //       整串在字庫查不到，拆成各單字逐字查詢後組合（單字間以空白連接）。
       //       每個單字都查得到才回傳組合結果；任一字查無 → 空結果（不顯示錯誤的部分音標）。
-      //       超過 KK_PHONETIC_MAX_COMBINE_UNITS 個單字不組合（太長太雜亂；前端同樣不顯示）
       var phraseWords = splitPhraseIntoWords_(trimmed);
       if (phraseWords && phraseWords.length <= KK_PHONETIC_MAX_COMBINE_UNITS) {
         var phraseCandidates = [];
@@ -265,7 +255,6 @@
         }
       }
 
-      // 2) 外部字典 REST API
       var web = fetchKKPhoneticFromWeb(trimmed);
       if (web.candidates.length > 0) {
         console.log('KK 音標（外部 API）:', trimmed, web.candidates, web.sources);
@@ -278,7 +267,6 @@
         };
       }
 
-      // 查無資料
       return { success: true, word: trimmed, candidates: [], source: 'none' };
     } catch (error) {
       console.error('查詢 KK 音標失敗:', error);
@@ -353,11 +341,6 @@
     return combos;
   }
 
-  /**
-  * 診斷內建 KK 音標字庫與單字試查；不再回報任何工作表位置。
-  * @param {string} [testWord] - 順便試查的單字
-  * @returns {Object} 診斷資訊
-  */
   function debugKKPhonetics(testWord) {
     var info = {
       dictionary: 'source-code',

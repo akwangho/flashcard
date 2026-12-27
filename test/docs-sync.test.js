@@ -23,7 +23,6 @@ const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 // ---------------------------------------------------------------------------
 // 從原始碼抽出物件實字（大括號配對，跳過字串與註解）並求值
-// ---------------------------------------------------------------------------
 function extractObjectLiteral(src, anchor) {
   const anchorIdx = src.indexOf(anchor);
   if (anchorIdx === -1) throw new Error('找不到錨點: ' + anchor);
@@ -82,7 +81,6 @@ const pkg = JSON.parse(read('package.json'));
 
 // ---------------------------------------------------------------------------
 // 1. openspec 結構 lint：能力索引 ↔ 目錄 ↔ 規格格式
-// ---------------------------------------------------------------------------
 describe('openspec 結構（openspec/AGENTS.md 的斷言 → lint）', () => {
   const specDir = path.join(ROOT, 'openspec', 'specs');
   const actualCaps = fs.readdirSync(specDir).filter((d) =>
@@ -119,9 +117,6 @@ describe('openspec 結構（openspec/AGENTS.md 的斷言 → lint）', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// 2. AGENTS.md 架構事實 ↔ 程式碼
-// ---------------------------------------------------------------------------
 describe('AGENTS.md 架構事實 ↔ 程式碼', () => {
   const indexSrc = read('index.html');
   const includes = [...indexSrc.matchAll(/include\('([^']+)'\)/g)].map((m) => m[1]);
@@ -188,9 +183,6 @@ describe('AGENTS.md 架構事實 ↔ 程式碼', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// 3. project.md 檔案結構清單 ↔ 檔案系統
-// ---------------------------------------------------------------------------
 describe('project.md 檔案清單 ↔ 檔案系統', () => {
   const fileSection = projectMd.split('## File Structure')[1].split('## ')[0];
   const tokens = [...fileSection.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
@@ -227,7 +219,6 @@ describe('project.md 檔案清單 ↔ 檔案系統', () => {
 
 // ---------------------------------------------------------------------------
 // 4. project.md「Default Configuration」表 ↔ APP_CONSTANTS / 設定預設值（重點轉換）
-// ---------------------------------------------------------------------------
 describe('project.md 預設值表 ↔ 程式碼（source of truth 由測試執行）', () => {
   const expectDocMentions = (needle) => expect(projectMd).toContain(needle);
 
@@ -334,9 +325,6 @@ describe('project.md 預設值表 ↔ 程式碼（source of truth 由測試執�
   });
 });
 
-// ---------------------------------------------------------------------------
-// 5. Cursor Skills ↔ 程式碼
-// ---------------------------------------------------------------------------
 describe('Cursor Skills ↔ 程式碼', () => {
   const sheetSkill = read('.cursor/skills/wordgo-google-sheet/SKILL.md');
   const listeningSkill = read('.cursor/skills/wordgo-listening-authoring/SKILL.md');

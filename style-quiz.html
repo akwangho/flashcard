@@ -1,8 +1,6 @@
 <!-- style-quiz.html: quiz components, review filter modal -->
 <style>
-  /* ==========================================================================
-     QUIZ COMPONENTS
-     ========================================================================== */
+  
   
   .quiz-modal-content {
     max-width: 600px;
@@ -16,7 +14,7 @@
     justify-content: center;
   }
   
-  /* Quiz Introduction Screen */
+  
   .quiz-intro {
     text-align: center;
     padding: var(--spacing-xl);
@@ -76,7 +74,7 @@
     font-weight: bold;
   }
   
-  /* Quiz Progress Screen */
+  
   .quiz-progress-header {
     display: flex;
     justify-content: space-between;
@@ -133,7 +131,7 @@
     border: 2px solid rgba(255, 255, 255, 0.2);
   }
   
-  /* Quiz Options：兩欄等寬 grid，窄螢幕改為單欄。 */
+  
   .quiz-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -200,7 +198,7 @@
     font-weight: normal;
   }
   
-  /* Quiz Feedback */
+  
   .quiz-feedback {
     text-align: center;
     padding: var(--spacing-lg);
@@ -239,7 +237,7 @@
     line-height: 1.4;
   }
   
-  /* Quiz Result Screen */
+  
   .quiz-result-header {
     text-align: center;
     margin-bottom: var(--spacing-xl);
@@ -318,8 +316,7 @@
     border: 1px solid rgba(0, 255, 0, 0.3);
   }
   
-  /* 聽力練習結果畫面（index.html 使用 .quiz-result/.quiz-score/.quiz-final-score/.quiz-stat，
-     與測驗 modal 的 .quiz-result-score/.quiz-score-circle 是不同 class，原本完全沒樣式） */
+  
   .quiz-result h3 {
     font-size: var(--font-2xl);
     color: var(--text-color);
@@ -359,7 +356,7 @@
     color: var(--error-color);
   }
   
-  /* Wrong Review */
+  
   .quiz-wrong-review {
     margin-top: var(--spacing-lg);
   }
@@ -408,7 +405,7 @@
     font-weight: bold;
   }
   
-  /* Responsive Design for Quiz */
+  
   @media (max-width: 768px) {
     .quiz-modal-content {
       width: 95%;
@@ -458,9 +455,7 @@
     }
   }
 
-  /* ==========================================================================
-     REVIEW FILTER MODAL
-     ========================================================================== */
+  
 
   .review-filter-options {
     display: flex;
@@ -506,9 +501,7 @@
     flex-shrink: 0;
   }
 
-  /* ==========================================================================
-     LISTENING QUIZ COMPONENTS
-     ========================================================================== */
+  
 
   .listening-audio-area {
     display: -webkit-box;

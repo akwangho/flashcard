@@ -149,7 +149,6 @@ describe('grammar transformation dataset', function() {
       expect(promptWithoutHint.replace('___', card.blankAnswer)).toBe(card.answer);
     });
     data.cards.filter(function(card) { return card.transformation === 'fill-negative'; }).forEach(function(card) {
-      // 否定句的空格連同助動詞與 not 一起挖空。
       expect(card.prompt).not.toMatch(/\b(?:do|does)\b/);
       expect(card.prompt).not.toMatch(/\bnot\b/);
       expect(card.blankAnswer).toMatch(/^(?:do|does) not [a-z]+$/);
@@ -217,7 +216,6 @@ describe('grammar transformation dataset', function() {
     var hardSingle = new Set(hardEntries.filter(function(entry) { return normalize(entry.text).indexOf(' ') < 0; })
       .map(function(entry) { return normalize(entry.text); }));
     function wordCount(text) {
-      // 只計英文字，中文提示不算進句長。
       var withoutHints = String(text || '').replace(/\([^()]*\)/g, ' ');
       return withoutHints.trim().split(/\s+/).filter(Boolean).length;
     }
@@ -315,7 +313,6 @@ describe('grammar transformation dataset', function() {
       perBase[image.baseId] = image.imageUrl;
     });
     expect(Object.keys(perBase)).toHaveLength(50);
-    // 每個句子在資料集裡都用到自己的那一張網路圖片。
     data.cards.forEach(function(card) {
       expect(card.imageUrl).toBe(perBase[card.baseScenarioId]);
     });
@@ -604,7 +601,6 @@ describe('grammar transformation flashcard behavior', function() {
   test('uses the English answer length for smart phase-2 timing', function() {
     app.settings.smartTimerEnabled = true;
     app.settings.delayTime = 5;
-    // "You are angry." has 11 letters: 0.5 + 11 × 0.3 = 3.8 seconds.
     expect(app.getPhase2Delay()).toBeCloseTo(3.8, 5);
   });
 

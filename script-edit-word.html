@@ -12,9 +12,6 @@
    *   updateEditWordImagePreview, saveEditWord
    */
 
-  // ==========================================================================
-  // 編輯單字功能
-  // ==========================================================================
 
   /**
    * 設定編輯視窗的內容模式。
@@ -61,7 +58,6 @@
       return;
     }
 
-    // 記住編輯前的暫停狀態，編輯完成後恢復
     this._wasPausedBeforeEdit = this.userPaused;
     if (!this.userPaused) {
       this.userPaused = true;
@@ -72,7 +68,6 @@
     // 設置初始事件監聽器（只需一次）
     this.setupEditWordListeners();
 
-    // 填入當前單字資料
     var englishInput = document.getElementById('edit-word-english');
     var chineseInput = document.getElementById('edit-word-chinese');
     var difficultyInput = document.getElementById('edit-word-difficulty');
@@ -107,7 +102,6 @@
     var tagsInput = document.getElementById('edit-word-tags');
     if (tagsInput) tagsInput.value = (currentWord.tags && currentWord.tags.length > 0) ? currentWord.tags.join(', ') : '';
 
-    // 更新圖片預覽
     this.updateEditWordImagePreview(currentWord.image || '');
 
     // KK 音標資訊（顯示目前 I 欄音標；重新抓取按鈕於下方 listener 綁定）
@@ -116,14 +110,12 @@
       this._renderEditKKPhonetic(currentWord);
     }
 
-    // 記住正在編輯的單字 ID
     this._editingWordId = currentWord.id;
 
     var modal = document.getElementById('edit-word-modal');
     if (modal) modal.style.display = 'flex';
   };
 
-  // 關閉編輯單字模態框
   FlashcardApp.prototype.closeEditWordModal = function() {
     closeModalById(this, 'edit-word-modal');
     this._editingWordId = undefined;
@@ -136,7 +128,6 @@
       this._renderEditKKPhonetic(null);
     }
 
-    // 恢復編輯前的暫停狀態
     if (!this._wasPausedBeforeEdit) {
       this.userPaused = false;
       this.updatePauseButtonState();
@@ -145,7 +136,6 @@
     this._wasPausedBeforeEdit = undefined;
   };
 
-  // 更新不熟程度滑桿的顯示顏色
   FlashcardApp.prototype.updateEditWordDifficultyColor = function(level) {
     var valueEl = document.getElementById('edit-word-difficulty-value');
     if (!valueEl) return;
@@ -159,7 +149,6 @@
     valueEl.className = (valueEl.className + ' ' + cls).trim();
   };
 
-  // 設置編輯單字模態框事件監聽器
   FlashcardApp.prototype.setupEditWordListeners = function() {
     if (this._editWordListenersSetup) return;
     this._editWordListenersSetup = true;
@@ -247,7 +236,6 @@
     // 但中文等 IME 選字過程中按下的 Enter 不應該觸發儲存：
     //   1. e.isComposing === true（現代瀏覽器在 composition 進行中設定為 true）
     //   2. e.keyCode === 229（部分瀏覽器在 IME 處理 Enter 時會回傳此特殊值）
-    //   3. compositionend 後同一個 Enter 事件可能緊接著觸發（透過旗標過濾）
     var inputIds = [
       'edit-word-english', 'edit-word-chinese',
       'edit-word-image', 'edit-word-tags',
@@ -281,7 +269,6 @@
       }
     }
 
-    // 點擊圖片預覽以開啟全畫面放大檢視
     var previewImgEl = document.getElementById('edit-word-image-preview-img');
     if (previewImgEl) {
       previewImgEl.style.cursor = 'zoom-in';
@@ -303,7 +290,6 @@
     }
   };
 
-  // 開啟圖片放大檢視（lightbox）：點擊預覽圖片時呼叫
   FlashcardApp.prototype.openImageLightbox = function(url) {
     if (!url) return;
 
@@ -343,7 +329,6 @@
     }
 
     overlay.addEventListener('click', function(e) {
-      // 點擊背景或圖片本身（zoom-out）皆關閉
       if (e.target === overlay || e.target === img || e.target === closeBtn) {
         closeLightbox();
       }
@@ -352,7 +337,6 @@
     document.addEventListener('keydown', onKeyDown, true);
   };
 
-  // 更新編輯模態框的圖片預覽
   FlashcardApp.prototype.updateEditWordImagePreview = function(url) {
     var previewContainer = document.getElementById('edit-word-image-preview');
     var previewImg = document.getElementById('edit-word-image-preview-img');
@@ -386,7 +370,6 @@
     previewImg.src = url;
   };
 
-  // 儲存編輯的單字
   FlashcardApp.prototype.saveEditWord = function() {
     var self = this;
     var wordId = this._editingWordId;
@@ -423,7 +406,6 @@
       return;
     }
 
-    // 找到原始單字
     var word = null;
     for (var i = 0; i < this.words.length; i++) {
       if (this.words[i].id === wordId) {
@@ -444,7 +426,6 @@
     //  - 使用者選定候選（或重新抓取單一結果）→ 寫入選定音標
     //    （選定音標必須是本次查詢所屬英文的結果，防止先選音標再改單字的錯誤沿用）。
     //  - 英文單字本身被修改 → 清除欄位 I（避免新單字錯誤沿用舊音標）。
-    //  - 其餘情況 → 維持原值。
     var originalEnglish = this._editingOriginalEnglish;
     var englishChanged = originalEnglish !== undefined && originalEnglish !== null &&
       originalEnglish.trim().toLowerCase() !== newEnglish.trim().toLowerCase();
@@ -469,16 +450,13 @@
     var newKKAudioUrl = kkParsedValue.audioUrl;
 
     // I 欄寫入值：多候選（待確認、本次未選定）→ 保留完整候選清單（逗號分隔），
-    // 之後開啟編輯仍可直接選擇；其餘（手動輸入／已選定／已確認／清除）→ newKKPhonetic 原值
     var kkKeepPending = !kkManual && !kkSelectionValid && !englishChanged &&
       word.kkCandidates && word.kkCandidates.length > 1;
     var kkSheetValue = kkKeepPending
       ? word.kkCandidates.join(APP_CONSTANTS.KK_PHONETIC_DELIMITER)
       : newKKPhonetic;
-    // 音標已由人為確定（手動輸入／候選選定）或英文變更重置 → 視為已確認
     var kkConfirmed = kkManual || kkSelectionValid || englishChanged;
 
-    // 準備更新的屬性
     var properties = {
       english: newEnglish,
       chinese: newChinese,
@@ -540,7 +518,6 @@
       }
     }
 
-    // 呼叫後端更新 Google Sheet
     if (typeof google !== 'undefined' && google.script && google.script.run) {
       var rowIndex = word.originalRowIndex;
       if (rowIndex !== undefined && rowIndex !== -1) {
@@ -549,7 +526,6 @@
         google.script.run
           .withSuccessHandler(function(result) {
             if (result && result.success) {
-              console.log('單字屬性已同步到後端');
             } else {
               console.error('後端更新失敗:', result ? result.error : '未知錯誤');
               // 本地端與畫面已更新——後端寫入失敗必須通知使用者，
@@ -571,12 +547,10 @@
       }
     }
 
-    // 更新畫面顯示
     this.displayCurrentWord({ preserveCardTextVisibility: true });
     this.renderDifficultyLevel();
 
     this.closeEditWordModal();
-    console.log(isGrammarEdit ? '文法題目已更新:' : '單字已更新:', newEnglish, '-', newChinese, '★' + newDifficulty);
   };
 
 </script>

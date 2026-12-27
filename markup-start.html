@@ -44,7 +44,6 @@
       var legacyPlatformCheck = navigator.platform === 'MacIntel' && hasMultiTouch;
       var needsTapToStart = hasIPadInUA || isIPadOSAsMac || legacyPlatformCheck;
 
-      // 把結果暴露給 FlashcardApp，這樣 speak() 與 handleLoadingComplete 可以據此分支
       window.__flashcardNeedsTapToStart = needsTapToStart;
 
       if (!needsTapToStart) return;

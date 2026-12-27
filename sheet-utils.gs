@@ -23,9 +23,6 @@
     return Math.max(DIFFICULTY_VERY_FAMILIAR, Math.min(10, n));
   }
 
-  // ===========================================
-  // 工具函數 (Utility Functions)
-  // ===========================================
 
   /**
   * 正規化 A 欄「要會拼」值為 -1 / 0 / 0.5 / 1。
@@ -52,9 +49,6 @@
     return 1;
   }
 
-  /**
-  * 驗證和清理 Sheet ID
-  */
   function validateAndCleanSheetId(sheetId) {
     if (!sheetId || sheetId.trim() === '') {
       throw new Error('請提供有效的 Google Sheet ID');
@@ -62,21 +56,15 @@
     return sheetId.trim();
   }
 
-  /** 文法句型轉換讀寫路由（與 grammarFlashcards.gs 的產生器常數分開命名） */
   var GRAMMAR_ROUTING_SHEET_NAME = '文法句型轉換';
   var GRAMMAR_ROUTING_SPREADSHEET_ID = '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM';
   var LISTENING_WORKSHEET_PREFIX = '聽力';
   var LISTENING_REVIEW_ALL_SHEETS = '__聽力全部__';
 
-  /** 所有以「聽力」開頭的工作表都是真人音檔聽力教材。 */
   function isListeningReviewSheetName(sheetName) {
     return typeof sheetName === 'string' && sheetName.indexOf(LISTENING_WORKSHEET_PREFIX) === 0;
   }
 
-  /**
-   * 依工作表名稱決定實際試算表。
-   * 文法題固定來自 WordGo Data Sheet，不受使用者目前選取的試算表影響。
-   */
   function resolveSpreadsheetIdForSheetName(sheetId, sheetName) {
     if (sheetName === GRAMMAR_ROUTING_SHEET_NAME ||
         sheetName === KK_PHONETIC_FLASHCARD_SHEET_NAME ||
@@ -109,13 +97,11 @@ function countValidWords(sheet) {
     // 讀取 A1 欄位（存放總單字數，與欄位常數無關）
     const countValue = sheet.getRange(1, 1).getValue();
     
-    // 檢查值是否存在
     if (countValue === null || countValue === undefined || countValue === '') {
       console.log('工作表', sheet.getName(), '的 A1 欄位無值');
       return null;
     }
     
-    // 轉換為數字並驗證
     const wordCount = Number(countValue);
     if (isNaN(wordCount) || wordCount < 0) {
       console.log('工作表', sheet.getName(), '的 A1 欄位值無效:', countValue);
@@ -216,7 +202,6 @@ function countValidWords(sheet) {
 
     // 讀取 A 欄（第1欄，index 0）的「要會拼」標記
     // 0/空 = 不需會拼；1 = 衝刺要會拼單字（考前衝刺，混合模式強制先中文）；
-    // 0.5 = 隨機要會拼單字（初學或已熟練，混合模式強制先中文時仍隨機）
     var mustSpell = normalizeMustSpell(rowData[COL.MUST_SPELL]);
 
     // 讀取 H 欄：標籤（以半形或全形逗號分隔）
@@ -233,8 +218,6 @@ function countValidWords(sheet) {
     }
 
     // 讀取 I 欄：KK 音標（可能不存在（舊資料列長度不足），需檢查長度）。
-    // 多候選以逗號分隔（查詢自動寫回的暫定值）：kkPhonetic = 第一候選（顯示值），
-    // kkCandidates = 全部候選（>1 筆 → 前端以待確認顏色標示，按 E 編輯可直接選擇）
     var isListeningReview = isListeningReviewSheetName(sheetName);
     var rawColumnI = rowData.length > COL.KK_PHONETIC ? rowData[COL.KK_PHONETIC] : '';
     var kkParsed = isListeningReview
@@ -260,9 +243,6 @@ function countValidWords(sheet) {
     };
   }
 
-  /**
-  * 根據英文和中文內容尋找工作表中的行索引
-  */
   function findWordRowIndex(sheet, englishWord, chineseWord) {
     const data = sheet.getDataRange().getValues();
     

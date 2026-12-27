@@ -12,7 +12,6 @@
    *   isReversedForCurrentWord, getPhase2Delay, reapplyFilters
    */
 
-  // 增加不熟程度（+1，最高10；負數直接跳到1）
   FlashcardApp.prototype.increaseDifficulty = function() {
     if (this.currentWords.length === 0) return;
     
@@ -37,7 +36,6 @@
     this.updateSrsData(currentWord);
     
     this.renderDifficultyLevel();
-    console.log('增加不熟程度:', currentWord.english, '→ ★' + newLevel);
   };
 
   FlashcardApp.prototype.decreaseDifficulty = function(word) {
@@ -53,7 +51,6 @@
     this.syncDifficultyToBackend(word);
     this.updateSrsData(word);
     
-    console.log('減少不熟程度:', word.english, '→ ★' + newLevel);
   };
 
   FlashcardApp.prototype.syncDifficultyToBackend = function(word) {
@@ -80,9 +77,6 @@
     this.increaseDifficulty();
   };
   
-  /**
-   * 共用：更新不熟程度 UI（文字 + CSS class）
-   */
   FlashcardApp.prototype._renderDifficultyUI = function(display, levelEl, level) {
     if (level === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_FAMILIAR) {
       levelEl.textContent = '✓';
@@ -122,7 +116,6 @@
     var enZhEl = document.getElementById('en-zh-indicator');
     
     var currentWord = this.currentWords[this.currentIndex];
-    // 0.5 / 1 → ✍️要會拼；-1 → 👁英翻中；0 → 皆不顯示
     var ms = currentWord ? this.normalizeMustSpell(currentWord.mustSpell) : 0;
     if (mustSpellEl) {
       mustSpellEl.style.display = (ms === 1 || ms === 0.5) ? 'inline-block' : 'none';
@@ -165,7 +158,6 @@
     var disableSmartTimer = (this.normalizeMustSpell(currentWord.mustSpell) > 0 && difficulty > 0) || (difficulty >= 3);
 
     if (isReversed || isGrammarTransformation) {
-      // 文法轉換卡第二面是英文答案，不是中文翻譯，因此依英文字母數計算智慧延遲。
       var english = isGrammarTransformation ? (currentWord.chinese || '') : (currentWord.english || '');
       var letterCount = english.replace(/[^a-zA-Z]/g, '').length;
       if (letterCount === 0) return this.settings.delayTime;

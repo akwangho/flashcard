@@ -4,13 +4,11 @@
  * updateMutedIndicator, clearSpeechWait, waitForSpeechThenExecute
  * Spec: openspec/specs/voice-tts/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   // Reset speech mocks
   global.speechSynthesis.speaking = false;
@@ -21,15 +19,11 @@ beforeEach(function() {
 });
 
 afterEach(function() {
-  // Clean up timers
   if (app._speechWaitInterval) clearInterval(app._speechWaitInterval);
   if (app._speechWaitTimeout) clearTimeout(app._speechWaitTimeout);
   jest.restoreAllMocks();
 });
 
-// ============================================================
-// isJapaneseText
-// ============================================================
 describe('isJapaneseText', function() {
 
   test('detects hiragana', function() {
@@ -68,8 +62,6 @@ describe('isJapaneseText', function() {
   });
 
   // Note: Chinese characters overlap with Japanese kanji range,
-  // so Chinese text will also return true - this is expected behavior
-  // since the regex checks for CJK unified ideographs
   test('detects text with CJK characters (Chinese/Japanese ambiguous)', function() {
     expect(app.isJapaneseText('中文')).toBe(true); // CJK chars in range
   });
@@ -77,7 +69,6 @@ describe('isJapaneseText', function() {
 
 // ============================================================
 // speakEnglishLetters (letter spell-out) — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('speakEnglishLetters', function() {
 
   test('calls callback immediately when voice disabled', function() {
@@ -117,7 +108,6 @@ describe('speakEnglishLetters', function() {
     app.voiceSettings.enabled = true;
     app.voiceSettings.spellOutLetters = true;
     app.speakEnglishLetters('hi', function() {});
-    // Should speak 'h' first
     expect(global.speechSynthesis.speak).toHaveBeenCalled();
     var firstUtterance = global.speechSynthesis.speak.mock.calls[0][0];
     expect(firstUtterance.text).toBe('h');
@@ -137,7 +127,6 @@ describe('speakEnglishLetters', function() {
     app.voiceSettings.enabled = true;
     app.voiceSettings.spellOutLetters = true;
     app.speakEnglishLetters('a-b', function() {});
-    // Should speak 'a' as letter-name-forcing spelling ("eigh")
     var firstUtterance = global.speechSynthesis.speak.mock.calls[0][0];
     expect(firstUtterance.text).toBe('eigh');
   });
@@ -153,7 +142,6 @@ describe('speakEnglishLetters', function() {
 
 // ============================================================
 // _letterToSpeakable (letter-name forcing) — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('_letterToSpeakable', function() {
 
   test('maps lowercase "a" to letter-name spelling "eigh"', function() {
@@ -167,14 +155,10 @@ describe('_letterToSpeakable', function() {
   test('passes non-"a" letters through unchanged', function() {
     expect(app._letterToSpeakable('b')).toBe('b');
     expect(app._letterToSpeakable('z')).toBe('z');
-    // "i" is spoken as the word "I" /aɪ/, which IS the letter name
     expect(app._letterToSpeakable('i')).toBe('i');
   });
 });
 
-// ============================================================
-// speakEnglishLettersSpaced (must-spell single-utterance spell-out)
-// ============================================================
 describe('speakEnglishLettersSpaced', function() {
 
   beforeEach(function() {
@@ -203,7 +187,6 @@ describe('speakEnglishLettersSpaced', function() {
 
 // ============================================================
 // speakWord (EN/JA routing) — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('speakWord', function() {
 
   test('does nothing for empty text', function() {
@@ -240,7 +223,6 @@ describe('speakWord', function() {
 
 // ============================================================
 // KK 音標發音 — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('isKKPhoneticText', function() {
 
   test('detects single-symbol KK phonetic strings', function() {
@@ -328,7 +310,6 @@ describe('speakKKPhonetic', function() {
 // ============================================================
 // KK 音標真人音檔播放（akwangho.github.io/kk-audio/）
 // openspec/specs/voice-tts/spec.md：音檔優先，TTS 為後備
-// ============================================================
 describe('speakKKPhonetic audio clips', function() {
   var FakeAudio;
   var realCreateElement;
@@ -429,7 +410,6 @@ describe('speakKKPhonetic audio clips', function() {
 
 // ============================================================
 // speakEnglishWord — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('speakEnglishWord', function() {
 
   test('does nothing when voice disabled', function() {
@@ -498,7 +478,6 @@ describe('speakEnglishWord', function() {
     var lettersSpy = jest.spyOn(app, 'speakEnglishLetters');
     var slowRate = APP_CONSTANTS.SLOW_SPEECH_RATE;
 
-    // Simulate P-key even press: bump playId, set slow override, speak whole word only
     app._speechPlayId = (app._speechPlayId || 0) + 1;
     app._speechRateOverride = slowRate;
     app.speakEnglishWordOnly('cold');
@@ -524,13 +503,11 @@ describe('speakEnglishWord', function() {
     var spacedUtterance = global.speechSynthesis.speak.mock.calls[0][0];
     expect(spacedUtterance.text).toBe('c o l d');
 
-    // P key: invalidate in-flight spell-out then speak whole word
     app._speechPlayId = (app._speechPlayId || 0) + 1;
     global.speechSynthesis.speak.mockClear();
     app.speakEnglishWordOnly('cold');
     expect(global.speechSynthesis.speak.mock.calls[0][0].text).toBe('cold');
 
-    // Stale spaced onend must NOT schedule another full-word speak
     var callsBefore = global.speechSynthesis.speak.mock.calls.length;
     spacedUtterance.onend();
     jest.advanceTimersByTime(APP_CONSTANTS.SPELL_LETTER_GAP_MS);
@@ -551,7 +528,6 @@ describe('speakEnglishWord', function() {
 
 // ============================================================
 // _shouldSpellOutCurrentWord (spell-out scope) — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('_shouldSpellOutCurrentWord', function() {
 
   function setCurrent(mustSpell) {
@@ -632,7 +608,6 @@ describe('_shouldSpellOutCurrentWord', function() {
 
 // ============================================================
 // speakChineseWord — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('speakChineseWord', function() {
 
   test('does nothing when chineseEnabled is false', function() {
@@ -659,9 +634,7 @@ describe('speakChineseWord', function() {
     app.voiceSettings.chineseEnabled = true;
     global.speechSynthesis.speaking = true;
     app.speakChineseWord('蘋果');
-    // Should not speak immediately
     expect(global.speechSynthesis.speak).not.toHaveBeenCalled();
-    // Should have set up polling interval
     expect(app.chineseWaitInterval).not.toBeNull();
     jest.useRealTimers();
   });
@@ -674,17 +647,12 @@ describe('speakChineseWord', function() {
     var firstInterval = app.chineseWaitInterval;
     expect(firstInterval).not.toBeNull();
 
-    // Call again
     app.speakChineseWord('香蕉');
-    // Old interval should be replaced
     expect(app.chineseWaitInterval).not.toBe(firstInterval);
     jest.useRealTimers();
   });
 });
 
-// ============================================================
-// speakChineseWordNow
-// ============================================================
 describe('speakChineseWordNow', function() {
 
   test('does nothing for empty text', function() {
@@ -703,7 +671,6 @@ describe('speakChineseWordNow', function() {
 
 // ============================================================
 // toggleVoice — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('toggleVoice', function() {
 
   test('toggles enabled from true to false', function() {
@@ -750,7 +717,6 @@ describe('toggleVoice', function() {
 
 // ============================================================
 // updateVoiceButtonState — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('updateVoiceButtonState', function() {
 
   test('shows speaker icon when enabled', function() {
@@ -772,7 +738,6 @@ describe('updateVoiceButtonState', function() {
 
 // ============================================================
 // updateMutedIndicator — openspec/specs/voice-tts/spec.md
-// ============================================================
 describe('replayCurrentWordAudio (P key)', function() {
   beforeEach(function() {
     app.voiceSettings.enabled = true;
@@ -847,7 +812,6 @@ describe('replayCurrentWordAudio (P key)', function() {
 
     app.replayCurrentWordAudio();
     var secondRate = global.speechSynthesis.speak.mock.calls[1][0].rate;
-    // 慢速 = 固定 0.05（不隨語音速率縮放）
     expect(secondRate).toBe(APP_CONSTANTS.SLOW_SPEECH_RATE); // 第 2 次：慢速
   });
 
@@ -858,7 +822,6 @@ describe('replayCurrentWordAudio (P key)', function() {
     app.replayCurrentWordAudio();
     expect(global.speechSynthesis.speak.mock.calls[0][0].rate).toBe(app.voiceSettings.rate);
 
-    // 第 2、3、4 次都維持正常速度（例句放慢沒學習價值）
     app.replayCurrentWordAudio();
     app.replayCurrentWordAudio();
     app.replayCurrentWordAudio();
@@ -887,11 +850,9 @@ describe('replayCurrentWordAudio (P key)', function() {
 
     app.replayCurrentWordAudio();
 
-    // cancel 後尚未確定停下來 → 先不播
     expect(global.speechSynthesis.cancel).toHaveBeenCalled();
     expect(global.speechSynthesis.speak).not.toHaveBeenCalled();
 
-    // 引擎回報不再播放 → 才真正重播（此時為第 1 次 → 正常速度）
     global.speechSynthesis.speaking = false;
     jest.advanceTimersByTime(APP_CONSTANTS.SPEECH_RESTART_POLL_MS);
     expect(global.speechSynthesis.speak).toHaveBeenCalledTimes(1);
@@ -909,13 +870,11 @@ describe('replayCurrentWordAudio (P key)', function() {
     app.voiceSettings.enabled = true;
     global.speechSynthesis.speaking = true;
 
-    // 第一次：發音中
     app.replayCurrentWordAudio();
     global.speechSynthesis.speaking = false;
     jest.advanceTimersByTime(APP_CONSTANTS.SPEECH_RESTART_POLL_MS);
     expect(global.speechSynthesis.speak).toHaveBeenCalledTimes(1);
 
-    // 連按兩下（第 2 下排程、第 3 下立即）：只應播最後一次，且是正常速度
     global.speechSynthesis.speaking = true;
     app.replayCurrentWordAudio();          // 第 2 下 → 慢速（排程中）
     global.speechSynthesis.speaking = false;
@@ -984,9 +943,6 @@ describe('updateMutedIndicator', function() {
   });
 });
 
-// ============================================================
-// clearSpeechWait (NEW - 語音等待清理)
-// ============================================================
 describe('clearSpeechWait', function() {
 
   test('clears _speechWaitInterval', function() {
@@ -1020,7 +976,6 @@ describe('clearSpeechWait', function() {
 
 // ============================================================
 // _speechSequenceActive flag (字母拼讀+單字發音序列)
-// ============================================================
 describe('_speechSequenceActive flag', function() {
 
   test('speakEnglishWord sets flag when spellOutLetters enabled', function() {
@@ -1065,7 +1020,6 @@ describe('_speechSequenceActive flag', function() {
     app.waitForSpeechThenExecute(cb);
     expect(cb).not.toHaveBeenCalled();
 
-    // Simulate sequence completing
     app._speechSequenceActive = false;
     jest.advanceTimersByTime(200);
     jest.advanceTimersByTime(400);
@@ -1074,9 +1028,6 @@ describe('_speechSequenceActive flag', function() {
   });
 });
 
-// ============================================================
-// waitForSpeechThenExecute (語音等待機制)
-// ============================================================
 describe('waitForSpeechThenExecute', function() {
 
   test('executes callback immediately when no speech features enabled', function() {
@@ -1116,9 +1067,7 @@ describe('waitForSpeechThenExecute', function() {
     global.speechSynthesis.speaking = true;
     var cb = jest.fn();
     app.waitForSpeechThenExecute(cb);
-    // Should NOT execute immediately
     expect(cb).not.toHaveBeenCalled();
-    // Should set up interval
     expect(app._speechWaitInterval).not.toBeNull();
     expect(app._speechWaitTimeout).not.toBeNull();
     jest.useRealTimers();
@@ -1146,7 +1095,6 @@ describe('waitForSpeechThenExecute', function() {
     app.waitForSpeechThenExecute(cb);
     expect(cb).not.toHaveBeenCalled();
 
-    // Simulate speech finishing
     global.speechSynthesis.speaking = false;
     jest.advanceTimersByTime(200); // Trigger the polling interval
     jest.advanceTimersByTime(400); // Trigger the 300ms delay after polling detects completion
@@ -1163,9 +1111,7 @@ describe('waitForSpeechThenExecute', function() {
     var cb = jest.fn();
     app.waitForSpeechThenExecute(cb);
 
-    // Pause the app
     app.isPaused = true;
-    // Simulate speech finishing
     global.speechSynthesis.speaking = false;
     jest.advanceTimersByTime(600);
     expect(cb).not.toHaveBeenCalled();
@@ -1181,11 +1127,9 @@ describe('waitForSpeechThenExecute', function() {
     var cb = jest.fn();
     app.waitForSpeechThenExecute(cb);
 
-    // Should NOT fire at 30 seconds
     jest.advanceTimersByTime(30000);
     expect(cb).not.toHaveBeenCalled();
 
-    // Should fire at 60 seconds
     jest.advanceTimersByTime(30000);
     expect(cb).toHaveBeenCalled();
     jest.useRealTimers();

@@ -17,7 +17,6 @@
   var GRAMMAR_ROLE_AUXILIARY = 'auxiliary';
   var GRAMMAR_ROLE_BE = 'be';
 
-  /** 常見原形動詞：供 modal / do-support 文法的後備判斷使用。 */
   var GRAMMAR_COMMON_VERBS = {
     'be': true, 'become': true, 'begin': true, 'believe': true, 'break': true,
     'bring': true, 'build': true, 'buy': true, 'call': true, 'come': true,
@@ -51,10 +50,6 @@
     'ought': true, 'cannot': true
   };
 
-  /**
-   * 連繫動詞（linking verb）：後面接的是主語補語（形容詞／名詞），
-   * 例如 `I feel glad.`、`She seems happy.`、`He became a teacher.`。
-   */
   var GRAMMAR_LINKING_VERBS = {
     'become': true, 'became': true, 'becoming': true,
     'seem': true, 'seemed': true, 'seeming': true,
@@ -73,10 +68,6 @@
     'prove': true, 'proved': true, 'proven': true, 'proving': true
   };
 
-  /**
-   * 常見主語補語形容詞。放在 BE／連繫動詞後時是形容詞而非動詞；
-   * 特別涵蓋 compromise 容易誤判的 `glad / happy / ready / willing`。
-   */
   var GRAMMAR_PREDICATE_ADJECTIVES = {
     'able': true, 'afraid': true, 'alive': true, 'alone': true,
     'angry': true, 'anxious': true, 'ashamed': true, 'available': true,
@@ -103,7 +94,6 @@
     'flushed': true, 'stuck': true
   };
 
-  /** 常見副詞：句首誤判成動詞時，依後方主語判斷。 */
   var GRAMMAR_COMMON_ADVERBS = {
     'soon': true, 'already': true, 'still': true, 'then': true,
     'now': true, 'today': true, 'tomorrow': true, 'yesterday': true,
@@ -112,9 +102,6 @@
     'often': true, 'sometimes': true, 'usually': true
   };
 
-  /**
-   * 容易在名詞位置被標成動詞的常見字；只有符合名詞上下文時才清除標注。
-   */
   var GRAMMAR_NOUN_CONTEXT_WORDS = {
     'bikes': true, 'blocks': true, 'books': true, 'christmas': true,
     'drinks': true, 'hunt': true, 'known': true, 'market': true, 'net': true,
@@ -182,11 +169,6 @@
     return false;
   };
 
-  /**
-   * 取得 term 的小寫文字（保留英文撇號，移除首尾非英文字元）。
-   * @param {Object} term - compromise term
-   * @returns {string}
-   */
   FlashcardApp.prototype._grammarTermText = function(term) {
     if (!term) return '';
     var text = (term.text || term.implicit || '').toLowerCase();
@@ -203,8 +185,6 @@
     if (!term) return null;
     var word = this._grammarTermText(term);
 
-    // `to` 是不定詞／介詞標記，不是句中動詞；短語动词的 particle
-    // （look forward、give up 的 forward/up）也不是主要動詞。
     if (word === 'to' || word === 'it') return null;
     if (this._grammarTermHasTag(term, 'Particle')) return null;
 
@@ -219,7 +199,6 @@
       return GRAMMAR_ROLE_BE;
     }
 
-    // Modal / have / do 等助動詞與其縮寫。
     if (GRAMMAR_MODAL_WORDS[word]) return GRAMMAR_ROLE_AUXILIARY;
     if (word === "i've" || word === "you've" || word === "we've" ||
         word === "they've" || word === "i'd" || word === "you'd" ||
@@ -246,11 +225,6 @@
     return null;
   };
 
-  /**
-   * 判斷單字是否為常見原形動詞。
-   * @param {string} word - 小寫英文單字
-   * @returns {boolean}
-   */
   FlashcardApp.prototype._grammarIsCommonVerb = function(word) {
     return !!(word && GRAMMAR_COMMON_VERBS[word]);
   };
@@ -313,7 +287,6 @@
         // PastTense 被動式（was called Tom）則保留動詞角色。
         if (!isGerund && !isParticiple && !isPastTense) target.role = null;
       } else if (isLinkingVerb) {
-        // 連繫動詞 + 形容詞 + to infinitive，例如 `feel glad to see you.`。
         var nextIndex = this._grammarNextContentIndex(units, targetIndex + 1);
         var nextWord = nextIndex >= 0 ? this._grammarTermText(units[nextIndex].term) : '';
         if (nextWord === 'to' && !isGerund && !isParticiple) target.role = null;
@@ -321,10 +294,6 @@
     }
   };
 
-  /**
-   * 修正片語助動詞：`used to ...`、`about to ...`。
-   * @param {Array<Object>} units - 可見詞彙單元
-   */
   FlashcardApp.prototype._grammarApplyPhraseAuxiliaries = function(units) {
     for (var i = 0; i < units.length - 1; i++) {
       var word = this._grammarTermText(units[i].term);
@@ -367,7 +336,6 @@
         var term = units[j].term;
         var termWord = this._grammarTermText(term);
 
-        // 子句邊界後的動詞不屬於目前 do-support 結構。
         if (this._grammarTermHasTag(term, 'Connector') ||
             this._grammarTermHasTag(term, 'Conjunction') ||
             termWord === 'when' || termWord === 'where' || termWord === 'why') {
@@ -401,7 +369,6 @@
           }
         }
 
-        // compromise 可能把 `like` 判成介詞；已知動詞且位於主詞後時仍視為主要動詞。
         if (foundSubject && !units[j].role && this._grammarIsCommonVerb(termWord)) {
           units[j].role = GRAMMAR_ROLE_VERB;
           foundVerb = j;
@@ -412,17 +379,12 @@
       if (foundVerb >= 0) {
         units[candidateIndex].role = GRAMMAR_ROLE_AUXILIARY;
       } else if (foundDoForm >= 0) {
-        // `What do you do...?`：第一個 do 是助動詞，第二個 do 是主要動詞。
         units[candidateIndex].role = GRAMMAR_ROLE_AUXILIARY;
         units[foundDoForm].role = GRAMMAR_ROLE_VERB;
       }
     }
   };
 
-  /**
-   * 補強 modal 後方的主要動詞（例如 `can swim`）。
-   * @param {Array<Object>} units - 可見詞彙單元
-   */
   FlashcardApp.prototype._grammarApplyModalFallback = function(units) {
     for (var i = 0; i < units.length; i++) {
       if (units[i].role !== GRAMMAR_ROLE_AUXILIARY) continue;
@@ -446,11 +408,6 @@
     }
   };
 
-  /**
-   * 補強 compromise 誤標為介詞的常見動詞。
-   * 例如 `I like to ride...` 的 like 可能是 Preposition，但此處是主要動詞。
-   * @param {Array<Object>} units - 可見詞彙單元
-   */
   FlashcardApp.prototype._grammarApplyCommonVerbFallback = function(units) {
     for (var i = 1; i < units.length; i++) {
       if (units[i].role) continue;
@@ -461,7 +418,6 @@
         continue;
       }
 
-      // `Computers connect us...` 的 connect 可能被 compromise 判成名詞。
       if (word === 'connect' && i + 1 < units.length &&
           this._grammarTermHasTag(previousTerm, 'Noun') &&
           this._grammarTermHasTag(units[i + 1].term, 'Pronoun')) {
@@ -483,7 +439,6 @@
       var nextTerm = i + 1 < units.length ? units[i + 1].term : null;
       var pre = units[i].term.pre || '';
 
-      // 句首動詞後接受詞／子句時，是祈使句主要動詞。
       if (i === 0 && this._grammarIsCommonVerb(word) && nextTerm &&
           (this._grammarTermHasTag(nextTerm, 'Determiner') ||
            this._grammarTermHasTag(nextTerm, 'Noun') ||
@@ -492,13 +447,11 @@
         continue;
       }
 
-      // 引號內的 `Welcome!` 是動詞，不是歡迎詞名詞。
       if (word === 'welcome' && /[\"“]/.test(pre)) {
         units[i].role = GRAMMAR_ROLE_VERB;
         continue;
       }
 
-      // `let the hammer slip` / `let me go` 的 let 是使役動詞。
       if (word === 'let' && nextTerm &&
           this._grammarTermHasTag(nextTerm, 'Determiner')) {
         units[i].role = GRAMMAR_ROLE_VERB;
@@ -536,7 +489,6 @@
         previousIndex--;
       }
 
-      // `have cooked food`：cooked 是主要動詞，前方是 auxiliary。
       if (previousIndex < 0) {
         units[i].role = null;
         continue;
@@ -545,7 +497,6 @@
       var previous = units[previousIndex];
       var previousTerm = previous.term;
 
-      // `fried food`、`the delicious fried food`：分詞直接修飾後方名詞。
       if (this._grammarTermHasTag(previousTerm, 'Determiner') ||
           this._grammarTermHasTag(previousTerm, 'Adjective') ||
           this._grammarTermHasTag(previousTerm, 'Possessive') ||
@@ -554,7 +505,6 @@
         continue;
       }
 
-      // `bought fried food`：分詞位於另一個主要動詞後，仍是名詞修飾語。
       var previousIsLexicalVerb =
         this._grammarTermHasTag(previousTerm, 'Verb') &&
         !this._grammarTermHasTag(previousTerm, 'Auxiliary') &&
@@ -589,9 +539,6 @@
       var modifierTerm = units[i - 1].term;
       if (!this._grammarTermHasTag(modifierTerm, 'Noun')) continue;
 
-      // 向前回溯名詞修飾語鏈，找出其限定詞或所有格修飾語。
-      // 例如 `our very important video call` 會依序略過 important / very，
-      // 再由 our 確認整個片語是名詞片語。
       var hasNounPhraseGovernor = false;
       for (var j = i - 2; j >= 0; j--) {
         var term = units[j].term;
@@ -630,7 +577,6 @@
       var previousTerm = previous ? previous.term : null;
       var nextTerm = next ? next.term : null;
 
-      // `All my teammates...` 的 All 是限定詞。
       if (word === 'all' && nextTerm &&
           (this._grammarTermHasTag(nextTerm, 'Possessive') ||
            this._grammarTermHasTag(nextTerm, 'Noun') ||
@@ -639,7 +585,6 @@
         continue;
       }
 
-      // `Soon, the cat...` 的 Soon 是副詞。
       if (GRAMMAR_COMMON_ADVERBS[word] && i === 0 && nextTerm) {
         var afterNext = i + 2 < units.length ? units[i + 2] : null;
         var adverbFollowedByNoun =
@@ -652,7 +597,6 @@
         }
       }
 
-      // `What was the weather like when...?` 的 like 是介詞。
       if (word === 'like' && previousTerm && nextTerm &&
           this._grammarTermHasTag(previousTerm, 'Noun')) {
         var likeNextWord = this._grammarTermText(nextTerm);
@@ -663,7 +607,6 @@
         continue;
       }
 
-      // `nothing to do` 的 do 是名詞，不是動詞。
       if (word === 'do' && previousTerm && i >= 2) {
         var nominalObject = units[i - 2];
         if (this._grammarTermText(previous.term) === 'to' &&
@@ -679,14 +622,12 @@
         }
       }
 
-      // `the better ...` 的 better 是比較級形容詞。
       if (word === 'better' && previousTerm &&
           this._grammarTermHasTag(previousTerm, 'Determiner')) {
         units[i].role = null;
         continue;
       }
 
-      // 過去分詞作為名詞後置修飾語，不是句中主要動詞。
       if (word === 'made' && previousTerm && nextTerm &&
           this._grammarTermText(previousTerm) === 'items' &&
           this._grammarTermText(nextTerm) === 'of') {
@@ -700,14 +641,12 @@
         continue;
       }
 
-      // `rent shared bikes` 的 shared 是修飾名詞的形容詞。
       if (word === 'shared' && next &&
           this._grammarTermText(next.term) === 'bikes') {
         units[i].role = null;
         continue;
       }
 
-      // `whale watching` 的 watching 是名詞化的 gerund，不是句中動詞。
       if (previousTerm && this._grammarTermHasTag(previousTerm, 'Noun') &&
           previous.role !== GRAMMAR_ROLE_BE &&
           previous.role !== GRAMMAR_ROLE_AUXILIARY &&
@@ -743,10 +682,6 @@
         continue;
       }
 
-      // `gives us shade` 的 shade 是雙受詞結構中的名詞受詞：前方是受詞代名詞
-      // （代名詞再往前是主要動詞），且本字位於句尾或只接介詞片語
-      // （gives us shade in summer）時不是動詞。
-      // `They shade us.` 的 shade 是動詞本身，前方代名詞是主詞，不受影響。
       var previousIsObjectPronoun = false;
       if (previousTerm &&
           previous.role !== GRAMMAR_ROLE_BE &&
@@ -770,7 +705,6 @@
         continue;
       }
 
-      // `What summer plans do you have?` 的 plans 是名詞。
       if (word === 'plans' && previousTerm && nextTerm &&
           this._grammarTermHasTag(previousTerm, 'Noun') &&
           (this._grammarTermText(next.term) === 'do' ||
@@ -780,7 +714,6 @@
         continue;
       }
 
-      // `shared bikes to ...` 的 bikes 是名詞。
       if (word === 'bikes' && previousTerm && nextTerm &&
           this._grammarTermHasTag(previousTerm, 'PastTense') &&
           this._grammarTermText(next.term) === 'to') {
@@ -859,7 +792,6 @@
         continue;
       }
 
-      // BE + 主詞 + V-ing，例如 `What are you thinking?`、`She was jogging.`。
       if (this._grammarTermHasTag(target.term, 'Pronoun') ||
           this._grammarTermHasTag(target.term, 'Person') ||
           this._grammarTermHasTag(target.term, 'Noun')) {
@@ -882,10 +814,8 @@
 
       if (isParticiple || isPastTense) {
         if (GRAMMAR_PREDICATE_ADJECTIVES[targetWord]) {
-          // `I am glad` / `The animal is stuck`：BE 是系動詞，後方是形容詞。
           target.role = null;
         } else {
-          // `was called` / `is made`：BE 是被動式助動詞。
           units[i].role = GRAMMAR_ROLE_AUXILIARY;
           target.role = GRAMMAR_ROLE_VERB;
         }
@@ -940,7 +870,6 @@
             units.push(unit);
             previousUnit = unit;
           } else if (previousUnit && !previousUnit.role) {
-            // 縮寫中的隱藏詞（如 I'm → am、I've → have）沿用前一個可見詞。
             var implicitRole = this._grammarRoleForTerm({
               text: term.implicit || '',
               tags: term.tags || []
@@ -1081,19 +1010,11 @@
     return true;
   };
 
-  /**
-   * 顯示先前預備好的語法標注顏色；只切換 class，不重建文字 DOM。
-   * @param {HTMLElement} element - 目標文字元素
-   */
   FlashcardApp.prototype.revealGrammarAnnotations = function(element) {
     if (!element) return;
     element.classList.remove('grammar-annotation-pending');
   };
 
-  /**
-   * 顯示／隱藏主畫面的語法角色圖例。
-   * 只有目前卡片是完整句子時才顯示圖例。
-   */
   FlashcardApp.prototype.updateGrammarLegendVisibility = function() {
     var legend = document.getElementById('grammar-legend');
     if (!legend) return;

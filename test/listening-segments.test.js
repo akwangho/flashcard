@@ -185,7 +185,6 @@ describe('listening review segments', () => {
     expect(segmentSpy).toHaveBeenCalledWith(2);
     document.dispatchEvent(keyEvent('KeyZ'));
     expect(segmentSpy).toHaveBeenCalledWith(1);
-    // A–E 不再播放分段；數字鍵改為聽力填空提示揭示，也不再播放分段
     document.dispatchEvent(keyEvent('KeyA'));
     document.dispatchEvent(keyEvent('KeyE'));
     document.dispatchEvent(keyEvent('Digit2'));

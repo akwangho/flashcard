@@ -19,9 +19,6 @@
    *   closeListeningModal, isListeningInProgress
    */
 
-  // ==========================================================================
-  // 聽力練習主流程
-  // ==========================================================================
 
   FlashcardApp.prototype.startListeningQuiz = function(mode) {
     var availableWords = this._filterListeningWords();
@@ -97,9 +94,6 @@
     return question;
   };
 
-  // ==========================================================================
-  // 模態框顯示
-  // ==========================================================================
 
   FlashcardApp.prototype.showListeningModal = function(mode) {
     var modal = document.getElementById('listening-modal');
@@ -161,9 +155,6 @@
     }
   };
 
-  // ==========================================================================
-  // 事件監聽器（只設定一次）
-  // ==========================================================================
 
   FlashcardApp.prototype.setupListeningListeners = function() {
     if (this._listeningListenersSetup) return;
@@ -216,11 +207,9 @@
       });
     }
 
-    // Enter / Right / Down 鍵跳下一題（答案回饋顯示時）
     document.addEventListener('keydown', function(e) {
       if (!self.listeningState || !self.listeningState.isActive) return;
       var code = e.keyCode;
-      // 13=Enter, 39=Right, 40=Down
       if (code !== 13 && code !== 39 && code !== 40) return;
 
       var nBtn = document.getElementById('listening-next');
@@ -230,16 +219,13 @@
         return;
       }
 
-      // Enter 在 choose 模式沒有其他作用，但在 spell 模式已由 input keydown 處理
     });
 
     if (modal) {
       modal.addEventListener('click', function(e) {
         if (isModalBackgroundClick(e, modal)) {
           // 練習進行中不允許背景點擊關閉（與測驗 modal 一致）：
-          // iPad 誤觸暗色背景會直接結束練習、丟失所有作答進度
           if (self.isListeningInProgress && self.isListeningInProgress()) {
-            console.log('聽力練習進行中，禁用背景點擊關閉');
             return;
           }
           self.closeListeningModal();
@@ -248,9 +234,6 @@
     }
   };
 
-  // ==========================================================================
-  // 練習流程
-  // ==========================================================================
 
   FlashcardApp.prototype.beginListeningQuiz = function() {
     this.listeningState.currentQuestionIndex = 0;
@@ -278,7 +261,6 @@
       progressFill.style.width = pct + '%';
     }
 
-    // 隱藏回饋與下一題按鈕
     var feedback = document.getElementById('listening-feedback');
     var nextBtn = document.getElementById('listening-next');
     if (feedback) feedback.style.display = 'none';
@@ -286,7 +268,6 @@
 
     this.listeningState.selectedAnswer = null;
 
-    // 根據模式渲染答題區
     if (this.listeningState.mode === 'choose') {
       this._renderListeningChooseOptions(q);
     } else {
@@ -306,7 +287,6 @@
   };
 
   FlashcardApp.prototype._playListeningAudio = function() {
-    // 視窗已關閉時不再發音（300ms 內關閉的殘留計時器）
     if (!this.listeningState || !this.listeningState.isActive) return;
     var q = this.listeningState.questions[this.listeningState.currentQuestionIndex];
     if (!q) return;
@@ -320,9 +300,6 @@
     this.speakWord(q.word.english);
   };
 
-  // ==========================================================================
-  // 聽音辨字模式
-  // ==========================================================================
 
   FlashcardApp.prototype._renderListeningChooseOptions = function(question) {
     var optionsContainer = document.getElementById('listening-options');
@@ -364,7 +341,6 @@
 
     this._checkListeningAnswer(isCorrect, answer, q);
 
-    // 更新選項樣式
     var options = document.getElementById('listening-options');
     if (options) {
       var btns = options.querySelectorAll('.quiz-option');
@@ -380,9 +356,6 @@
     }
   };
 
-  // ==========================================================================
-  // 聽音拼字模式
-  // ==========================================================================
 
   FlashcardApp.prototype._renderListeningSpellInput = function(question) {
     var optionsContainer = document.getElementById('listening-options');
@@ -428,7 +401,6 @@
 
     input.disabled = true;
 
-    // 視覺回饋
     if (isCorrect) {
       input.style.borderColor = '#4CAF50';
     } else {
@@ -436,9 +408,6 @@
     }
   };
 
-  // ==========================================================================
-  // 共用：檢查答案、回饋、下一題、結果
-  // ==========================================================================
 
   FlashcardApp.prototype._checkListeningAnswer = function(isCorrect, userAnswer, question) {
     this.listeningState.answers.push({
@@ -548,9 +517,6 @@
     }
   };
 
-  // ==========================================================================
-  // 關閉與狀態
-  // ==========================================================================
 
   FlashcardApp.prototype.closeListeningModal = function() {
     closeModalById(this, 'listening-modal');

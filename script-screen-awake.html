@@ -16,7 +16,6 @@
 
   // ==========================================================================
   // Android 背景執行支援：Web Worker 計時器 + 可見性補償
-  // ==========================================================================
   
   // 檢測是否為 Android 裝置
   FlashcardApp.prototype._isAndroidDevice = function() {
@@ -63,12 +62,9 @@
       };
       
       this._bgWorker.onerror = function(e) {
-        console.log('Web Worker 錯誤:', e.message);
       };
       
-      console.log('背景計時 Web Worker 已建立');
     } catch (error) {
-      console.log('無法建立背景 Web Worker（不影響正常使用）:', error.message || error);
       this._bgWorker = null;
     }
   };
@@ -80,7 +76,6 @@
   FlashcardApp.prototype._setDisplayTimer = function(callback, delay) {
     var self = this;
     
-    // 先清除舊的計時器
     this._clearDisplayTimer();
     
     var fired = false;
@@ -95,7 +90,6 @@
     // 主執行緒計時器
     this.displayTimer = setTimeout(execute, delay);
     
-    // Web Worker 背景計時器（如果可用）
     var bgId = null;
     if (this._bgWorker) {
       bgId = this._bgWorkerNextId++;
@@ -107,7 +101,6 @@
       }
     }
     
-    // 追蹤計時器資訊（用於 visibilitychange 補償）
     this._activeTimerInfo = {
       setAt: Date.now(),
       delay: delay,
@@ -123,7 +116,6 @@
       this.displayTimer = null;
     }
     
-    // 清除 Web Worker 計時器
     if (this._activeTimerInfo && this._activeTimerInfo.bgId && this._bgWorker) {
       try {
         this._bgWorker.postMessage({ type: 'clearTimeout', id: this._activeTimerInfo.bgId });
@@ -137,14 +129,11 @@
   };
   
   // 頁面重新可見時的補償處理（Android 背景恢復的安全網）
-  // 即使 Web Worker 計時器未能觸發，此方法也會在頁面重新可見時補償
   FlashcardApp.prototype._handleVisibilityResume = function() {
-    // 如果暫停中或沒有活躍計時器，不處理
     if (this.isPaused || !this._activeTimerInfo) return;
     
     var elapsed = Date.now() - this._activeTimerInfo.setAt;
     if (elapsed >= this._activeTimerInfo.delay) {
-      console.log('背景恢復：計時器已到期（經過 ' + Math.round(elapsed / 1000) + ' 秒），立即觸發');
       var execute = this._activeTimerInfo.execute;
       if (execute) {
         execute();
@@ -155,20 +144,15 @@
     try {
       if (this.speechSynthesis && this.speechSynthesis.paused) {
         this.speechSynthesis.resume();
-        console.log('SpeechSynthesis 已恢復');
       }
     } catch (e) {}
   };
   
-  // ==========================================================================
-  // 防止螢幕關閉功能（多層策略）
-  // ==========================================================================
 
   // 防止螢幕關閉功能
   // 同時嘗試多種方法，並在首次用戶互動時重試
   // 核心方法：AudioContext + MediaStreamDestination + <audio> 元素（iOS Safari 11+ 有效）
   FlashcardApp.prototype.enableKeepScreenAwake = function() {
-    console.log('啟用防止螢幕關閉功能');
     var self = this;
     this.keepScreenAwake = true;
     this._wakeLockAcquired = false;
@@ -184,21 +168,17 @@
     // 方法 2：準備 NoSleep 無聲視頻（舊版 iOS 及 Android）
     this._prepareNoSleepVideo();
     
-    // 方法 3：Keep-alive 備用方案（始終啟用）
     this._startKeepAlive();
     
     // 關鍵：每次用戶互動時啟動/恢復持續靜音音頻（iOS Safari 必須在 user gesture 中啟動）
     this._setupWakeGestureActivation();
     
-    // 定期監控音頻狀態（每 10 秒）
     this._startAudioWatchdog();
     
     // 頁面重新可見時恢復所有防螢幕關閉機制 + Android 背景計時器補償
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'visible') {
-        // 恢復防螢幕關閉機制
         if (self.keepScreenAwake) {
-          console.log('頁面重新可見，重試防螢幕關閉');
           self._requestWakeLock();
           self._resumePersistentAudio();
           if (self.noSleepVideo && self.noSleepVideo.paused) {
@@ -224,23 +204,17 @@
       navigator.wakeLock.request('screen').then(function(wakeLock) {
         self.wakeLock = wakeLock;
         self._wakeLockAcquired = true;
-        console.log('Wake Lock API 已啟用');
         
-        // 監聽 Wake Lock 被釋放（例如切換分頁）
         wakeLock.addEventListener('release', function() {
-          console.log('Wake Lock 被釋放');
           self._wakeLockAcquired = false;
         });
       }).catch(function(error) {
-        console.log('Wake Lock API 請求失敗:', error.message || error);
         self._wakeLockAcquired = false;
       });
     } catch (error) {
-      console.log('Wake Lock API 異常:', error);
     }
   };
   
-  // 準備 NoSleep 無聲視頻（建立元素並嘗試播放）
   FlashcardApp.prototype._prepareNoSleepVideo = function() {
     if (this.noSleepVideo) return; // 已建立
     try {
@@ -272,15 +246,11 @@
       var playPromise = video.play();
       if (playPromise !== undefined) {
         playPromise.then(function() {
-          console.log('NoSleep 視頻已開始播放');
           self._noSleepVideoPlaying = true;
         }).catch(function(error) {
-          console.log('NoSleep 視頻需要用戶互動才能播放:', error.message || error);
-          // 不移除視頻元素，稍後在用戶互動時重試
         });
       }
     } catch (error) {
-      console.log('創建 NoSleep 視頻失敗:', error);
     }
   };
   
@@ -292,7 +262,6 @@
   FlashcardApp.prototype._startPersistentAudio = function() {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
-      console.log('AudioContext 不可用');
       return;
     }
     
@@ -317,9 +286,7 @@
         gainNode.connect(ctx.destination);
         oscillator.start(0);
         this._persistentOscillator = oscillator;
-        console.log('持續靜音 oscillator 已啟動');
       } catch (oscError) {
-        console.log('oscillator 啟動失敗:', oscError);
       }
       
       // ===== 方法 B：MediaStream → <audio> 元素 =====
@@ -347,24 +314,19 @@
           var playPromise = audio.play();
           if (playPromise !== undefined) {
             playPromise.then(function() {
-              console.log('MediaStream <audio> 已啟動');
             }).catch(function(error) {
-              console.log('MediaStream <audio> 播放失敗:', error.message || error);
             });
           }
           
           this._persistentAudioElement = audio;
           this._persistentAudioSource = source;
         } catch (msError) {
-          console.log('MediaStream 方法失敗:', msError);
         }
       }
       
       this._persistentAudioRunning = true;
-      console.log('持續靜音音頻系統已啟動');
       
     } catch (error) {
-      console.log('啟動持續靜音音頻失敗:', error);
     }
   };
   
@@ -381,11 +343,9 @@
         if (state === 'running') {
           var p = this._persistentAudioContext.suspend();
           if (p && typeof p.then === 'function') p.then(function(){}, function(){});
-          console.log('持續靜音 AudioContext 已 suspend（使用者暫停中）');
         }
       }
     } catch (e) {
-      console.log('暫停持續靜音音頻失敗:', e && e.message);
     }
   };
 
@@ -401,19 +361,16 @@
         var state = this._persistentAudioContext.state;
         if (state === 'suspended' || state === 'interrupted') {
           this._persistentAudioContext.resume();
-          console.log('AudioContext 已恢復 (原狀態: ' + state + ')');
         }
       }
       if (this._persistentAudioElement && this._persistentAudioElement.paused) {
         var playPromise = this._persistentAudioElement.play();
         if (playPromise !== undefined) {
           playPromise.then(function() {
-            console.log('持續靜音 <audio> 已恢復播放');
           }).catch(function() {});
         }
       }
     } catch (error) {
-      console.log('恢復持續靜音音頻失敗:', error);
     }
   };
   
@@ -439,29 +396,21 @@
         u.rate = 10;
         u.onstart = function() {
           self._speechSynthesisUnlocked = true;
-          console.log('[unlock] silent utterance onstart — SpeechSynthesis 已解鎖');
         };
         u.onerror = function(ev) {
-          console.log('[unlock] utterance error:', ev && ev.error);
         };
         u.onend = function() {
-          console.log('[unlock] utterance ended');
         };
         self.speechSynthesis.speak(u);
-        console.log('SpeechSynthesis 解鎖嘗試（gesture 內 speak " " volume=1）');
       } catch (e) {
-        console.log('SpeechSynthesis 解鎖失敗:', e && e.message);
       }
     };
 
     var activateOnGesture = function() {
       if (!self.keepScreenAwake) return;
 
-      // ★ 紀錄使用者已產生過手勢，解除 speak() 的 pre-gesture 守衛
       self._userGestureSeen = true;
 
-      // ★ 不論資料是否載完，先隱藏「輕觸畫面以開始」覆蓋層
-      //   （若資料還沒載完，handleLoadingComplete 之後會自己呼叫 startNewRound）
       if (typeof self._hideTapToStartOverlay === 'function') {
         self._hideTapToStartOverlay();
       }
@@ -471,7 +420,6 @@
         self._consumePendingStartNewRound();
       }
 
-      // 啟動或恢復持續靜音音頻
       if (!self._persistentAudioRunning) {
         self._startPersistentAudio();
       } else {
@@ -481,7 +429,6 @@
       // ★ 第一次手勢時解鎖 SpeechSynthesis（iOS 限制）
       unlockSpeechSynthesis();
 
-      // 嘗試播放 NoSleep 視頻
       if (self.noSleepVideo && self.noSleepVideo.paused) {
         var playPromise = self.noSleepVideo.play();
         if (playPromise !== undefined) {
@@ -491,13 +438,11 @@
         }
       }
 
-      // 若 Wake Lock 尚未取得，重試
       if (!self._wakeLockAcquired) {
         self._requestWakeLock();
       }
     };
 
-    // ★ 不移除監聽器 —— 每次觸碰都嘗試恢復
     document.addEventListener('touchstart', activateOnGesture, true);
     document.addEventListener('touchend', activateOnGesture, true);
     document.addEventListener('click', activateOnGesture, true);
@@ -506,13 +451,11 @@
   // 定期監控：每 10 秒檢查音頻是否仍在運行，嘗試恢復
   FlashcardApp.prototype._startAudioWatchdog = function() {
     var self = this;
-    // 記錄 interval id：重複啟動時不疊加，停用時也可清除
     if (this._audioWatchdogInterval) return;
     this._audioWatchdogInterval = setInterval(function() {
       if (!self.keepScreenAwake) return;
       if (!self._persistentAudioRunning) return;
       // ★ 使用者主動暫停時，watchdog 不可恢復音訊，否則會搶回 iOS
-      //   音訊焦點，導致鄰近分頁的 YouTube 被自動暫停。
       if (self.userPaused) {
         return;
       }
@@ -522,29 +465,24 @@
         if (self._persistentAudioContext) {
           var state = self._persistentAudioContext.state;
           if (state === 'suspended' || state === 'interrupted') {
-            console.log('Watchdog: AudioContext 狀態異常 (' + state + ')，嘗試恢復');
             self._persistentAudioContext.resume();
           }
         }
         // 檢查 <audio> 元素是否停止播放
         if (self._persistentAudioElement && self._persistentAudioElement.paused) {
-          console.log('Watchdog: <audio> 已暫停，嘗試恢復');
           var playPromise = self._persistentAudioElement.play();
           if (playPromise !== undefined) {
             playPromise.catch(function() {});
           }
         }
       } catch (error) {
-        // 靜默忽略
       }
     }, APP_CONSTANTS.AUDIO_WATCHDOG_INTERVAL_MS);
   };
   
-  // Keep-alive 備用方案：定期微操作
   FlashcardApp.prototype._startKeepAlive = function() {
     var self = this;
     
-    // 記錄 interval id：重複啟動時不疊加，停用時也可清除
     if (this._keepAliveInterval) return;
     this._keepAliveInterval = setInterval(function() {
       if (!self.keepScreenAwake) return;
@@ -578,10 +516,8 @@
           oscillator.stop(audioContext.currentTime + 0.001);
         }
       } catch (error) {
-        // 靜默忽略
       }
       
-      // 觸發極小的 DOM 操作
       try {
         var dummyDiv = document.createElement('div');
         dummyDiv.style.position = 'fixed';
@@ -598,20 +534,16 @@
           }
         }, 1);
       } catch (error) {
-        // 靜默忽略
       }
     }, APP_CONSTANTS.KEEP_ALIVE_INTERVAL_MS);
   };
 
-  // 禁用防止螢幕關閉功能
   FlashcardApp.prototype.disableKeepScreenAwake = function() {
-    console.log('禁用防止螢幕關閉功能');
     this.keepScreenAwake = false;
     this._wakeLockAcquired = false;
     this._noSleepVideoPlaying = false;
     this._persistentAudioRunning = false;
     
-    // 清除 watchdog / keep-alive interval（不再讓無作用的計時器常駐）
     if (this._audioWatchdogInterval) {
       clearInterval(this._audioWatchdogInterval);
       this._audioWatchdogInterval = null;
@@ -625,13 +557,11 @@
       this._keepAliveAudioContext = null;
     }
     
-    // 釋放 Wake Lock
     if (this.wakeLock) {
       try { this.wakeLock.release(); } catch (e) {}
       this.wakeLock = null;
     }
     
-    // 停止 NoSleep 視頻
     if (this.noSleepVideo) {
       this.noSleepVideo.pause();
       if (this.noSleepVideo.parentNode) {
@@ -640,7 +570,6 @@
       this.noSleepVideo = null;
     }
     
-    // 停止持續靜音音頻
     if (this._persistentOscillator) {
       try { this._persistentOscillator.stop(); } catch (e) {}
       this._persistentOscillator = null;
@@ -658,7 +587,6 @@
     }
     this._persistentAudioSource = null;
     
-    // 停止背景計時 Web Worker
     if (this._bgWorker) {
       try { this._bgWorker.terminate(); } catch (e) {}
       this._bgWorker = null;

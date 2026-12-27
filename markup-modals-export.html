@@ -1,5 +1,4 @@
 <!-- markup-modals-export.html: 匯出 / 覆寫確認 / 重複單字 三個 modal -->
-    <!-- 匯出單字 Modal -->
     <div id="export-modal" class="modal" style="display: none;">
       <div class="modal-content">
         <div class="modal-header">
@@ -24,7 +23,6 @@
             </div>
           </div>
           
-          <!-- 匯出進度顯示 -->
           <div class="setting-group" id="export-progress-container" style="display: none;">
             <label>匯出進度</label>
             <div class="export-progress">
@@ -45,7 +43,6 @@
       </div>
     </div>
 
-    <!-- 覆寫確認 Modal -->
     <div id="overwrite-confirm-modal" class="modal" style="display: none;">
       <div class="modal-content">
         <div class="modal-header">
@@ -68,7 +65,6 @@
       </div>
     </div>
     
-    <!-- 新增：重複單字處理 Modal -->
     <div id="duplicate-words-modal" class="modal" style="display: none;">
       <div class="modal-content" style="max-width: 700px;">
         <div class="modal-header">
@@ -82,14 +78,12 @@
           </div>
           
           <div class="duplicate-word-container" id="duplicate-word-container">
-            <!-- 重複單字項目將在這裡動態生成 -->
           </div>
           
           <div class="duplicate-actions" id="duplicate-actions" style="display: none;">
             <div class="current-duplicate-info">
               <h3>處理單字：<strong id="current-duplicate-english"></strong></h3>
               <div id="duplicate-options-container">
-                <!-- 處理選項將在這裡動態生成 -->
               </div>
             </div>
           </div>

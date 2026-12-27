@@ -2,13 +2,11 @@
  * Tests for duplicate word processing: processDuplicatesInMemory
  * Spec: openspec/specs/duplicate-handling/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 });
 
 describe('processDuplicatesInMemory', function() {
@@ -39,7 +37,6 @@ describe('processDuplicatesInMemory', function() {
     expect(result.removedCount).toBe(1);
     expect(result.originalCount).toBe(4);
 
-    // The remaining apple should be from Sheet1
     var remainingApple = result.processedWords.find(function(w) { return w.english === 'apple'; });
     expect(remainingApple.sheetName).toBe('Sheet1');
     expect(remainingApple.id).toBe(1);
@@ -69,7 +66,6 @@ describe('processDuplicatesInMemory', function() {
     expect(result.processedWords.length).toBe(2); // merged bank + cat
     expect(result.removedCount).toBe(1);
 
-    // The remaining bank should have merged definition
     var remainingBank = result.processedWords.find(function(w) { return w.english === 'bank'; });
     expect(remainingBank.chinese).toContain('銀行');
     expect(remainingBank.chinese).toContain('河岸');
@@ -167,7 +163,6 @@ describe('processDuplicatesInMemory', function() {
 // ============================================================
 // Metadata merging (難易度 / 圖片 / 標籤 / 要會拼)
 // Spec: openspec/specs/duplicate-handling/spec.md
-// ============================================================
 describe('mergeDuplicateWordMetadata', function() {
 
   test('takes max difficulty, first non-empty image, union of tags, any mustSpell', function() {
@@ -271,7 +266,6 @@ describe('applyMergedMetadataToWord', function() {
     expect(result.image).toBe('http://img');
     expect(result.tags).toEqual(['地理']);
     expect(result.mustSpell).toBe(1);
-    // Original target must not be mutated
     expect(target.difficultyLevel).toBe(0);
     expect(target.image).toBe('');
   });
@@ -350,7 +344,6 @@ describe('findDuplicateGroupsInMemory', function() {
 
   test('does not crash when an English word collides with an Object.prototype property', function() {
     // 'constructor' 等單字以前用純物件鍵值會撞上原型（truthy）→ .push TypeError，
-    // 且例外發生在 GAS success handler 內無人捕捉 → 載入畫面永久卡死
     var words = [
       { id: 0, english: 'constructor', chinese: '建構子', sheetName: 'S1' },
       { id: 1, english: 'toString', chinese: '轉字串', sheetName: 'S1' },
@@ -381,9 +374,6 @@ describe('findDuplicateGroupsInMemory', function() {
   });
 });
 
-// ============================================================
-// Duplicate modal open/close
-// ============================================================
 describe('showDuplicateModal', function() {
 
   test('opens modal and pauses timer', function() {
@@ -414,7 +404,6 @@ describe('showDuplicateModal', function() {
     app.renderDuplicateWordsList = jest.fn();
     app.setupDuplicateModalEvents = jest.fn();
     app.showDuplicateModal();
-    // The modal always opens; it shows "0 組重複單字"
     var modal = document.getElementById('duplicate-words-modal');
     expect(modal.style.display).toBe('flex');
   });
@@ -426,7 +415,6 @@ describe('showDuplicateModal', function() {
 // where picking a merge destination still ran "keep" on the
 // first sheet and did not merge the Chinese meanings.
 // Spec: openspec/specs/duplicate-handling/spec.md
-// ============================================================
 describe('showDuplicateOptions destination selection', function() {
 
   function makeDifferentGroup() {
@@ -500,8 +488,6 @@ describe('confirmDuplicateAction dispatch', function() {
     app.duplicateWords = [group];
     app.currentDuplicateIndex = 0;
     app.duplicateProcessingResults = [];
-    // Mirror selectDuplicateWord: ensure the confirm button is enabled so the
-    // "processing in progress" guard does not swallow the confirm call.
     var confirmBtn = document.getElementById('confirm-duplicate-action');
     if (confirmBtn) confirmBtn.disabled = false;
     app.showDuplicateOptions(group);
@@ -516,7 +502,6 @@ describe('confirmDuplicateAction dispatch', function() {
       var mergeSpy = jest.spyOn(runner, 'handleDuplicateWordMerge');
       var keepSpy = jest.spyOn(runner, 'handleDuplicateWordKeepOne');
 
-      // User picks the second sheet as the merge destination
       document.querySelectorAll('#merge-target-selection .merge-target-option')[1].click();
 
       app.confirmDuplicateAction();
@@ -579,7 +564,6 @@ describe('closeDuplicateModal', function() {
 
 // ============================================================
 // skipDuplicates
-// ============================================================
 describe('skipDuplicates', function() {
 
   test('processes duplicates in memory and updates words', function() {
@@ -597,7 +581,6 @@ describe('skipDuplicates', function() {
       }
     ];
 
-    // Add modal-body and modal-footer children to the duplicate modal
     var modal = document.getElementById('duplicate-words-modal');
     var modalBody = document.createElement('div');
     modalBody.className = 'modal-body';
@@ -614,7 +597,6 @@ describe('skipDuplicates', function() {
 
     app.skipDuplicates();
 
-    // After processing, should have 2 words (apple + cat)
     expect(app.words.length).toBe(2);
   });
 });

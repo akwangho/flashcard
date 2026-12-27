@@ -35,11 +35,7 @@
    *   _initKKPhoneticState ...
    */
 
-  // ==========================================================================
-  // 狀態初始化
-  // ==========================================================================
 
-  /** KK 音標相關狀態（在建構函式中呼叫） */
   FlashcardApp.prototype._initKKPhoneticState = function() {
     // 音標快取（localStorage 持久化）：key = 小寫單字 → { p: 音標字串, ts: 時間戳 }
     // 注意：即使查無音標（空字串）也會快取，避免反覆打 API；可用編輯畫面「重新抓取」強制更新。
@@ -56,7 +52,6 @@
     this._kkPendingHasAudio = false;   // 是否使用 I 欄逗號後的自訂網路音檔
     this._kkFirstPartShown = false; // Phase 2 顯示時機是否已到（_maybeShowKKPhonetic 設定）
     this._kkPendingShown = false;   // 本卡片音標是否已顯示（防重複）
-    // 本回合被抽為「先顯示 KK 拼音」的一般卡 ID 集合；每次建池完整重建
     this._kkPhoneticLearningIds = {};
     // 編輯單字 modal 暫存狀態
     this._kkEditCandidates = null;      // 重新抓取得到的多筆候選
@@ -70,7 +65,6 @@
 
   // ==========================================================================
   // localStorage 快取
-  // ==========================================================================
 
   /** 從 localStorage 載入 KK 音標快取 */
   FlashcardApp.prototype.loadKKPhoneticCache = function() {
@@ -83,7 +77,6 @@
         }
       }
     } catch (e) {
-      console.log('載入 KK 音標快取失敗，使用空快取');
       this.kkPhoneticCache = {};
     }
   };
@@ -113,7 +106,6 @@
       }
       localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.KK_PHONETIC_CACHE, JSON.stringify(this.kkPhoneticCache));
     } catch (e) {
-      console.log('保存 KK 音標快取失敗');
     }
   };
 
@@ -184,9 +176,6 @@
     return entry.a || this._parseKKPhoneticValue(entry.p).audioUrl || '';
   };
 
-  // ==========================================================================
-  // 顯示邏輯
-  // ==========================================================================
 
   /**
    * 解析單字目前的 KK 音標：優先 Google Sheet I 欄（word.kkPhonetic），
@@ -324,7 +313,6 @@
     return level !== APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
   };
 
-  /** 建立「猴猴教你KK音標」中所有非 -999 的已學音標集合。 */
   FlashcardApp.prototype._getLearnedKKPhoneticSymbols = function() {
     var learned = {};
     var words = this.words || [];
@@ -444,17 +432,12 @@
       // 查到多個候選 → 第一候選僅為暫定值，以特殊顏色標示、等待人為選定
       self._kkPendingNeedsReview = !!(result && result.candidates && result.candidates.length > 1);
       self._kkPendingHasAudio = false;
-      // 若英文顯示時機已過（回應比 Phase 1 慢），立刻補上
       if (self._kkFirstPartShown) {
         self._maybeShowKKPhonetic();
       }
     });
   };
 
-  /**
-   * 隱藏 KK 音標（切換卡片過渡、非單字、功能關閉時）。
-   * 同時重置本卡片的顯示狀態。
-   */
   FlashcardApp.prototype._hideKKPhonetic = function() {
     var el = document.getElementById('kk-phonetic-display');
     if (el) {
@@ -556,9 +539,6 @@
     }
   };
 
-  // ==========================================================================
-  // 查詢（含 dedupe / 寫回 Sheet / 寫回記憶體）
-  // ==========================================================================
 
   /**
    * 取得單字 KK 音標（核心查詢函式）。
@@ -583,7 +563,6 @@
     if (typeof callback !== 'function') callback = null;
 
     var english = word ? (word.english || '').toString().trim() : '';
-    // sentence 不查詢；超過兩個可發音單元的內容也不查詢（顯示端同樣不顯示）
     if (!english || !this._isKKPhoneticContentEligible(english)) {
       if (callback) callback(null);
       return;
@@ -658,7 +637,6 @@
 
         // 編輯畫面的「重新抓取」（writeBack: false）：結果僅進編輯 UI 暫存，
         // 不寫快取、不同步 word 物件——使用者按「取消」時，卡片不得顯示
-        // 未確認的音標（空結果也不得把卡片上已確認的音標清掉）
         var stageOnly = opts.writeBack === false;
 
         if (!stageOnly) {
@@ -768,7 +746,6 @@
       google.script.run
         .withSuccessHandler(function(result) {
           if (result && result.success) {
-            console.log('KK 音標已寫入 Google Sheet I 欄:', word.english, phonetic);
           } else {
             console.error('KK 音標寫入 Google Sheet 失敗:', result ? result.error : '未知錯誤');
           }
@@ -784,7 +761,6 @@
 
   // ==========================================================================
   // Pre-cache（對齊 preloadUpcomingImages 機制）
-  // ==========================================================================
 
   /**
    * 預先抓取即將輪到的單字 KK 音標（預設包含目前 + 接下來 N 個），
@@ -805,7 +781,6 @@
       var w = this.currentWords[idx];
       if (!this._isKKPhoneticEligible(w)) continue;  // sentence／超過兩個單元 → 不預抓
       if (this.resolveKKPhonetic(w) || this.getKKPhoneticAudioUrl(w)) continue; // 已有資料／音檔 → 不打 API
-      // fetchKKPhonetic 內建 in-flight dedupe，重複呼叫不會重複發送 request
       this.fetchKKPhonetic(w, {}, null);
     }
   };
@@ -858,12 +833,10 @@
     for (var i = 0; i < total; i++) {
       var w = this.currentWords[i];
       if (!w || !w.english) continue;
-      // 音標卡：直接預載
       if (this.isKKPhoneticText(w.english)) {
         this.preloadKKAudio(w.english);
         continue;
       }
-      // 一般單字卡：只處理即將輪到的範圍
       var offset = ((i - this.currentIndex) % total + total) % total;
       if (offset > windowSize) continue;
       if (this._isKKPhoneticEligible(w)) {
@@ -873,9 +846,6 @@
     }
   };
 
-  // ==========================================================================
-  // 編輯單字整合
-  // ==========================================================================
 
   /** 編輯 modal 開啟時：重設 KK 音標區塊並顯示目前音標（word.kkPhonetic = I 欄第一候選）。
    *  I 欄已存多候選（先前查詢自動寫回的暫定值）→ 直接顯示候選選擇清單，
@@ -909,14 +879,12 @@
       ? word.kkCandidates : null;
     if (storedCandidates) {
       this._kkEditCandidates = storedCandidates;
-      // 記錄候選所屬英文：點選後儲存時的驗證（kkSelectionValid）比對通過
       this._kkEditFetchedEnglish = word.english;
       this._renderEditKKCandidates(storedCandidates, undefined);
       this._setEditKKStatus('欄位 I 已存 ' + storedCandidates.length + ' 筆候選音標，請點選要使用的音標', false);
     }
   };
 
-  /** 更新編輯 modal 的 KK 音標值顯示 */
   FlashcardApp.prototype._renderEditKKValue = function(phonetic) {
     var valueEl = document.getElementById('edit-word-kk-value');
     if (!valueEl) return;
@@ -937,7 +905,6 @@
     if (inputEl) inputEl.value = (phonetic === undefined || phonetic === null) ? '' : phonetic;
   };
 
-  /** 重新抓取／候選選擇只替換音標，保留編輯中尚未移除的音檔 URL。 */
   FlashcardApp.prototype._withEditKKAudio = function(phonetic) {
     var parsed = this._parseKKPhoneticValue(phonetic);
     var audioUrl = parsed.audioUrl || this._kkEditAudioUrl || '';
@@ -979,7 +946,6 @@
     }
   };
 
-  /** 更新編輯 modal 的 KK 音標狀態列 */
   FlashcardApp.prototype._setEditKKStatus = function(message, isError) {
     var statusEl = document.getElementById('edit-word-kk-status');
     if (!statusEl) return;
@@ -1014,14 +980,12 @@
     }
     if (!word) return;
 
-    // 以輸入框中「目前的英文」查詢（可能尚未儲存）
     var englishInput = document.getElementById('edit-word-english');
     var english = englishInput ? englishInput.value.trim() : (word.english || '');
     if (!english) {
       this._setEditKKStatus('請先輸入英文單字', true);
       return;
     }
-    // sentence 或超過兩個可發音單元的內容不提供音標（顯示端也不顯示）；仍可手動輸入
     if (!this._isKKPhoneticContentEligible(english)) {
       this._setEditKKStatus('句子或三個以上單字的內容不提供 KK 音標（可自行輸入，儲存後將寫入 I 欄）', false);
       return;
@@ -1081,7 +1045,6 @@
         return;
       }
 
-      // 多筆候選：顯示選擇清單，預選第一筆
       var firstValue = self._withEditKKAudio(candidates[0]);
       self._kkEditCandidates = candidates;
       self._kkEditSelectedPhonetic = firstValue;
@@ -1092,7 +1055,6 @@
     });
   };
 
-  /** 顯示候選音標選擇清單（編輯 modal） */
   FlashcardApp.prototype._renderEditKKCandidates = function(candidates, selectedPhonetic) {
     var container = document.getElementById('edit-word-kk-candidates');
     if (!container) return;

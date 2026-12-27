@@ -2,13 +2,11 @@
  * Tests for filtering: getFilterCutoffDate, applyAllFilters, countWordsForFilter, countWordsForDifficultyFilter
  * Spec: openspec/specs/review-filter/spec.md; openspec/specs/difficulty-marking/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 });
 
 describe('getFilterCutoffDate', function() {
@@ -84,7 +82,6 @@ describe('applyAllFilters', function() {
     app.difficultyFilter = 5;
     app.reviewFilter = 'all';
     var result = app.applyAllFilters(sampleWords);
-    // Should keep words with difficultyLevel >= 5: cat(5) and dog(8)
     expect(result.length).toBe(2);
     expect(result.map(function(w) { return w.english; }).sort()).toEqual(['cat', 'dog']);
   });
@@ -93,7 +90,6 @@ describe('applyAllFilters', function() {
     app.difficultyFilter = 0;
     app.reviewFilter = 'never';
     var result = app.applyAllFilters(sampleWords);
-    // Should keep words with empty lastReviewDate: apple and dog
     expect(result.length).toBe(2);
     expect(result.map(function(w) { return w.english; }).sort()).toEqual(['apple', 'dog']);
   });
@@ -102,7 +98,6 @@ describe('applyAllFilters', function() {
     app.difficultyFilter = 3;
     app.reviewFilter = 'never';
     var result = app.applyAllFilters(sampleWords);
-    // difficulty >= 3 AND never reviewed: only dog(8, no review date)
     expect(result.length).toBe(1);
     expect(result[0].english).toBe('dog');
   });
@@ -130,7 +125,6 @@ describe('applyAllFilters', function() {
     app.difficultyFilter = 0;
     app.reviewFilter = 'all';
     var result = app.applyAllFilters(sampleWords);
-    // fox(-1) should be included, wolf(-999) should be excluded
     var englishes = result.map(function(w) { return w.english; });
     expect(englishes).toContain('fox');
     expect(englishes).not.toContain('wolf');
@@ -290,7 +284,6 @@ describe('toggleMustSpellFilter', function() {
 
   test('reapplies filters after toggle', function() {
     app.toggleMustSpellFilter();
-    // After toggle to true, currentWords should only have mustSpell words
     expect(app.currentWords.length).toBe(2);
     expect(app.currentWords.map(function(w) { return w.english; }).sort()).toEqual(['apple', 'cat']);
   });
@@ -403,7 +396,6 @@ describe('getTodayDateString', function() {
 
 // ============================================================
 // saveEditWord — openspec/specs/word-edit/spec.md
-// ============================================================
 describe('saveEditWord', function() {
   var sampleWords;
 
@@ -418,7 +410,6 @@ describe('saveEditWord', function() {
     app._editingWordId = 0;
     app.sheetSettings = { sheetId: 'test-sheet-id' };
 
-    // Set input values
     document.getElementById('edit-word-english').value = 'orange';
     document.getElementById('edit-word-chinese').value = '橘子';
     document.getElementById('edit-word-difficulty').value = '7';
@@ -539,7 +530,6 @@ describe('saveEditWord', function() {
 
 // ============================================================
 // markWordAsReviewed — openspec/specs/review-filter/spec.md
-// ============================================================
 describe('markWordAsReviewed', function() {
   beforeEach(function() {
     app.reviewedInSession = {};

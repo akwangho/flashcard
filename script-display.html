@@ -14,11 +14,9 @@
    *   preloadImage, preloadUpcomingImages, showNotification
    */
 
-  // 暫停計時器
   FlashcardApp.prototype.pauseTimer = function() {
     this.isPaused = true;
     
-    // 在清除計時器前，計算剩餘時間（用於恢復時精確還原進度）
     if (this._activeTimerInfo) {
       var elapsed = Date.now() - this._activeTimerInfo.setAt;
       this._pauseRemainingMs = Math.max(0, this._activeTimerInfo.delay - elapsed);
@@ -30,10 +28,8 @@
     
     this._clearDisplayTimer();
     
-    // 清理語音等待計時器
     this.clearSpeechWait();
     
-    // 暫停進度條
     this.pauseProgressBar();
 
     // 聽力卡過半後，B 暫停可暫時取回播放控制；只改顯示，不停止音檔。
@@ -49,9 +45,7 @@
 
   };
   
-  // 恢復計時器
   FlashcardApp.prototype.resumeTimer = function() {
-    // 只有在用戶沒有手動暫停的情況下才恢復計時器
     if (!this.userPaused) {
       this.isPaused = false;
       // ★ 對應 pauseTimer 的 _pausePersistentAudio：恢復時重新啟動靜音音頻
@@ -91,7 +85,6 @@
               self.showSecondPartAndScheduleNext();
             });
           }, remainingMs);
-          // 恢復進度條（第一階段：使用剩餘時間）
           this._progressPhase = 1;
           this.resumeProgressBar(remainingMs / 1000);
         }
@@ -100,7 +93,6 @@
       this._pauseRemainingMs = 0;
     }
     
-    // 更新UI狀態
     this.updatePauseButtonState();
     if (typeof this._syncListeningReviewControlsVisibility === 'function') {
       this._syncListeningReviewControlsVisibility();
@@ -141,19 +133,14 @@
     return this._cardTextHidden;
   };
 
-  /** H 鍵切換文字顯示；再次呼叫即可恢復。 */
   FlashcardApp.prototype.toggleCardTextVisibility = function() {
     return this.setCardTextHidden(!this._cardTextHidden, true);
   };
 
-  /** 顯示新題目時恢復文字，並清除隱藏狀態。 */
   FlashcardApp.prototype.restoreCardTextVisibility = function() {
     return this.setCardTextHidden(false);
   };
 
-  // ==========================================================================
-  // 中翻英長句提示（H 鍵）
-  // ==========================================================================
 
   /**
    * 取得目前卡片適用「長句提示」的英文答案文字；不適用時回傳空字串。
@@ -166,16 +153,12 @@
     if (!word) return '';
     // 文法轉換／聽力複習卡流程不同，isReversedForCurrentWord 已排除。
     if (!this.isReversedForCurrentWord()) return '';
-    // KK 音標學習卡先顯示音標、第二階段一次出現中英文，沒有「猜答案」階段。
     if (typeof this._isKKPhoneticLearningWord === 'function' &&
         this._isKKPhoneticLearningWord(word)) return '';
-    // 聽力模式第一階段刻意不顯示任何文字，提示不適用。
     if (this.settings.listeningMode) return '';
-    // 答案揭曉後（第二階段）提示已完成任務。
     if (this.showingChinese) return '';
     var answer = this.displayTextFor(word, 'english');
     if (!answer) return '';
-    // 「答案太長且是句子」：單字數達門檻才提供提示，短答案按 H 無效果。
     if (answer.split(/\s+/).length < APP_CONSTANTS.SENTENCE_HINT_MIN_WORDS) return '';
     return answer;
   };
@@ -202,7 +185,6 @@
       if (i % 2 === 0) {
         var seg = rawParts[i].trim();
         if (seg) {
-          // 還原小數點佔位符（3.5 不被切成兩段）。
           segments.push(seg.split(/\s+/).map(function(word) {
             return word.split(DECIMAL_MARK).join('.');
           }));
@@ -263,7 +245,6 @@
     return '\uD83D\uDCA1 ' + text;
   };
 
-  /** 把提示文字渲染到答案區（#chinese-word），並向螢幕閱讀器宣告。 */
   FlashcardApp.prototype._renderSentenceHintElement = function(plan) {
     var text = this._formatSentenceHint(plan);
     var element = document.getElementById('chinese-word');
@@ -297,7 +278,6 @@
     return true;
   };
 
-  /** 清除提示狀態與樣式；文字內容由呼叫端（換卡／揭曉答案）自行重寫。 */
   FlashcardApp.prototype._resetSentenceHint = function() {
     this._sentenceHint = null;
     var element = document.getElementById('chinese-word');
@@ -306,11 +286,6 @@
     if (status) status.textContent = '';
   };
 
-  /**
-   * H 鍵提示的統一入口：聽力真人音檔卡片走填空提示（revealListeningHint），
-   * 其他卡片沿用中翻英長句提示。
-   * @returns {boolean} 是否有有效提示被處理
-   */
   FlashcardApp.prototype.revealPhaseHint = function() {
     var word = this.currentWords ? this.currentWords[this.currentIndex] : null;
     if (typeof this.isListeningReviewWord === 'function' && this.isListeningReviewWord(word)) {
@@ -318,7 +293,6 @@
     }
     return this.revealSentenceHint();
   };
-  /** 音標拼音學習卡 Phase 2：中英文一起揭曉，KK 保持可見。 */
   FlashcardApp.prototype._revealKKPhoneticLearningSecondPart = function(currentWord) {
     var englishElement = document.getElementById('english-word');
     var chineseElement = document.getElementById('chinese-word');
@@ -343,17 +317,11 @@
     }, APP_CONSTANTS.SPEECH_DELAY_MS);
   };
 
-  /**
-   * 共用：顯示第二語言文字、背景圖片、並派送語音。
-   * 被 showSecondPartAndScheduleNext / onWordClick / confirmMarkVeryFamiliar 共同使用。
-   * @param {Object} currentWord - 當前單字物件
-   */
   FlashcardApp.prototype._revealSecondPart = function(currentWord) {
     if (this.isListeningReviewWord(currentWord)) {
       this._revealListeningReviewSecondPart(currentWord);
       return;
     }
-    // 答案揭曉：清掉 H 鍵提示狀態與樣式（下方隨即改寫文字內容）。
     this._resetSentenceHint();
     if (typeof this._resetListeningHint === 'function') this._resetListeningHint();
     if (this._isKKPhoneticLearningWord(currentWord)) {
@@ -369,8 +337,6 @@
     // 語法標注依出現順序處理，但先完成 DOM 準備再顯示：
     // - 先英文：Phase 1 已建立相同標注 DOM（角色色暫隱），此時只顯示角色色；
     //   不重新建立文字節點，避免句子行數在 Phase 2 瞬間改變。
-    // - 先中文：英文此刻才出現，先建立標注 DOM，再一起淡入。
-    // - 文法轉換卡：第二面是英文答案，答案本身同樣標注動詞角色。
     if (isReversed) {
       this.setGrammarAnnotatedText(chineseElement, secondText);
     } else {
@@ -407,7 +373,6 @@
         self.speakWord(currentWord.chinese);
       }, APP_CONSTANTS.SPEECH_DELAY_MS);
     } else if (this.settings.listeningMode) {
-      // 聽力模式：Phase 2 出現文字時再次發音，強化聽覺記憶（忽略延遲發音設定）
       setTimeout(function() {
         if ((self._speechPlayId || 0) !== phase2PlayId) return;
         self.speakWord(currentWord.english);
@@ -434,10 +399,6 @@
 
   };
 
-  /**
-   * 顯示第二部分（翻譯/原文）並安排自動切換到下一張卡片。
-   * Phase 2 延遲由 getPhase2Delay() 決定。
-   */
   FlashcardApp.prototype.showSecondPartAndScheduleNext = function() {
     if (this.isPaused || this.showingChinese || !this.currentWords[this.currentIndex]) {
       return;
@@ -452,7 +413,6 @@
 
     var currentWord = this.currentWords[this.currentIndex];
 
-    // 聽力模式：Phase 2 時同時顯示第一語言文字
     if (this.settings.listeningMode && !this._isKKPhoneticLearningWord(currentWord)) {
       var firstElement = document.getElementById('english-word');
       var isReversed = this.isReversedForCurrentWord();
@@ -483,7 +443,6 @@
       return;
     }
     
-    // 如果已經預加載成功，直接回調
     if (this.preloadedImages[imageUrl]) {
       if (callback) callback(true);
       return;
@@ -533,10 +492,6 @@
     }
   };
 
-  /**
-   * 批次預載即將輪到的單字圖片（目前 + 接下來 N 張，預設 10 張），減少快速切換時的等待。
-   * 已載入完成（preloadedImages）或載入中（_preloadingImages）的圖由 preloadImage 內部去重。
-   */
   FlashcardApp.prototype.preloadUpcomingImages = function(count) {
     if (!this.currentWords || this.currentWords.length === 0) return;
     var total = this.currentWords.length;
@@ -549,8 +504,6 @@
       }
     }
   };
-  // 通用通知 toast
-  // options.extraClass：額外 className（如 'toast-below' 讓 toast 下移避開畫面中央的音標）
   FlashcardApp.prototype.showNotification = function(message, type, options) {
     var existing = document.getElementById('app-notification-toast');
     if (existing && existing.parentNode) {

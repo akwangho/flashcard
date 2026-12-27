@@ -4,7 +4,6 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const dictionarySource = fs.readFileSync(path.join(ROOT, 'kkPhoneticDictionary.gs'), 'utf8');
-// 後端自 refactor 起拆分；用共用 helper 取得 code.gs + 服務檔的組合，再接上內建字庫
 const backendCombined = require('./backend-sources.js').backendSources() + '\n' + dictionarySource;
 const allBackendSource = fs.readdirSync(ROOT).filter((f) => f.endsWith('.gs'))
   .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');

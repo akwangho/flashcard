@@ -3,18 +3,13 @@
  * startBatchExport, handleSheetExistsError, updateExportProgress
  * Spec: openspec/specs/word-export/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 });
 
-// ============================================================
-// generateAlternativeSheetName
-// ============================================================
 describe('generateAlternativeSheetName', function() {
 
   test('appends HHMMSS timestamp to a name without one', function() {
@@ -48,9 +43,6 @@ describe('generateAlternativeSheetName', function() {
   });
 });
 
-// ============================================================
-// getDefaultExportSheetName
-// ============================================================
 describe('getDefaultExportSheetName', function() {
 
   test('returns name with date suffix', function() {
@@ -83,9 +75,6 @@ describe('getDefaultExportSheetName', function() {
   });
 });
 
-// ============================================================
-// startBatchExport
-// ============================================================
 describe('startBatchExport', function() {
 
   beforeEach(function() {
@@ -98,7 +87,6 @@ describe('startBatchExport', function() {
       data.push({ english: 'word' + i, chinese: '字' + i });
     }
     app.startBatchExport(data, 'TestSheet', 'sheet-id-123', false);
-    // EXPORT_BATCH_SIZE is 15, so 40 words = ceil(40/15) = 3 batches
     expect(app.totalBatches).toBe(3);
     expect(app.exportBatches.length).toBe(3);
     expect(app.exportBatches[0].length).toBe(15);
@@ -122,9 +110,6 @@ describe('startBatchExport', function() {
   });
 });
 
-// ============================================================
-// updateExportProgress
-// ============================================================
 describe('updateExportProgress', function() {
 
   test('updates progress bar width', function() {
@@ -154,7 +139,6 @@ describe('updateExportProgress', function() {
 
 // ============================================================
 // handleSheetExistsError
-// ============================================================
 describe('handleSheetExistsError', function() {
 
   test('hides export progress and resets button', function() {
@@ -183,9 +167,6 @@ describe('handleSheetExistsError', function() {
   });
 });
 
-// ============================================================
-// performExport
-// ============================================================
 describe('performExport', function() {
 
   test('filters difficult words when export type is difficult', function() {

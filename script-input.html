@@ -60,7 +60,6 @@
       }
 
       // 真人音檔聽力卡：F 新增分段、Z/X/C/V 播第 1–4 段、1–9 揭示 H 提示空格；
-      // 這些鍵在其他卡片無綁定，移到最前面攔截不影響全域快捷鍵。
       if ((code === 'KeyF' || /^Key[ZXCV]$/.test(code) || /^(?:Digit|Numpad)[1-9]$/.test(code)) &&
           typeof self.handleListeningReviewKeyDown === 'function' &&
           self.handleListeningReviewKeyDown(code)) {
@@ -105,7 +104,6 @@
     }
     this._keyboardKeyHandler = handleKeyDown;
     document.addEventListener('keydown', handleKeyDown);
-    console.log('鍵盤事件監聽器已設置');
   };
   
   // 觸控滑動手勢監聽器（支援 smartphone, iPhone, Android, iPad）
@@ -113,7 +111,6 @@
     var self = this;
     var flashcardDiv = document.getElementById('flashcard');
     if (!flashcardDiv) {
-      console.log('找不到 flashcard 元素，跳過滑動手勢設置');
       return;
     }
 
@@ -134,7 +131,6 @@
     });
 
     flashcardDiv.addEventListener('touchmove', function(e) {
-      // 偵測水平滑動時防止頁面捲動
       if (!e.touches || e.touches.length === 0) return;
       var touch = e.touches[0];
       var deltaX = touch.pageX - touchStartX;
@@ -157,14 +153,12 @@
       var deltaY = touch.pageY - touchStartY;
       var deltaTime = new Date().getTime() - touchStartTime;
 
-      // 滑動距離太短或時間太長，不視為滑動
       if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
       if (deltaTime > SWIPE_TIME_LIMIT) return;
 
       // 水平滑動距離必須大於垂直滑動距離（避免與上下捲動衝突）
       if (Math.abs(deltaX) < Math.abs(deltaY)) return;
 
-      // 暫停時不處理滑動
       if (self.isPaused) return;
 
       // 阻止後續的 click 事件（避免滑動同時觸發點擊）
@@ -174,30 +168,21 @@
         e.returnValue = false;
       }
 
-      // 往左滑 → 下一個字（等於按下鍵盤右鍵 →）
       if (deltaX < 0) {
-        console.log('偵測到往左滑動，切換到下一個單字');
         self.nextWord();
       }
-      // 往右滑 → 上一個字（等於按下鍵盤左鍵 ←）
       else {
-        console.log('偵測到往右滑動，切換到上一個單字');
         self.previousWord();
       }
     });
 
-    console.log('觸控滑動手勢監聽器已設置');
   };
-  // ===========================================
-  // 全螢幕控制（從 script-voice.html 搬移）
-  // ===========================================
 
   FlashcardApp.prototype._isIOSDevice = function() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent);
   };
 
   FlashcardApp.prototype.enterFullscreen = function() {
-    console.log('嘗試進入全螢幕模式');
     
     if (this._isIOSDevice()) {
       if (window.navigator.standalone) {
@@ -228,16 +213,12 @@
       } else if (docElement.msRequestFullscreen) {
         docElement.msRequestFullscreen();
       } else {
-        console.log('此瀏覽器不支援全螢幕 API');
         alert('此瀏覽器不支援全螢幕功能');
         return;
       }
       
-      console.log('全螢幕請求已發送');
       
       // 監聽器防洩漏：remove 必須傳入「上次加入」的同一個函式參考。
-      // （先前用剛建立的 closure 去 remove 是 no-op，每次進入全螢幕
-      //   都會累積 4 個 fullscreenchange 監聽器）
       if (this._fullscreenChangeHandler) {
         document.removeEventListener('fullscreenchange', this._fullscreenChangeHandler);
         document.removeEventListener('webkitfullscreenchange', this._fullscreenChangeHandler);
@@ -253,9 +234,7 @@
                           document.msFullscreenElement;
         
         if (isFullscreen) {
-          console.log('已進入全螢幕模式');
         } else {
-          console.log('已退出全螢幕模式');
         }
         
         self.updateFullscreenButtonText();
@@ -273,7 +252,6 @@
   };
 
   FlashcardApp.prototype.exitFullscreen = function() {
-    console.log('嘗試退出全螢幕模式');
     try {
       if (document.exitFullscreen) {
         document.exitFullscreen();
@@ -286,9 +264,7 @@
       } else if (document.msExitFullscreen) {
         document.msExitFullscreen();
       } else {
-        console.log('此瀏覽器不支援退出全螢幕 API');
       }
-      console.log('退出全螢幕請求已發送');
     } catch (error) {
       console.error('退出全螢幕時發生錯誤:', error);
     }

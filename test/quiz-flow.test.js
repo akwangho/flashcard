@@ -297,9 +297,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // createQuestion
-  // ===========================================
   describe('createQuestion', function() {
     var sampleWords;
 
@@ -373,7 +370,6 @@ describe('Quiz UI flow', function() {
 
   // ===========================================
   // createQuestion with few words (generic fallback)
-  // ===========================================
   describe('createQuestion with few words', function() {
     test('fills with generic options when allWords has fewer than 4', function() {
       var fewWords = [
@@ -395,9 +391,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // generateQuestions
-  // ===========================================
   describe('generateQuestions', function() {
     test('quick quiz limits question count', function() {
       app.startQuiz('quick');
@@ -451,9 +444,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // selectAnswer
-  // ===========================================
   describe('selectAnswer', function() {
     beforeEach(function() {
       app.startQuiz('full');
@@ -509,9 +499,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // showAnswerFeedback
-  // ===========================================
   describe('showAnswerFeedback', function() {
     beforeEach(function() {
       app.startQuiz('full');
@@ -541,14 +528,10 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // showQuizResult
-  // ===========================================
   describe('showQuizResult', function() {
     beforeEach(function() {
       app.startQuiz('full');
       app.beginQuiz();
-      // Answer all questions
       for (var i = 0; i < app.quizState.questions.length; i++) {
         app.quizState.currentQuestionIndex = i;
         var q = app.quizState.questions[i];
@@ -576,9 +559,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // getResultMessage
-  // ===========================================
   describe('getResultMessage', function() {
     test('returns trophy message for score >= 90', function() {
       expect(app.getResultMessage(100)).toContain('太棒了');
@@ -612,9 +592,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // getNoWordsMessage
-  // ===========================================
   describe('getNoWordsMessage', function() {
     test('returns message for very-familiar filter', function() {
       app.difficultyFilter = -1;
@@ -641,9 +618,6 @@ describe('Quiz UI flow', function() {
     });
   });
 
-  // ===========================================
-  // _generateWrongOptions (shared utility)
-  // ===========================================
   describe('_generateWrongOptions', function() {
     test('returns correct number of wrong options', function() {
       var result = app._generateWrongOptions('蘋果', app.words, 'chinese', 3);

@@ -14,9 +14,6 @@
    *   setFlashcardImage, handleLoadingComplete
    */
 
-  // =====================================================================
-  // 共用工具函式（消除跨檔案重複程式碼）
-  // =====================================================================
 
   /**
    * 格式化日期為 YYYY-MM-DD 字串
@@ -52,7 +49,6 @@
    */
   function getWordType(english) {
     var trimmed = (english || '').trim();
-    // 文法轉換題目在肯定句後附加中文指示，仍屬完整句子類型。
     var transformationPattern = new RegExp(APP_CONSTANTS.GRAMMAR_TRANSFORMATION_PROMPT_SUFFIX_PATTERN);
     if (transformationPattern.test(trimmed)) return 'sentence';
     var last = trimmed.charAt(trimmed.length - 1);
@@ -153,7 +149,6 @@
     element.classList.toggle('word-empty', text === '');
   };
 
-  /** 是否為 KK 音標專用工作表的卡片。 */
   function isKKPhoneticFlashcardWord(word) {
     return !!word && word.sheetName === APP_CONSTANTS.KK_PHONETIC_FLASHCARD_SHEET_NAME;
   }
@@ -164,21 +159,11 @@
       word.difficultyLevel === APP_CONSTANTS.DIFFICULTY_KK_PHONETIC_FAMILIAR;
   }
 
-  /**
-   * 是否為「強制複習」等級（100 以上）。KK 的 -100 是比較熟，不是強制複習。
-   * @param {number} level - 不熟程度
-   * @returns {boolean}
-   */
   function isForcedReviewLevel(level) {
     return typeof level === 'number' &&
       level >= APP_CONSTANTS.DIFFICULTY_FORCED_REVIEW;
   }
 
-  /**
-   * 單字是否為「強制複習」等級。
-   * @param {Object} word - 單字物件
-   * @returns {boolean}
-   */
   function isForcedReviewWord(word) {
     return !!word && isForcedReviewLevel(word.difficultyLevel);
   }
@@ -197,12 +182,6 @@
     return Math.max(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, Math.min(10, n));
   }
 
-  /**
-  /**
-   * 通用 Modal 開啟（暫停計時器 + 顯示）
-   * @param {string} modalId - modal 元素的 ID
-   * @returns {HTMLElement|null} modal 元素
-   */
   function openModalById(app, modalId) {
     var modal = document.getElementById(modalId);
     if (!modal) return null;
@@ -211,14 +190,9 @@
     return modal;
   }
 
-  /**
-   * 通用 Modal 關閉（隱藏 + 恢復計時器）
-   * @param {string} modalId - modal 元素的 ID
-   */
   function closeModalById(app, modalId) {
     var modal = document.getElementById(modalId);
     if (!modal) return;
-    // 只有在 modal 確實是開啟狀態（由 openModalById 設為 flex）時才關閉並恢復計時器
     var wasOpen = modal.style.display === 'flex';
     modal.style.display = 'none';
     if (wasOpen && app && typeof app.resumeTimer === 'function') app.resumeTimer();
@@ -239,7 +213,6 @@
     this._initQuizState();
     this._initKKPhoneticState();
     
-    // 啟動初始化
     this.init();
   }
 
@@ -277,9 +250,7 @@
     return wrongOptions;
   };
 
-  // --- 建構函式分組初始化 ---
 
-  /** 核心狀態：單字、索引、計時器、導航 */
   FlashcardApp.prototype._initCoreState = function() {
     this.words = [];
     this.currentWords = [];
@@ -323,7 +294,6 @@
     this._specialReviewCountOnComplete = null;
   };
 
-  /** 語音相關狀態 */
   FlashcardApp.prototype._initVoiceState = function() {
     this.speechSynthesis = window.speechSynthesis;
     this._mediaAudioContext = null;
@@ -350,10 +320,6 @@
       japaneseVoiceURI: '',
       spellOutLetters: false,
       // 字母拼讀範圍（僅在 spellOutLetters 開啟時生效）：
-      //   'all'                → 所有單字
-      //   'must-spell-all'     → 所有要會拼單字（0.5 + 1）
-      //   'must-spell-random'  → 隨機要會拼單字（0.5）
-      //   'must-spell-sprint'  → 衝刺要會拼單字（1）
       spellOutScope: 'all',
       chineseEnabled: false,
       chineseLang: 'zh-TW',
@@ -414,7 +380,6 @@
     }
   };
 
-  /** 設定、字型映射、Sheet 設定 */
   FlashcardApp.prototype._initSettingsState = function() {
     this.settings = {
       delayTime: 4.5,
@@ -484,7 +449,6 @@
     this._preloadingImages = {};
   };
 
-  /** 篩選相關狀態（難度、複習時間、SRS、要會拼、類型、標籤） */
   FlashcardApp.prototype._initFilterState = function() {
     this.difficultyFilter = 0;
     this.mustSpellFilter = false;
@@ -499,7 +463,6 @@
     this.srsReviewActive = false;
     this._srsSelectedCount = 10;
 
-    // 從 localStorage 恢復上次的篩選條件
     this.loadFilterSettings();
   };
 
@@ -522,7 +485,6 @@
     this._activeTimerInfo = null;
   };
 
-  /** 測驗相關屬性 */
   FlashcardApp.prototype._initQuizState = function() {
     this.quizState = {
       isActive: false,
@@ -537,19 +499,12 @@
     };
   };
   
-  /**
-   * 初始化方法：載入設定、連接 Google Sheet、設置 UI、開始載入單字。
-   * 依序：loadSettings → loadSheetSettings → loadSrsData → setupUI → loadWords
-   */
   FlashcardApp.prototype.init = function() {
-    console.log('=== FlashcardApp 初始化開始 ===');
     try {
-      console.log('載入基本設定...');
       this.loadSettings();
       this.loadSheetSettings();
       this.loadSrsData();
       
-      console.log('Sheet 設定:', this.sheetSettings);
       
       // 趁載入畫面還看得到時，先補上「部署時間」（後端自動記錄，不需手動維護）
       if (typeof this.fetchAppDeployInfo === 'function') {
@@ -558,43 +513,31 @@
 
       // 現代瀏覽器不需要額外的語音解鎖流程
       
-      console.log('設定事件監聽器...');
       this.setupEventListeners();
       
-      // 檢查是否有已設定的 Google Sheet
       if (this.sheetSettings.sheetId && this.sheetSettings.selectedSheets.length > 0) {
-        console.log('發現已設定的 Google Sheet，載入單字...');
         var self = this;
         this.loadWords(true, function(hasDuplicates) {
           self.handleLoadingComplete(hasDuplicates);
         });
         } else {
-        console.log('沒有找到 Google Sheet 設定，顯示設定畫面');
-        // 先啟用防止螢幕關閉功能再返回：初次設定/私密模式的使用者也要保持螢幕常亮
         this.enableKeepScreenAwake();
         this.handleLoadingComplete(false, true);
         return;
       }
       
-      console.log('=== FlashcardApp 初始化完成 ===');
     } catch (error) {
       console.error('初始化錯誤:', error);
       this.showError();
     }
     
-    // 初始化按鈕狀態
     this.updateVoiceButtonState();
     this.updatePauseButtonState();
     
-    // 啟用防止螢幕關閉功能
     this.enableKeepScreenAwake();
   };
   
-  // =============================================
-  // 共用清理輔助方法（減少重複程式碼）
-  // =============================================
 
-  /** 取消所有語音：清除等待計時器、中文等待、序列旗標、停止語音合成 */
   FlashcardApp.prototype.cancelAllSpeech = function() {
     this.clearSpeechWait();
     if (this.chineseWaitInterval) {
@@ -609,7 +552,6 @@
     this._speechSequenceActive = false;
     this._speechPlayId = (this._speechPlayId || 0) + 1;
     // KK 音標真人音檔（HTMLAudioElement）不在 speechSynthesis 管轄內：
-    // cancel() 停不了它，不暫停的話錄音會繼續播到下一張卡、與新卡的語音重疊
     if (this._kkAudioPlayer) {
       try {
         this._kkAudioPlayer.pause();
@@ -637,7 +579,6 @@
     }
   };
 
-  /** 語音合成佇列是否忙碌（正在播放或仍有待播項目） */
   FlashcardApp.prototype._isSpeechBusy = function() {
     try {
       return !!(this.speechSynthesis.speaking || this.speechSynthesis.pending);
@@ -646,7 +587,6 @@
     }
   };
 
-  /** 取消尚未執行的「等語音停下再重播」排程 */
   FlashcardApp.prototype.cancelPendingSpeechRestart = function() {
     if (this._speechRestartTimer) {
       clearTimeout(this._speechRestartTimer);
@@ -679,7 +619,6 @@
     this._speechRestartTimer = setTimeout(done, APP_CONSTANTS.SPEECH_RESTART_MAX_WAIT_MS);
   };
 
-  /** 清除所有計時器與語音（常用於切換單字、取消操作等場景） */
   FlashcardApp.prototype.clearAllTimersAndSpeech = function() {
     this._clearDisplayTimer();
     this.cancelAllSpeech();
@@ -694,7 +633,6 @@
     this._vfSavedTimer = null;
   };
 
-  /** 清除閃卡背景圖片 */
   FlashcardApp.prototype.clearFlashcardImage = function() {
     var flashcardDiv = document.getElementById('flashcard');
     if (flashcardDiv) {
@@ -703,7 +641,6 @@
     }
   };
 
-  /** 設定閃卡背景圖片（自動處理 URL 中的特殊字元） */
   FlashcardApp.prototype.setFlashcardImage = function(url) {
     if (!url || url === '') return;
     var flashcardDiv = document.getElementById('flashcard');
@@ -713,9 +650,7 @@
     }
   };
 
-  // 處理載入完成
   FlashcardApp.prototype.handleLoadingComplete = function(hasDuplicates, shouldOpenSettings) {
-    // 載入完成後啟動「自動檢查新版本」背景機制（冪等；見 script-app-update.html）
     if (typeof this.setupAppUpdateWatcher === 'function') {
       try { this.setupAppUpdateWatcher(); } catch (e) { /* 不影響載入 */ }
     }
@@ -734,17 +669,14 @@
       // iPad 限定：等待第一次 user gesture 後才 startNewRound（覆蓋層由 HTML 預設顯示）。
       // 其他平台 (iPhone / Android / PC) 不需要 gating，直接 startNewRound。
       if (this._needsTapToStart && !this._userGestureSeen) {
-        // 使用者還沒點 → 把 startNewRound 留給 _consumePendingStartNewRound 觸發
         this._pendingStartNewRound = true;
       } else {
-        // 非 iPad 直接開始；或 iPad 但使用者已在載入時點過覆蓋層
         this._hideTapToStartOverlay();
         this.startNewRound();
       }
     }
   };
 
-  /** 隱藏「輕觸畫面以開始」覆蓋層；overlay 由 HTML 預設就是顯示狀態，所以不需要 _show。 */
   FlashcardApp.prototype._hideTapToStartOverlay = function() {
     var overlay = document.getElementById('tap-to-start-overlay');
     if (overlay) overlay.style.display = 'none';
@@ -757,11 +689,9 @@
   FlashcardApp.prototype._consumePendingStartNewRound = function() {
     if (!this._pendingStartNewRound) return;
     this._pendingStartNewRound = false;
-    // 覆蓋層已由 activateOnGesture 隱藏；這裡只負責 startNewRound
     try {
       this.startNewRound();
     } catch (e) {
-      console.log('延後的 startNewRound 執行失敗:', e && e.message);
     }
   };
   

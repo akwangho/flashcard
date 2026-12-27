@@ -1,5 +1,4 @@
 <!-- markup-modals-quiz.html: SRS 快速複習 / 快速與完整測驗 / 聽力測驗 三個 modal -->
-  <!-- SRS 快速複習模態框 -->
   <div id="srs-review-modal" class="modal" style="display: none;">
     <div class="modal-content srs-modal-content">
       <div class="modal-header">
@@ -21,7 +20,6 @@
     </div>
   </div>
 
-  <!-- 測驗模態框 -->
   <div id="quiz-modal" class="modal" style="display: none;">
     <div class="modal-content quiz-modal-content">
       <div class="modal-header">
@@ -30,7 +28,6 @@
       </div>
       
       <div class="modal-body">
-        <!-- 測驗開始畫面 -->
         <div id="quiz-start-screen" class="quiz-screen">
                       <div class="quiz-intro">
               <div class="quiz-icon">🎓</div>
@@ -52,7 +49,6 @@
             </div>
         </div>
         
-        <!-- 測驗進行畫面 -->
         <div id="quiz-progress-screen" class="quiz-screen" style="display: none;">
           <div class="quiz-progress-header">
             <div class="quiz-progress-info">
@@ -72,10 +68,8 @@
           </div>
           
           <div class="quiz-options" id="quiz-options">
-            <!-- 選項將由JS動態生成 -->
           </div>
           
-          <!-- 答題回饋 -->
           <div id="quiz-feedback" class="quiz-feedback" style="display: none;">
             <div class="quiz-feedback-content">
               <div class="quiz-feedback-result" id="quiz-feedback-result">✅ 答對了！</div>
@@ -84,7 +78,6 @@
           </div>
         </div>
         
-        <!-- 測驗結果畫面 -->
         <div id="quiz-result-screen" class="quiz-screen" style="display: none;">
           <div class="quiz-result-header">
             <div class="quiz-result-icon" id="quiz-result-icon">🎉</div>
@@ -110,11 +103,9 @@
             太棒了！你的英文單字掌握得很好！
           </div>
           
-          <!-- 錯題回顧 -->
           <div id="quiz-wrong-review" class="quiz-wrong-review" style="display: none;">
             <h4>錯題回顧 📖</h4>
             <div class="quiz-wrong-list" id="quiz-wrong-list">
-              <!-- 錯題將由JS動態生成 -->
             </div>
           </div>
         </div>
@@ -129,7 +120,6 @@
     </div>
   </div>
 
-  <!-- 聽力練習模態框 -->
   <div id="listening-modal" class="modal" style="display: none;">
     <div class="modal-content quiz-modal-content">
       <div class="modal-header">
@@ -138,7 +128,6 @@
       </div>
       
       <div class="modal-body">
-        <!-- 開始畫面 -->
         <div id="listening-start-screen" class="quiz-screen">
           <div class="quiz-intro">
             <div class="quiz-icon" id="listening-icon">👂</div>
@@ -151,7 +140,6 @@
           </div>
         </div>
         
-        <!-- 練習進行畫面 -->
         <div id="listening-progress-screen" class="quiz-screen" style="display: none;">
           <div class="quiz-progress-header">
             <span>第 <span id="listening-current-number">1</span> / <span id="listening-total-number">10</span> 題</span>
@@ -165,23 +153,19 @@
             <div class="listening-speaker-icon" id="listening-speaker-icon">🔊</div>
           </div>
           
-          <!-- 聽音辨字：選項區 -->
           <div id="listening-options" class="quiz-options"></div>
           
-          <!-- 聽音拼字：輸入區 -->
           <div id="listening-spell-area" style="display: none;">
             <div class="listening-letter-hint" id="listening-letter-hint"></div>
             <input type="text" id="listening-spell-input" class="listening-spell-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入後按 Enter...">
           </div>
           
-          <!-- 回饋區 -->
           <div id="listening-feedback" class="quiz-feedback" style="display: none;">
             <div class="quiz-feedback-result" id="listening-feedback-result"></div>
             <div class="quiz-feedback-explanation" id="listening-feedback-explanation"></div>
           </div>
         </div>
         
-        <!-- 結果畫面 -->
         <div id="listening-result-screen" class="quiz-screen" style="display: none;">
           <div class="quiz-result">
             <div class="quiz-result-icon" id="listening-result-icon">🎉</div>

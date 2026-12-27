@@ -4,20 +4,17 @@
  * loadSrsData, saveSrsData, getSrsForWord
  * Spec: openspec/specs/srs/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   app.srsData = {};
   app.words = [];
   localStorage.clear();
 });
 
-// 產生「n 天前」的日期字串 YYYY-MM-DD（以本地時間為準）
 function daysAgo(n) {
   var d = new Date();
   d.setDate(d.getDate() - n);
@@ -29,7 +26,6 @@ function daysAgo(n) {
 
 // ============================================================
 // getBoxInterval — openspec/specs/srs/spec.md
-// ============================================================
 describe('getBoxInterval', function() {
 
   test('box 1 returns 1 day', function() {
@@ -72,7 +68,6 @@ describe('getBoxInterval', function() {
 
 // ============================================================
 // getInitialBox — openspec/specs/srs/spec.md
-// ============================================================
 describe('getInitialBox', function() {
 
   test('difficulty -1 (very familiar) returns box 7', function() {
@@ -96,9 +91,6 @@ describe('getInitialBox', function() {
   });
 });
 
-// ============================================================
-// getSrsForWord
-// ============================================================
 describe('getSrsForWord', function() {
 
   test('returns null for word with no SRS data', function() {
@@ -125,7 +117,6 @@ describe('getSrsForWord', function() {
 
 // ============================================================
 // updateSrsData — openspec/specs/srs/spec.md
-// ============================================================
 describe('updateSrsData', function() {
 
   test('creates initial entry for new word', function() {
@@ -206,7 +197,6 @@ describe('updateSrsData', function() {
     var word = { id: 0, difficultyLevel: 0, sheetName: 'Sheet1', originalRowIndex: 2 };
     app.updateSrsData(word);
     var srs = app.srsData['Sheet1:2'];
-    // box 4 → 7 day interval
     var today = new Date();
     var expected = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
     var expectedStr = expected.getFullYear() + '-' +
@@ -283,7 +273,6 @@ describe('updateSrsData', function() {
 
 // ============================================================
 // getDueWords — openspec/specs/srs/spec.md
-// ============================================================
 describe('getDueWords', function() {
 
   test('returns words with no SRS data (never reviewed)', function() {
@@ -332,7 +321,6 @@ describe('getDueWords', function() {
     app.srsData = {
       'S1:1': { box: 1, nextReview: '2020-01-01' }, // past due
       'S1:2': { box: 1, nextReview: '2099-12-31' }, // not due
-      // S1:3 has no SRS data → due
     };
     var due = app.getDueWords();
     expect(due.length).toBe(2); // apple + cat
@@ -341,7 +329,6 @@ describe('getDueWords', function() {
 
 // ============================================================
 // loadSrsData / saveSrsData — openspec/specs/srs/spec.md
-// ============================================================
 describe('loadSrsData and saveSrsData', function() {
 
   test('round-trips SRS data through localStorage', function() {
@@ -366,9 +353,6 @@ describe('loadSrsData and saveSrsData', function() {
   });
 });
 
-// ============================================================
-// getRecommendedWords
-// ============================================================
 describe('getRecommendedWords', function() {
 
   test('returns all words when no SRS data exists', function() {
@@ -466,7 +450,6 @@ describe('getRecommendedWords', function() {
     ];
     app.srsData = {};
     var result = app.getRecommendedWords();
-    // recent: 5 ; older: 40 → older first
     expect(result[0].english).toBe('older');
     expect(result[1].english).toBe('recent');
   });
@@ -498,7 +481,6 @@ describe('getRecommendedWords', function() {
 
 // ============================================================
 // getReviewPriorityScore — openspec/specs/srs/spec.md
-// ============================================================
 describe('getReviewPriorityScore', function() {
   var RP = APP_CONSTANTS.REVIEW_PRIORITY;
 
@@ -551,7 +533,6 @@ describe('getReviewPriorityScore', function() {
 
 // ============================================================
 // sortWordsByReviewPriority — openspec/specs/srs/spec.md
-// ============================================================
 describe('sortWordsByReviewPriority', function() {
 
   test('orders by score descending (distinct scores)', function() {
@@ -586,9 +567,6 @@ describe('sortWordsByReviewPriority', function() {
   });
 });
 
-// ============================================================
-// calculateSrsStats
-// ============================================================
 describe('calculateSrsStats', function() {
 
   test('returns null for empty word list', function() {
@@ -657,9 +635,6 @@ describe('calculateSrsStats', function() {
   });
 });
 
-// ============================================================
-// startSrsReview
-// ============================================================
 describe('startSrsReview', function() {
 
   beforeEach(function() {

@@ -20,9 +20,6 @@
   /** sessionStorage 鍵：本次 page session 已經為了哪個版本重載過（避免無限重載迴圈） */
   var APP_UPDATE_RELOAD_GUARD_KEY = 'flashcard-app-update-reloaded-for';
 
-  // =====================================================================
-  // 載入畫面：版本 / 建置時間 / 部署時間
-  // =====================================================================
 
   /**
    * 把版本資訊寫進載入畫面（純函式，不依賴 app 實例，讓 parse 階段就能呼叫）。
@@ -43,10 +40,6 @@
     el.textContent = lines.join('\n');
   }
 
-  /**
-   * FlashcardApp.renderLoadingVersion：部署時間未指定時沿用實例上已知的值。
-   * @param {string} [deployTime]
-   */
   FlashcardApp.prototype.renderLoadingVersion = function(deployTime) {
     if (deployTime === undefined) deployTime = this._appUpdateDeployTime;
     renderLoadingVersionText(deployTime);
@@ -75,14 +68,7 @@
     }
   };
 
-  // =====================================================================
-  // localStorage：上次檢查時間（跨 page session 保存，讓「每次重載都檢查」變成節流）
-  // =====================================================================
 
-  /**
-   * 讀取上次檢查新版的時間戳（ms）。
-   * @returns {number} 上次檢查時間；從未檢查過回傳 0
-   */
   FlashcardApp.prototype.getLastAppUpdateCheckTime = function() {
     try {
       var raw = localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.APP_UPDATE_CHECK);
@@ -107,15 +93,7 @@
     }
   };
 
-  // =====================================================================
-  // 節流判定
-  // =====================================================================
 
-  /**
-   * 判斷現在是否「該」檢查新版本（距離上次檢查是否已超過間隔）。
-   * @param {boolean} [force] - true 則忽略間隔強制檢查
-   * @returns {boolean}
-   */
   FlashcardApp.prototype._shouldCheckAppUpdate = function(force) {
     if (this._appUpdateChecking) return false; // 已有檢查在進行
     if (this._appUpdateReloading) return false; // 正在重新整理
@@ -126,9 +104,6 @@
     return (Date.now() - baseline) >= APP_CONSTANTS.APP_UPDATE_CHECK_INTERVAL_MS;
   };
 
-  // =====================================================================
-  // 套用後端版本
-  // =====================================================================
 
   /**
    * 比對後端回報的版本，必要時自動重新整理頁面。
@@ -145,7 +120,6 @@
     if (!serverVersion) return false;
     var localVersion = APP_CONSTANTS.APP_VERSION;
     if (serverVersion === localVersion) {
-      console.log('版本檢查：已是最新 v' + localVersion + '（' + (reason || '') + '）');
       return false;
     }
 
@@ -193,9 +167,6 @@
     window.location.assign(url);
   };
 
-  // =====================================================================
-  // 檢查新版本
-  // =====================================================================
 
   /**
    * 向後端查詢版本並在需要時重新整理頁面。
@@ -217,21 +188,16 @@
     var automatic = opts.automatic === true;
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
-      console.log('版本檢查：非 GAS 環境，略過');
       return false;
     }
     if (!this._shouldCheckAppUpdate(opts.force)) {
-      console.log('版本檢查：距上次檢查未滿間隔，略過（' + (opts.reason || '') + '）');
       return false;
     }
-    // 自動檢查只在閒置（已暫停）時做；使用者主動按重載則不受此限
     if (automatic && !this.isPaused) {
-      console.log('版本檢查：非閒置狀態（未暫停），略過（' + (opts.reason || '') + '）');
       return false;
     }
     // 避免打斷進行中的操作
     if (this.isTransitioning || this._isSpeechBusy() || this._activeTimerInfo) {
-      console.log('版本檢查：正在進行其他操作，略過（' + (opts.reason || '') + '）');
       return false;
     }
 
@@ -275,14 +241,7 @@
     return true;
   };
 
-  // =====================================================================
-  // 背景監聽
-  // =====================================================================
 
-  /**
-   * 頁面由隱藏轉為可見：隱藏夠久（預設 30 分鐘）視為「開蓋喚醒」→ 檢查一次。
-   * 對應使用情境：按暫停 → 蓋上螢幕睡 12~24 小時 → 開蓋時自動檢查。
-   */
   FlashcardApp.prototype._onAppUpdateVisibilityChange = function() {
     if (document.visibilityState !== 'visible') {
       this._appUpdateHiddenAt = Date.now();
@@ -293,7 +252,6 @@
     this._appUpdateHiddenAt = 0;
     var hiddenMs = Date.now() - hiddenAt;
     if (hiddenMs < APP_CONSTANTS.APP_UPDATE_WAKE_HIDDEN_MIN_MS) return;
-    console.log('喚醒檢查：頁面隱藏了 ' + Math.round(hiddenMs / 60000) + ' 分鐘');
     // 使用者主動操作（暫停鍵等）先搶先觸發；interval 是後備，兩者共用節流
     this.checkForAppUpdate({ automatic: true, reason: '喚醒（隱藏 ' + Math.round(hiddenMs / 60000) + ' 分鐘）' });
   };
@@ -330,8 +288,5 @@
       Math.round(APP_CONSTANTS.APP_UPDATE_CHECK_INTERVAL_MS / 60000) + ' 分鐘）');
   };
 
-  // =====================================================================
-  // 頁面載入時立刻把版本／建置時間畫到載入畫面（部署時間等後端回應後補上）
-  // =====================================================================
   renderLoadingVersionText(null);
 </script>

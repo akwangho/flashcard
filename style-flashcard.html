@@ -1,8 +1,6 @@
 <!-- style-flashcard.html: flashcard display, restore button, progress/controls, menu, difficulty/indicators, paused/muted -->
 <style>
-  /* ==========================================================================
-     FLASHCARD COMPONENTS
-     ========================================================================== */
+  
   
   #flashcard {
     width: 100%;
@@ -16,12 +14,12 @@
     cursor: pointer;
   }
   
-  /* 有圖片時的整體遮罩 */
+  
   #flashcard.has-image {
     background-color: rgba(0, 0, 0, 0.2);
   }
 
-  /* H 鍵：隱藏文字與文字控制層；已啟用的計時進度條繼續顯示。 */
+  
   #flashcard.card-text-hidden .card-container,
   #flashcard.card-text-hidden .grammar-legend,
   #flashcard.card-text-hidden #kk-phonetic-anchor,
@@ -36,7 +34,7 @@
     visibility: hidden;
   }
 
-  /* 僅供螢幕閱讀器讀取，不影響「只剩下圖片」的視覺版面。 */
+  
   .card-text-visibility-status {
     position: absolute;
     width: 1px;
@@ -49,7 +47,7 @@
     border: 0;
   }
 
-  /* 僅供螢幕閱讀器讀取（H 鍵長句提示狀態），不影響視覺版面。 */
+  
   .sentence-hint-status {
     position: absolute;
     width: 1px;
@@ -77,18 +75,18 @@
     padding: var(--spacing-lg);
   }
   
-  /* 英文單字區域 - 佔畫面 1/4 */
+  
   #english-section {
     flex: 1;
   }
   
-  /* 中文翻譯區域 - 佔畫面 3/4 */
+  
   #chinese-section {
     flex: 3;
     position: relative;
   }
   
-  /* 中文文字疊加樣式 */
+  
   #chinese-section .word {
     position: relative;
     z-index: 2;
@@ -97,15 +95,12 @@
     border-radius: var(--radius-lg);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
-    font-size: var(--font-2xl); /* 使用較小的字體 */
-    margin-top: auto; /* 置於底部 */
+    font-size: var(--font-2xl); 
+    margin-top: auto; 
     margin-bottom: var(--spacing-xl);
   }
 
-  /* 空白翻譯（自製圖片學習）：中文區不渲染任何覆蓋物——
-     半透明底框、模糊、內距全部移除，圖片完全乾淨。
-     不用 display:none（會讓下一張有翻譯的卡失去淡入動畫），
-     元素留在版面中但視覺上完全透明，淡入/淡出流程不受影響。 */
+  
   #chinese-section .word.word-empty {
     background: transparent;
     -webkit-backdrop-filter: none;
@@ -116,12 +111,9 @@
     text-shadow: none;
   }
   
-  /* ==========================================================================
-     KK 音標顯示（畫面正中央）
-     ========================================================================== */
   
-  /* 垂直置中錨點容器：絕對定位在上方文字區（english-section）與下方文字區
-     （chinese-section）之間的整體範圍內取正中，音標不會因卡片其他內容偏上 */
+  
+  
   .kk-phonetic-anchor {
     position: absolute;
     top: 0;
@@ -132,9 +124,7 @@
     z-index: 5;
   }
 
-  /* 畳置於 card-container 與控制列之間的畫面正中央；
-     字型/字體大小與中英文單字一致（.word：--font-4xl + bold，手機 768px 以下 --font-3xl）；
-     字級使用全域 CSS 變數；applySettings() 會以設定字體大小的 inline style 覆蓋（與 .word 相同） */
+  
   .kk-phonetic-display {
     position: absolute;
     top: 50%;
@@ -143,7 +133,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 8px 12px;            /* 兩側留白減半，長音標盡量同行 */
+    padding: 8px 12px;            
     border-radius: 12px;
     background: rgba(0, 0, 0, 0.55);
     color: #ffd54f;
@@ -151,15 +141,15 @@
     font-size: var(--font-4xl);
     font-weight: bold;
     text-align: center;
-    white-space: nowrap;          /* 音標保持在同一行 */
+    white-space: nowrap;          
     max-width: 96%;
-    pointer-events: none;         /* 不干擾卡片點擊（暫時刪除等手勢） */
+    pointer-events: none;         
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
   }
   
   .kk-phonetic-display.show {
     display: flex;
-    /* 與 .word.show 的 0.5s（--transition-slow）一致，避免音標突兀跳出 */
+    
     animation: kkFadeIn 0.5s ease;
   }
   
@@ -172,11 +162,8 @@
     }
   }
   
-  /* 多候選「待確認」特殊顏色：線上查到多個音標、第一候選僅為暫定值時標示。
-     正常音標為琥珀色（#ffd54f）→ 待確認改為亮藍＋深藍底（與正常色一眼可辨，
-     藍／黃軸在色弱下也可區分）。使用者於編輯單字（E）選定並儲存後，
-     I 欄有值 → 自動回復正常顏色。 */
-  /* 真人音檔聽力卡：沿用中央音標位置，喇叭與烏龜可點擊且不觸發卡片移除。 */
+  
+  
   .listening-review-controls {
     position: absolute;
     top: 50%;
@@ -251,7 +238,7 @@
     .listening-review-controls .listening-review-turtle-small { font-size: 26px; }
   }
 
-  /* 真人音檔分段時間軸：數字區段、播放頭、可拖曳標記與音量波形。 */
+  
   .listening-segment-panel {
     position: absolute;
     top: calc(50% + 76px);
@@ -485,15 +472,13 @@
     background: rgba(4, 44, 84, 0.72);
   }
 
-  /* 自訂網路音檔：以青綠色區別一般琥珀色與多候選亮藍色。 */
+  
   .kk-phonetic-display.kk-has-audio {
     color: #80cbc4;
     background: rgba(0, 60, 56, 0.78);
   }
   
-  /* 片語組合音標較長（如 /ðə ˋnɛðɚlændz/、/floʊtɪŋ ˈmɑrkɪt/）→
-     維持正常字級，在詞間空白處換行；不因長度縮小字級。
-     閾值由 APP_CONSTANTS.KK_PHONETIC_LONG_LENGTH 控制。 */
+  
   .kk-phonetic-display.kk-phonetic-long {
     white-space: normal;
     overflow-wrap: break-word;
@@ -502,8 +487,7 @@
     line-height: 1.15;
   }
   
-  /* 與 .word 的響應式字級同步（style-base.html 的 768px 斷點）；
-     長音標沿用相同字級，只改為換行，不再另外縮小。 */
+  
   @media (max-width: 768px) {
     .kk-phonetic-display {
       font-size: 36px;
@@ -511,7 +495,7 @@
     }
   }
   
-  /* 英文區域保持原來的大字體並添加半透明背景 */
+  
   #english-section .word {
     font-size: var(--font-4xl);
     background: rgba(0, 0, 0, 0.7);
@@ -522,7 +506,7 @@
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
   }
   
-  /* 移除懸停時的背景色以避免遮擋圖片 */
+  
   .card-section:hover {
     opacity: 0.9;
   }
@@ -554,9 +538,8 @@
     transform: translateY(0);
   }
 
-  /* H 鍵中翻英長句提示：答案揭曉前，提示文字以淡化樣式出現在答案區；
-     「＿」為未揭示單字的佔位符。答案揭曉時移除 .sentence-hint。 */
-  /* 聽力填空提示（H 鍵）：底線空格＋固定編號 */
+  
+  
   .listening-blank {
     position: relative;
     display: inline-block;
@@ -597,10 +580,7 @@
     font-style: italic;
   }
 
-  /* ==========================================================================
-     英文語法角色自動標注
-     三種高對比色彩分別表示主要動詞、助動詞與 BE 動詞。
-     ========================================================================== */
+  
   .grammar-verb {
     color: #ff6b6b;
   }
@@ -613,8 +593,7 @@
     color: #51cf66;
   }
 
-  /* 先英文模式：Phase 1 先建立最終標注 DOM，但角色色暫不顯示。
-     這讓句子從一開始就使用最終行寬，Phase 2 只換色、不會由兩行跳成三行。 */
+  
   .word.grammar-annotation-pending .grammar-verb,
   .word.grammar-annotation-pending .grammar-auxiliary,
   .word.grammar-annotation-pending .grammar-be {
@@ -647,7 +626,7 @@
     white-space: nowrap;
   }
 
-  /* 暫時移除（待刪除）的單字：灰色 + 描邊效果，確保在灰色背景圖上仍清晰可見 */
+  
   .word.word-pending-removal {
     color: #666666 !important;
     -webkit-text-stroke: 1px rgba(0, 0, 0, 0.8);
@@ -659,11 +638,7 @@
        0    0   6px rgba(0, 0, 0, 0.7);
   }
   
-  /* ==========================================================================
-     TIMER PROGRESS BAR - 計時器進度條
-     畫面最上方的水平線，由左到右成長，跑到一半時顯示翻譯，跑滿時切換下一個單字
-     右端有明顯圓點光暈標記目前進度位置
-     ========================================================================== */
+  
 
   #timer-progress-bar {
     position: fixed;
@@ -683,7 +658,7 @@
     box-shadow: 0 0 8px 1px rgba(0, 180, 255, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 
-  /* 右端圓點光暈 - 目前進度位置標記 */
+  
   #timer-progress-bar:after {
     content: '';
     position: absolute;
@@ -699,21 +674,19 @@
     box-shadow: 0 0 10px 4px rgba(0, 180, 255, 0.7), 0 0 20px 6px rgba(0, 180, 255, 0.3);
   }
 
-  /* 隱藏計時進度條 */
+  
   #timer-progress-bar.timer-bar-hidden {
     display: none !important;
   }
 
-  /* ==========================================================================
-     QUICK TIMER DOCK - 主畫面左緣快速調整延遲與智慧計時
-     ========================================================================== */
+  
 
   .quick-timer-dock {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
-    z-index: 1900; /* 低於 modal(2000)：開啟任何視窗時 ⏱ 面板不得浮在視窗上、攔截左緣點擊 */
+    z-index: 1900; 
     pointer-events: none;
   }
 
@@ -737,7 +710,7 @@
     max-height: 85vh;
   }
 
-  /* 桌面：左緣無形熱區（觸控模式會隱藏） */
+  
   .quick-timer-hover-zone {
     width: 26px;
     min-width: 26px;
@@ -754,7 +727,7 @@
     overflow: hidden;
   }
 
-  /* 觸控：小 ⏱ 按鈕（由 JS 加上 --touch 後顯示） */
+  
   .quick-timer-touch-toggle {
     display: none;
     -webkit-box-align: center;
@@ -905,9 +878,7 @@
     flex-shrink: 0;
   }
 
-  /* ==========================================================================
-     RESTORE BUTTON
-     ========================================================================== */
+  
   
   .restore-btn-container {
     position: fixed;
@@ -995,9 +966,7 @@
 
   }
 
-  /* ==========================================================================
-     PROGRESS & CONTROLS
-     ========================================================================== */
+  
   
   .progress {
     position: absolute;
@@ -1045,7 +1014,7 @@
     transition: opacity 0.4s ease 0.5s;
   }
   
-  /* .force-show 選擇器已移除：JS 只使用 force-hide（hover 顯示 + force-hide 隱藏） */
+  
   .controls-wrapper:hover .controls {
     opacity: 1;
     transition-delay: 0s;
@@ -1095,9 +1064,7 @@
     transform: none;
   }
   
-  /* ==========================================================================
-     MENU SYSTEM
-     ========================================================================== */
+  
   
   .menu-container {
     position: relative;
@@ -1105,7 +1072,7 @@
   }
   
   .menu-toggle {
-    /* 不加 !important，讓 style-base 的響應式 media query 可覆寫 padding。 */
+    
     padding: 12px var(--spacing-lg);
     background-color: rgba(0, 0, 0, 0.7);
     color: var(--primary-color);
@@ -1215,11 +1182,9 @@
     margin: 4px 0;
   }
 
-  /* ==========================================================================
-     DIFFICULTY & INDICATORS
-     ========================================================================== */
+  
 
-  /* 不熟程度顯示 */
+  
   .difficulty-display {
     margin-left: 8px;
     vertical-align: middle;
@@ -1251,9 +1216,9 @@
     margin-left: 2px;
   }
 
-  /* 不熟程度顏色等級 */
-  .difficulty-level-n1 { color: #00CC00; } /* 非常熟（已掌握）：綠色 */
-  .difficulty-level-forced { color: #00E5FF; } /* 強制複習（100）：顯示 ★-，不列入統計 */
+  
+  .difficulty-level-n1 { color: #00CC00; } 
+  .difficulty-level-forced { color: #00E5FF; } 
   .difficulty-level-0 { color: #666; }
   .difficulty-level-1,
   .difficulty-level-2 { color: #FFD700; }
@@ -1266,7 +1231,7 @@
   .difficulty-level-9,
   .difficulty-level-10 { color: #FF0000; filter: drop-shadow(0 0 4px rgba(255, 0, 0, 0.6)); }
 
-  /* 要會拼指示器（天空藍） */
+  
   .must-spell-indicator {
     margin-left: 8px;
     vertical-align: middle;
@@ -1281,7 +1246,7 @@
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
   }
 
-  /* 英翻中指示器（mustSpell = -1「看懂就好」；琥珀橙，與要會拼天空藍區隔） */
+  
   .en-zh-indicator {
     margin-left: 8px;
     vertical-align: middle;
@@ -1296,7 +1261,7 @@
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
   }
 
-  /* 非常熟標記提示 (D鍵雙按確認 toast) — 置中顯示避免被恢復按鈕擋住 */
+  
   .very-familiar-toast {
     position: fixed;
     top: 50%;
@@ -1321,7 +1286,7 @@
     transition: opacity 0.3s ease;
   }
 
-  /* 通用通知 toast */
+  
   .app-notification-toast {
     position: fixed;
     top: 50%;
@@ -1358,7 +1323,7 @@
     border: 2px solid rgba(100, 180, 255, 0.6);
   }
 
-  /* KK 音標切換提示：下移避開畫面正中央的音標（toast 在上層會蓋住音標） */
+  
   .app-notification-toast.toast-below {
     top: 68%;
     -webkit-transform: translate(-50%, -30%);
@@ -1383,7 +1348,7 @@
     font-weight: normal;
   }
 
-  /* 篩選指示器 - 顯示在上方，避免遮擋左下角進度區文字 */
+  
   .active-filters {
     position: absolute;
     top: 5px;
@@ -1421,9 +1386,7 @@
     transform: scale(1.05);
   }
 
-  /* ==========================================================================
-     PAUSED INDICATOR
-     ========================================================================== */
+  
   
   .paused-indicator {
     position: fixed;
@@ -1475,7 +1438,7 @@
     font-weight: bold;
   }
   
-  /* 動畫效果 */
+  
   @keyframes fadeInSlide {
     from {
       opacity: 0;
@@ -1487,7 +1450,7 @@
     }
   }
   
-  /* 左側滑入動畫 */
+  
   @keyframes fadeInSlideLeft {
     from {
       opacity: 0;
@@ -1499,17 +1462,15 @@
     }
   }
   
-  /* ==========================================================================
-     MUTED INDICATOR
-     ========================================================================== */
+  
   
   .muted-indicator {
     position: fixed;
-    top: var(--spacing-lg); /* 移到左上角，與暫停指示器同一高度 */
-    left: var(--spacing-lg); /* 改為左側定位 */
+    top: var(--spacing-lg); 
+    left: var(--spacing-lg); 
     z-index: 9999;
     background-color: rgba(0, 0, 0, 0.9);
-    border: 2px solid #ff9800; /* 橙色邊框，區別於暫停的黃色 */
+    border: 2px solid #ff9800; 
     border-radius: var(--radius-lg);
     padding: var(--spacing-sm) var(--spacing-lg);
     display: flex;
@@ -1518,7 +1479,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    animation: fadeInSlideLeft var(--transition-normal) ease-out; /* 使用左側滑入動畫 */
+    animation: fadeInSlideLeft var(--transition-normal) ease-out; 
     cursor: pointer;
     transition: all var(--transition-normal);
     -webkit-user-select: none;
@@ -1544,7 +1505,7 @@
   
   .muted-icon {
     font-size: var(--font-lg);
-    color: #ff9800; /* 橙色圖標 */
+    color: #ff9800; 
   }
   
   .muted-text {

@@ -5,13 +5,11 @@
  * resumeProgressBar, resetProgressBar, preloadImage
  * Spec: openspec/specs/flashcard-core/spec.md; openspec/specs/word-edit/spec.md; openspec/specs/ui-shell/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 });
 
 describe('isReversedForCurrentWord', function() {
@@ -195,7 +193,6 @@ describe('renderDifficultyLevelPreview', function() {
     app.renderDifficultyLevelPreview(4);
     var levelEl = document.getElementById('difficulty-level');
     expect(levelEl.textContent).toBe('4');
-    // Original word data unchanged
     expect(app.currentWords[0].difficultyLevel).toBe(5);
   });
 
@@ -232,7 +229,6 @@ describe('renderDifficultyLevelPreview', function() {
 
 // ============================================================
 // openEditWordModal difficulty label — openspec/specs/word-edit/spec.md
-// ============================================================
 describe('openEditWordModal difficulty display', function() {
   beforeEach(function() {
     app.currentWords = [
@@ -290,7 +286,6 @@ describe('openEditWordModal difficulty display', function() {
 
 // ============================================================
 // updateEditWordDifficultyColor — openspec/specs/word-edit/spec.md
-// ============================================================
 describe('updateEditWordDifficultyColor', function() {
   test('applies n1 class for negative levels', function() {
     app.updateEditWordDifficultyColor(-5);
@@ -320,9 +315,6 @@ describe('updateEditWordDifficultyColor', function() {
   });
 });
 
-// ============================================================
-// onWordClick
-// ============================================================
 describe('onWordClick', function() {
   var sampleWords;
 
@@ -397,9 +389,6 @@ describe('onWordClick', function() {
   });
 });
 
-// ============================================================
-// openSettings / closeSettings
-// ============================================================
 describe('openSettings / closeSettings', function() {
 
   test('opens settings modal', function() {
@@ -426,7 +415,6 @@ describe('openSettings / closeSettings', function() {
 
 // ============================================================
 // getPhase2Delay (smart timer) — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('getPhase2Delay', function() {
   var sampleWords;
 
@@ -461,7 +449,6 @@ describe('getPhase2Delay', function() {
     app.currentIndex = 0; // '蘋果' = 2 chars
     app.settings.displayMode = 'english-first';
     var delay = app.getPhase2Delay();
-    // baseTime=1.0, perCharTime=0.15, so 1.0 + 2*0.15 = 1.3, min=1.2, max=5
     expect(delay).toBeGreaterThanOrEqual(1.2);
     expect(delay).toBeLessThanOrEqual(5);
   });
@@ -485,7 +472,6 @@ describe('getPhase2Delay', function() {
     app.currentIndex = 0; // 'apple' = 5 letters
     app.settings.displayMode = 'chinese-first';
     var delay = app.getPhase2Delay();
-    // baseTime=0.5, perLetterTime=0.3, so 0.5 + 5*0.3 = 2.0, min=1.2, max=5
     expect(delay).toBeGreaterThanOrEqual(1.2);
     expect(delay).toBeLessThanOrEqual(5);
   });
@@ -532,7 +518,6 @@ describe('getPhase2Delay', function() {
     app.currentIndex = 2; // mustSpell=true but difficulty=0
     app.settings.displayMode = 'chinese-first';
     var delay = app.getPhase2Delay();
-    // Should not be forced to delayTime
     expect(delay).toBeLessThanOrEqual(5);
   });
 
@@ -542,14 +527,12 @@ describe('getPhase2Delay', function() {
     app.settings.displayMode = 'chinese-first';
     app.currentWords[2].mustSpell = false;
     app.currentWords[2].difficultyLevel = 0;
-    // Even long word should not exceed delayTime
     expect(app.getPhase2Delay()).toBeLessThanOrEqual(2);
   });
 });
 
 // ============================================================
 // confirmRemoval — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('confirmRemoval', function() {
   var sampleWords;
 
@@ -704,7 +687,6 @@ describe('confirmRemoval', function() {
 
 // ============================================================
 // cancelRemoval — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('cancelRemoval', function() {
   var sampleWords;
 
@@ -793,7 +775,6 @@ describe('cancelRemoval', function() {
 
 // ============================================================
 // Progress bar — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('startProgressBar', function() {
 
   test('sets phase 1 width from 0% to 50%', function() {
@@ -838,7 +819,6 @@ describe('pauseProgressBar', function() {
     app.startProgressBar(1);
     app.pauseProgressBar();
     var bar = document.getElementById('timer-progress-bar');
-    // Should have set transition to 'none'
     expect(bar.style.transition).toBe('none');
   });
 
@@ -846,7 +826,6 @@ describe('pauseProgressBar', function() {
     var bar = document.getElementById('timer-progress-bar');
     bar.parentElement.removeChild(bar);
     expect(function() { app.pauseProgressBar(); }).not.toThrow();
-    // Restore bar
     var newBar = document.createElement('div');
     newBar.id = 'timer-progress-bar';
     document.body.appendChild(newBar);
@@ -905,7 +884,6 @@ describe('resetProgressBar', function() {
 
 // ============================================================
 // preloadImage — openspec/specs/ui-shell/spec.md
-// ============================================================
 describe('preloadImage', function() {
 
   beforeEach(function() {
@@ -978,7 +956,6 @@ describe('displayTextFor（顯示用文字正規化）', function() {
   });
 
   test('normal mode phase 1 does not render whitespace-only chinese (chinese-first)', function() {
-    // 場景：先中文模式 + 翻譯只有一個空白 → 畫面應為空字串而非空白字元
     jest.useFakeTimers();
     app.currentWords = [{ id: 0, english: '/m/', chinese: ' ', difficultyLevel: 0, image: '' }];
     app.currentIndex = 0;
@@ -1005,7 +982,6 @@ describe('displayTextFor（顯示用文字正規化）', function() {
   });
 
   test('whitespace-only chinese gets word-empty class (background box hidden)', function() {
-    // 場景：KK 音標卡（自製圖片學習）翻譯是空白 → 中文區底框完全隱藏
     var enEl = document.getElementById('english-word');
     var zhEl = document.getElementById('chinese-word');
 
@@ -1013,7 +989,6 @@ describe('displayTextFor（顯示用文字正規化）', function() {
     expect(zhEl.textContent).toBe('');
     expect(zhEl.classList.contains('word-empty')).toBe(true);
 
-    // 切到有翻譯的卡片：class 移除、底框恢復
     app.setCardText(zhEl, app.displayTextFor({ english: 'apple', chinese: '蘋果' }, 'chinese'));
     expect(zhEl.textContent).toBe('蘋果');
     expect(zhEl.classList.contains('word-empty')).toBe(false);
@@ -1022,7 +997,6 @@ describe('displayTextFor（顯示用文字正規化）', function() {
     app.setCardText(zhEl, '');
     expect(zhEl.classList.contains('word-empty')).toBe(true);
 
-    // 英文區正常內容不受影響
     app.setCardText(enEl, app.displayTextFor({ english: '/m/' }, 'english'));
     expect(enEl.classList.contains('word-empty')).toBe(false);
   });

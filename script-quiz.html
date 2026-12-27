@@ -14,15 +14,10 @@
    *   markWordAsDifficult, restartQuiz
    */
 
-  // ==========================================================================
-  // 測驗功能相關方法 (Quiz Functions)
-  // ==========================================================================
   
-  // 設置測驗模態框事件監聽器
   FlashcardApp.prototype.setupQuizListeners = function() {
     var self = this;
     
-    // 測驗模態框元素
     var quizModal = document.getElementById('quiz-modal');
     var closeQuizBtn = document.getElementById('close-quiz');
     var quizStartBtn = document.getElementById('quiz-start');
@@ -30,12 +25,10 @@
     var quizRestartBtn = document.getElementById('quiz-restart');
     var quizFinishBtn = document.getElementById('quiz-finish');
     
-    // 關閉按鈕事件
     if (closeQuizBtn) {
       closeQuizBtn.addEventListener('click', function() { self.closeQuizModal(); });
     }
     
-    // 測驗流程按鈕事件
     if (quizStartBtn) {
       quizStartBtn.addEventListener('click', function() { self.beginQuiz(); });
     }
@@ -54,7 +47,6 @@
       quizModal.addEventListener('click', function(e) {
         // 檢查是否在測驗進行中
         if (self.isQuizInProgress()) {
-          console.log('測驗進行中，禁用背景點擊關閉');
           return; // 測驗進行中不允許背景點擊關閉
         }
         
@@ -74,18 +66,14 @@
         }
         
         if (e.target === quizModal && !isSelectRelated) {
-          console.log('非測驗進行中，允許背景點擊關閉');
           self.closeQuizModal();
         }
       });
     }
   };
   
-  // 開始測驗
   FlashcardApp.prototype.startQuiz = function(type) {
-    console.log('開始測驗，類型:', type);
     
-    // 檢查是否有單字可以測驗
     if (!this.words || this.words.length === 0) {
       alert('沒有單字可以測驗！請先載入單字。');
       return;
@@ -99,16 +87,13 @@
       return;
     }
     
-    // 檢查快速測驗的單字數量
     if (type === 'quick' && availableWords.length < APP_CONSTANTS.QUIZ_MIN_WORDS) {
       alert('可用單字太少（少於' + APP_CONSTANTS.QUIZ_MIN_WORDS + '個），無法進行測驗。請增加更多單字或調整篩選條件。');
       return;
     }
     
-    // 暫停閃卡播放
     this.pauseTimer();
     
-    // 設置測驗狀態
     this.quizState = {
       isActive: true,
       type: type,
@@ -122,10 +107,8 @@
       availableWords: availableWords
     };
     
-    // 生成測驗題目
     this.generateQuestions(type);
     
-    // 顯示測驗模態框
     this.showQuizModal(type);
   };
   
@@ -158,7 +141,6 @@
     return this.getFilteredWordsExcludingRemoved();
   };
   
-  // 獲取沒有可用單字時的提示信息
   FlashcardApp.prototype.getNoWordsMessage = function() {
     if (this.difficultyFilter < 0) {
       return '沒有標記為「非常熟」的單字可以測驗！\n\n請調整篩選條件。';
@@ -171,11 +153,8 @@
     }
   };
   
-  // 生成測驗題目
   FlashcardApp.prototype.generateQuestions = function(type) {
-    console.log('生成測驗題目，類型:', type);
     
-    // 使用當前可用的單字（已考慮篩選條件和刪除狀態）
     var availableWords = this.quizState.availableWords.slice();
     
     // 所有測驗類型都隨機化順序
@@ -183,7 +162,6 @@
     this.shuffleArray(availableWords);
     console.log('洗牌後單字順序:', availableWords.map(function(w, i) { return i + ':' + w.english; }).slice(0, 5));
     
-    // 快速測驗只取前N個（已隨機洗牌）
     if (type === 'quick' && availableWords.length > APP_CONSTANTS.QUIZ_QUICK_COUNT) {
       availableWords = availableWords.slice(0, APP_CONSTANTS.QUIZ_QUICK_COUNT);
     }
@@ -199,12 +177,9 @@
       }
     }
     
-    console.log('生成了', this.quizState.questions.length, '道題目');
   };
   
-  // 創建單個題目
   FlashcardApp.prototype.createQuestion = function(targetWord, allWords) {
-    // 隨機決定題型：英譯中 或 中譯英
     var isEnglishToChinese = Math.random() < 0.5;
     
     var question = {
@@ -224,14 +199,12 @@
       APP_CONSTANTS.QUIZ_WRONG_OPTIONS_COUNT, genericOptions
     );
     
-    // 組合所有選項並洗牌
     question.options = [question.correctAnswer].concat(wrongOptions);
     this.shuffleArray(question.options);
     
     return question;
   };
   
-  // 顯示測驗模態框
   FlashcardApp.prototype.showQuizModal = function(type) {
     var modal = document.getElementById('quiz-modal');
     var title = document.getElementById('quiz-title');
@@ -265,17 +238,14 @@
       scopeInfo.textContent = this.getQuizScopeText();
     }
     
-    // 顯示開始畫面
     this.showQuizScreen('start');
   };
   
-  // 獲取測驗範圍文字（顯示所有生效中的篩選條件）
   FlashcardApp.prototype.getQuizScopeText = function() {
     var questionCount = this.quizState ? this.quizState.questions.length : 0;
     return this._buildScopeText(questionCount);
   };
 
-  // 共用：組裝篩選範圍文字
   FlashcardApp.prototype._buildScopeText = function(questionCount) {
     var filterLabels = {
       'never': '從未複習',
@@ -322,17 +292,13 @@
     }
   };
   
-  // 關閉測驗模態框
   FlashcardApp.prototype.closeQuizModal = function() {
     closeModalById(this, 'quiz-modal');
     
-    // 重置測驗狀態
     this.quizState.isActive = false;
   };
   
-  // 顯示測驗畫面
   FlashcardApp.prototype.showQuizScreen = function(screenType) {
-    // 隱藏所有畫面
     var screens = ['quiz-start-screen', 'quiz-progress-screen', 'quiz-result-screen'];
     for (var i = 0; i < screens.length; i++) {
       var screen = document.getElementById(screens[i]);
@@ -341,7 +307,6 @@
       }
     }
     
-    // 隱藏所有按鈕
     var buttons = ['quiz-start', 'quiz-next', 'quiz-restart', 'quiz-finish'];
     for (var i = 0; i < buttons.length; i++) {
       var btn = document.getElementById(buttons[i]);
@@ -350,13 +315,11 @@
       }
     }
     
-    // 顯示指定畫面和相應按鈕
     var targetScreen = document.getElementById('quiz-' + screenType + '-screen');
     if (targetScreen) {
       targetScreen.style.display = 'block';
     }
     
-    // 根據畫面類型顯示相應按鈕
     if (screenType === 'start') {
       var startBtn = document.getElementById('quiz-start');
       if (startBtn) {
@@ -379,9 +342,7 @@
     }
   };
   
-  // 開始答題
   FlashcardApp.prototype.beginQuiz = function() {
-    console.log('開始答題');
     
     if (this.quizState.questions.length === 0) {
       alert('沒有題目可以測驗！');
@@ -396,14 +357,11 @@
     this.showQuestion();
   };
   
-  // 顯示當前題目
   FlashcardApp.prototype.showQuestion = function() {
     var currentQuestion = this.quizState.questions[this.quizState.currentQuestionIndex];
     if (!currentQuestion) return;
     
-    console.log('顯示題目:', this.quizState.currentQuestionIndex + 1);
     
-    // 更新進度信息
     var currentNum = document.getElementById('quiz-current-number');
     var totalNum = document.getElementById('quiz-total-number');
     var currentScore = document.getElementById('quiz-current-score');
@@ -428,17 +386,14 @@
       progressFill.style.width = progress + '%';
     }
     
-    // 更新題目內容
     var quizWord = document.getElementById('quiz-word');
     
     if (quizWord) {
       quizWord.textContent = currentQuestion.question;
     }
     
-    // 生成選項按鈕
     this.renderQuizOptions(currentQuestion);
     
-    // 隱藏回饋和下一題按鈕
     var feedback = document.getElementById('quiz-feedback');
     var nextBtn = document.getElementById('quiz-next');
     if (feedback) {
@@ -448,11 +403,9 @@
       nextBtn.style.display = 'none';
     }
     
-    // 重置選擇狀態
     this.quizState.selectedAnswer = null;
   };
   
-  // 渲染測驗選項
   FlashcardApp.prototype.renderQuizOptions = function(question) {
     var optionsContainer = document.getElementById('quiz-options');
     if (!optionsContainer) return;
@@ -479,9 +432,7 @@
     }
   };
   
-  // 選擇答案
   FlashcardApp.prototype.selectAnswer = function(selectedAnswer) {
-    console.log('選擇答案:', selectedAnswer);
     
     if (this.quizState.selectedAnswer !== null) {
       return; // 已經選擇過答案
@@ -492,7 +443,6 @@
     var currentQuestion = this.quizState.questions[this.quizState.currentQuestionIndex];
     var isCorrect = selectedAnswer === currentQuestion.correctAnswer;
     
-    // 記錄答案
     this.quizState.answers.push({
       question: currentQuestion,
       selectedAnswer: selectedAnswer,
@@ -503,10 +453,8 @@
       this.quizState.score += APP_CONSTANTS.QUIZ_POINTS_PER_QUESTION;
     }
     
-    // 更新選項樣式
     this.updateOptionStyles(currentQuestion.correctAnswer, selectedAnswer);
     
-    // 顯示回饋
     this.showAnswerFeedback(isCorrect, currentQuestion);
     
     // 如果是錯誤答案，標記為困難單字
@@ -514,11 +462,9 @@
       this.markWordAsDifficult(currentQuestion.word);
     }
     
-    // 顯示下一題按鈕或結束測驗
     this.showNextButton();
   };
   
-  // 更新選項樣式
   FlashcardApp.prototype.updateOptionStyles = function(correctAnswer, selectedAnswer) {
     var options = document.querySelectorAll('.quiz-option');
     
@@ -536,7 +482,6 @@
     }
   };
   
-  // 顯示答案回饋
   FlashcardApp.prototype.showAnswerFeedback = function(isCorrect, question) {
     var feedback = document.getElementById('quiz-feedback');
     var feedbackResult = document.getElementById('quiz-feedback-result');
@@ -556,10 +501,8 @@
       feedbackExplanation.textContent = explanation;
     }
     
-    // 播放語音（如果是英文單字）
     if (this.voiceSettings.enabled) {
       var self = this;
-      // 測驗已關閉或已跳下一題時不再補播音（clearAllTimersAndSpeech 會遞增 _speechPlayId）
       var feedbackPlayId = this._speechPlayId || 0;
       setTimeout(function() {
         if (!self.quizState || !self.quizState.isActive) return;
@@ -569,7 +512,6 @@
     }
   };
   
-  // 顯示下一題按鈕
   FlashcardApp.prototype.showNextButton = function() {
     var nextBtn = document.getElementById('quiz-next');
     if (nextBtn) {
@@ -579,22 +521,17 @@
     }
   };
   
-  // 下一題或顯示結果
   FlashcardApp.prototype.nextQuestion = function() {
     this.quizState.currentQuestionIndex++;
     
     if (this.quizState.currentQuestionIndex >= this.quizState.questions.length) {
-      // 測驗結束，顯示結果
       this.showQuizResult();
     } else {
-      // 顯示下一題
       this.showQuestion();
     }
   };
   
-  // 顯示測驗結果
   FlashcardApp.prototype.showQuizResult = function() {
-    console.log('顯示測驗結果');
     
     this.quizState.endTime = new Date();
     
@@ -603,7 +540,6 @@
     var wrongCount = totalQuestions - correctCount;
     var finalScore = Math.round((correctCount / totalQuestions) * 100);
     
-    // 更新結果顯示
     var resultIcon = document.getElementById('quiz-result-icon');
     var resultTitle = document.getElementById('quiz-result-title');
     var finalScoreElement = document.getElementById('quiz-final-score');
@@ -644,13 +580,11 @@
       resultMessage.textContent = message;
     }
     
-    // 顯示錯題回顧
     this.showWrongReview();
     
     this.showQuizScreen('result');
   };
   
-  // 獲取結果評語
   FlashcardApp.prototype.getResultMessage = function(score) {
     if (score >= 90) {
       return '太棒了！你是英文單字小高手！🏆';
@@ -665,7 +599,6 @@
     }
   };
   
-  // 顯示錯題回顧
   FlashcardApp.prototype.showWrongReview = function() {
     var wrongAnswers = this.quizState.answers.filter(function(a) { return !a.isCorrect; });
     var wrongReview = document.getElementById('quiz-wrong-review');
@@ -702,7 +635,6 @@
     }
   };
   
-  // 標記單字為困難（測驗答錯時呼叫）- 增加不熟程度 +1
   FlashcardApp.prototype.markWordAsDifficult = function(word) {
     if (isForcedReviewLevel(word.difficultyLevel)) return;
     var newLevel = Math.min(10, (word.difficultyLevel || 0) + 1);
@@ -712,17 +644,13 @@
     var mainWord = this.words.find(function(w) { return w.id === word.id; });
     if (mainWord) mainWord.difficultyLevel = newLevel;
     
-    console.log('測驗答錯，增加不熟程度:', word.english, '→ ★' + newLevel);
     
     // 同步到後端
     this.syncDifficultyToBackend(word);
   };
   
-  // 重新開始測驗
   FlashcardApp.prototype.restartQuiz = function() {
-    console.log('重新開始測驗');
     
-    // 重新獲取當前可用的單字（可能已經變化）
     var availableWords = this.getCurrentAvailableWords();
     if (availableWords.length === 0) {
       var message = this.getNoWordsMessage();
@@ -731,20 +659,16 @@
       return;
     }
     
-    // 檢查快速測驗的單字數量
     if (this.quizState.type === 'quick' && availableWords.length < APP_CONSTANTS.QUIZ_MIN_WORDS) {
       alert('可用單字太少（少於' + APP_CONSTANTS.QUIZ_MIN_WORDS + '個），無法進行測驗。請增加更多單字或調整篩選條件。');
       this.closeQuizModal();
       return;
     }
     
-    // 更新可用單字
     this.quizState.availableWords = availableWords;
     
-    // 重新生成題目
     this.generateQuestions(this.quizState.type);
     
-    // 重新設置狀態
     this.quizState.currentQuestionIndex = 0;
     this.quizState.selectedAnswer = null;
     this.quizState.answers = [];
@@ -752,8 +676,6 @@
     this.quizState.startTime = new Date();
     this.quizState.endTime = null;
     
-    // 更新開始畫面的題數與範圍說明（答錯會把 -999 推成 -998 退出「非常熟」
-    // 篩選池，重新開始後題目可能變少；只呼叫 showQuizScreen 不會刷新這兩個元素）
     var questionCountEl = document.getElementById('quiz-question-count');
     if (questionCountEl) questionCountEl.textContent = this.quizState.questions.length;
     var scopeInfoEl = document.getElementById('quiz-scope-info');

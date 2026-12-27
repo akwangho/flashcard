@@ -3,6 +3,7 @@
  * Spec: openspec/specs/flashcard-core/spec.md
  */
 
+var createApp = require('./setup').createApp;
 var app;
 var flashcard;
 
@@ -15,10 +16,7 @@ function clickCard(button) {
 }
 
 beforeAll(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   flashcard = document.getElementById('flashcard');
   jest.spyOn(flashcard, 'getBoundingClientRect').mockReturnValue({ bottom: 1000 });

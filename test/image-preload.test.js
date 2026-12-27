@@ -12,6 +12,7 @@
  * jsdom 的 Image 不會真的載入，因此以 MockImage 攔截 new Image()，
  * 手動觸發 onload / onerror 驗證收尾流程。
  */
+var createApp = require('./setup').createApp;
 var app;
 var RealImage;
 var MockImageInstances;
@@ -43,10 +44,7 @@ function makeWords(n) {
 }
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   RealImage = global.Image;
   MockImageInstances = [];
@@ -181,7 +179,6 @@ describe('preloadUpcomingImages — 窗口計算', function() {
     app.preloadUpcomingImages(4);
 
     var urls = MockImageInstances.map(function(img) { return img.src; });
-    // 窗口：目前(3) + 接下來 3 張 → 4,0,1,2
     expect(urls).toContain('http://img/w3.jpg');
     expect(urls).toContain('http://img/w4.jpg');
     expect(urls).toContain('http://img/w0.jpg');
@@ -209,10 +206,7 @@ describe('preloadUpcomingImages — 窗口計算', function() {
 describe('快取生命週期', function() {
 
   test('constructor initializes both success cache and in-flight map', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var fresh = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var fresh = createApp();
 
     expect(fresh.preloadedImages).toEqual({});
     expect(fresh._preloadingImages).toEqual({});

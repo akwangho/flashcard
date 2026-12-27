@@ -4,19 +4,16 @@
  * isDefaultSheet
  * Spec: openspec/specs/sheets-integration/spec.md (Built-in defaults, Recent sheet history)
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
   localStorage.clear();
 });
 
 // ============================================================
 // isDefaultSheet — openspec/specs/sheets-integration/spec.md
-// ============================================================
 describe('isDefaultSheet', function() {
 
   test('returns true for known default sheet ID', function() {
@@ -34,7 +31,6 @@ describe('isDefaultSheet', function() {
 
 // ============================================================
 // loadSheetHistory / saveSheetHistory — openspec/specs/sheets-integration/spec.md
-// ============================================================
 describe('loadSheetHistory and saveSheetHistory', function() {
 
   test('returns empty array when no data exists', function() {
@@ -54,7 +50,6 @@ describe('loadSheetHistory and saveSheetHistory', function() {
   });
 
   test('filters out default sheets from history', function() {
-    // Manually save history with a default sheet mixed in
     var data = [
       { id: '1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM', name: 'Default', isDefault: false },
       { id: 'custom123', name: 'Custom', isDefault: false }
@@ -74,7 +69,6 @@ describe('loadSheetHistory and saveSheetHistory', function() {
 
 // ============================================================
 // addToSheetHistory — openspec/specs/sheets-integration/spec.md
-// ============================================================
 describe('addToSheetHistory', function() {
 
   test('adds new entry to history', function() {
@@ -121,7 +115,6 @@ describe('addToSheetHistory', function() {
     app.addToSheetHistory('test', 'Test');
     var history = app.loadSheetHistory();
     expect(history[0].lastUsed).toBeDefined();
-    // Should be a valid ISO date string
     var date = new Date(history[0].lastUsed);
     expect(date.toString()).not.toBe('Invalid Date');
   });
@@ -129,7 +122,6 @@ describe('addToSheetHistory', function() {
 
 // ============================================================
 // removeFromSheetHistory — openspec/specs/sheets-integration/spec.md
-// ============================================================
 describe('removeFromSheetHistory', function() {
 
   test('removes entry by ID', function() {

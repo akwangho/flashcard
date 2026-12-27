@@ -2,15 +2,13 @@
  * Tests for pause/resume: pauseTimer, resumeTimer, togglePause, updatePauseButtonState
  * Spec: openspec/specs/pause-control/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
   jest.useFakeTimers();
 
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   app.currentWords = [
     { id: 0, english: 'apple', chinese: '蘋果', difficultyLevel: 0, sheetName: 'Sheet1', originalRowIndex: 2 }
@@ -30,7 +28,6 @@ afterEach(function() {
 
 // ============================================================
 // pauseTimer — openspec/specs/pause-control/spec.md
-// ============================================================
 describe('pauseTimer', function() {
 
   test('sets isPaused to true', function() {
@@ -55,7 +52,6 @@ describe('pauseTimer', function() {
 
 // ============================================================
 // resumeTimer — openspec/specs/pause-control/spec.md
-// ============================================================
 describe('resumeTimer', function() {
 
   test('sets isPaused to false when not user paused', function() {
@@ -100,7 +96,6 @@ describe('resumeTimer', function() {
 
 // ============================================================
 // togglePause — openspec/specs/pause-control/spec.md
-// ============================================================
 describe('togglePause', function() {
 
   test('pauses when not paused', function() {
@@ -128,7 +123,6 @@ describe('togglePause', function() {
 
 // ============================================================
 // updatePauseButtonState — openspec/specs/pause-control/spec.md
-// ============================================================
 describe('updatePauseButtonState', function() {
 
   test('shows play icon when paused', function() {

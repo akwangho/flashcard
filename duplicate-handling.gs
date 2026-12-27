@@ -8,9 +8,6 @@
  */
 
 
-  // ===========================================
-  // 重複單字偵測
-  // ===========================================
 
   /**
   * 偵測重複單字
@@ -21,7 +18,6 @@
       
       const duplicatesMap = new Map();
       
-      // 建立英文單字的對應表
       for (let i = 0; i < allWords.length; i++) {
         const word = allWords[i];
         // 聽力教材必須保留自己的音檔與來源列，不參與一般單字去重。
@@ -34,11 +30,9 @@
         duplicatesMap.get(englishKey).push(word);
       }
       
-      // 找出有重複的單字
       const duplicates = [];
       for (const [englishKey, wordsList] of duplicatesMap) {
         if (wordsList.length > 1) {
-          // 檢查是否定義相同
           const firstDefinition = wordsList[0].chinese.toLowerCase().trim();
           const isSameDefinition = wordsList.every(w => 
             w.chinese.toLowerCase().trim() === firstDefinition
@@ -60,9 +54,6 @@
     }
   }
 
-  // ===========================================
-  // 重複單字處理
-  // ===========================================
 
   /**
   * 合併重複單字群組的中繼資料，避免去重/合併時遺失欄位。
@@ -124,9 +115,6 @@
     return merged;
   }
 
-  /**
-  * 將合併後的中繼資料寫入工作表指定列（A=要會拼, D=不熟程度, E=圖片URL, H=標籤）。
-  */
   function writeMergedMetadataToRow(sheet, row, groupWords) {
     var merged = mergeDuplicateMetadata(groupWords);
     var level = normalizeDifficultyLevel(merged.difficultyLevel, sheet.getName());
@@ -158,7 +146,6 @@
     var deletedCount = 0;
     if (!deleteWords || deleteWords.length === 0) return 0;
 
-    // 依工作表分組
     var bySheet = {};
     var sheetOrder = [];
     for (var i = 0; i < deleteWords.length; i++) {
@@ -306,13 +293,11 @@
       
       const spreadsheet = openSpreadsheetSafely(sheetId.trim());
       
-      // 準備合併後的定義
       const allDefinitions = [targetWord, ...mergeWords].map((w, index) => 
         `${index + 1}. ${w.chinese.trim()}`
       );
       const mergedDefinition = allDefinitions.join('\n');
       
-      // 更新目標單字的定義與合併中繼資料（不熟程度、圖片、標籤、要會拼）
       const targetSheet = spreadsheet.getSheetByName(targetWord.sheetName);
       if (!targetSheet) {
         // 找不到目標工作表（可能已被改名/刪除）時直接中止，
@@ -371,7 +356,6 @@
           
           wordsToModify.set(keepWord.id, { chinese: null, group: duplicate.words });
           
-          // 記錄要移除的單字ID
           removeWords.forEach(word => {
             wordsToRemove.add(word.id);
           });
@@ -384,22 +368,18 @@
             removedCount: removeWords.length
           });
         } else {
-          // 中文意義不同：合併定義到第一個工作表的單字
           const targetWord = duplicate.words[0]; // 第一個工作表的作為目標
           const mergeWords = duplicate.words.slice(1); // 其他工作表的合併進來
           
           console.log('不同定義，合併到第一個工作表:', targetWord.sheetName);
           
-          // 準備合併後的定義
           const allDefinitions = duplicate.words.map((w, index) => 
             `${index + 1}. ${w.chinese.trim()}`
           );
           const mergedDefinition = allDefinitions.join('\n');
           
-          // 記錄要修改的單字
           wordsToModify.set(targetWord.id, { chinese: mergedDefinition, group: duplicate.words });
           
-          // 記錄要移除的單字ID
           mergeWords.forEach(word => {
             wordsToRemove.add(word.id);
           });
@@ -426,7 +406,6 @@
         }
         
         if (wordsToModify.has(word.id)) {
-          // 合併中繼資料（不熟程度、圖片、標籤、要會拼），必要時更新定義
           const mod = wordsToModify.get(word.id);
           const merged = mergeDuplicateMetadata(mod.group);
           const modifiedWord = { ...word };
@@ -439,7 +418,6 @@
           }
           processedWords.push(modifiedWord);
         } else {
-          // 保持原樣
           processedWords.push(word);
         }
       }
@@ -471,9 +449,6 @@
   }
 
 
-  // ===========================================
-  // 高階整合功能
-  // ===========================================
 
   /**
   * 載入單字時包含重複偵測
@@ -482,16 +457,13 @@
     try {
       console.log('載入單字並偵測重複，Sheet ID:', sheetId, '工作表:', sheetNames, '自動處理:', autoHandle);
       
-      // 先載入所有單字
       const allWords = getWordsFromSheets(sheetId, sheetNames);
       
-      // 偵測重複
       const duplicates = detectDuplicateWords(allWords);
       
       if (autoHandle && duplicates.length > 0) {
         console.log('自動處理重複單字（僅記憶體處理），數量:', duplicates.length);
         
-        // 在記憶體中處理重複單字，不修改實際的Google Sheet
         const autoResult = autoHandleSkippedDuplicatesInMemory(allWords, duplicates);
         
         if (autoResult.success) {

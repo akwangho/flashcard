@@ -18,15 +18,13 @@
  *  - 失敗容錯：API 失敗不影響卡片顯示
  *  - 長片語音標（如 floating market）維持字級並換行，不縮小
  */
+var createApp = require('./setup').createApp;
 var fs = require('fs');
 var path = require('path');
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   // 未改動前的預設值（供預設行為測試斷言）
   app.defaultShowKKPhonetic = app.settings.showKKPhonetic;
@@ -38,7 +36,6 @@ beforeEach(function() {
 
   // 預設 mock：記錄 queryKKPhonetic 呼叫，回呼成功結果。
   // handler 於呼叫當下同步捕獲（對齊 GAS 每次呼叫獨立 handler 的語意），
-  // 重疊的 API 呼叫不會互相覆蓋 handler。
   app._kkApiCalls = [];
   google.script.run.queryKKPhonetic = function(word) {
     app._kkApiCalls.push(word);
@@ -76,9 +73,6 @@ function makeWord(overrides) {
   return base;
 }
 
-// ============================================================
-// 顯示開關與 eligibility
-// ============================================================
 describe('KK phonetic eligibility', function() {
 
   test('defaults to enabled', function() {
@@ -133,9 +127,6 @@ describe('KK phonetic eligibility', function() {
   });
 });
 
-// ============================================================
-// K 鍵快速切換（toggleKKPhonetic）
-// ============================================================
 describe('KK phonetic K-key toggle', function() {
 
   test('toggles setting, shows toast, updates display immediately when timing already reached', function() {
@@ -154,7 +145,6 @@ describe('KK phonetic K-key toggle', function() {
     expect(app.settings.showKKPhonetic).toBe(true);
     expect(spyToast).toHaveBeenCalledWith('✓ KK 音標：開啟', 'success', { extraClass: 'toast-below' });
     if (toggleEl) expect(toggleEl.checked).toBe(true);
-    // Phase 2 時機已到（_kkFirstPartShown），應立即淡入
     expect(el.style.display).toBe('flex');
     expect(el.textContent).toBe('/əˈpɛl/');
   });
@@ -195,7 +185,6 @@ describe('KK phonetic K-key toggle', function() {
     app.toggleKKPhonetic(); // 再按一次關閉
 
     setTimeout(function() {
-      // 回應晚到：已關閉，不得顯示
       expect(el.style.display).toBe('none');
       done();
     }, 10);
@@ -212,9 +201,6 @@ describe('KK phonetic K-key toggle', function() {
   });
 });
 
-// ============================================================
-// 顯示邏輯
-// ============================================================
 describe('KK phonetic display', function() {
 
   test('shows column I phonetic directly without GAS call', function() {
@@ -260,10 +246,8 @@ describe('KK phonetic display', function() {
     app.settings.showKKPhonetic = true;
     app.updateKKPhoneticDisplay(makeWord({ kkPhonetic: 'əˈpɛl' }));
 
-    // Phase 1（先英文只顯示英文）：不顯示音標
     expect(el.style.display).toBe('none');
 
-    // Phase 2（計時器走到一半，第二語言出現）：音標才出現
     app._maybeShowKKPhonetic();
     expect(el.style.display).toBe('flex');
     expect(el.textContent).toBe('/əˈpɛl/');
@@ -286,12 +270,10 @@ describe('KK phonetic display', function() {
 
     app.updateKKPhoneticDisplay(makeWord({ kkPhonetic: '' }));
 
-    // 英文先顯示（查詢尚未回應，不顯示）
     app._maybeShowKKPhonetic();
     expect(el.style.display).toBe('none');
 
     setTimeout(function() {
-      // 回應晚到：自動補上顯示
       expect(el.style.display).toBe('flex');
       expect(el.textContent).toBe('/ˋæpḷ/');
       done();
@@ -316,7 +298,6 @@ describe('KK phonetic display', function() {
 
     app.updateKKPhoneticDisplay(word);
 
-    // 查詢中：不顯示
     expect(el.style.display).toBe('none');
     expect(app._kkApiCalls).toEqual(['apple']);
 
@@ -351,7 +332,6 @@ describe('KK phonetic display', function() {
       var successHandler = this._successHandler;
       setTimeout(function() {
         if (successHandler) {
-          // 後端拆字組合的片語音標（the + Netherlands，單字間以空白連接）
           successHandler({ success: true, word: word, candidates: ['ðə ˋnɛðɚlændz'], source: 'dict' });
         }
       }, 0);
@@ -368,7 +348,6 @@ describe('KK phonetic display', function() {
       expect(el.textContent).toBe('/ðə ˋnɛðɚlændz/');
       expect(el.style.display).toBe('flex');
       expect(el.classList.contains('kk-phonetic-long')).toBe(false); // 14 字內不縮小字級
-      // 組合音標寫回原本單字資料（之後同片語直接命中、不再查詢）
       expect(word.kkPhonetic).toBe('ðə ˋnɛðɚlændz');
       done();
     }, 10);
@@ -458,7 +437,6 @@ describe('KK phonetic display', function() {
     app.updateKKPhoneticDisplay(word);
     expect(app._kkApiCalls.length).toBe(1);
 
-    // 模擬使用者切換到下一個單字（token 遞增）
     app.updateKKPhoneticDisplay(makeWord({ id: 2, english: 'banana', kkPhonetic: '' }));
 
     setTimeout(function() {
@@ -490,7 +468,6 @@ describe('KK phonetic display', function() {
     app.updateKKPhoneticDisplay(makeWord({ id: 2, english: 'banana', kkPhonetic: '' }));
 
     setTimeout(function() {
-      // 資料寫回原本單字（不顯示）
       expect(word.kkPhonetic).toBe('əˈpɛl');
       expect(app._kkSheetWrites.length).toBe(1);
       done();
@@ -521,7 +498,6 @@ describe('KK phonetic display', function() {
 
 // ============================================================
 // Pre-cache
-// ============================================================
 describe('KK phonetic precache', function() {
 
   test('does nothing when setting off', function() {
@@ -559,7 +535,6 @@ describe('KK phonetic precache', function() {
 
     app.precacheUpcomingKKPhonetics(3);
 
-    // cat、dog 已有音標；sun（當前）無 → 只查 sun
     expect(app._kkApiCalls).toEqual(['sun']);
   });
 
@@ -580,7 +555,6 @@ describe('KK phonetic precache', function() {
 
 // ============================================================
 // 真人發音音檔預載（背景、去重、失敗靜默）
-// ============================================================
 describe('KK audio preload', function() {
   var created;
 
@@ -667,9 +641,6 @@ describe('KK audio preload', function() {
   });
 });
 
-// ============================================================
-// fetchKKPhonetic：dedupe / 寫回
-// ============================================================
 describe('fetchKKPhonetic', function() {
 
   test('coalesces concurrent calls for the same word', function(done) {
@@ -786,9 +757,6 @@ describe('fetchKKPhonetic', function() {
   });
 });
 
-// ============================================================
-// 編輯單字整合
-// ============================================================
 describe('edit word KK phonetic', function() {
 
   beforeEach(function() {
@@ -834,7 +802,6 @@ describe('edit word KK phonetic', function() {
     expect(app._kkApiCalls).toEqual(['apple']);
     expect(document.getElementById('edit-word-kk-value').textContent).toBe('əˈpɛl');
     expect(document.getElementById('edit-word-kk-candidates').style.display).toBe('none');
-    // writeBack: false → 不直接寫 Sheet，儲存時才寫
     expect(app._kkSheetWrites.length).toBe(0);
   });
 
@@ -864,7 +831,6 @@ describe('edit word KK phonetic', function() {
     expect(btns.length).toBe(2);
     expect(btns[0].classList.contains('kk-candidate-selected')).toBe(true); // 預選第一筆
 
-    // 使用者點選第二筆
     app.selectKKPhoneticForEdit('ˈepl');
     expect(btns[1].classList.contains('kk-candidate-selected')).toBe(true);
     expect(btns[0].classList.contains('kk-candidate-selected')).toBe(false);
@@ -907,7 +873,6 @@ describe('edit word KK phonetic', function() {
     app.currentWords = app.words.slice();
     app.openEditWordModal();
 
-    // 先把英文改成 banana，再重新抓取（查詢的就是 banana）
     document.getElementById('edit-word-english').value = 'banana';
     google.script.run.queryKKPhonetic = function(word) {
       var runner = google.script.run;
@@ -975,7 +940,6 @@ describe('edit word KK phonetic', function() {
 // 編輯單字：手動輸入 KK 音標
 // v1.24.0：除了從找到的候選中點選，也可直接在「手動輸入」欄位
 // 輸入音標；候選點選會一併填入該欄位，輸入值在儲存時優先
-// ============================================================
 describe('edit word manual KK phonetic input', function() {
 
   /** 模擬使用者在「手動輸入」欄位逐字輸入 */
@@ -1150,7 +1114,6 @@ describe('edit word manual KK phonetic input', function() {
 // 顯示只取第一候選為暫定值並以特殊顏色標示；
 // 按 E 編輯可直接從 I 欄候選選擇（免重新查詢），
 // 人為選定儲存後 I 欄改為單一確認值、回復正常顏色
-// ============================================================
 describe('KK phonetic needs-review colour', function() {
 
   /** mock：查詢回傳兩個候選音標 */
@@ -1196,7 +1159,6 @@ describe('KK phonetic needs-review colour', function() {
     app.updateKKPhoneticDisplay(word);
 
     setTimeout(function() {
-      // 記憶體：kkPhonetic = 第一候選（顯示值）、kkCandidates = 全部候選
       expect(word.kkPhonetic).toBe('əˈpɛl');
       expect(word.kkCandidates).toEqual(['əˈpɛl', 'ˈæpəl']);
       // I 欄：所有候選一併存入（逗號分隔），編輯時可直接選擇、免重新查詢
@@ -1347,7 +1309,6 @@ describe('KK phonetic needs-review colour', function() {
 
 // ============================================================
 // localStorage 快取
-// ============================================================
 describe('KK phonetic cache persistence', function() {
 
   test('set and get cache round-trip', function() {
@@ -1374,9 +1335,6 @@ describe('KK phonetic cache persistence', function() {
   });
 });
 
-// ============================================================
-// 設定整合
-// ============================================================
 describe('KK phonetic settings integration', function() {
 
   test('applySettings syncs toggle state', function() {

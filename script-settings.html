@@ -96,11 +96,9 @@
         }
       }
     } catch (e) {
-      console.log('載入設定失敗，使用預設值');
     }
   };
   
-  // 載入Sheet設定
   FlashcardApp.prototype.loadSheetSettings = function() {
     try {
       var savedSheetSettings = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_SETTINGS) || '{}');
@@ -110,13 +108,9 @@
         }
       }
     } catch (e) {
-      console.log('載入Sheet設定失敗');
     }
   };
   
-  /**
-   * 將目前的設定與語音設定儲存到 localStorage。
-   */
   FlashcardApp.prototype.saveSettings = function() {
     // Safari 私密模式（目標平台）localStorage 會丟 QuotaExceededError，不能讓它炸掉呼叫端
     try {
@@ -127,7 +121,6 @@
     }
   };
   
-  // 儲存Sheet設定
   FlashcardApp.prototype.saveSheetSettings = function() {
     try {
       localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_SETTINGS, JSON.stringify(this.sheetSettings));
@@ -146,7 +139,6 @@
     return result;
   };
   
-  // 檢查是否為預設Sheet
   FlashcardApp.prototype.isDefaultSheet = function(sheetId) {
     var defaultSheets = this.getDefaultSheets();
     for (var i = 0; i < defaultSheets.length; i++) {
@@ -172,12 +164,10 @@
       .replace(/'/g, '&#39;');
   };
   
-  // 載入Sheet歷史記錄（不包含預設檔案）
   FlashcardApp.prototype.loadSheetHistory = function() {
     try {
       var history = JSON.parse(localStorage.getItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_HISTORY) || '[]');
       
-      // 過濾掉任何可能混入的預設檔案
       var filteredHistory = [];
       for (var i = 0; i < history.length; i++) {
         if (!this.isDefaultSheet(history[i].id)) {
@@ -187,12 +177,10 @@
       
       return filteredHistory;
     } catch (e) {
-      console.log('載入Sheet歷史記錄失敗，返回空陣列');
       return [];
     }
   };
   
-  // 儲存Sheet歷史記錄
   FlashcardApp.prototype.saveSheetHistory = function(history) {
     try {
       localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.SHEET_HISTORY, JSON.stringify(history));
@@ -201,20 +189,15 @@
     }
   };
   
-  // 添加到Sheet歷史記錄
   FlashcardApp.prototype.addToSheetHistory = function(sheetId, sheetName) {
     try {
-      console.log('添加到歷史記錄:', sheetId, sheetName);
       
-      // 檢查是否為預設檔案，如果是則不添加
       if (this.isDefaultSheet(sheetId)) {
-        console.log('這是預設檔案，不添加到歷史記錄');
         return;
       }
       
       var history = this.loadSheetHistory();
       
-      // 檢查是否已存在
       var existingIndex = -1;
       for (var i = 0; i < history.length; i++) {
         if (history[i].id === sheetId) {
@@ -224,13 +207,11 @@
       }
       
       if (existingIndex !== -1) {
-        // 如果已存在，更新名稱並移到最前面
         history[existingIndex].name = sheetName;
         history[existingIndex].lastUsed = new Date().toISOString();
         var item = history.splice(existingIndex, 1)[0];
         history.unshift(item);
       } else {
-        // 新項目，添加到最前面
         history.unshift({
           id: sheetId,
           name: sheetName,
@@ -245,18 +226,14 @@
       }
       
       this.saveSheetHistory(history);
-      console.log('歷史記錄已更新，總數:', history.length);
     } catch (e) {
       console.error('添加到歷史記錄失敗:', e);
     }
   };
   
-  // 顯示Sheet歷史記錄
   FlashcardApp.prototype.displaySheetHistory = function() {
-    // 顯示預設檔案
     this.displayDefaultSheets();
     
-    // 顯示最近使用的檔案
     this.displayRecentSheets();
   };
   
@@ -269,7 +246,6 @@
     }
     
     var defaultSheets = this.getDefaultSheets();
-    console.log('顯示預設檔案，總數:', defaultSheets.length);
     
     var html = '';
     for (var i = 0; i < defaultSheets.length; i++) {
@@ -286,7 +262,6 @@
     
     defaultList.innerHTML = html;
     
-    // 添加點擊事件
     var self = this;
     var items = defaultList.querySelectorAll('.sheet-history-item');
     for (var i = 0; i < items.length; i++) {
@@ -308,7 +283,6 @@
     }
     
     var history = this.loadSheetHistory();
-    console.log('顯示最近使用的檔案，總數:', history.length);
     
     if (history.length === 0) {
       recentList.innerHTML = '<div class="sheet-history-empty">尚無使用記錄</div>';
@@ -330,7 +304,6 @@
     
     recentList.innerHTML = html;
     
-    // 添加點擊事件（選擇檔案）
     var self = this;
     var items = recentList.querySelectorAll('.sheet-history-item');
     for (var i = 0; i < items.length; i++) {
@@ -346,7 +319,6 @@
       })(items[i]);
     }
     
-    // 添加刪除按鈕事件
     var deleteButtons = recentList.querySelectorAll('.sheet-history-delete');
     for (var i = 0; i < deleteButtons.length; i++) {
       (function(button) {
@@ -359,10 +331,8 @@
     }
   };
   
-  // 從歷史記錄中刪除
   FlashcardApp.prototype.removeFromSheetHistory = function(sheetId) {
     try {
-      console.log('從歷史記錄刪除:', sheetId);
       
       var history = this.loadSheetHistory();
       var newHistory = [];
@@ -374,7 +344,6 @@
       }
       
       this.saveSheetHistory(newHistory);
-      console.log('已刪除，剩餘記錄數:', newHistory.length);
       
       // 重新顯示列表
       this.displayRecentSheets();
@@ -383,34 +352,28 @@
     }
   };
   
-  // 從歷史記錄選擇Sheet
   FlashcardApp.prototype.selectSheetFromHistory = function(sheetId) {
-    console.log('從歷史記錄選擇Sheet:', sheetId);
     
     var sheetIdInput = document.getElementById('sheet-id-input');
     if (sheetIdInput) {
       sheetIdInput.value = sheetId;
       
-      // 自動載入工作表清單（隱藏非必要區塊的邏輯已移至 updateSheetLoadingUI）
       this.loadSheetsList();
     }
   };
   
-  // 應用設定
   FlashcardApp.prototype.applySettings = function() {
     var englishWord = document.getElementById('english-word');
     var chineseWord = document.getElementById('chinese-word');
     var loadingText = document.querySelector('#loading p');
     var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
 
-    // 應用字體大小
     if (englishWord) englishWord.style.fontSize = this.settings.fontSize + 'px';
     if (chineseWord) chineseWord.style.fontSize = this.settings.fontSize + 'px';
     if (loadingText) loadingText.style.fontSize = this.settings.fontSize + 'px';
     // KK 音標字體大小跟隨設定（與中英文單字一致），不再固定於 --font-4xl
     if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = this.settings.fontSize + 'px';
     
-    // 應用字型
     this.applyFontFamily();
     
     var delaySlider = document.getElementById('delay-setting');
@@ -435,7 +398,6 @@
     if (fontFamilySelect) {
       fontFamilySelect.value = this.settings.fontFamily;
     }
-    // 設定顯示模式 radio buttons
     var displayModeRadios = document.querySelectorAll('input[name="display-mode"]');
     for (var i = 0; i < displayModeRadios.length; i++) {
       displayModeRadios[i].checked = (displayModeRadios[i].value === this.settings.displayMode);
@@ -450,15 +412,12 @@
       mustSpellGroup.style.display = this.settings.displayMode === 'mixed' ? '' : 'none';
     }
     
-    // 設定智慧計時開關
     var smartTimerToggle = document.getElementById('smart-timer-setting');
     if (smartTimerToggle) smartTimerToggle.checked = this.settings.smartTimerEnabled;
 
-    // 設定 KK 音標顯示開關
     var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
     if (kkPhoneticToggle) kkPhoneticToggle.checked = !!this.settings.showKKPhonetic;
 
-    // 設定英文語法角色自動標注開關
     var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
     if (grammarAnnotationToggle) {
       grammarAnnotationToggle.checked = this.settings.grammarAnnotationEnabled !== false;
@@ -467,7 +426,6 @@
       this.updateGrammarLegendVisibility();
     }
 
-    // 特殊題總開關與四類題數；舊強制複習百分比會依目前一般題數換算後顯示。
     var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
     if (specialReviewEnabledToggle) specialReviewEnabledToggle.checked = this.settings.specialReviewEnabled !== false;
     if (typeof this._syncSpecialReviewControls === 'function') {
@@ -489,15 +447,12 @@
     }
     if (quickSmartToggle) quickSmartToggle.checked = this.settings.smartTimerEnabled;
     
-    // 設定計時進度條開關
     var showTimerToggle = document.getElementById('show-timer-progress-setting');
     if (showTimerToggle) showTimerToggle.checked = this.settings.showTimerProgressBar;
     
-    // 設定計時進度條偏移量輸入
     var timerOffsetInput = document.getElementById('timer-offset-setting');
     if (timerOffsetInput) timerOffsetInput.value = this.settings.timerProgressBarOffset || 0;
     
-    // 應用計時進度條顯示/隱藏 + 偏移量
     var timerBar = document.getElementById('timer-progress-bar');
     if (timerBar) {
       if (this.settings.showTimerProgressBar) {
@@ -511,7 +466,6 @@
       timerBar.style.top = offset + 'px';
     }
     
-    // 依進度條開關顯示/隱藏偏移量設定
     var timerOffsetGroup = document.getElementById('timer-offset-group');
     if (timerOffsetGroup) {
       timerOffsetGroup.style.display = this.settings.showTimerProgressBar ? '' : 'none';
@@ -521,28 +475,22 @@
       this._updateRatioReloadHints();
     }
 
-    // 更新字型預覽
     this.updateFontPreview();
     
-    // 應用圖片縮放設定（永遠使用不裁切模式）
     this.applyImageFitMode();
   };
   
-  // 應用圖片縮放設定（永遠使用不裁切模式）
   FlashcardApp.prototype.applyImageFitMode = function() {
     var flashcardDiv = document.getElementById('flashcard');
     if (flashcardDiv) {
-      // 永遠使用contain模式（不裁切）
       flashcardDiv.classList.add('image-fit-contain');
       flashcardDiv.classList.remove('image-fit-cover');
     }
   };
   
-  // 應用字型設定
   FlashcardApp.prototype.applyFontFamily = function() {
     var fontFamily = this.fontFamilyMap[this.settings.fontFamily] || this.fontFamilyMap['system-default'];
     
-    // 應用到主要元素
     var elements = [
       document.getElementById('english-word'),
       document.getElementById('chinese-word'),
@@ -557,10 +505,8 @@
       }
     }
     
-    console.log('已應用字型:', this.settings.fontFamily, '→', fontFamily);
   };
   
-  // 更新字型預覽
   FlashcardApp.prototype.updateFontPreview = function() {
     var previewEnglish = document.querySelector('.preview-english');
     var previewChinese = document.querySelector('.preview-chinese');
@@ -584,9 +530,7 @@
   FlashcardApp.prototype.protectSelectElement = function(selectElement) {
     if (!selectElement) return;
     
-    console.log('為select元素添加保護:', selectElement.id || selectElement.className);
     
-    // 阻止所有可能導致問題的事件冒泡
     var eventsToProtect = ['click', 'mousedown', 'mouseup', 'focus', 'blur'];
     
     for (var i = 0; i < eventsToProtect.length; i++) {
@@ -594,33 +538,24 @@
       
       (function(eventName) {
         selectElement.addEventListener(eventName, function(e) {
-          console.log('Select ' + eventName + ' 事件，阻止冒泡');
           e.stopPropagation();
           
-          // 對於focus事件，確保select獲得焦點
           if (eventName === 'focus') {
-            console.log('Select獲得焦點');
           }
-          // 對於blur事件，記錄失去焦點
           else if (eventName === 'blur') {
-            console.log('Select失去焦點');
           }
         }, true); // 使用捕獲階段
       })(eventType);
     }
     
-    // 特別處理鍵盤事件
     selectElement.addEventListener('keydown', function(e) {
-      console.log('Select keydown 事件:', e.keyCode);
       e.stopPropagation();
-      // 不調用preventDefault，讓select正常處理鍵盤輸入
     }, true);
     
     selectElement.addEventListener('keyup', function(e) {
       e.stopPropagation();
     }, true);
     
-    // 確保select元素有正確的樣式
     selectElement.style.position = 'relative';
     selectElement.style.zIndex = '2100';
   };

@@ -11,7 +11,6 @@
    *   resumeProgressBar, resetProgressBar
    */
 
-  // phase=1: 0%→50%  |  phase=2: 50%→100%  |  phase='carousel': 0%→100%
   FlashcardApp.prototype.startProgressBar = function(phase, customDuration) {
     // 防護：開始一段全新的倒數動畫即代表正在播放，清除殘留的暫停狀態，
     // 確保「已暫停」標示不會在進度條運行時仍顯示（涵蓋非經 displayCurrentWord 的呼叫）。
@@ -25,8 +24,6 @@
       : (phase === 2 && customDuration !== undefined) ? customDuration
       : this.settings.delayTime;
     // 輪播記憶模式的單一進度條進行中，進入翻面／移除確認階段（phase 2）時：
-    // 不得跳回 50%（視覺突變，且丟棄已經過的輪播時間），
-    // 改從目前凍結的百分比繼續動畫到 100%
     var startPercent;
     if (phase === 2 && this._progressPhase === 'carousel') {
       startPercent = this._getCurrentProgressBarPercent();
@@ -49,7 +46,6 @@
     bar.style.width = endPercent + '%';
   };
 
-  /** 取得進度條目前的百分比（依 computed width 換算） */
   FlashcardApp.prototype._getCurrentProgressBarPercent = function() {
     var bar = document.getElementById('timer-progress-bar');
     if (!bar) return 0;

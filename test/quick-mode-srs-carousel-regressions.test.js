@@ -13,15 +13,13 @@
  * Spec: openspec/AGENTS.md (capability index); related specs include pause-control, srs, difficulty-marking,
  *       voice-tts, listening-practice, flashcard-core, ui-shell, settings
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
   jest.useFakeTimers();
 
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   app.words = [
     { id: 0, english: 'apple', chinese: '蘋果', difficultyLevel: 3, sheetName: 'S1', originalRowIndex: 1, image: 'http://img/a.jpg' },
@@ -70,7 +68,6 @@ afterEach(function() {
 
 // ============================================================
 // Bug 1: Pause indicator sync after SRS review start
-// ============================================================
 describe('Bug 1: startSrsReview resets pause state', function() {
 
   beforeEach(function() {
@@ -109,9 +106,6 @@ describe('Bug 1: startSrsReview resets pause state', function() {
   });
 });
 
-// ============================================================
-// applyQuickMode resets pause state
-// ============================================================
 describe('applyQuickMode resets pause state', function() {
 
   beforeEach(function() {
@@ -146,7 +140,6 @@ describe('applyQuickMode resets pause state', function() {
 
 // ============================================================
 // Bug 2: Daily review mode sets delayTime to 10
-// ============================================================
 describe('Bug 2: applyQuickMode(3) sets delayTime', function() {
 
   beforeEach(function() {
@@ -178,7 +171,6 @@ describe('Bug 2: applyQuickMode(3) sets delayTime', function() {
 
 // ============================================================
 // Bug 3: Skip decreaseDifficulty if lastReviewDate is today
-// ============================================================
 describe('Bug 3: confirmRemoval skips difficulty decrease for today', function() {
 
   beforeEach(function() {
@@ -263,7 +255,6 @@ describe('Bug 3: confirmRemoval skips difficulty decrease for today', function()
     app.isPaused = false;
     app.isProcessingClick = false;
     app.pendingRemoval = null;
-    // Verify the preview level calculation directly
     var originalDifficultyLevel = word.difficultyLevel;
     var alreadyReviewedToday = word.lastReviewDate === app.getTodayDateString();
     var expectedPreview = alreadyReviewedToday ? originalDifficultyLevel : Math.max(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, originalDifficultyLevel - 1);
@@ -274,7 +265,6 @@ describe('Bug 3: confirmRemoval skips difficulty decrease for today', function()
 
 // ============================================================
 // Bug 5: Reduced speech delay for letter-by-letter mode
-// ============================================================
 describe('Bug 5: letter-by-letter mode uses shorter speech delay', function() {
 
   beforeEach(function() {
@@ -301,9 +291,6 @@ describe('Bug 5: letter-by-letter mode uses shorter speech delay', function() {
   });
 });
 
-// ============================================================
-// Enhancement 1: Listening mode re-pronounces at Phase 2
-// ============================================================
 describe('Enhancement 1: listening mode Phase 2 pronunciation', function() {
 
   test('speaks English at Phase 2 when listeningMode is true', function() {
@@ -348,9 +335,6 @@ describe('Enhancement 1: listening mode Phase 2 pronunciation', function() {
   });
 });
 
-// ============================================================
-// Enhancement 2: Listening mode no speech delay on transition
-// ============================================================
 describe('Enhancement 2: listening mode immediate speech', function() {
 
   beforeEach(function() {
@@ -373,9 +357,6 @@ describe('Enhancement 2: listening mode immediate speech', function() {
   });
 });
 
-// ============================================================
-// Enhancement 3: Custom number input for review count
-// ============================================================
 describe('Enhancement 3: renderSrsCountOptions with custom input', function() {
 
   beforeEach(function() {
@@ -448,9 +429,6 @@ describe('Enhancement 3: renderSrsCountOptions with custom input', function() {
   });
 });
 
-// ============================================================
-// Enhancement 4: Batch image preloading
-// ============================================================
 describe('Enhancement 4: preloadUpcomingImages', function() {
 
   beforeEach(function() {
@@ -493,9 +471,6 @@ describe('Enhancement 4: preloadUpcomingImages', function() {
   });
 });
 
-// ============================================================
-// New Feature: Carousel memory mode
-// ============================================================
 describe('Carousel memory mode', function() {
 
   describe('applyQuickMode(5)', function() {
@@ -640,9 +615,6 @@ describe('Carousel memory mode', function() {
   });
 });
 
-// ============================================================
-// updateLoadingSheetList
-// ============================================================
 describe('updateLoadingSheetList', function() {
 
   test('renders loading state for all sheets', function() {
@@ -692,7 +664,6 @@ describe('updateLoadingSheetList', function() {
 
 // ============================================================
 // Image URL quoting in CSS background-image
-// ============================================================
 describe('Image URL quoting in background-image', function() {
 
   test('_revealSecondPart quotes URL in background-image (simple URL)', function() {

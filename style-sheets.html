@@ -1,8 +1,6 @@
 <!-- style-sheets.html: export progress, Google Sheet components, sheet history, duplicates, notifications, helpers, errors -->
 <style>
-  /* ==========================================================================
-     SHEET LOADING PROGRESS
-     ========================================================================== */
+  
 
   .sheet-loading-progress {
     margin-bottom: var(--spacing-sm);
@@ -28,9 +26,7 @@
     100% { margin-left: 0%; }
   }
 
-  /* ==========================================================================
-     EXPORT PROGRESS
-     ========================================================================== */
+  
   
   .export-progress {
     margin-top: var(--spacing-sm);
@@ -88,9 +84,7 @@
     color: var(--primary-color);
   }
 
-  /* ==========================================================================
-     GOOGLE SHEET COMPONENTS
-     ========================================================================== */
+  
   
   .setting-help {
     margin-top: var(--spacing-xs);
@@ -205,7 +199,7 @@
     margin-top: var(--spacing-sm);
   }
 
-  /* 工作表名稱錯誤狀態樣式 */
+  
   .export-error input {
     border: 2px solid #ff6b6b !important;
     background-color: rgba(255, 107, 107, 0.1) !important;
@@ -238,7 +232,7 @@
     border: 1px solid transparent;
   }
   
-  /* 覆寫確認對話框樣式 */
+  
   .overwrite-warning {
     text-align: center;
     line-height: 1.6;
@@ -299,9 +293,7 @@
     transform: none;
   }
 
-  /* ==========================================================================
-     SHEET HISTORY LIST
-     ========================================================================== */
+  
   
   .sheet-history-list {
     max-height: 200px;
@@ -409,9 +401,7 @@
     font-size: var(--font-sm);
   }
 
-  /* ==========================================================================
-     DUPLICATE WORD PROCESSING
-     ========================================================================== */
+  
   
   .duplicate-info {
     background-color: rgba(255, 255, 0, 0.1);
@@ -470,10 +460,7 @@
     margin-bottom: var(--spacing-sm);
   }
   
-  /* 來源清單：class 名與 script-duplicates.html 實際產生的
-     duplicate-word-sources / duplicate-source-item / source-sheet 對齊
-     （原 .duplicate-sources/.duplicate-source/.duplicate-word-english 等
-      沒有任何人使用，是改名前留下的舊 class） */
+  
   .duplicate-word-sources {
     margin-top: var(--spacing-sm);
   }
@@ -506,7 +493,7 @@
   }
   
   #current-duplicate-english {
-    color: #87CEEB; /* 使用淺藍色讓英文單字更突出 */
+    color: #87CEEB; 
   }
   
   .duplicate-option {
@@ -517,8 +504,8 @@
     background-color: rgba(0, 0, 0, 0.3);
     cursor: pointer;
     transition: all 0.3s ease;
-    -webkit-user-select: none; /* 防止文字選擇 */
-    user-select: none; /* 防止文字選擇 */
+    -webkit-user-select: none; 
+    user-select: none; 
   }
   
   .duplicate-option:hover {
@@ -536,21 +523,21 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
-    pointer-events: none; /* 讓父容器處理點擊 */
+    pointer-events: none; 
   }
   
   .option-radio {
     width: 16px;
     height: 16px;
     accent-color: #FFFF00;
-    pointer-events: auto; /* radio button 本身可以點擊 */
+    pointer-events: auto; 
   }
   
   .option-title {
     font-weight: bold;
     color: #FFFF00;
     font-size: 16px;
-    pointer-events: none; /* 讓父容器處理點擊 */
+    pointer-events: none; 
   }
   
   .option-description {
@@ -558,7 +545,7 @@
     font-size: 14px;
     line-height: 1.4;
     margin-left: 26px;
-    pointer-events: none; /* 讓父容器處理點擊 */
+    pointer-events: none; 
   }
   
   .merge-target-selection {
@@ -593,7 +580,7 @@
   }
   
   .merge-target-label {
-    color: #87CEEB; /* 改為淺藍色，與工作表的黃色區分 */
+    color: #87CEEB; 
     font-weight: bold;
     font-size: 14px;
     flex: 1;
@@ -649,9 +636,7 @@
     color: var(--error-color);
   }
 
-  /* ==========================================================================
-     NOTIFICATIONS & PROCESSING
-     ========================================================================== */
+  
   
   .auto-processing-notification {
     position: fixed;
@@ -729,9 +714,7 @@
     color: var(--error-color);
   }
 
-  /* ==========================================================================
-     HELPER NOTICES
-     ========================================================================== */
+  
   
   .memory-notice, .sheet-modify-notice {
     font-size: var(--font-xs);
@@ -768,9 +751,7 @@
     font-weight: bold;
   }
 
-  /* ==========================================================================
-     ERROR HELP MESSAGES
-     ========================================================================== */
+  
   
   .error-help {
     background-color: rgba(255, 165, 0, 0.1);
@@ -778,7 +759,7 @@
     border-radius: var(--radius-md);
     padding: var(--spacing-md);
     margin-top: var(--spacing-sm);
-    color: #FFB347; /* 淺橙色 */
+    color: #FFB347; 
     font-size: var(--font-sm);
     line-height: 1.4;
   }

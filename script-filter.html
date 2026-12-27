@@ -15,11 +15,7 @@
    *   openTypeFilterModal, openTagFilterModal, updateActiveFilterDisplay, clearAllFilters ...
    */
 
-  // ===========================================
-  // 複習時間篩選功能
-  // ===========================================
 
-  // 取得今天的日期字串 YYYY-MM-DD（使用共用工具函式）
   FlashcardApp.prototype.getTodayDateString = function() {
     return formatDateYYYYMMDD(new Date());
   };
@@ -36,7 +32,6 @@
     
     this.reviewedInSession[key] = today;
     
-    // 同時更新記憶體中的 word 物件
     word.lastReviewDate = today;
     
     // 注意：SRS 資料由 confirmRemoval 中的 decreaseDifficulty / updateSrsData 負責更新，
@@ -51,7 +46,6 @@
     }
     
     if (count >= this.reviewSyncThreshold && !this.reviewSyncPending) {
-      console.log('已複習單字達到', this.reviewSyncThreshold, '個，自動同步');
       this.syncReviewDates();
     }
   };
@@ -80,14 +74,12 @@
       return;
     }
     
-    console.log('同步複習日期，數量:', keys.length);
     this.reviewSyncPending = true;
     
     var updates = [];
     for (var i = 0; i < keys.length; i++) {
       // 鍵值格式 sheetName:rowIndex：工作表名稱本身可含 ':'（如「Unit 1: Test」），
       // 以「最後一個冒號」分隔（rowIndex 一律是結尾的純數字），
-      // split(':') 會把名稱截斷 → getSheetByName 找不到 → 複習日期靜默消失
       var sep = keys[i].lastIndexOf(':');
       updates.push({
         sheetName: keys[i].slice(0, sep),
@@ -109,7 +101,6 @@
       self.reviewSyncPending = false;
 
       // 同步已結束：執行等待中的複習日期回滾（移除復原），
-      // 確保回滾寫入完成後才讓等待者（例如重新載入單字）繼續。
       var continueAfterRollbacks = function() {
         // 同步期間又有新的複習（例如自動門檻剛好觸發）：成功時先補送一批，
         // 否則重新載入會漏掉這些日期。
@@ -159,7 +150,6 @@
     try {
       google.script.run
         .withSuccessHandler(function(result) {
-          console.log('複習日期同步結果:', result);
 
           // 只清除已成功同步的項目
           if (result && result.success) {
@@ -201,7 +191,6 @@
     return Math.ceil(count * ratio / 100);
   };
 
-  /** 將特殊題設定正規化為非負整數；損壞值使用對應預設題數。 */
   FlashcardApp.prototype._normalizeSpecialReviewCount = function(value, fallback) {
     var count = Number(value);
     if (!isFinite(count) || count < 0) count = fallback;
@@ -257,7 +246,6 @@
     return counts;
   };
 
-  /** 文法題保留原方法名供其他流程使用，但名額現在直接來自題數設定。 */
   FlashcardApp.prototype.getGrammarReviewQuota = function(normalWordCount, availableGrammarCount) {
     if (!this.isSpecialReviewEnabled()) return 0;
     var available = Number(availableGrammarCount);
@@ -280,7 +268,6 @@
     var quota = this.getGrammarReviewQuota(normalWordCount, grammarWords.length);
     if (quota <= 0) return [];
 
-    // getRecommendedWords 會依不熟程度＋最後複習日期排序；只取最前面的名額。
     var ordered = this.getRecommendedWords(grammarWords);
     return ordered.slice(0, Math.min(quota, ordered.length));
   };
@@ -337,7 +324,6 @@
     return selected;
   };
 
-  /** 目前卡片是否為本回合抽中的音標拼音學習卡。 */
   FlashcardApp.prototype._isKKPhoneticLearningWord = function(word) {
     return this.isSpecialReviewEnabled() && !!word && word.id !== undefined && word.id !== null &&
       this._kkPhoneticLearningIds[word.id] === true;
@@ -441,7 +427,6 @@
     return result;
   };
 
-  // 套用所有篩選條件（不熟單字 + 複習時間）
   FlashcardApp.prototype.applyAllFilters = function(words, options) {
     var filtered = [];
     var forcedReviewWords = [];
@@ -455,7 +440,6 @@
     var VF = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
 
     // 強制複習（100）與文法題都不受一般篩選影響，先保留為候選；
-    // 實際加入數量分別依一般篩選結果與設定比例計算。
     for (var fw = 0; fw < words.length; fw++) {
       // KK -100 比較熟：保留在 this.words 作為音標練習的已學依據，但不進任何複習池。
       if (isKKPhoneticFamiliarWord(words[fw])) continue;
@@ -471,7 +455,6 @@
       }
     }
 
-    // 篩選 1：不熟程度篩選
     if (this.difficultyFilter < 0) {
       filtered = filtered.filter(function(w) {
         return Number(w.difficultyLevel) === VF;
@@ -482,7 +465,6 @@
         return Number(w.difficultyLevel) !== VF ||
           w.difficultyLevel === undefined || w.difficultyLevel === null;
       });
-      // 再套用 >= 篩選
       if (this.difficultyFilter > 0) {
         filtered = filtered.filter(function(w) {
           return (w.difficultyLevel || 0) >= self.difficultyFilter;
@@ -490,18 +472,15 @@
       }
     }
     
-    // 篩選 2：複習時間篩選
     if (this.reviewFilter !== 'all') {
       var cutoffDate = this.getFilterCutoffDate(this.reviewFilter);
       filtered = filtered.filter(function(w) {
         if (self.reviewFilter === 'never') {
           return !w.lastReviewDate || w.lastReviewDate === '';
         }
-        // 從未複習的單字也包含在時間篩選中（視為更久沒複習）
         if (!w.lastReviewDate || w.lastReviewDate === '') {
           return true;
         }
-        // 比較日期字串 YYYY-MM-DD（字串比較即可）
         return w.lastReviewDate < cutoffDate;
       });
     }
@@ -514,7 +493,6 @@
       });
     }
 
-    // 篩選 4：類型篩選（全選時不篩選）
     if (this.typeFilter.length < 3) {
       var typeFilterSet = this.typeFilter;
       filtered = filtered.filter(function(w) {
@@ -526,7 +504,6 @@
       });
     }
 
-    // 篩選 5：標籤篩選（OR 邏輯，含任一所選標籤即顯示）
     if (this.tagFilter.length > 0) {
       var tagFilterSet = this.tagFilter;
       filtered = filtered.filter(function(w) {
@@ -540,8 +517,6 @@
       });
     }
     
-    // 原本一般單字數是兩種額外名額的共同計算基準。
-    // 強制複習與文法複習各自使用設定題數，不把另一種額外名額加入計算基準。
     var grammarBaseCount = filtered.length;
     var selectedForcedReviewWords = this.selectForcedReviewWords(
       forcedReviewWords,
@@ -549,24 +524,20 @@
     );
 
     // 一般單字依「複習優先分數」排序：不熟程度數字大的、很久沒複習的優先出現；
-    // 最近剛複習且數字小的排到後面。同分數的單字之間以亂數輕度混合（多工作表打散）。
     this.sortWordsByReviewPriority(filtered);
 
-    // 只轉換原本一般卡；強制與文法額外名額仍沿用同一個 grammarBaseCount。
     if (includeKKPhoneticLearning && specialReviewEnabled) {
       this.selectKKPhoneticLearningWords(filtered);
     } else {
       this._kkPhoneticLearningIds = {};
     }
 
-    // 特殊題候選來自完整 words，因此一般篩選不會讓文法或聽力題消失。
     var selectedSpecialReviewWords = this.selectSpecialReviewWords(
       grammarReviewCandidates,
       listeningReviewCandidates,
       grammarBaseCount
     );
 
-    // 強制複習字與特殊題皆隨機穿插於一般單字之間，不再固定排在最前面。
     var reviewWords = this.interleaveForcedReviewWords(filtered, selectedForcedReviewWords);
     return this.interleaveForcedReviewWords(reviewWords, selectedSpecialReviewWords);
   };
@@ -599,7 +570,6 @@
     this.updateActiveFilterDisplay();
   };
 
-  // 取得篩選截止日期
   FlashcardApp.prototype.getFilterCutoffDate = function(filterType) {
     var now = new Date();
     var cutoff;
@@ -611,7 +581,6 @@
     return formatDateYYYYMMDD(cutoff);
   };
 
-  // 計算各複習時間篩選條件符合的單字數量
   /**
    * 類型＋標籤篩選述詞（與 applyAllFilters 的篩選 4/5 完全一致）。
    * 計數器（countWordsForFilter / countWordsForDifficultyFilter）必須套用
@@ -651,7 +620,6 @@
         !selfCounts.isGrammarTransformationWord(w) && !selfCounts.isListeningReviewWord(w);
     });
     
-    // 如果同時啟用了不熟程度篩選，先套用
     if (this.difficultyFilter < 0) {
       words = words.filter(function(w) {
         return Number(w.difficultyLevel) === VF;
@@ -700,9 +668,6 @@
     }).length;
   };
 
-  // ===================================================================
-  // 篩選條件持久化（localStorage）
-  // ===================================================================
 
   FlashcardApp.prototype.saveFilterSettings = function() {
     try {
@@ -750,7 +715,6 @@
         }
       }
 
-      // mustSpellFilter: boolean
       if (typeof data.mustSpellFilter === 'boolean') {
         this.mustSpellFilter = data.mustSpellFilter;
       }
@@ -788,12 +752,10 @@
         this._srsSelectedCount = data.srsSelectedCount;
       }
 
-      // srsReviewActive: 恢復後以 _srsRestorePending 標記，由 startNewRound 消費一次
       if (data.srsReviewActive === true) {
         this._srsRestorePending = true;
       }
 
-      console.log('已從 localStorage 恢復篩選設定');
     } catch (e) {
       console.warn('讀取篩選設定失敗:', e);
     }
@@ -808,11 +770,7 @@
     this.updateTagFilterButtonText();
   };
 
-  // ===================================================================
-  // 篩選指示器
-  // ===================================================================
 
-  // 更新篩選指示器
   FlashcardApp.prototype.updateActiveFilterDisplay = function() {
     var container = document.getElementById('active-filters');
     var textEl = document.getElementById('active-filters-text');
@@ -868,9 +826,7 @@
     }
   };
 
-  // 清除所有篩選
   FlashcardApp.prototype.clearAllFilters = function() {
-    console.log('清除所有篩選條件');
     this.difficultyFilter = 0;
     this.reviewFilter = 'all';
     this.mustSpellFilter = false;

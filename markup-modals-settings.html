@@ -1,5 +1,4 @@
 <!-- markup-modals-settings.html: 工作表設定 / 一般設定 / 語音設定 三個 modal -->
-    <!-- 新增Google Sheet設定畫面 -->
     <div id="sheet-settings-modal" class="modal" style="display: none;">
       <div class="modal-content">
         <div class="modal-header">
@@ -8,19 +7,15 @@
         </div>
         
         <div class="modal-body">
-          <!-- 新增：預設單字檔清單 -->
           <div class="setting-group" id="default-sheets-group">
             <label>預設單字檔</label>
             <div class="sheet-history-list" id="default-sheets-list">
-              <!-- 預設檔案將在這裡動態生成 -->
             </div>
           </div>
           
-          <!-- 新增：最近使用的非預設單字檔清單 -->
           <div class="setting-group" id="recent-sheets-group">
             <label>最近使用的非預設單字檔</label>
             <div class="sheet-history-list" id="recent-sheets-list">
-              <!-- 歷史記錄將在這裡動態生成 -->
             </div>
           </div>
           
@@ -28,7 +23,6 @@
             <label for="sheet-id-input">Google Sheet ID 或 URL</label>
             <div class="setting-control">
               <input type="text" id="sheet-id-input" placeholder="請輸入 Google Sheet ID 或完整 URL" value="1jrpECEaDgtcXawdO9Rl4raHZ_sqmvnUm7x0bJ4IqfRM">
-              <!-- 浮動提示容器 -->
               <div id="sheet-id-tooltip" class="sheet-id-tooltip" style="display:none;">
                 <small style="color: #888;">
                   可輸入以下任一格式：<br>
@@ -49,7 +43,6 @@
             <label>選擇工作表 <span id="selected-count">(已選 0 個)</span></label>
             <button type="button" id="toggle-select-all-btn" class="toggle-select-all-btn">全選</button> <button type="button" id="clear-all-btn" class="toggle-select-all-btn" style="display: none;">清除</button>
             <div class="sheets-list" id="sheets-list">
-              <!-- 工作表清單將在這裡動態生成 -->
             </div>
           </div>
         </div>
@@ -61,7 +54,6 @@
       </div>
     </div>
     
-    <!-- 新增設定畫面 -->
     <div id="settings-modal" class="modal" style="display: none;">
       <div class="modal-content">
         <div class="modal-header">
@@ -290,7 +282,6 @@
       </div>
     </div>
     
-    <!-- 新增語音設定畫面 -->
     <div id="voice-settings-modal" class="modal" style="display: none;">
       <div class="modal-content">
         <div class="modal-header">

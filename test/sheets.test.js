@@ -3,18 +3,13 @@
  * toggleSheetSelection, renderSheetsList, loadSheetsList
  * Spec: openspec/specs/sheets-integration/spec.md
  */
+var createApp = require('./setup').createApp;
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 });
 
-// ============================================================
-// extractSheetId
-// ============================================================
 describe('extractSheetId', function() {
 
   test('extracts ID from full Google Sheets URL', function() {
@@ -57,9 +52,6 @@ describe('extractSheetId', function() {
   });
 });
 
-// ============================================================
-// validateAndGetSheetInput
-// ============================================================
 describe('validateAndGetSheetInput', function() {
 
   test('returns trimmed input when value is present', function() {
@@ -87,13 +79,9 @@ describe('validateAndGetSheetInput', function() {
   });
 });
 
-// ============================================================
-// toggleSheetSelection
-// ============================================================
 describe('toggleSheetSelection', function() {
 
   beforeEach(function() {
-    // Set up sheets-list with some checkboxes
     var sheetsList = document.getElementById('sheets-list');
     sheetsList.innerHTML = '';
     for (var i = 0; i < 3; i++) {
@@ -127,9 +115,6 @@ describe('toggleSheetSelection', function() {
   });
 });
 
-// ============================================================
-// toggleSelectAll / clearAllSelection
-// ============================================================
 describe('toggleSelectAll', function() {
 
   beforeEach(function() {
@@ -141,7 +126,6 @@ describe('toggleSelectAll', function() {
       cb.value = 'Sheet' + (i + 1);
       sheetsList.appendChild(cb);
     }
-    // Create the toggle button
     var btn = document.getElementById('toggle-select-all-btn');
     if (!btn) {
       btn = document.createElement('button');
@@ -154,7 +138,6 @@ describe('toggleSelectAll', function() {
   });
 
   test('selects all checkboxes when none are selected', function() {
-    // Replace updateSelectAllButtonText so toggleSheetSelection can call it
     app.updateSelectAllButtonText = function() {
       var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
       var btn = document.getElementById('toggle-select-all-btn');
@@ -209,9 +192,6 @@ describe('clearAllSelection', function() {
   });
 });
 
-// ============================================================
-// renderSheetsList
-// ============================================================
 describe('renderSheetsList', function() {
 
   test('renders sheet items into sheets-list', function() {
@@ -291,9 +271,6 @@ describe('renderSheetsList', function() {
   });
 });
 
-// ============================================================
-// loadSheetsList
-// ============================================================
 describe('loadSheetsList', function() {
 
   test('prompts to use default sheet when input is empty', function() {

@@ -70,7 +70,6 @@ describe('listening review H-key cloze hint', () => {
     expect(blanks.length).toBeGreaterThan(0);
     expect(blankNumbers()).toEqual([...Array(blanks.length)].map((_, i) => i + 1));
     expect(document.getElementById('listening-hint-status').textContent).toContain('聽力提示');
-    // 英文區至少顯示了一些原文字
     expect(document.getElementById('english-word').textContent.length).toBeGreaterThan(0);
   });
 

@@ -2,6 +2,7 @@
  * Tests for FlashcardApp core: constructor, settings, shuffleArray, defaults
  * Spec: openspec/specs/settings/spec.md; openspec/project.md (architecture / defaults)
  */
+var createApp = require('./setup').createApp;
 describe('FlashcardApp Constructor', function() {
 
   test('FlashcardApp is defined as a function', function() {
@@ -9,11 +10,7 @@ describe('FlashcardApp Constructor', function() {
   });
 
   test('constructor initializes words as empty array', function() {
-    // Create instance without triggering init (we override init temporarily)
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.words).toEqual([]);
     expect(app.currentWords).toEqual([]);
@@ -21,10 +18,7 @@ describe('FlashcardApp Constructor', function() {
   });
 
   test('constructor initializes default settings', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.settings.delayTime).toBe(4.5);
     expect(app.settings.fontSize).toBe(96);
@@ -34,19 +28,13 @@ describe('FlashcardApp Constructor', function() {
   });
 
   test('constructor initializes currentWordReversed flag', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.currentWordReversed).toBe(false);
   });
 
   test('constructor initializes voice settings', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.voiceSettings.enabled).toBe(true);
     expect(app.voiceSettings.rate).toBe(0.8);
@@ -56,10 +44,7 @@ describe('FlashcardApp Constructor', function() {
   });
 
   test('constructor initializes quiz state', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.quizState.isActive).toBe(false);
     expect(app.quizState.type).toBe('quick');
@@ -68,10 +53,7 @@ describe('FlashcardApp Constructor', function() {
   });
 
   test('constructor initializes filter state', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     expect(app.difficultyFilter).toBe(0);
     expect(app.reviewFilter).toBe('all');
@@ -85,10 +67,7 @@ describe('Settings management', function() {
 
   beforeEach(function() {
     localStorage.clear();
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
   });
 
   test('saveSettings stores to localStorage', function() {
@@ -151,10 +130,7 @@ describe('Settings management', function() {
 
     var app2 = new FlashcardApp();
     // Re-stub init for app2 too
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app2 = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app2 = createApp();
     
     app2.loadSheetSettings();
     expect(app2.sheetSettings.sheetId).toBe('test123');
@@ -166,10 +142,7 @@ describe('getDefaultSheets', function() {
   var app;
 
   beforeEach(function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
   });
 
   test('returns an array with at least 1 default sheet', function() {
@@ -193,10 +166,7 @@ describe('shuffleArray', function() {
   var app;
 
   beforeEach(function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
   });
 
   test('preserves array length', function() {
@@ -226,8 +196,6 @@ describe('shuffleArray', function() {
   test('mutates the array in place', function() {
     var arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     var original = arr.slice();
-    // With 10 elements, the probability of no change is 1/10! ≈ very low
-    // Run multiple times to be safe
     var changed = false;
     for (var i = 0; i < 10; i++) {
       arr = original.slice();
@@ -243,10 +211,7 @@ describe('shuffleArray', function() {
 
 describe('fontFamilyMap', function() {
   test('has all 9 font keys', function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    var app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    var app = createApp();
 
     var expectedKeys = [
       'system-default', 'microsoft-yahei', 'songti', 'kaiti',
@@ -261,15 +226,11 @@ describe('fontFamilyMap', function() {
 
 // ============================================================
 // applyQuickMode (quick settings presets) — openspec/specs/ui-shell/spec.md
-// ============================================================
 describe('applyQuickMode', function() {
   var app;
 
   beforeEach(function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
     app.currentWords = [{ id: 0, english: 'test', chinese: '測試', difficultyLevel: 0 }];
     app.currentIndex = 0;
     app.showNotification = jest.fn();
@@ -341,9 +302,6 @@ describe('applyQuickMode', function() {
   });
 });
 
-// ============================================================
-// formatDateYYYYMMDD (utility)
-// ============================================================
 describe('formatDateYYYYMMDD', function() {
 
   test('formats a specific date correctly', function() {
@@ -377,9 +335,6 @@ describe('formatDateYYYYMMDD', function() {
   });
 });
 
-// ============================================================
-// isModalBackgroundClick (utility)
-// ============================================================
 describe('isModalBackgroundClick', function() {
 
   test('returns true when click target is the modal element', function() {
@@ -398,17 +353,11 @@ describe('isModalBackgroundClick', function() {
   });
 });
 
-// ============================================================
-// updateLoadingProgress
-// ============================================================
 describe('updateLoadingProgress', function() {
   var app;
 
   beforeEach(function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
   });
 
   test('sets progress bar to percentage and status text when completed and total are positive', function() {
@@ -435,17 +384,11 @@ describe('updateLoadingProgress', function() {
   });
 });
 
-// ============================================================
-// _escapeHtml — 使用者可控字串插入 innerHTML 前的跳脫
-// ============================================================
 describe('_escapeHtml', function() {
   var app;
 
   beforeEach(function() {
-    var origInit = FlashcardApp.prototype.init;
-    FlashcardApp.prototype.init = function() {};
-    app = new FlashcardApp();
-    FlashcardApp.prototype.init = origInit;
+    app = createApp();
   });
 
   test('escapes quotes, angle brackets, ampersand, and single quotes', function() {
@@ -463,7 +406,6 @@ describe('_escapeHtml', function() {
   });
 
   test('escapes data-sheet-id breaking double quotes', function() {
-    // 工作表名稱含雙引號時不得破壞 data-sheet-id 屬性
     var out = app._escapeHtml('Unit "1"');
     expect(out.indexOf('"')).toBe(-1);
   });

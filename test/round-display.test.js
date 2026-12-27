@@ -41,9 +41,6 @@ describe('displayCurrentWord and startNewRound', function() {
     jest.useRealTimers();
   });
 
-  // ===========================================
-  // displayCurrentWord
-  // ===========================================
   describe('displayCurrentWord', function() {
     test('sets english text on english-word element', function() {
       app.displayCurrentWord();
@@ -118,9 +115,6 @@ describe('displayCurrentWord and startNewRound', function() {
     });
   });
 
-  // ===========================================
-  // 混合模式 + 要會拼強制先中文（等級 1 強制、等級 0.5 隨機）
-  // ===========================================
   describe('mixed-mode must-spell display order', function() {
     beforeEach(function() {
       app.settings.displayMode = 'mixed';
@@ -168,9 +162,6 @@ describe('displayCurrentWord and startNewRound', function() {
     });
   });
 
-  // ===========================================
-  // 混合模式：回合內固定先顯示面（返回上一張不重抽，新回合才重新安排）
-  // ===========================================
   describe('mixed-mode round-stable direction', function() {
     beforeEach(function() {
       app.settings.displayMode = 'mixed';
@@ -189,7 +180,6 @@ describe('displayCurrentWord and startNewRound', function() {
 
       Math.random.mockReturnValue(0.1); // 若重抽會變成先中文 (true)
       app.displayCurrentWord();
-      // 同一回合內重新顯示同一張卡（返回上一張再前進）不得改變先顯示面
       expect(app.currentWordReversed).toBe(false);
     });
 
@@ -201,7 +191,6 @@ describe('displayCurrentWord and startNewRound', function() {
       Math.random.mockReturnValue(0.1);
       app._clearRoundWordDirections();
       app.displayCurrentWord();
-      // 新回合：重新隨機安排
       expect(app.currentWordReversed).toBe(true);
     });
 
@@ -217,9 +206,6 @@ describe('displayCurrentWord and startNewRound', function() {
     });
   });
 
-  // ===========================================
-  // startNewRound
-  // ===========================================
   describe('startNewRound', function() {
     test('resets currentIndex to 0', function() {
       app.currentIndex = 5;

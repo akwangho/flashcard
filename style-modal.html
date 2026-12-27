@@ -1,8 +1,6 @@
 <!-- style-modal.html: modal framework, form inputs, edit word modal, tooltip -->
 <style>
-  /* ==========================================================================
-     MODAL COMPONENTS
-     ========================================================================== */
+  
   
   .modal {
     position: fixed;
@@ -113,7 +111,7 @@
     -webkit-appearance: none;
     appearance: none;
     cursor: pointer;
-    /* 增加觸摸區域 */
+    
     padding: 15px 0;
     margin: -15px 0;
   }
@@ -143,11 +141,6 @@
     color: var(--primary-color);
     text-align: right;
   }
-  .setting-control .special-share-value {
-    min-width: 190px;
-    white-space: nowrap;
-  }
-  .settings-category {
     min-width: 0;
     margin: 0 0 24px;
     padding: 18px 16px 4px;
@@ -166,7 +159,6 @@
     font-size: var(--font-sm);
     line-height: 1.5;
   }
-  .ratio-setting-control { flex-wrap: wrap; }
   .setting-control .ratio-reload-hint {
     min-width: 0;
     padding: 4px 8px;
@@ -177,8 +169,6 @@
     text-align: left;
     white-space: nowrap;
   }
-  .forced-review-setting-group { margin: 22px 2px 12px; }
-  .forced-review-number-input,
   .special-review-number-control input[type="number"] {
     width: 76px;
     min-height: 40px;
@@ -190,7 +180,6 @@
     font: 700 16px/1.2 inherit;
     text-align: center;
   }
-  .forced-review-number-input:focus,
   .special-review-number-control input[type="number"]:focus {
     border-color: var(--primary-color);
     outline: 2px solid rgba(255, 255, 0, 0.25);
@@ -371,7 +360,7 @@
     .special-review-number-control input[type="number"] { width: 66px; }
   }
   
-  /* Input text styles */
+  
   input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
     padding: 8px 12px;
     border: 2px solid var(--primary-color);
@@ -396,13 +385,13 @@
     opacity: 0.7;
   }
   
-  /* Radio button styles */
+  
   input[type="radio"] {
     margin-right: 8px;
     accent-color: var(--primary-color);
   }
   
-  /* Label styles for radio buttons */
+  
   .setting-control label {
     display: flex;
     align-items: center;
@@ -412,52 +401,52 @@
     cursor: pointer;
   }
   
-  /* Specific input field styles */
+  
   #export-sheet-name {
     width: 100%;
     max-width: 300px;
   }
   
   #sheet-id-input {
-    /* Override inline styles to use consistent styling */
+    
     width: 100% !important;
     padding: 8px 12px !important;
     border: 2px solid var(--primary-color) !important;
     border-radius: var(--radius-md) !important;
     background-color: var(--bg-color) !important;
-    color: #FFFFFF !important; /* White text for user input */
+    color: #FFFFFF !important; 
   }
   
-  /* Enhanced color scheme for better text distinction */
-  /* Specifically for sheet selection area */
+  
+  
   .sheets-list .sheet-item label {
-    color: #CCCCCC !important; /* Light gray for sheet names */
+    color: #CCCCCC !important; 
   }
   
   .sheets-list .sheet-item span {
-    color: #87CEEB !important; /* Light blue for word counts */
+    color: #87CEEB !important; 
   }
   
-  /* Selected count indicator */
+  
   #selected-count {
-    color: #87CEEB !important; /* Light blue for selection status */
+    color: #87CEEB !important; 
   }
   
-  /* Status text and hints */
+  
   .sheet-id-tooltip small, .sheet-id-tooltip strong {
-    color: var(--gray-color) !important; /* Gray for hints */
+    color: var(--gray-color) !important; 
   }
   
-  /* Improve general input text visibility */
+  
   input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
-    color: #FFFFFF !important; /* White text for all inputs */
+    color: #FFFFFF !important; 
   }
   
   input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="url"]:focus {
-    color: #FFFFFF !important; /* White text when focused */
+    color: #FFFFFF !important; 
   }
   
-  /* Font family select styles */
+  
   select {
     padding: 8px 12px;
     border: 2px solid var(--primary-color);
@@ -471,7 +460,7 @@
     cursor: pointer;
     min-width: 200px;
     position: relative;
-    z-index: 2100; /* 確保下拉選單在模態框之上 */
+    z-index: 2100; 
   }
 
   select:focus {
@@ -487,7 +476,7 @@
     padding: 8px;
   }
 
-  /* Font preview component */
+  
   .font-preview {
     background-color: rgba(255, 255, 0, 0.1);
     border: 1px solid rgba(255, 255, 0, 0.3);
@@ -512,7 +501,7 @@
     line-height: 1.2;
   }
 
-  /* Switch component */
+  
   .switch {
     position: relative;
     display: inline-block;
@@ -561,7 +550,7 @@
     background-color: var(--bg-color);
   }
   
-  /* Test button styles */
+  
   .test-btn {
     width: 100%;
     padding: 12px var(--spacing-lg);
@@ -657,9 +646,7 @@
     transform: none;
   }
 
-  /* ==========================================================================
-     EDIT WORD MODAL
-     ========================================================================== */
+  
 
   .edit-word-sheet-info {
     background: rgba(255, 255, 255, 0.08);
@@ -703,13 +690,13 @@
     color: #FFA500;
   }
 
-  /* 編輯模態框內的文字輸入框加寬 */
+  
   #edit-word-modal .setting-control input[type="text"] {
     width: 100%;
     box-sizing: border-box;
   }
 
-  /* 圖片預覽區域 */
+  
   .edit-word-image-preview {
     margin-top: 10px;
     border: 1px solid rgba(255, 255, 255, 0.15);
@@ -739,7 +726,7 @@
     font-size: 13px;
   }
 
-  /* 編輯單字：KK 音標區塊 */
+  
   .edit-word-kk-control {
     display: flex;
     align-items: center;
@@ -772,7 +759,7 @@
     cursor: default;
   }
 
-  /* 手動輸入 KK 音標 */
+  
   .edit-word-kk-input-group {
     margin-top: var(--spacing-md);
   }
@@ -822,7 +809,7 @@
     color: #ffd54f;
   }
 
-  /* 圖片放大檢視（lightbox）*/
+  
   .image-lightbox-overlay {
     position: fixed;
     top: 0;
@@ -886,9 +873,7 @@
     transform: scale(0.95);
   }
 
-  /* ==========================================================================
-     TOOLTIP & SPECIAL COMPONENTS
-     ========================================================================== */
+  
   
   .sheet-id-tooltip {
     position: absolute;
@@ -906,10 +891,7 @@
     pointer-events: none;
   }
 
-  /* ==========================================================================
-     SRS 間隔重複系統
-     ========================================================================== */
-
+  
 
   .srs-modal-content {
     max-width: 480px;
@@ -952,7 +934,7 @@
     font-weight: bold;
   }
 
-  /* SRS Stats Dashboard */
+  
   .srs-stats-total {
     font-size: 18px;
     text-align: center;
@@ -1038,7 +1020,7 @@
     font-size: 12px;
   }
 
-  /* SRS Priority Word List (collapsible) */
+  
   .srs-priority-toggle {
     margin-top: 12px;
     padding: 10px 12px;
@@ -1124,9 +1106,7 @@
     opacity: 0.85;
   }
 
-  /* ==========================================================================
-     CUSTOM CONFIRM DIALOG
-     ========================================================================== */
+  
 
   .custom-confirm-content {
     max-width: 420px;
@@ -1157,9 +1137,7 @@
     line-height: 1.5;
   }
 
-  /* ==========================================================================
-     SEARCH WORD MODAL
-     ========================================================================== */
+  
 
   .search-word-modal-content {
     max-width: 560px;

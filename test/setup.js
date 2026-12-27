@@ -11,9 +11,6 @@
 var fs = require('fs');
 var path = require('path');
 
-// ============================================
-// DOM Element Creation
-// ============================================
 
 /**
  * Creates all DOM elements that FlashcardApp expects to find via getElementById.
@@ -21,45 +18,35 @@ var path = require('path');
  */
 function createDOMElements() {
   var elementIds = [
-    // Main containers
     'app', 'loading', 'error', 'flashcard',
-    // Loading progress
     'loading-progress-fill', 'loading-progress-bar', 'loading-status-text',
     'loading-version',
-    // Flashcard display
     'paused-indicator', 'muted-indicator',
     'english-section', 'english-word', 'chinese-section', 'chinese-word',
     'grammar-legend', 'card-text-visibility-status',
     'sentence-hint-status', 'listening-hint-status',
     'progress-area', 'progress-text', 'difficulty-display', 'difficulty-level',
     'must-spell-indicator', 'en-zh-indicator',
-    // Filters
     'active-filters', 'active-filters-text', 'clear-filters-btn',
-    // Restore
     'restore-btn-container', 'restore-btn',
-    // Control buttons
     'prev-btn', 'next-btn', 'voice-toggle-btn', 'pause-btn',
     'menu-btn', 'menu-dropdown',
-    // Menu items
     'difficulty-filter-btn', 'review-filter-btn', 'must-spell-filter-btn',
     'quick-quiz-btn', 'full-quiz-btn',
     'edit-word-btn', 'search-word-btn', 'export-btn', 'restart-btn',
     'sheet-settings-btn', 'voice-settings-btn', 'settings-btn', 'fullscreen-btn',
-    // Sheet settings modal
     'sheet-settings-modal', 'close-sheet-settings',
     'default-sheets-group', 'default-sheets-list',
     'recent-sheets-group', 'recent-sheets-list',
     'sheet-id-group', 'sheet-id-input', 'sheet-id-tooltip',
     'load-sheets-group', 'load-sheets-btn', 'sheets-selection-group', 'selected-count',
     'sheets-list', 'cancel-sheet-settings', 'save-sheet-settings',
-    // Settings modal
     'settings-modal', 'close-settings',
     'delay-setting', 'delay-value',
     'font-size-setting', 'font-size-value',
     'font-family-setting', 'font-preview',
     'reverse-setting',
     'cancel-settings', 'save-settings',
-    // Voice settings modal
     'voice-settings-modal', 'close-voice-settings',
     'speech-enabled-setting', 'voice-rate-setting', 'voice-rate-value',
     'voice-select-setting', 'japanese-voice-select-setting',
@@ -67,25 +54,21 @@ function createDOMElements() {
     'spell-out-scope-setting', 'spell-out-scope-group',
     'chinese-speech-enabled-setting', 'chinese-voice-select-setting',
     'cancel-voice-settings', 'save-voice-settings',
-    // Export modal
     'export-modal', 'close-export-modal',
     'export-type-remaining', 'export-type-difficult',
     'export-sheet-name', 'sheet-name-hint',
     'export-progress-container', 'export-progress-fill',
     'export-progress-text', 'export-progress-count',
     'cancel-export', 'confirm-export',
-    // Overwrite confirm modal
     'overwrite-confirm-modal', 'close-overwrite-confirm',
     'existing-sheet-name',
     'use-different-name', 'overwrite-confirm',
-    // Duplicate words modal
     'duplicate-words-modal', 'close-duplicate-modal',
     'duplicate-summary', 'duplicate-count',
     'duplicate-word-container', 'duplicate-actions',
     'current-duplicate-english', 'duplicate-options-container',
     'skip-duplicates', 'process-all-duplicates',
     'confirm-duplicate-action', 'next-duplicate',
-    // Edit word modal
     'edit-word-modal', 'close-edit-word', 'edit-word-title',
     'edit-word-sheet-name', 'edit-word-english', 'edit-word-chinese',
     'edit-word-english-label', 'edit-word-chinese-label',
@@ -97,7 +80,6 @@ function createDOMElements() {
     'edit-word-kk-group', 'edit-word-kk-value', 'edit-word-kk-refetch',
     'edit-word-kk-input', 'edit-word-kk-status', 'edit-word-kk-candidates',
     'cancel-edit-word', 'save-edit-word',
-    // KK phonetic display (centre of screen, inside anchor container)
     'kk-phonetic-anchor',
     'kk-phonetic-display',
     'listening-review-controls', 'listening-review-speaker',
@@ -106,9 +88,7 @@ function createDOMElements() {
     'listening-segment-waveform', 'listening-segment-regions',
     'listening-segment-playhead', 'listening-segment-markers',
     'listening-segment-context-menu', 'listening-segment-delete',
-    // KK phonetic setting toggle
     'kk-phonetic-setting',
-    // Grammar role annotation setting toggle
     'grammar-annotation-setting',
     // Unified special-review question-count controls
     'special-review-enabled-setting', 'special-review-options',
@@ -118,31 +98,25 @@ function createDOMElements() {
     'special-review-listening-count-setting', 'special-review-listening-count-slider',
     'special-review-reference-count', 'special-review-formula', 'special-review-reload-hint',
     'special-review-final-total', 'special-review-extra-total', 'special-review-breakdown',
-    // Search word modal
     'search-word-modal', 'close-search-word', 'search-word-form', 'search-word-input', 'search-word-run',
     'search-word-summary', 'search-word-results', 'close-search-word-footer',
     'search-word-exact-match',
-    // Difficulty filter modal
     'difficulty-filter-modal', 'close-difficulty-filter',
     'difficulty-filter-options',
     'diff-count-n1', 'diff-count-0', 'diff-count-1', 'diff-count-3', 'diff-count-5', 'diff-count-7', 'diff-count-10',
     'cancel-difficulty-filter', 'apply-difficulty-filter',
-    // Review filter modal
     'review-filter-modal', 'close-review-filter',
     'review-filter-options',
     'review-count-all', 'review-count-never',
     'review-count-2weeks', 'review-count-1month',
     'review-count-3months', 'review-count-6months',
     'cancel-review-filter', 'apply-review-filter',
-    // Type filter modal
     'type-filter-modal', 'close-type-filter',
     'type-filter-options', 'type-filter-btn',
     'cancel-type-filter', 'apply-type-filter',
-    // Tag filter modal
     'tag-filter-modal', 'close-tag-filter',
     'tag-filter-options', 'tag-filter-btn',
     'cancel-tag-filter', 'apply-tag-filter',
-    // Quiz modal
     'quiz-modal', 'quiz-title', 'close-quiz',
     'quiz-start-screen', 'quiz-intro-title', 'quiz-intro-description',
     'quiz-scope-info', 'quiz-question-count',
@@ -154,7 +128,6 @@ function createDOMElements() {
     'quiz-final-score', 'quiz-correct-count', 'quiz-wrong-count',
     'quiz-result-message', 'quiz-wrong-review', 'quiz-wrong-list',
     'quiz-start', 'quiz-next', 'quiz-restart', 'quiz-finish',
-    // Listening quiz modal
     'listening-modal', 'listening-title', 'close-listening',
     'listening-start-screen', 'listening-icon',
     'listening-intro-title', 'listening-intro-description',
@@ -169,15 +142,12 @@ function createDOMElements() {
     'listening-final-score', 'listening-correct-count', 'listening-wrong-count',
     'listening-result-message', 'listening-wrong-review', 'listening-wrong-list',
     'listening-start', 'listening-next', 'listening-restart', 'listening-finish',
-    // Listening mode setting
     'listening-mode-setting',
-    // SRS review modal
     'srs-review-btn',
     'srs-review-modal', 'close-srs-modal',
     'srs-stats', 'srs-no-due',
     'srs-count-options', 'srs-count-buttons',
     'srs-start-btn',
-    // Loading screen word display and sheet list
     'loading-word-english', 'loading-word-chinese',
     'loading-sheet-list',
     // Large special-review round count preview
@@ -187,18 +157,12 @@ function createDOMElements() {
     'special-review-kk-forced-count', 'special-review-kk-included-count',
     'special-review-phonetic-only-item', 'special-review-phonetic-only-count',
     'special-review-count-pause', 'special-review-count-skip', 'special-review-count-start',
-    // Timer progress bar
     'timer-progress-bar',
-    // Very familiar toast
     'very-familiar-toast',
-    // Smart timer setting
     'smart-timer-setting',
-    // Custom confirm modal
     'custom-confirm-modal', 'custom-confirm-title', 'custom-confirm-message',
     'custom-confirm-warning', 'custom-confirm-ok', 'custom-confirm-cancel',
-    // Image fit mode
     'image-fit-setting',
-    // Select all sheets
     'select-all-sheets-btn'
   ];
 
@@ -355,7 +319,6 @@ function createDOMElements() {
     document.body.appendChild(el);
   });
 
-  // Add display-mode radio buttons
   var settingsModal = document.getElementById('settings-modal');
   if (settingsModal) {
     ['english-first', 'chinese-first', 'mixed'].forEach(function(val) {
@@ -370,7 +333,6 @@ function createDOMElements() {
     });
   }
 
-  // Nest filter option containers inside their modals so querySelectorAll works
   var diffModal = document.getElementById('difficulty-filter-modal');
   var diffOpts = document.getElementById('difficulty-filter-options');
   if (diffModal && diffOpts) {
@@ -425,7 +387,6 @@ function createDOMElements() {
     tagModal.appendChild(tagOpts);
   }
 
-  // 與正式聽力時間軸同層級：動態標記的 pointer/keyboard 事件會冒泡到 track。
   var segmentTrack = document.getElementById('listening-segment-track');
   var segmentPanel = document.getElementById('listening-segment-panel');
   if (segmentTrack && segmentPanel) {
@@ -449,7 +410,6 @@ function createDOMElements() {
 
 // ============================================
 // Mocks
-// ============================================
 
 function setupMocks() {
   // Mock google.script.run
@@ -464,7 +424,6 @@ function setupMocks() {
     }
   };
 
-  // Add all GAS functions as no-ops
   var gasFunctions = [
     'getWordsFromSheets', 'getWordsFromSingleSheet', 'getWordsFromSheetsWithDuplicateDetection',
     'getSheetNamesOnly', 'getSheetWordCount',
@@ -513,9 +472,6 @@ function setupMocks() {
   global.confirm = function() { return true; };
 }
 
-// ============================================
-// Script Loading
-// ============================================
 
 /**
  * Load a script HTML file: read it, strip <script> tags, return the JS code.
@@ -544,7 +500,6 @@ function getIncludedScriptModules() {
   var re = /include\('([^']+)'\)/g;
   var m;
   while ((m = re.exec(indexSrc)) !== null) {
-    // 只載入 JS：script-* 模組與 vendored library；style-*/markup-* 是 CSS/HTML，不參與 JS 載入
     if (m[1].indexOf('script-') !== 0 && m[1].indexOf('vendor-') !== 0) continue;
     modules.push(m[1]);
   }
@@ -569,16 +524,12 @@ function loadAllScripts() {
   }).join('\n');
 }
 
-// ============================================
-// Bootstrap
-// ============================================
 
 /**
  * Initialize the test environment and load FlashcardApp.
  * Called automatically via setupFilesAfterFramework for each test file.
  */
 function bootstrapApp() {
-  // Reset DOM
   document.body.innerHTML = '';
   createDOMElements();
   setupMocks();
@@ -591,11 +542,7 @@ function bootstrapApp() {
   // We need to suppress the auto-initialization:
   // The script ends with `window.addEventListener('load', ...)` which creates `new FlashcardApp()`.
   // In test environment, we want to control when/if the constructor runs.
-  // We'll wrap the code to capture FlashcardApp before the load event.
-  // The load event won't fire automatically in jsdom unless we trigger it.
 
-  // Execute the code and expose FlashcardApp globally.
-  // new Function() creates a local scope, so we append code to export to global.
   var exportCode = code + '\n' +
     'if (typeof FlashcardApp !== "undefined") { global.FlashcardApp = FlashcardApp; }\n' +
     'if (typeof APP_CONSTANTS !== "undefined") { global.APP_CONSTANTS = APP_CONSTANTS; }\n' +

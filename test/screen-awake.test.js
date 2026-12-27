@@ -18,7 +18,6 @@ describe('script-screen-awake', function() {
 
   // ===========================================
   // _isAndroidDevice
-  // ===========================================
   describe('_isAndroidDevice', function() {
     var originalUA;
     beforeEach(function() {
@@ -52,9 +51,6 @@ describe('script-screen-awake', function() {
     });
   });
 
-  // ===========================================
-  // _setDisplayTimer / _clearDisplayTimer
-  // ===========================================
   describe('_setDisplayTimer', function() {
     test('executes callback after delay', function() {
       var called = false;
@@ -119,9 +115,6 @@ describe('script-screen-awake', function() {
     });
   });
 
-  // ===========================================
-  // _handleVisibilityResume
-  // ===========================================
   describe('_handleVisibilityResume', function() {
     test('does nothing when paused', function() {
       var called = false;
@@ -159,9 +152,6 @@ describe('script-screen-awake', function() {
     });
   });
 
-  // ===========================================
-  // enableKeepScreenAwake / disableKeepScreenAwake
-  // ===========================================
   describe('enableKeepScreenAwake', function() {
     test('sets keepScreenAwake to true', function() {
       app.enableKeepScreenAwake();
@@ -216,9 +206,6 @@ describe('script-screen-awake', function() {
     });
   });
 
-  // ===========================================
-  // _createBackgroundWorker
-  // ===========================================
   describe('_createBackgroundWorker', function() {
     test('does not recreate if worker already exists', function() {
       var fakeWorker = { onmessage: null, onerror: null };

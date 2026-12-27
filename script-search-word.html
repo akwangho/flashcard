@@ -11,9 +11,6 @@
    *   setupSearchWordListeners
    */
 
-  /**
-   * 試算表列號顯示（1-based）：originalRowIndex 為 getValues 之 0-based 列索引
-   */
   FlashcardApp.prototype.sheetRowNumberForDisplay = function(originalRowIndex) {
     if (originalRowIndex === undefined || originalRowIndex === null || isNaN(originalRowIndex)) {
       return '—';
@@ -91,7 +88,6 @@
     if (modal) modal.style.display = 'none';
     // 選單開啟搜尋時交接下來的暫停（非使用者主動 B 暫停）：
     // 搜尋視窗關閉時要代為解除，否則輪播會永遠停在暫停，
-    // 直到使用者手動按播放鍵
     if (this._searchInheritedPause) {
       this._searchInheritedPause = false;
       if (this.userPaused) {
@@ -179,7 +175,6 @@
       closeFooter.addEventListener('click', function() { self.closeSearchWordModal(); });
     }
     if (form) {
-      // Native form submission preserves IME candidate-confirmation semantics.
       form.addEventListener('submit', function(event) {
         event.preventDefault();
         self.runSearchWords();

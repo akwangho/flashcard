@@ -34,9 +34,6 @@ describe('Filter modal open/apply flows', function() {
     app.speakChineseWord = jest.fn();
   });
 
-  // ===========================================
-  // Review Filter
-  // ===========================================
   describe('openReviewFilterModal', function() {
     test('opens the modal', function() {
       app.openReviewFilterModal();
@@ -97,9 +94,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // Difficulty Filter
-  // ===========================================
   describe('openDifficultyFilterModal', function() {
     test('opens the modal', function() {
       app.openDifficultyFilterModal();
@@ -161,9 +155,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // getWordType
-  // ===========================================
   describe('getWordType', function() {
     test('returns word for single word', function() {
       expect(getWordType('apple')).toBe('word');
@@ -224,9 +215,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // Type Filter
-  // ===========================================
   describe('openTypeFilterModal', function() {
     test('opens the modal', function() {
       app.openTypeFilterModal();
@@ -267,7 +255,6 @@ describe('Filter modal open/apply flows', function() {
         cbs[i].checked = (cbs[i].value === 'word');
       }
       app.applyTypeFilterFromModal();
-      // only single-word items pass
       app.currentWords.forEach(function(w) {
         expect(w.english.indexOf(' ')).toBe(-1);
       });
@@ -292,9 +279,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // Tag Filter
-  // ===========================================
   describe('openTagFilterModal', function() {
     test('opens the modal', function() {
       app.openTagFilterModal();
@@ -359,9 +343,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // saveFilterSettings / loadFilterSettings
-  // ===========================================
   describe('saveFilterSettings and loadFilterSettings', function() {
     beforeEach(function() {
       localStorage.clear();
@@ -377,7 +358,6 @@ describe('Filter modal open/apply flows', function() {
       app.srsReviewActive = true;
       app.saveFilterSettings();
 
-      // Reset values
       app.difficultyFilter = 0;
       app.reviewFilter = 'all';
       app.mustSpellFilter = false;
@@ -395,7 +375,6 @@ describe('Filter modal open/apply flows', function() {
     test('handles missing localStorage data', function() {
       app.difficultyFilter = 5;
       app.loadFilterSettings();
-      // Should keep defaults or not crash
       expect(app.difficultyFilter).toBeDefined();
     });
 
@@ -405,9 +384,6 @@ describe('Filter modal open/apply flows', function() {
     });
   });
 
-  // ===========================================
-  // clearAllFilters
-  // ===========================================
   describe('clearAllFilters', function() {
     beforeEach(function() {
       app.difficultyFilter = 5;

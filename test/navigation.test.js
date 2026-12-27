@@ -2,6 +2,7 @@
  * Tests for navigation: nextWord, previousWord, saveNavigationState, updateProgress
  * Spec: openspec/specs/flashcard-core/spec.md (Previous / Next navigation, Progress indicator)
  */
+var createApp = require('./setup').createApp;
 var app;
 var sampleWords = [
   { id: 0, english: 'apple', chinese: '蘋果', difficultyLevel: 0, sheetName: 'Sheet1', originalRowIndex: 2 },
@@ -11,12 +12,8 @@ var sampleWords = [
 ];
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
-  // Setup words
   app.words = sampleWords.slice();
   app.currentWords = sampleWords.slice();
   app.currentIndex = 0;
@@ -37,7 +34,6 @@ beforeEach(function() {
 
 // ============================================================
 // saveNavigationState — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('saveNavigationState', function() {
 
   test('pushes current state to navigation history', function() {
@@ -51,7 +47,6 @@ describe('saveNavigationState', function() {
     app.saveNavigationState();
     var saved = app.navigationHistory[0].wordSequence;
     expect(saved.length).toBe(app.currentWords.length);
-    // Should be a copy, not the same reference
     expect(saved).not.toBe(app.currentWords);
   });
 
@@ -71,7 +66,6 @@ describe('saveNavigationState', function() {
 
 // ============================================================
 // nextWord — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('nextWord', function() {
 
   test('does nothing when transitioning', function() {
@@ -114,7 +108,6 @@ describe('nextWord', function() {
     app.showingChinese = true;
     app.displayTimer = setTimeout(function() {}, 5000);
     app.nextWord();
-    // Timer should be cleared (not fire)
     expect(app.displayTimer).toBeDefined(); // set to new timer in displayCurrentWord
     jest.useRealTimers();
   });
@@ -138,7 +131,6 @@ describe('nextWord', function() {
 
 // ============================================================
 // previousWord — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('previousWord', function() {
 
   test('does nothing when transitioning', function() {
@@ -197,7 +189,6 @@ describe('previousWord', function() {
 
 // ============================================================
 // updateProgress — openspec/specs/flashcard-core/spec.md
-// ============================================================
 describe('updateProgress', function() {
 
   test('displays correct progress text', function() {
@@ -219,7 +210,6 @@ describe('updateProgress', function() {
 
 // ============================================================
 // nextWord advancing when showingChinese=true (uses setTimeout)
-// ============================================================
 describe('nextWord advances index when showing Chinese', function() {
 
   beforeEach(function() {
@@ -257,7 +247,6 @@ describe('nextWord advances index when showing Chinese', function() {
 
 // ============================================================
 // previousWord restores history state (uses setTimeout)
-// ============================================================
 describe('previousWord restores history', function() {
 
   beforeEach(function() {

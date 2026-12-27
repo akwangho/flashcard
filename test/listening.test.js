@@ -309,7 +309,6 @@ describe('Listening Quiz Module', function() {
     beforeEach(function() {
       app.startListeningQuiz('choose');
       app.beginListeningQuiz();
-      // Answer all questions
       for (var i = 0; i < app.listeningState.questions.length; i++) {
         var q = app.listeningState.questions[i];
         app._selectListeningAnswer(q.correctAnswer);
@@ -378,9 +377,6 @@ describe('Listening Quiz Module', function() {
     });
   });
 
-  // ===========================================
-  // _generateListeningQuestions
-  // ===========================================
   describe('_generateListeningQuestions', function() {
     test('generates questions from available words', function() {
       app.startListeningQuiz('choose');
@@ -429,9 +425,6 @@ describe('Listening Quiz Module', function() {
     });
   });
 
-  // ===========================================
-  // _renderListeningChooseOptions
-  // ===========================================
   describe('_renderListeningChooseOptions', function() {
     test('renders option buttons in DOM', function() {
       app.startListeningQuiz('choose');
@@ -453,9 +446,6 @@ describe('Listening Quiz Module', function() {
     });
   });
 
-  // ===========================================
-  // _renderListeningSpellInput
-  // ===========================================
   describe('_renderListeningSpellInput', function() {
     test('shows spell area and hides options', function() {
       app.startListeningQuiz('spell');
@@ -489,14 +479,10 @@ describe('Listening Quiz Module', function() {
     });
   });
 
-  // ===========================================
-  // _showListeningWrongReview
-  // ===========================================
   describe('_showListeningWrongReview', function() {
     test('hides wrong review when all correct', function() {
       app.startListeningQuiz('choose');
       app.beginListeningQuiz();
-      // Answer all correctly
       for (var i = 0; i < app.listeningState.questions.length; i++) {
         app.listeningState.currentQuestionIndex = i;
         app.listeningState.selectedAnswer = null;
@@ -523,7 +509,6 @@ describe('Listening Quiz Module', function() {
 
   // ===========================================
   // Edge cases
-  // ===========================================
   describe('edge cases', function() {
     test('works with exactly LISTENING_MIN_WORDS words', function() {
       app.words = app.words.slice(0, APP_CONSTANTS.LISTENING_MIN_WORDS);

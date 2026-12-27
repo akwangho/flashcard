@@ -255,7 +255,6 @@ describe('grammar-review priority selection', function() {
       randomSpy.mockRestore();
     }
 
-    // 不熟程度 9 且從未複習 > 不熟程度 5 且久未複習 > 其他
     expect(selected.map(function(word) { return word.id; })).toEqual([2, 3]);
     expect(randomSpy).not.toHaveBeenCalled();
   });
@@ -480,7 +479,6 @@ describe('grammar-review settings persistence and source loading', function() {
   });
 
   test('backend routes grammar reads and writes to the dedicated source spreadsheet', function() {
-    // 後端自 refactor 起拆分：路由常數與 resolver 在 sheet-utils.gs，讀寫呼叫端在 sheet-data.gs
     var utils = fs.readFileSync(path.join(__dirname, '..', 'sheet-utils.gs'), 'utf8');
     var data = fs.readFileSync(path.join(__dirname, '..', 'sheet-data.gs'), 'utf8');
     expect(utils).toContain('resolveSpreadsheetIdForSheetName');

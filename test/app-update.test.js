@@ -2,16 +2,14 @@
  * Tests for the automatic new-version check (script-app-update.html)
  * Spec: openspec/specs/app-update/spec.md
  */
+var createApp = require('./setup').createApp;
 var fs = require('fs');
 var path = require('path');
 
 var app;
 
 beforeEach(function() {
-  var origInit = FlashcardApp.prototype.init;
-  FlashcardApp.prototype.init = function() {};
-  app = new FlashcardApp();
-  FlashcardApp.prototype.init = origInit;
+  app = createApp();
 
   localStorage.removeItem(APP_CONSTANTS.STORAGE_KEYS.APP_UPDATE_CHECK);
   sessionStorage.removeItem('flashcard-app-update-reloaded-for');
@@ -40,7 +38,6 @@ afterEach(function() {
 
 // ============================================================
 // 版本號一致性：後端 SERVER_VERSION 必須與前端 APP_VERSION 相同
-// ============================================================
 describe('SERVER_VERSION sync (code.gs ↔ script-core.html)', function() {
 
   var backendVersion;
@@ -92,9 +89,6 @@ describe('SERVER_VERSION sync (code.gs ↔ script-core.html)', function() {
   });
 });
 
-// ============================================================
-// 載入畫面：版本 / 建置時間 / 部署時間
-// ============================================================
 describe('renderLoadingVersion', function() {
 
   beforeEach(function() {
@@ -128,7 +122,6 @@ describe('renderLoadingVersion', function() {
   });
 
   test('is called at parse time so the loading screen is never blank', function() {
-    // 頁面一載入就渲染（部署時間尚未取得時顯示「載入中…」）
     document.getElementById('loading-version').textContent = '';
     renderLoadingVersionText(null);
     expect(document.getElementById('loading-version').textContent).toContain('v' + APP_CONSTANTS.APP_VERSION);
@@ -185,9 +178,6 @@ describe('fetchAppDeployInfo', function() {
   });
 });
 
-// ============================================================
-// getLastAppUpdateCheckTime / markAppUpdateChecked
-// ============================================================
 describe('update-check timestamp (throttle bookkeeping)', function() {
 
   test('returns 0 when never checked', function() {
@@ -206,9 +196,6 @@ describe('update-check timestamp (throttle bookkeeping)', function() {
   });
 });
 
-// ============================================================
-// _shouldCheckAppUpdate — 節流
-// ============================================================
 describe('_shouldCheckAppUpdate', function() {
 
   test('skips when the interval has not elapsed', function() {
@@ -244,9 +231,6 @@ describe('_shouldCheckAppUpdate', function() {
   });
 });
 
-// ============================================================
-// applyServerVersion — 比對與重新載入
-// ============================================================
 describe('applyServerVersion', function() {
 
   test('does nothing when versions match', function() {
@@ -301,9 +285,6 @@ describe('applyServerVersion', function() {
   });
 });
 
-// ============================================================
-// checkForAppUpdate — 呼叫後端與觸發條件
-// ============================================================
 describe('checkForAppUpdate', function() {
 
   function respondWith(version) {
@@ -406,7 +387,6 @@ describe('checkForAppUpdate', function() {
   });
 
   test('gives up after the timeout so it retries later', function() {
-    // 後端完全沒有回應
     google.script.run.getAppDeployInfo = function() { return this; };
     app.checkForAppUpdate({ automatic: true });
     expect(app._appUpdateChecking).toBe(true);
@@ -426,9 +406,6 @@ describe('checkForAppUpdate', function() {
   });
 });
 
-// ============================================================
-// 喚醒觸發（對應「蓋上螢幕睡 12~24 小時再開蓋」）
-// ============================================================
 describe('_onAppUpdateVisibilityChange', function() {
 
   beforeEach(function() {
@@ -478,9 +455,6 @@ describe('_onAppUpdateVisibilityChange', function() {
 // helper: 隱藏 2 小時（> 預設 30 分鐘門檻）
 var APP_UPDATE_HIDDEN_TWO_HOURS = 2 * 60 * 60 * 1000;
 
-// ============================================================
-// setupAppUpdateWatcher
-// ============================================================
 describe('setupAppUpdateWatcher', function() {
 
   afterEach(function() {
@@ -507,9 +481,6 @@ describe('setupAppUpdateWatcher', function() {
   });
 });
 
-// ============================================================
-// 「🔄 重新載入單字」也會檢查（使用者主動預期拿到最新狀態）
-// ============================================================
 describe('restart triggers an update check', function() {
 
   beforeEach(function() {

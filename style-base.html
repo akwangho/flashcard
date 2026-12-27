@@ -1,7 +1,7 @@
 <!-- style-base.html: CSS variables, reset, base components, common buttons, responsive, animations -->
 <style>
   :root {
-    /* Colors */
+    
     --primary-color: #FFFF00;
     --bg-color: #000000;
     --text-color: #FFFFFF;
@@ -11,20 +11,20 @@
     --warning-color: #FFA500;
     --light-blue: #87CEEB;
     
-    /* Spacing */
+    
     --spacing-xs: 5px;
     --spacing-sm: 10px;
     --spacing-md: 15px;
     --spacing-lg: 20px;
     --spacing-xl: 30px;
     
-    /* Border radius */
+    
     --radius-sm: 3px;
     --radius-md: 5px;
     --radius-lg: 8px;
     --radius-xl: 10px;
     
-    /* Font sizes */
+    
     --font-xs: 12px;
     --font-sm: 14px;
     --font-md: 16px;
@@ -34,7 +34,7 @@
     --font-3xl: 36px;
     --font-4xl: 96px;
     
-    /* Transitions */
+    
     --transition-fast: 0.2s ease;
     --transition-normal: 0.3s ease;
     --transition-slow: 0.5s ease;
@@ -56,9 +56,7 @@
     user-select: none;
   }
   
-  /* ==========================================================================
-     BASE COMPONENTS
-     ========================================================================== */
+  
   
   #app {
     height: 100vh;
@@ -72,7 +70,7 @@
     text-align: center;
   }
 
-  /* Loading screen: word display */
+  
   .loading-word-display {
     text-align: center;
     margin-bottom: 40px;
@@ -90,7 +88,7 @@
     color: var(--light-blue);
   }
   
-  /* Loading screen: progress bar */
+  
   .loading-progress-container {
     width: 80%;
     max-width: 400px;
@@ -156,7 +154,7 @@
   .loading-sheet-item.error { color: #ff6b6b; }
   .loading-sheet-item.loading { color: #ccc; }
 
-  /* 新回合文法／聽力題數：供教室投影，第一張卡片前短暫全螢幕顯示。 */
+  
   .special-review-count-overlay {
     position: fixed;
     inset: 0;
@@ -280,9 +278,7 @@
     font-size: var(--font-2xl);
   }
 
-  /* ==========================================================================
-     RESPONSIVE DESIGN
-     ========================================================================== */
+  
   
   @media (max-width: 768px) {
     .word {
@@ -341,9 +337,7 @@
     }
   }
   
-  /* ==========================================================================
-     ANIMATIONS & UTILITIES
-     ========================================================================== */
+  
   
   .fade-out {
     transition: opacity var(--transition-normal);

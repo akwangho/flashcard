@@ -27,7 +27,6 @@
     if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) return false;
     // 測驗／聽力練習有自己的發音設計（聽音辨字拼字母＝直接洩漏答案；
     // 測驗回饋也不該隨「背後那張閃卡」的 mustSpell 決定要不要拼字）。
-    // 閃卡的拼讀設定只屬於輪播卡片本身。
     if (this.quizState && this.quizState.isActive) return false;
     if (this.listeningState && this.listeningState.isActive) return false;
     var scope = this.voiceSettings.spellOutScope || 'all';
@@ -40,15 +39,9 @@
     return true;
   };
 
-  // 檢測日文字符
   FlashcardApp.prototype.isJapaneseText = function(text) {
     if (!text) return false;
     
-    // 日文字符範圍：
-    // 平假名: \u3040-\u309f
-    // 片假名: \u30a0-\u30ff
-    // 漢字: \u4e00-\u9faf
-    // 全角標點: \u3000-\u303f
     var japanesePattern = /[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf\u3000-\u303f]/;
     
     return japanesePattern.test(text);
@@ -76,18 +69,12 @@
     'a': 'eigh'
   };
 
-  /**
-   * 取得字母交給 TTS 的朗讀文字：固定使用「字母名」發音。
-   * @param {string} letter - 單一英文字母（大小寫皆可）
-   * @returns {string} 交給 SpeechSynthesisUtterance 的文字
-   */
   FlashcardApp.prototype._letterToSpeakable = function(letter) {
     var l = String(letter || '').toLowerCase();
     return FlashcardApp.LETTER_SPEAKABLE_MAP[l] || letter;
   };
 
 
-  // 逐字母拼讀英文單字
   FlashcardApp.prototype.speakEnglishLetters = function(text, callback) {
     if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) {
       if (callback) callback();
@@ -100,13 +87,11 @@
     
     // iPadOS Safari 26.4 限定：手勢前呼叫 speak() 會永久污染語音引擎
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('字母拼讀略過：使用者尚未產生第一個手勢 (iPad)');
       if (callback) callback();
       return;
     }
     
     try {
-      // 提取純英文字母
       var letters = [];
       for (var i = 0; i < text.length; i++) {
         var char = text.charAt(i);
@@ -120,13 +105,11 @@
         return;
       }
       
-      console.log('拼讀字母:', letters.join('-'));
       
       var self = this;
       var currentLetterIndex = 0;
       var playId = this._speechPlayId || 0;
       
-      // 遞迴函數：逐個唸字母
       var speakNextLetter = function() {
         // 已被 cancel / P 鍵等新播放取代 → 停止後續字母與 callback
         if ((self._speechPlayId || 0) !== playId) return;
@@ -149,7 +132,6 @@
         utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
         utterance.lang = self.voiceSettings.lang;
         
-        // 選擇語音
         var voices = self.speechSynthesis.getVoices();
         var selectedVoice = null;
         if (self.voiceSettings.voiceURI) {
@@ -174,14 +156,12 @@
           utterance.voice = selectedVoice;
         }
         
-        // 當這個字母唸完後，繼續下一個
         utterance.onend = function() {
           currentLetterIndex++;
           setTimeout(speakNextLetter, 10); // 字母之間間隔10ms
         };
         
         utterance.onerror = function(event) {
-          console.log('字母拼讀錯誤:', event.error);
           // cancel 導致 interrupted：不要繼續拼讀
           if ((self._speechPlayId || 0) !== playId) return;
           currentLetterIndex++;
@@ -194,14 +174,10 @@
       speakNextLetter();
       
     } catch (error) {
-      console.log('字母拼讀失敗:', error);
       if (callback) callback();
     }
   };
 
-  // 衝刺要會拼單字（mustSpell === 1）專用拼讀：
-  // 把單字拆成「中間有空格」的字串（例如 breakfast → b r e a k f a s t），
-  // 以「單一」語音一次唸出，靠空格自然停頓；速度夠快又舒服，取代逐字母個別發音。
   FlashcardApp.prototype.speakEnglishLettersSpaced = function(text, callback) {
     if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) {
       if (callback) callback();
@@ -214,13 +190,11 @@
 
     // iPadOS Safari 26.4 限定：手勢前呼叫 speak() 會永久污染語音引擎
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('拆字發音略過：使用者尚未產生第一個手勢 (iPad)');
       if (callback) callback();
       return;
     }
 
     try {
-      // 提取純英文字母，以空格串接（例如 breakfast → b r e a k f a s t）
       var letters = [];
       for (var i = 0; i < text.length; i++) {
         var char = text.charAt(i);
@@ -234,15 +208,12 @@
         return;
       }
 
-      // 每個字母先轉成「字母名發音」文字（a → eigh），再以空格串接
-      // （例如 breakfast → b r e eigh k f eigh s t，cat → c eigh t）
       var speakables = [];
       for (var m = 0; m < letters.length; m++) {
         speakables.push(this._letterToSpeakable(letters[m]));
       }
 
       var spaced = speakables.join(' ');
-      console.log('拆字發音:', spaced);
 
       var self = this;
       var playId = this._speechPlayId || 0;
@@ -287,7 +258,6 @@
       };
 
       utterance.onerror = function(event) {
-        console.log('拆字發音錯誤:', event.error);
         // cancel 導致 interrupted：不要再 callback（否則會打斷剛按下的 P 發音）
         if ((self._speechPlayId || 0) !== playId) return;
         if (callback) callback();
@@ -296,12 +266,10 @@
       this.speechSynthesis.speak(utterance);
 
     } catch (error) {
-      console.log('拆字發音失敗:', error);
       if (callback) callback();
     }
   };
 
-  /** 只允許與目前卡片英文完全相符的文字使用其自訂音檔。 */
   FlashcardApp.prototype._getCurrentWordCustomAudioUrl = function(text) {
     var word = this.currentWords && this.currentWords[this.currentIndex];
     if (!word || String(text || '').trim() !== String(word.english || '').trim()) return '';
@@ -346,7 +314,6 @@
           self._speechSequenceActive = false; // 自動播放被攔：不另起 TTS 混音
         });
       }
-      console.log('播放自訂單字音檔:', url);
       return true;
     } catch (error) {
       if (gen === this._wordAudioGen) this._speechSequenceActive = false;
@@ -356,14 +323,12 @@
     }
   };
 
-  // 語音播放（英文單字）
   FlashcardApp.prototype.speakEnglishWord = function(text) {
     if (!this.voiceSettings.enabled) return;
     if (!text) return;
     
     // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('英文語音略過：使用者尚未產生第一個手勢 (iPad)');
       this._speechSequenceActive = false;
       return;
     }
@@ -374,35 +339,28 @@
     var self = this;
     var playId = this._speechPlayId || 0;
     
-    // 如果啟用了字母拼讀且目前單字在拼讀範圍內，先拼讀字母，然後再唸單字
     if (this._shouldSpellOutCurrentWord()) {
       // 標記語音序列開始（拼讀 + 單字發音），防止中途被切換
       this._speechSequenceActive = true;
-      // 要會拼單字（衝刺 mustSpell === 1、隨機 mustSpell === 0.5）改用「拆字後單一發音」
-      // （b r e a k f a s t），速度快又自然；其餘單字維持逐字母個別拼讀。
       var currentWord = this.currentWords ? this.currentWords[this.currentIndex] : null;
       var ms = currentWord ? this.normalizeMustSpell(currentWord.mustSpell) : 0;
       var useSpaced = (ms === 1 || ms === 0.5);
       var spellOutFn = useSpaced ? this.speakEnglishLettersSpaced : this.speakEnglishLetters;
       spellOutFn.call(this, text, function() {
-        // 拼讀期間若已被 cancel / P 鍵取代，略過完整單字發音
         if ((self._speechPlayId || 0) !== playId) return;
         self.speakEnglishWordOnly(text);
       });
     } else {
-      // 直接唸單字
       this.speakEnglishWordOnly(text);
     }
   };
 
-  // 只唸英文單字（不拼讀字母）
   FlashcardApp.prototype.speakEnglishWordOnly = function(text, skipCustomAudio) {
     if (!this.voiceSettings.enabled) return;
     if (!text) return;
 
     // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('英文語音略過：使用者尚未產生第一個手勢 (iPad)');
       return;
     }
 
@@ -410,7 +368,6 @@
     if (customAudioUrl && this._playCustomWordAudio(customAudioUrl, text)) return;
 
     try {
-      console.log('播放英文語音:', text);
       var utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = (this._speechRateOverride !== null && this._speechRateOverride !== undefined)
         ? this._speechRateOverride
@@ -451,12 +408,10 @@
       
       // 語音播放錯誤處理
       utterance.onerror = function(event) {
-        console.log('英文語音播放錯誤:', event.error);
         self._speechSequenceActive = false;
       };
       
       utterance.onstart = function() {
-        console.log('英文語音開始播放:', text);
       };
       
       utterance.onend = function() {
@@ -465,31 +420,26 @@
       
       this.speechSynthesis.speak(utterance);
     } catch (error) {
-      console.log('英文語音播放失敗:', error);
       this._speechSequenceActive = false;
     }
   };
   
-  // 日文語音播放
   FlashcardApp.prototype.speakJapaneseWord = function(text) {
     if (!this.voiceSettings.enabled) return;
     if (!text) return;
     
     // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('日文語音略過：使用者尚未產生第一個手勢 (iPad)');
       return;
     }
 
     try {
-      console.log('播放日文語音:', text);
       var self = this;
       var play = function() {
         var utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = (self._speechRateOverride !== null && self._speechRateOverride !== undefined)
           ? self._speechRateOverride
           : self.voiceSettings.rate;
-        // 一次性覆寫：套用到 utterance 後立刻清除（與英文路徑相同）
         self._speechRateOverride = null;
         utterance.pitch = self.voiceSettings.pitch;
         utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
@@ -522,11 +472,9 @@
         
         // 語音播放錯誤處理
         utterance.onerror = function(event) {
-          console.log('日文語音播放錯誤:', event.error);
         };
         
         utterance.onstart = function() {
-          console.log('日文語音開始播放:', text);
         };
         
         self.speechSynthesis.speak(utterance);
@@ -540,18 +488,15 @@
         play();
       }
     } catch (error) {
-      console.log('日文語音播放失敗:', error);
     }
   };
   
-  // 中文語音播放
   FlashcardApp.prototype.speakChineseWord = function(text) {
     if (!this.voiceSettings.chineseEnabled) return;
     if (!text) return;
     
     // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
     if (this._needsTapToStart && !this._userGestureSeen) {
-      console.log('中文語音略過：使用者尚未產生第一個手勢 (iPad)');
       return;
     }
 
@@ -559,8 +504,6 @@
     
     // 清理之前的等待定時器（如果存在）。
     // 逾時 handle 也要清：不清的話舊的 10 秒逾時仍會觸發，
-    // 清掉「新一次」的等待輪詢、朗誦舊呼叫閉包捕獲的文字，
-    // 且 cancelAllSpeech 永遠清不到那個孤兒 handle
     if (this.chineseWaitInterval) {
       clearInterval(this.chineseWaitInterval);
       this.chineseWaitInterval = null;
@@ -570,13 +513,8 @@
       this._chineseWaitTimeout = null;
     }
     
-    // 如果正在播放英文或日文語音（包括字母拼讀），等待播放完成。
-    // _speechSequenceActive 涵蓋字母之間的 10ms 間隙與字母→整字的
-    // 100ms 間隙——只看 speaking 的話中文會切進字母縫裡
     if (this.speechSynthesis && (this.speechSynthesis.speaking || this._speechSequenceActive)) {
-      console.log('等待英文/日文語音播放完成後再播放中文...');
       
-      // 使用輪詢檢查語音是否播放完成
       this.chineseWaitInterval = setInterval(function() {
         if (self.speechSynthesis && !self.speechSynthesis.speaking && !self._speechSequenceActive) {
           clearInterval(self.chineseWaitInterval);
@@ -585,13 +523,11 @@
             clearTimeout(self._chineseWaitTimeout);
             self._chineseWaitTimeout = null;
           }
-          console.log('英文/日文語音播放完成，現在播放中文');
           self.speakChineseWordNow(text);
         }
       }, APP_CONSTANTS.CHINESE_SPEECH_POLL_MS);
       
       // 逾時保底：iOS 在 utterance 掉落後 speaking 可能永遠卡 true，
-      // 沒有期限會讓中文永遠不播、waitForSpeechThenExecute 把導覽卡住
       this._chineseWaitTimeout = setTimeout(function() {
         if (self.chineseWaitInterval) {
           clearInterval(self.chineseWaitInterval);
@@ -604,16 +540,13 @@
       return;
     }
     
-    // 如果沒有語音正在播放，直接播放中文
     this.speakChineseWordNow(text);
   };
   
-  // 立即播放中文語音（內部函數）
   FlashcardApp.prototype.speakChineseWordNow = function(text) {
     if (!text) return;
     
     try {
-      console.log('播放中文語音:', text);
       
       var utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 1; // 中文為母語，固定使用正常速度
@@ -648,16 +581,13 @@
       
       // 語音播放錯誤處理
       utterance.onerror = function(event) {
-        console.log('中文語音播放錯誤:', event.error);
       };
       
       utterance.onstart = function() {
-        console.log('中文語音開始播放:', text);
       };
       
       this.speechSynthesis.speak(utterance);
     } catch (error) {
-      console.log('中文語音播放失敗:', error);
     }
   };
   
@@ -678,13 +608,10 @@
     if (!text) return;
     
     if (this.isKKPhoneticText(text)) {
-      // KK 音標卡（/.../）：轉成可發音文字後用英文語音播放
       this.speakKKPhonetic(text);
     } else if (this.isJapaneseText(text)) {
-      // 文本包含日文字符，使用日文語音
       this.speakJapaneseWord(text);
     } else {
-      // 文本為英文，使用英文語音（可能包含字母拼讀）
       this.speakEnglishWord(text);
     }
   };
@@ -699,8 +626,6 @@
    * 長母音以 h 結尾（ee→eeh）拉長聽感。
    * @param {string} text - KK 音標字串（/.../）
    */
-  /** KK 音標真人發音音檔 URL（與 data/kk-flashcards.json 的 41 個音標一致）。
-   *  來源：吉娜英文 KK 音標課程的美國老師錄音（39 個）+ Wikimedia Commons（/i/ /ɪ/）。 */
   var KK_AUDIO_BASE_URL = 'https://akwangho.github.io/kk-audio/';
 
   FlashcardApp.prototype.speakKKPhonetic = function(text) {
@@ -716,7 +641,6 @@
     var speakable = this._kkToSpeakableText(inner);
     if (!speakable) return;
 
-    console.log('播放 KK 音標（TTS 近音後備）:', text, '→', speakable);
     this.speakEnglishWordOnly(speakable);
   };
 
@@ -800,12 +724,10 @@
     var s = String(inner).trim();
     if (!s) return '';
 
-    // 單一音標：查專用對照表（41 張卡片的場景，品質最好）
     if (FlashcardApp.KK_SINGLE_SYMBOL_MAP[s]) {
       return FlashcardApp.KK_SINGLE_SYMBOL_MAP[s];
     }
 
-    // 多音標組合：先正規化（重音→空白、長音清除），再單次掃描替換
     s = s.replace(/[ˈˌˏ]/g, ' ').replace(/ː/g, '');
 
     var keys = Object.keys(FlashcardApp.KK_INWORD_MAP).sort(function(a, b) {
@@ -826,7 +748,6 @@
     return s.trim();
   };
 
-  /** 單一音標 → 獨立發音拼法（子音「+uh」模仿老師唸單音；母音用讀音最接近的獨立字） */
   FlashcardApp.KK_SINGLE_SYMBOL_MAP = {
     'p': 'puh', 'b': 'buh', 't': 'tuh', 'd': 'duh',
     'k': 'kuh', 'g': 'guh', 'f': 'fuh', 'v': 'vuh',
@@ -841,7 +762,6 @@
     'aɪ': 'eye', 'aʊ': 'ow', 'ɔɪ': 'oy'
   };
 
-  /** 多音標組合用：in-word 近似拼法（單次掃描，不回掃輸出） */
   FlashcardApp.KK_INWORD_MAP = {
     'dʒ': 'j', 'tʃ': 'ch',
     'aɪ': 'y', 'aʊ': 'ow', 'ɔɪ': 'oy',
@@ -853,7 +773,6 @@
     'ɡ': 'g', 'j': 'y'
   };
   
-  // 清除語音等待計時器
   FlashcardApp.prototype.clearSpeechWait = function() {
     if (this._speechWaitInterval) {
       clearInterval(this._speechWaitInterval);
@@ -873,10 +792,8 @@
   FlashcardApp.prototype.waitForSpeechThenExecute = function(callback) {
     var self = this;
     
-    // 清除之前的等待
     this.clearSpeechWait();
     
-    // 檢查是否有任何語音功能啟用（英日文發音或中文發音）
     var hasVoice = this.voiceSettings.enabled;
     var hasChinese = this.voiceSettings.chineseEnabled;
     // 聽力卡第一面仍按時揭示；第二面則連真人音檔與過半排隊一起等待。
@@ -888,7 +805,6 @@
       return;
     }
     
-    // 檢查是否有語音正在播放或等待中
     var isSpeaking = hasListeningAudio;
     try {
       isSpeaking = this.speechSynthesis.speaking || !!this.chineseWaitInterval ||
@@ -906,9 +822,7 @@
       return;
     }
     
-    console.log('語音仍在播放中，等待完成後再切換...');
     
-    // 輪詢等待語音播放完成
     this._speechWaitInterval = setInterval(function() {
       var stillSpeaking = false;
       try {
@@ -924,8 +838,6 @@
         self.clearSpeechWait();
         // 語音播放完成後，短暫延遲再執行回調。
         // 這個 timeout 必須被追蹤（clearSpeechWait 會一併清除）：
-        // 使用者在這 300ms 內點卡翻面或按 ← 時，若延遲仍在，
-        // 過期的 nextWord 會把剛架好的移除確認計時器立刻視為到期
         self._speechWaitDelay = setTimeout(function() {
           self._speechWaitDelay = null;
           if (!self.isPaused) {
@@ -937,7 +849,6 @@
     
     // 安全超時：避免永遠卡住
     this._speechWaitTimeout = setTimeout(function() {
-      console.log('語音等待超時（' + APP_CONSTANTS.SPEECH_WAIT_TIMEOUT_MS + 'ms），強制執行切換');
       self.clearSpeechWait();
       if (!self.isPaused) {
         callback();
@@ -945,7 +856,6 @@
     }, APP_CONSTANTS.SPEECH_WAIT_TIMEOUT_MS);
   };
 
-  // 切換語音播放
   FlashcardApp.prototype.toggleVoice = function() {
     this.voiceSettings.enabled = !this.voiceSettings.enabled;
     this.saveSettings();
@@ -956,7 +866,6 @@
     }
   };
   
-  // 更新語音按鈕狀態
   FlashcardApp.prototype.updateVoiceButtonState = function() {
     var voiceBtn = document.getElementById('voice-toggle-btn');
     if (voiceBtn) {
@@ -973,7 +882,6 @@
     this.updateMutedIndicator();
   };
   
-  // 更新靜音指示器的顯示狀態
   FlashcardApp.prototype.updateMutedIndicator = function() {
     var mutedIndicator = document.getElementById('muted-indicator');
     if (mutedIndicator) {
@@ -1024,7 +932,6 @@
     closeModalById(this, 'voice-settings-modal');
   };
 
-  // 依「唸出每一個英文字母」開關，顯示/隱藏「逐字拼讀的範圍」選項
   FlashcardApp.prototype.updateSpellOutScopeVisibility = function() {
     var spellOutLettersSetting = document.getElementById('spell-out-letters-setting');
     var spellOutScopeGroup = document.getElementById('spell-out-scope-group');
@@ -1034,16 +941,13 @@
     }
   };
   
-  // 預覽語音 - 播放示例文字
   FlashcardApp.prototype.previewVoice = function(voiceURI, sampleText) {
     try {
-      // 檢查語音合成API是否可用
       if (!this.speechSynthesis) {
         console.warn('語音合成API不可用');
         return;
       }
       
-      // 清理中文語音等待定時器
       if (this.chineseWaitInterval) {
         clearInterval(this.chineseWaitInterval);
         this.chineseWaitInterval = null;
@@ -1051,19 +955,15 @@
       
       var self = this;
       var play = function() {
-        // 獲取當前設定的語音速度
         var voiceRateSetting = document.getElementById('voice-rate-setting');
         var rate = voiceRateSetting ? parseFloat(voiceRateSetting.value) : self.voiceSettings.rate;
         
-        console.log('預覽語音:', voiceURI, '示例文字:', sampleText, '速度:', rate);
         
-        // 創建語音utterance
         var utterance = new SpeechSynthesisUtterance(sampleText);
         utterance.rate = rate;
         utterance.pitch = self.voiceSettings.pitch || 1;
         utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume || 1);
         
-        // 尋找指定的語音
         var voices = self.speechSynthesis.getVoices();
         var selectedVoice = null;
         
@@ -1077,7 +977,6 @@
         if (selectedVoice) {
           utterance.voice = selectedVoice;
           utterance.lang = selectedVoice.lang;
-          console.log('使用語音:', selectedVoice.name, '語言:', selectedVoice.lang);
         } else {
           console.warn('找不到指定的語音:', voiceURI);
         }
@@ -1087,7 +986,6 @@
           console.error('語音播放錯誤:', event.error);
         };
         
-        // 播放語音
         self.speechSynthesis.speak(utterance);
       };
       // iOS Safari：cancel() 非同步，同一 tick 直接 speak() 會被一起清掉；
@@ -1095,7 +993,6 @@
       if (self._isSpeechBusy && self._isSpeechBusy()) {
         // 先 bump 播放世代：字母拼讀鏈把「cancel 打斷」當成「字母唸完」，
         // 不 bump 的話每個被打斷的字母 onerror 都會繼續拼下一個字母，
-        // 預覽樣本會跟殘留的字母鏈＋整個單字發音混音重疊
         self._speechPlayId = (self._speechPlayId || 0) + 1;
         self._speechSequenceActive = false;
         if (self.chineseWaitInterval) {
@@ -1193,8 +1090,6 @@
     var chineseVoiceSelect = document.getElementById('chinese-voice-select-setting');
     
     // change 監聽器只需註冊一次：這三個 select 是持久元素，而 populateVoiceSelect
-    // 會在每次開啟設定視窗與每次 voiceschanged 時被呼叫，重複 addEventListener
-    // 會讓監聽器累積 → 一次選擇觸發多次 previewVoice（發音互相打斷）
     if (!this._voiceSelectListenersSetup) {
       this._voiceSelectListenersSetup = true;
       if (voiceSelect) {
@@ -1214,7 +1109,6 @@
       }
     }
     
-    // 填充英文語音選項
     if (voiceSelect) {
       // 保護select元素
       this.protectSelectElement(voiceSelect);
@@ -1240,7 +1134,6 @@
       }
     }
     
-    // 填充日文語音選項
     if (japaneseVoiceSelect) {
       // 保護select元素
       this.protectSelectElement(japaneseVoiceSelect);
@@ -1266,7 +1159,6 @@
       }
     }
     
-    // 填充中文語音選項
     if (chineseVoiceSelect) {
       // 保護select元素
       this.protectSelectElement(chineseVoiceSelect);
