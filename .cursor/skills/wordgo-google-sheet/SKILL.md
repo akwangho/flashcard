@@ -97,6 +97,9 @@ description: Safely modify the WordGo Data Sheet (Google Sheet ID 1jrpECEaDgtcXa
 10. **不要用本機 OAuth token 直接寫 Sheets API**
     - `~/.clasprc.json` token 的 scope 不含 `spreadsheets`，且 OAuth client project 未啟用 Sheets API。
     - 要寫入請走 Apps Script Web App。
+11. **打亂分組後，單字資料要用「單字本身」查表對應**
+    - 依新群組順序重建版面時，單字的英文、中文翻譯、圖片 URL 必須用單字鍵值去查原表（例如 `winfo[word.lower()]`），不可假設群組清單與原字母順序單字表索引相同；否則單字會全部照字母順序錯位，與句子分組不符。
+    - 寫入後除比對 B 欄分組順序，也要逐組核對 C 欄翻譯與 E 欄圖片 URL 是否對應同一個單字。
 
 ## 詳細範例
 
