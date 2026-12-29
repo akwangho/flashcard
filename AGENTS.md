@@ -50,14 +50,13 @@ Backend (`code.gs`) also uses modern JavaScript.
 
 ## Spec-Driven Development (OpenSpec)
 
-Current deployed behavior is documented in `openspec/specs/<capability>/spec.md`. When modifying code, **update the corresponding spec** to keep it in sync. Specs use RFC 2119 keywords (SHALL, SHOULD, MAY). See `openspec/AGENTS.md` for the capability index and conventions; project background lives in `openspec/project.md`.
+Current deployed behavior is documented in `openspec/specs/<capability>/spec.md`. When changing behavior, **update the corresponding spec** to keep it in sync. Specs use RFC 2119 keywords (SHALL, SHOULD, MAY). See `openspec/AGENTS.md` for the capability index and conventions; project background lives in `openspec/project.md`.
 
 ## Versioning
 
-Version changes live in exactly two places; each code change should update:
+Version changes live in exactly two places, and each code change should update both:
 - `APP_CONSTANTS.APP_VERSION` **and** `APP_CONSTANTS.APP_BUILD_TIME` in `script-constants.html` (the build time is how the user tells builds apart on the loading screen — never leave it stale)
 - `SERVER_VERSION` and `SERVER_BUILD_TIME` in `code.gs`, identical to their `script-constants.html` counterparts; `test/app-update.test.js` fails the build on drift. Deploy time needs no manual update: `recordDeployTime()` in `code.gs` stamps it automatically.
-- Corresponding `openspec/specs/` spec file(s) if behavior or docs changed
 
 ## Documentation Invariants
 

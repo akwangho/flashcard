@@ -36,6 +36,6 @@ OpenSpec v1.3.1. Specs describe **current deployed behaviour** and are the sourc
 
 - Requirements use `### Requirement:` headings; scenarios use `#### Scenario:` with **GIVEN/WHEN/THEN** bullets; RFC 2119 keywords (SHALL/SHOULD/MAY).
 - Keep specs lean: 1–2 core scenarios per requirement, cross-reference other specs and the `project.md` defaults table instead of restating facts, and keep implementation details out of `spec.md`.
-- Frontend targets Baseline Widely available browser features (see `project.md`); put new magic numbers / localStorage keys in `APP_CONSTANTS` (`script-core.html`).
+- Frontend targets Baseline Widely available browser features (see `project.md`); put new magic numbers / localStorage keys in `APP_CONSTANTS` (`script-constants.html`).
 - When adding a feature, add its `### Requirement:` block to the relevant spec before implementing.
 - A `changes/` directory (delta-spec workflow) is not initialised; run `openspec init` if adopting it.
