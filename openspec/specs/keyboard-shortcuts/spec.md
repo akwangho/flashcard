@@ -23,7 +23,7 @@ The system SHALL support the following keyboard shortcuts for controlling the ca
 | `D` | Mark as very familiar (-999); requires two presses within 3 s |
 | `E` | Open edit-word modal (works even while paused) |
 | `I` | Hide card text and text-bearing overlays to show the current image, while keeping the timer progress bar visible when enabled; press again to restore the text (works even while paused) |
-| `H` | Progressive hint, works even while paused: Chinese-to-English cards get the sentence hint (see the Sentence Hint requirement); `聽力*` review cards (phase 1, answer hidden) get the cloze hint (see the Listening Cloze Hint requirement) |
+| `H` | Progressive hint, works even while paused: Chinese-to-English cards get the sentence word hint when the answer has at least `SENTENCE_HINT_MIN_WORDS` words and the letter hint for shorter words and phrases (see the Sentence Hint requirement); `聽力*` review cards (phase 1, answer hidden) get the cloze hint (see the Listening Cloze Hint requirement) |
 | `1`–`9` | On a `聽力*` review card, reveal the blank numbered 1–9 created by the cloze hint (see the Listening Cloze Hint requirement); on other cards these keys have no effect |
 | `P` | Replay the whole word only (EN/JA auto-detected; skips letter spell-out even when spell-out is enabled); odd press = normal rate, even press = fixed slow rate `0.05` (not scaled by the user's voice rate; half of the previous `0.1`); sentences always use normal rate; a re-press cancels the in-flight replay (works even while paused). On a `聽力*` review card, replay the real recording at the last selected rate (`1.0`, `0.85`, `0.675`, or `0.5`) without changing it; clicking the speaker explicitly selects `1.0` |
 | Escape | Close the topmost open modal (falls back to closing the menu when no modal is open) |
@@ -66,24 +66,32 @@ The system SHALL let the user hide and restore all flashcard text with the `I` s
 
 ### Requirement: Sentence Hint for Chinese-to-English Cards
 
-The system SHALL provide a progressive hint (`H` shortcut) that gradually reveals the English answer while a Chinese-to-English card is asking for it, so long sentences stay memorable instead of overwhelming.
+The system SHALL provide a progressive hint (`H` shortcut) that gradually reveals the English answer while a Chinese-to-English card is asking for it, so both long sentences and shorter words or phrases stay memorable instead of overwhelming.
 
 #### Scenario: Eligibility
 
-- **GIVEN** the current card shows Chinese first (chinese-first mode, or a mixed-mode card drawn reversed), the English answer has not been revealed yet, and the answer has at least `SENTENCE_HINT_MIN_WORDS` words
+- **GIVEN** the current card shows Chinese first (chinese-first mode, or a mixed-mode card drawn reversed), the English answer has not been revealed yet, and the answer contains at least one letter or digit
 - **WHEN** the user presses `H` (even while paused)
-- **THEN** a hint appears in the answer area
-- **WHEN** the card is English-first, a grammar-transformation or listening card, in listening mode, a KK-phonetic learning card, the answer is already revealed, or the answer is shorter than the threshold
+- **THEN** a hint appears in the answer area: answers with at least `SENTENCE_HINT_MIN_WORDS` words use the sentence word hint, while shorter words and phrases use the letter-by-letter hint
+- **WHEN** the card is English-first, a grammar-transformation or listening card, in listening mode, a KK-phonetic learning card, or the answer is already revealed
 - **THEN** pressing `H` has no effect
 
-#### Scenario: Progressive reveal order
+#### Scenario: Progressive reveal order for sentences
 
-- **GIVEN** the English answer is split into segments at punctuation marks (`, ; : . ! ?` and dashes)
+- **GIVEN** the English answer has at least `SENTENCE_HINT_MIN_WORDS` words and is split into segments at punctuation marks (`, ; : . ! ?` and dashes)
 - **WHEN** the user presses `H` repeatedly
 - **THEN** the first press reveals the first word of the sentence; the next presses reveal the first word after the 1st, 2nd, 3rd … punctuation mark in order
 - **AND** when every segment has shown its first word, the next press reveals the second word of the sentence, then the second word of the next segment that still has hidden words, and so on round by round until the whole sentence is revealed
 - **AND** the hint keeps the punctuation between segments, shows unrevealed words as `＿` placeholders, marks not-yet-started later segments with `…`, and prefixes the line with 💡
 - **AND** once the whole sentence is revealed, further presses change nothing
+
+#### Scenario: Letter-by-letter reveal for words and phrases
+
+- **GIVEN** the English answer has fewer than `SENTENCE_HINT_MIN_WORDS` words (an ordinary word or a phrase)
+- **WHEN** the user presses `H` repeatedly
+- **THEN** the first press reveals the first letter from the left, each subsequent press reveals the next letter, and so on until the whole answer is revealed
+- **AND** spaces and punctuation remain visible, unrevealed letters are shown as `＿` placeholders, and the line is prefixed with 💡
+- **AND** once the whole answer is revealed, further presses change nothing
 
 #### Scenario: Hint lifecycle
 

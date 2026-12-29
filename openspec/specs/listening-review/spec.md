@@ -108,21 +108,29 @@ The speaker and all turtle buttons SHALL be hidden when the English sentence and
 
 ### Requirement: Recorded Audio Playback Controls
 
-The speaker button SHALL select normal (`1.0`) playback and immediately replay the current card's recording. The large, medium, and small turtle buttons SHALL respectively select `0.5`, `0.675`, and `0.85` playback and immediately replay at that rate. They are direct speed actions, not a normal/slow toggle: clicking the same turtle again SHALL replay at the same slow rate. A manually selected slow rate MAY persist for manual replay within the current card, but SHALL NOT carry over to the next card; every new listening-review card SHALL automatically select and play at normal speed. Pressing `P` on a listening-review card SHALL replay at the rate selected on that card without changing it or applying the ordinary TTS alternating-rate behaviour. Playback controls SHALL NOT trigger the word-card removal click. From left to right, the controls SHALL be the speaker, small turtle (`0.85`), medium turtle (`0.675`), and large turtle (`0.5`).
+The speaker button SHALL select normal (`1.0`) playback and the large, medium, and small turtle buttons SHALL respectively select `0.5`, `0.675`, and `0.85` playback. Each speed control SHALL immediately replay the last played sound at its rate: when the last user-selected playback was a segment (a clicked region or `Z`/`X`/`C`/`V`), it SHALL replay only that segment at the newly selected rate and keep that segment selected; otherwise it SHALL replay the full recording at that rate. The automatic halfway normal-speed replay SHALL NOT replace the last user-selected segment target. They are direct speed actions, not a normal/slow toggle: clicking the same turtle again SHALL replay at the same slow rate. A manually selected slow rate MAY persist for manual replay within the current card, but SHALL NOT carry over to the next card; every new listening-review card SHALL automatically select and play at normal speed. Pressing `P` on a listening-review card SHALL replay the full recording at the rate selected on that card without changing it or applying the ordinary TTS alternating-rate behaviour. Playback controls SHALL NOT trigger the word-card removal click. From left to right, the controls SHALL be the speaker, small turtle (`0.85`), medium turtle (`0.675`), and large turtle (`0.5`).
 
 #### Scenario: Three slow speeds and selected-speed keyboard replay
 
 - **GIVEN** a listening card is displayed
 - **WHEN** the user clicks the large, medium, or small turtle
-- **THEN** the recording restarts immediately at `0.5`, `0.675`, or `0.85` respectively, and that turtle is marked as the selected speed
+- **THEN** the last played sound restarts immediately at `0.5`, `0.675`, or `0.85` respectively, and that turtle is marked as the selected speed
 - **WHEN** the user clicks the same turtle again
-- **THEN** the same recording restarts at the same rate rather than toggling back to normal
+- **THEN** the same sound restarts at the same rate rather than toggling back to normal
 - **WHEN** the user presses `P` after selecting the large turtle
-- **THEN** the recording restarts at the last selected `0.5` rate and that turtle remains selected
+- **THEN** the full recording restarts at the last selected `0.5` rate and that turtle remains selected
 - **WHEN** the user clicks the speaker
-- **THEN** the recording restarts at `1.0` and no slow turtle remains selected
+- **THEN** the last played sound restarts at `1.0` and no slow turtle remains selected
 - **WHEN** the user then switches to a new listening card
 - **THEN** that card also starts at `1.0` with the normal-speed control selected.
+
+#### Scenario: Switching speed after playing a segment
+
+- **GIVEN** a segmented listening card and the user has played segment 2 by clicking its region or pressing `X`
+- **WHEN** the user clicks a turtle or the speaker
+- **THEN** only segment 2 replays at the newly selected rate and remains the selected segment
+- **WHEN** the user plays the full recording through the segment panel frame and then clicks a turtle
+- **THEN** the full recording replays at the turtle's rate and no segment remains selected.
 
 ### Requirement: Interactive Recording Segments
 
@@ -164,7 +172,7 @@ Rules:
 
 ### Requirement: Draggable Waveform Boundaries with Valley Snapping
 
-The segment timeline SHALL display a full-recording amplitude waveform when the audio can be fetched and decoded, and SHALL keep numbered segment playback available if waveform analysis is unavailable. Interior boundaries SHALL be draggable with a mouse or touch pointer while preserving a short non-zero duration for every segment. During dragging, the waveform SHALL be visually emphasized and a nearby low-energy local minimum SHALL attract the boundary to help align it with a natural pause. Holding `Shift` SHALL temporarily disable snapping for precise manual placement. Adjustment feedback SHALL remain visual rather than adding small status text. A visible clear action SHALL remove all boundaries from the current card, and segment controls SHALL NOT trigger flashcard removal.
+The segment timeline SHALL display a full-recording amplitude waveform when the audio can be fetched and decoded, and SHALL keep numbered segment playback available if waveform analysis is unavailable. Interior boundaries SHALL be draggable with a mouse or touch pointer while preserving a short non-zero duration for every segment. During dragging, the waveform SHALL be visually emphasized and a nearby low-energy local minimum SHALL attract the boundary to help align it with a natural pause. Holding `Shift` SHALL temporarily disable snapping for precise manual placement. Adjustment feedback SHALL remain visual rather than adding small status text. A visible clear action SHALL remove all boundaries from the current card. Clicking the segment panel frame outside the waveform timeline (the panel area containing `✕ 清除`, excluding the clear control itself, the timeline, and the delete menu) SHALL play the full recording at the card's selected rate and clear the selected segment highlight, so the complete sentence remains playable after segmentation; clicking the clear control still clears without playing and clicking a region still plays only that segment. Segment controls SHALL NOT trigger flashcard removal.
 
 #### Scenario: Drag a boundary toward a pause
 

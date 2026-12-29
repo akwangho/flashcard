@@ -131,11 +131,37 @@ describe('sentence hint (H key)', () => {
     expect(document.getElementById('chinese-word').classList.contains('sentence-hint')).toBe(false);
   });
 
-  it('does nothing for short answers', () => {
+  it('reveals ordinary words letter by letter from the first letter', () => {
     app.currentWords[0].english = 'apple';
-    expect(app.revealSentenceHint()).toBe(false);
-    expect(hintText()).toBe('');
-    expect(document.getElementById('chinese-word').classList.contains('sentence-hint')).toBe(false);
+    expect(app.revealSentenceHint()).toBe(true);
+    expect(hintText()).toBe('💡 a＿＿＿＿');
+    expect(document.getElementById('chinese-word').classList.contains('sentence-hint')).toBe(true);
+    app.revealSentenceHint();
+    expect(hintText()).toBe('💡 ap＿＿＿');
+    for (let i = 0; i < 10; i++) app.revealSentenceHint();
+    expect(hintText()).toBe('💡 apple');
+    app.revealSentenceHint();
+    expect(hintText()).toBe('💡 apple');
+  });
+
+  it('reveals phrases letter by letter while preserving spaces and punctuation', () => {
+    app.currentWords[0].english = "don't stop";
+    app.revealSentenceHint();
+    expect(hintText()).toBe('💡 d＿＿\'＿ ＿＿＿＿');
+    app.revealSentenceHint();
+    expect(hintText()).toBe('💡 do＿\'＿ ＿＿＿＿');
+    for (let i = 0; i < 2; i++) app.revealSentenceHint();
+    expect(hintText()).toBe("💡 don't ＿＿＿＿");
+    app.revealSentenceHint();
+    expect(hintText()).toBe("💡 don't s＿＿＿");
+    for (let i = 0; i < 10; i++) app.revealSentenceHint();
+    expect(hintText()).toBe("💡 don't stop");
+  });
+
+  it('uses the sentence word hint for answers at the sentence word threshold', () => {
+    app.currentWords[0].english = 'look at the board';
+    app.revealSentenceHint();
+    expect(hintText()).toBe('💡 look ＿ ＿ ＿');
   });
 
   it('does nothing for english-first cards', () => {

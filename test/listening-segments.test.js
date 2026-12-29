@@ -259,6 +259,86 @@ describe('listening review segments', () => {
     expect(document.activeElement.dataset.markerIndex).toBe('0');
   });
 
+
+  test('speed controls replay the last clicked segment at the newly selected rate', () => {
+    addAt(4);
+    addAt(8);
+    app.setupListeningReviewListeners();
+    app.playListeningReviewSegment(2);
+    expect(app._listeningSelectedSegment).toBe(2);
+    audio.play.mockClear();
+
+    document.getElementById('listening-review-turtle-large').click();
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(audio.currentTime).toBe(4);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 8 });
+    expect(app._listeningSelectedSegment).toBe(2);
+
+    document.getElementById('listening-review-speaker').click();
+    expect(audio.currentTime).toBe(4);
+    expect(audio.playbackRate).toBe(1);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 8 });
+    expect(app._listeningSelectedSegment).toBe(2);
+  });
+
+  test('clicking the segment panel frame outside the waveform plays the full recording', () => {
+    addAt(4);
+    addAt(8);
+    app.setupListeningReviewListeners();
+    app._listeningPlaybackRate = APP_CONSTANTS.LISTENING_REVIEW_RATES.MEDIUM_TURTLE;
+    app.playListeningReviewSegment(2);
+    audio.play.mockClear();
+
+    var header = document.querySelector('#listening-segment-panel .listening-segment-header');
+    header.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(audio.currentTime).toBe(0);
+    expect(audio.playbackRate).toBe(0.675);
+    expect(app._listeningActiveSegment).toBeNull();
+    expect(app._listeningSelectedSegment).toBe(0);
+
+    document.getElementById('listening-review-turtle-large').click();
+    expect(audio.currentTime).toBe(0);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningActiveSegment).toBeNull();
+  });
+
+  test('region clicks still play only that segment and clear still clears without playing', () => {
+    addAt(4);
+    addAt(8);
+    app.setupListeningReviewListeners();
+    audio.play.mockClear();
+
+    document.querySelector('.listening-segment-region[data-segment="2"]').click();
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(audio.currentTime).toBe(4);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 8 });
+
+    audio.play.mockClear();
+    document.getElementById('listening-segment-clear').click();
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(app._listeningSegments).toEqual([]);
+  });
+
+  test('automatic halfway replay preserves the last clicked segment for speed controls', () => {
+    addAt(4);
+    addAt(8);
+    app.setupListeningReviewListeners();
+    app.playListeningReviewSegment(2);
+    audio.paused = true;
+    audio.ended = true;
+
+    app.playListeningReviewAudioAtHalfway(word);
+    expect(audio.playbackRate).toBe(1);
+    expect(app._listeningSelectedSegment).toBe(2);
+
+    document.getElementById('listening-review-turtle-large').click();
+    expect(audio.currentTime).toBe(4);
+    expect(audio.playbackRate).toBe(0.5);
+    expect(app._listeningActiveSegment).toMatchObject({ index: 2, start: 4, end: 8 });
+  });
+
   test('F snaps immediately to the nearest valley even beyond the drag radius', () => {
     audio.duration = 10;
     app._listeningSegmentDuration = 10;

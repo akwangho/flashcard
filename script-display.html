@@ -2,14 +2,15 @@
 <script>
   /**
    * @module script-display
-   * @description 閃卡顯示模組：暫停/恢復計時器、卡片文字顯示/隱藏與長句提示（H 鍵）、
+   * @description 閃卡顯示模組：暫停/恢復計時器、卡片文字顯示/隱藏與漸進提示（H 鍵，句子逐字／單字片語逐字母）、
    *   音標拼音學習卡第二段揭曉、圖片預加載、通用通知 toast。
    *   點擊/移除/復原與「非常熟」在 script-removal.html；上下一步在 script-navigation.html。
    *
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
    * @provides FlashcardApp.prototype: pauseTimer, resumeTimer, setCardTextHidden,
    *   toggleCardTextVisibility, restoreCardTextVisibility, revealSentenceHint,
-   *   _buildSentenceHintPlan, revealPhaseHint, _revealSecondPart,
+   *   _buildSentenceHintPlan, _buildLetterHintPlan, _formatLetterHint,
+   *   revealPhaseHint, _revealSecondPart,
    *   _revealKKPhoneticLearningSecondPart, showSecondPartAndScheduleNext,
    *   preloadImage, preloadUpcomingImages, showNotification
    */
@@ -143,9 +144,10 @@
 
 
   /**
-   * 取得目前卡片適用「長句提示」的英文答案文字；不適用時回傳空字串。
-   * 適用條件：中翻英卡片（先中文／混合-中文先）、答案尚未揭曉（非聽力模式）、
-   * 且答案夠長（至少 SENTENCE_HINT_MIN_WORDS 個單字，視為句子）。
+   * 取得目前卡片適用「漸進提示」的英文答案文字；不適用時回傳空字串。
+   * 適用條件：中翻英卡片（先中文／混合-中文先）、答案尚未揭曉（非聽力模式）。
+   * 答案至少 SENTENCE_HINT_MIN_WORDS 個單字時視為句子（逐字提示），
+   * 較短的單字／片語則由 _buildLetterHintPlan 逐字母提示。
    * @returns {string} 英文答案；不適用時為 ''
    */
   FlashcardApp.prototype._getSentenceHintAnswer = function() {
@@ -159,8 +161,42 @@
     if (this.showingChinese) return '';
     var answer = this.displayTextFor(word, 'english');
     if (!answer) return '';
-    if (answer.split(/\s+/).length < APP_CONSTANTS.SENTENCE_HINT_MIN_WORDS) return '';
+    if (!/[A-Za-z0-9]/.test(answer)) return '';
     return answer;
+  };
+
+  /**
+   * 建立單字／片語的逐字母提示計畫：由第一個字母開始，每次 H 多揭示一個字母；
+   * 空白、標點等非字母字元直接保留，未揭示的字母以「＿」佔位。
+   * @param {string} answer - 英文單字或片語
+   * @returns {{mode: string, answer: string, text: string, letters: number[], revealed: number}}
+   */
+  FlashcardApp.prototype._buildLetterHintPlan = function(answer) {
+    var text = String(answer).replace(/\s+/g, ' ').trim();
+    var letters = [];
+    for (var i = 0; i < text.length; i++) {
+      if (/[A-Za-z0-9]/.test(text.charAt(i))) letters.push(i);
+    }
+    return { mode: 'letters', answer: answer, text: text, letters: letters, revealed: 0 };
+  };
+
+  /**
+   * 依已提示次數組出逐字母提示文字：已揭示的字母顯示原字母，
+   * 其餘字母以「＿」佔位，空白與標點保留。
+   * @param {Object} plan - _buildLetterHintPlan 建立的計畫
+   * @returns {string} 提示文字（含 💡 前綴）
+   */
+  FlashcardApp.prototype._formatLetterHint = function(plan) {
+    var BLANK = '\uFF3F';
+    var revealed = {};
+    for (var i = 0; i < plan.revealed; i++) revealed[plan.letters[i]] = true;
+    var output = '';
+    for (var index = 0; index < plan.text.length; index++) {
+      var ch = plan.text.charAt(index);
+      if (/[A-Za-z0-9]/.test(ch)) output += revealed[index] ? ch : BLANK;
+      else output += ch;
+    }
+    return '\uD83D\uDCA1 ' + output;
   };
 
   /**
@@ -215,6 +251,7 @@
    * @returns {string} 提示文字（含 💡 前綴）
    */
   FlashcardApp.prototype._formatSentenceHint = function(plan) {
+    if (plan && plan.mode === 'letters') return this._formatLetterHint(plan);
     var BLANK = '\uFF3F';
     var revealedKeys = {};
     for (var i = 0; i < plan.revealed; i++) {
@@ -269,10 +306,13 @@
     var answer = this._getSentenceHintAnswer();
     if (!answer) return false;
     if (!this._sentenceHint || this._sentenceHint.answer !== answer) {
-      this._sentenceHint = { answer: answer, plan: this._buildSentenceHintPlan(answer) };
+      var plan = answer.split(/\s+/).length >= APP_CONSTANTS.SENTENCE_HINT_MIN_WORDS ?
+        this._buildSentenceHintPlan(answer) : this._buildLetterHintPlan(answer);
+      this._sentenceHint = { answer: answer, plan: plan };
     }
     var plan = this._sentenceHint.plan;
-    if (plan.revealed >= plan.order.length) return true;
+    var total = plan.mode === 'letters' ? plan.letters.length : plan.order.length;
+    if (plan.revealed >= total) return true;
     plan.revealed++;
     this._renderSentenceHintElement(plan);
     return true;

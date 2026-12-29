@@ -118,8 +118,7 @@
       speaker.addEventListener('click', function(event) {
         event.preventDefault();
         event.stopPropagation();
-        var word = self.currentWords && self.currentWords[self.currentIndex];
-        if (isListeningReviewWord(word)) self.playListeningReviewAudio(word, rates.NORMAL);
+        self._replayListeningReviewAudioAtRate(rates.NORMAL);
       });
     }
 
@@ -135,8 +134,7 @@
         button.addEventListener('click', function(event) {
           event.preventDefault();
           event.stopPropagation();
-          var word = self.currentWords && self.currentWords[self.currentIndex];
-          if (isListeningReviewWord(word)) self.playListeningReviewAudio(word, config.rate);
+          self._replayListeningReviewAudioAtRate(config.rate);
         });
       })(speedButtons[i]);
     }
@@ -161,6 +159,22 @@
       this._setupListeningSegmentListeners();
     }
     this._listeningReviewListenersSetup = true;
+  };
+
+  /**
+   * 速度控制（喇叭與烏龜）重播上一個聲音：若上次播放的是某個分段，
+   * 沿用該分段；否則重播完整音檔。切換速度不改變上次選取的分段。
+   */
+  FlashcardApp.prototype._replayListeningReviewAudioAtRate = function(rate) {
+    var word = this.currentWords && this.currentWords[this.currentIndex];
+    if (!isListeningReviewWord(word)) return false;
+    var segmentNumber = this._listeningSelectedSegment;
+    if (segmentNumber > 0) {
+      var range = typeof this._getListeningSegmentRange === 'function' ?
+        this._getListeningSegmentRange(segmentNumber) : null;
+      if (range) return this.playListeningReviewAudio(word, rate, false, segmentNumber);
+    }
+    return this.playListeningReviewAudio(word, rate);
   };
 
   FlashcardApp.prototype._updateListeningPlaybackButtons = function() {
@@ -277,7 +291,7 @@
    * 播放欄 I 的真人音檔。WebM 失敗時只退回同路徑 M4A；絕不以 TTS 代替真人錄音。
    * autoplay 被瀏覽器阻擋時保留喇叭供使用者主動播放，計時器仍照常運作。
    */
-  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate, preserveSelectedRate, segmentNumber) {
+  FlashcardApp.prototype.playListeningReviewAudio = function(word, requestedRate, preserveSelectedRate, segmentNumber, preserveSelectedSegment) {
     if (!isListeningReviewWord(word) || !word.audioUrl || typeof Audio === 'undefined') return false;
     var segmentRange = null;
     if (segmentNumber !== undefined && segmentNumber !== null) {
@@ -291,7 +305,9 @@
       segmentRange.generation = generation;
       this._listeningActiveSegment = segmentRange;
     }
-    this._listeningSelectedSegment = segmentRange ? segmentRange.index : 0;
+    if (!preserveSelectedSegment) {
+      this._listeningSelectedSegment = segmentRange ? segmentRange.index : 0;
+    }
     var audio = this._listeningAudioPlayer || (this._listeningAudioPlayer = new Audio());
     audio.volume = 1;
     var self = this;
@@ -346,7 +362,7 @@
       if (!queuedReplay || queuedReplay.generation !== generation) return;
       var currentWord = self.currentWords && self.currentWords[self.currentIndex];
       if (currentWord !== queuedReplay.word) return;
-      self.playListeningReviewAudio(queuedReplay.word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true);
+      self.playListeningReviewAudio(queuedReplay.word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true, undefined, true);
     };
 
     function start(url) {
@@ -402,7 +418,7 @@
       return true;
     }
     this._listeningHalfwayReplay = null;
-    return this.playListeningReviewAudio(word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true);
+    return this.playListeningReviewAudio(word, APP_CONSTANTS.LISTENING_REVIEW_RATES.NORMAL, true, undefined, true);
   };
 
   /** 第二面倒數到期時，目前音檔或過半排隊未完成都必須讓自動換卡等待。 */

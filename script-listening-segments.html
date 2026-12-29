@@ -347,7 +347,17 @@
     var clear = document.getElementById('listening-segment-clear');
     if (!panel || !track || !regions) return;
 
-    panel.addEventListener('click', function(event) { event.stopPropagation(); });
+    panel.addEventListener('click', function(event) {
+      event.stopPropagation();
+      var target = event.target;
+      if (target && typeof target.closest === 'function' &&
+          (target.closest('#listening-segment-track') ||
+           target.closest('#listening-segment-context-menu'))) return;
+      var word = self.currentWords && self.currentWords[self.currentIndex];
+      if (isListeningReviewWord(word)) {
+        self.playListeningReviewAudio(word, self._listeningPlaybackRate, true);
+      }
+    });
     panel.addEventListener('pointerdown', function(event) { event.stopPropagation(); });
     if (clear) {
       clear.addEventListener('click', function(event) {
