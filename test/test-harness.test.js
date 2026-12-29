@@ -49,6 +49,58 @@ describe('setup.js 模組清單推導（單一來源 = index.html）', function(
   });
 });
 
+describe('setup.js DOM 來源（真實 markup）', function() {
+  var markupSources = require('./markup-sources.js');
+
+  function markupBodyIds(html) {
+    var template = document.createElement('template');
+    template.innerHTML = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+    return Array.prototype.map.call(template.content.querySelectorAll('[id]'), function(el) {
+      return el.id;
+    });
+  }
+
+  test('document.body 的全部 id 與 index.html + markup-*.html 展開結果一致（不另維護 DOM 清單）', function() {
+    var expected = markupBodyIds(markupSources.combinedMarkup());
+    var actual = Array.prototype.map.call(document.querySelectorAll('[id]'), function(el) { return el.id; });
+    expect(actual).toEqual(expected);
+    expect(actual.length).toBeGreaterThan(100);
+  });
+
+  test('setup.createDOMElements() 重複呼叫仍得到相同 markup', function() {
+    setup.createDOMElements();
+    var expected = markupBodyIds(markupSources.combinedMarkup());
+    var actual = Array.prototype.map.call(document.querySelectorAll('[id]'), function(el) { return el.id; });
+    expect(actual).toEqual(expected);
+  });
+
+  test('所有靜態 getElementById 的 id 都存在於 markup（動態建立的元素列於白名單）', function() {
+    var DYNAMIC_IDS = [
+      'app-notification-toast',           // script-display 動態建立通知
+      'finish-auto-processing',           // script-duplicates 動態建立
+      'image-lightbox-overlay',           // script-edit-word 動態建立
+      'sheet-loading-progress-container', // script-sheets 動態建立
+      'sheet-loading-fill',               // script-sheets 動態建立
+      'sheet-loading-text',               // script-sheets 動態建立
+      'srs-custom-count-input',           // script-srs 動態建立
+      'srs-priority-toggle',              // script-srs 動態建立
+      'srs-priority-table-wrap'           // script-srs 動態建立
+    ];
+    var ids = new Set(markupBodyIds(markupSources.combinedMarkup()));
+    DYNAMIC_IDS.forEach(function(id) { ids.add(id); });
+    var missing = [];
+    fs.readdirSync(ROOT)
+      .filter(function(f) { return /\.html$/.test(f) && f !== 'vendor-compromise.html'; })
+      .forEach(function(f) {
+        var src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+        for (var m of src.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
+          if (!ids.has(m[1])) missing.push(m[1] + ' @ ' + f);
+        }
+      });
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('backend-sources.js .gs 分類不變式', function() {
   test('BACKEND_FILES ∪ GENERATED_BACKEND_FILES ＝ 根目錄所有 .gs（無遺漏、無重複）', function() {
     var onDisk = fs.readdirSync(ROOT).filter(function(f) { return f.endsWith('.gs'); }).sort();

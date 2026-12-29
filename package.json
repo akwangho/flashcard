@@ -22,9 +22,11 @@
     "build:listening-cards": "node scripts/build-listening-review-seed.mjs",
     "build:kk-dictionary-source": "node scripts/build-kk-dictionary-source.mjs",
     "generate:listening-images": "node scripts/generate-listening-images.mjs",
-    "deploy": "bash scripts/run-clasp.sh push && bash scripts/run-clasp.sh deploy --deploymentId ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb} --description 'Flashcard app release' && echo '✅ 推送與部署完成！' && bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb}"
+    "deploy": "bash scripts/run-clasp.sh push && bash scripts/run-clasp.sh deploy --deploymentId ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb} --description 'Flashcard app release' && echo '✅ 推送與部署完成！' && bash scripts/run-clasp.sh open-web-app ${FLASHCARD_DEPLOYMENT_ID:-AKfycbwfGN_9juJJsmdcbWXTI44S8DPcPe_zJllQyG_29-RQ6dP5t176EsTBTpVTMsIyQ-bb}",
+    "build:grammar-cards": "node scripts/build-grammar-transformation-seed.mjs"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.0",
     "@google/clasp": "^3.4.1",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0"

@@ -3,8 +3,9 @@
  * @description 後端進入點：版本宣告（SERVER_VERSION／SERVER_BUILD_TIME）、部署時間記錄、
  *   HTML Service include() 與 doGet()。資料存取拆分於 sheet-utils.gs（欄位常數與工具）、
  *   sheet-data.gs（讀寫與匯出）、duplicate-handling.gs（重複單字）、
- *   kk-phonetic-service.gs（KK 音標查詢）；文法／聽力種子於 grammarFlashcards.gs 與
- *   listeningFlashcards.gs；內建 KK 字庫於 kkPhoneticDictionary.gs。
+ *   kk-phonetic-service.gs（KK 音標查詢）、grammarSheetMaintenance.gs（文法表維護）、
+ *   importKKFlashcards.gs（KK 閃卡匯入工具）；產生檔為 grammarFlashcards.gs、
+ *   listeningFlashcards.gs、grammarSemanticCorrections.gs 與 kkPhoneticDictionary.gs。
  * @provides SERVER_VERSION, SERVER_BUILD_TIME, DEPLOY_TIME_PROP_PREFIX, getServerVersion,
  *   getAppDeployInfo, recordDeployTime, include, doGet
  */
@@ -17,7 +18,7 @@
    * 前端「自動檢查新版本」流程會呼叫 getAppDeployInfo() 比對，
    * 不一致時以本值（後端＝已部署版本）為準重新載入頁面。
    */
-  var SERVER_VERSION = '1.82.0';
+  var SERVER_VERSION = '1.82.1';
 
   /**
    * 已部署程式的建置時間（格式 YYYY-MM-DD HH:mm）。
@@ -25,7 +26,7 @@
    * 與「部署時間」不同：這個是「寫程式時的時間」，會忘記更新，
    * 部署時間則由 recordDeployTime() 自動記錄，不會漏掉。
    */
-  var SERVER_BUILD_TIME = '2026-12-29 13:37';
+  var SERVER_BUILD_TIME = '2026-12-29 14:36';
 
   var DEPLOY_TIME_PROP_PREFIX = 'DEPLOY_TIME_';
 
@@ -87,43 +88,6 @@
   function include(filename) {
     return HtmlService.createHtmlOutputFromFile(filename).getContent();
   }
-
-  // ===========================================
-  // 欄位常數（Google Sheet 欄位對照）
-  // 格式：A=要會拼, B=單字, C=翻譯, D=不熟程度, E=圖片URL, F=圖片, G=複習日期, H=標籤
-  // I 一般為 KK 音標；「聽力」前綴工作表則為真人音檔 URL。
-
-  /** 0-based 欄位索引（用於 getValues() 陣列存取） */
-  var COL = {
-    MUST_SPELL: 0,     // A 欄：要會拼
-    ENGLISH: 1,        // B 欄：單字
-    CHINESE: 2,        // C 欄：翻譯
-    DIFFICULTY: 3,     // D 欄：不熟程度
-    IMAGE_URL: 4,      // E 欄：圖片URL
-    IMAGE_FORMULA: 5,  // F 欄：圖片顯示公式
-    LAST_REVIEW: 6,    // G 欄：最後複習日期
-    TAGS: 7,           // H 欄：標籤
-    KK_PHONETIC: 8     // I 欄：KK 音標（使用者選定的音標，由前端寫入）
-  };
-
-  /** 1-based 欄位編號（用於 getRange(row, col)） */
-  var COL_NUM = {
-    MUST_SPELL: 1,     // A 欄
-    ENGLISH: 2,        // B 欄
-    CHINESE: 3,        // C 欄
-    DIFFICULTY: 4,     // D 欄
-    IMAGE_URL: 5,      // E 欄
-    IMAGE_FORMULA: 6,  // F 欄
-    LAST_REVIEW: 7,    // G 欄
-    TAGS: 8,           // H 欄
-    KK_PHONETIC: 9     // I 欄：KK 音標
-  };
-
-  var DIFFICULTY_VERY_FAMILIAR = -999;
-
-  var DIFFICULTY_FORCED_REVIEW = 100;
-  var KK_PHONETIC_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
-
 
   function doGet(e) {
     try {

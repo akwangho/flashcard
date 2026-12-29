@@ -10,6 +10,42 @@
  */
 
 
+  // ===========================================
+  // 欄位常數（Google Sheet 欄位對照）
+  // 格式：A=要會拼, B=單字, C=翻譯, D=不熟程度, E=圖片URL, F=圖片, G=複習日期, H=標籤
+  // I 一般為 KK 音標；「聽力」前綴工作表則為真人音檔 URL。
+
+  /** 0-based 欄位索引（用於 getValues() 陣列存取） */
+  var COL = {
+    MUST_SPELL: 0,     // A 欄：要會拼
+    ENGLISH: 1,        // B 欄：單字
+    CHINESE: 2,        // C 欄：翻譯
+    DIFFICULTY: 3,     // D 欄：不熟程度
+    IMAGE_URL: 4,      // E 欄：圖片URL
+    IMAGE_FORMULA: 5,  // F 欄：圖片顯示公式
+    LAST_REVIEW: 6,    // G 欄：最後複習日期
+    TAGS: 7,           // H 欄：標籤
+    KK_PHONETIC: 8     // I 欄：KK 音標（使用者選定的音標，由前端寫入）
+  };
+
+  /** 1-based 欄位編號（用於 getRange(row, col)） */
+  var COL_NUM = {
+    MUST_SPELL: 1,     // A 欄
+    ENGLISH: 2,        // B 欄
+    CHINESE: 3,        // C 欄
+    DIFFICULTY: 4,     // D 欄
+    IMAGE_URL: 5,      // E 欄
+    IMAGE_FORMULA: 6,  // F 欄
+    LAST_REVIEW: 7,    // G 欄
+    TAGS: 8,           // H 欄
+    KK_PHONETIC: 9     // I 欄：KK 音標
+  };
+
+  var DIFFICULTY_VERY_FAMILIAR = -999;
+
+  var DIFFICULTY_FORCED_REVIEW = 100;
+  var KK_PHONETIC_FLASHCARD_SHEET_NAME = '猴猴教你KK音標';
+
   /**
    * 正規化不熟程度：>=100 視為強制複習 100；其餘限制在 -999～10。
    * @param {*} level - 原始不熟程度

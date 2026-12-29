@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { analyzeModule } = require('./lib/module-analysis.js');
 
 const collapse = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -61,31 +62,6 @@ function parseGsHeader(src) {
   return head ? { description: collapse(head), provides: '' } : null;
 }
 
-/** 頂層函式名（.gs / script-*.html 共用；縮排可為 0 或 2 格）。 */
-function topLevelFunctions(src) {
-  const names = [];
-  const re = /^ {0,2}function ([A-Za-z_$][\w$]*)\(/gm;
-  let m;
-  while ((m = re.exec(src)) !== null) names.push(m[1]);
-  return names;
-}
-
-function prototypeMethods(src) {
-  const names = [];
-  const re = /FlashcardApp\.prototype\.([A-Za-z_$][\w$]*) = function/g;
-  let m;
-  while ((m = re.exec(src)) !== null) names.push(m[1]);
-  return names;
-}
-
-function topConstants(src) {
-  const names = [];
-  const re = /^(?:var|const) ([A-Z][A-Z0-9_]+) =/gm;
-  let m;
-  while ((m = re.exec(src)) !== null) names.push(m[1]);
-  return names;
-}
-
 function stripScriptWrapper(src) {
   return src
     .replace(/^<!--.*?-->\s*$/m, '')
@@ -121,11 +97,14 @@ function buildModuleMapMarkdown(rootDir) {
     const src = stripScriptWrapper(raw);
     const meta = parseModuleJsdoc(raw);
     if (!meta) throw new Error('script 模組缺少 @module jsdoc: ' + file + '（請補上 @module/@description/@provides）');
-    const methods = prototypeMethods(src);
-    const funcs = topLevelFunctions(src);
+    const inventory = analyzeModule(src);
     const parts = [];
-    if (funcs.length) parts.push('function: ' + funcs.join(', '));
-    if (methods.length) parts.push('prototype ×' + methods.length + ': ' + methods.join(', '));
+    if (inventory.topLevelVariables.length) parts.push('var: ' + inventory.topLevelVariables.join(', '));
+    if (inventory.staticAssignments.length) parts.push('static: ' + inventory.staticAssignments.join(', '));
+    if (inventory.topLevelFunctions.length) parts.push('function: ' + inventory.topLevelFunctions.join(', '));
+    if (inventory.prototypeMethods.length) {
+      parts.push('prototype ×' + inventory.prototypeMethods.length + ': ' + inventory.prototypeMethods.join(', '));
+    }
     return {
       module: name,
       file,
@@ -141,11 +120,10 @@ function buildModuleMapMarkdown(rootDir) {
     const src = read(file);
     const meta = parseGsHeader(src);
     if (!meta) throw new Error('.gs 檔缺少 @module jsdoc 或 AUTO-GENERATED 橫幅: ' + file);
-    const funcs = topLevelFunctions(src);
-    const consts = topConstants(src);
+    const inventory = analyzeModule(src);
     const parts = [];
-    if (consts.length) parts.push('const: ' + consts.join(', '));
-    if (funcs.length) parts.push('function ×' + funcs.length + ': ' + funcs.join(', '));
+    if (inventory.topLevelVariables.length) parts.push('var: ' + inventory.topLevelVariables.join(', '));
+    if (inventory.topLevelFunctions.length) parts.push('function ×' + inventory.topLevelFunctions.length + ': ' + inventory.topLevelFunctions.join(', '));
     return { file, purpose: meta.description, exports: parts.join('；') || '（無頂層 var/function）' };
   });
 

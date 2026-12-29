@@ -175,6 +175,38 @@ describe('AGENTS.md 架構事實 ↔ 程式碼', () => {
     expect(exists('test/app-update.test.js')).toBe(true);
   });
 
+  test('README 的 Generated files 表 ↔ package.json 指令與實際檔案', () => {
+    const readme = read('README.md');
+    const generatedSection = readme.split('## Generated files')[1].split('## Tests')[0];
+    const rows = [...generatedSection.matchAll(/^\| `([^`]+)` \|[^\n]+$/gm)];
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    for (const row of rows) {
+      expect(exists(row[1])).toBe(true);
+      const cmd = row[0].match(/`npm run ([a-z:-]+)`/);
+      expect(cmd).not.toBeNull();
+      expect(pkg.scripts).toHaveProperty(cmd[1]);
+      const scriptPath = row[0].match(/`(scripts\/[^\`]+)`/);
+      if (scriptPath) expect(exists(scriptPath[1])).toBe(true);
+    }
+    // 每個帶 AUTO-GENERATED 檔頭的根目錄 .gs 都必須在 README 的產生檔表中。
+    const backendSourcesMod = require('./backend-sources.js');
+    for (const f of backendSourcesMod.GENERATED_BACKEND_FILES) {
+      expect(generatedSection).toContain('`' + f + '`');
+    }
+    // README 提到的每個 npm run 指令都要存在。
+    for (const m of readme.matchAll(/npm run ([a-z:-]+)/g)) {
+      expect(pkg.scripts).toHaveProperty(m[1]);
+    }
+  });
+
+  test('AGENTS.md / project.md 記載所有根目錄 .gs（沒有文件外的後端檔）', () => {
+    const gsFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.gs'));
+    for (const f of gsFiles) {
+      expect(agentsMd).toContain('`' + f + '`');
+      expect(projectMd).toContain('`' + f + '`');
+    }
+  });
+
   test('AGENTS.md / project.md 提到的部署工具檔案都存在', () => {
     for (const f of ['deploy.sh', 'clasp-node-ca.sh', 'deploy.local.sh.example',
       'scripts/run-clasp.sh', '.clasp.json', '.claspignore', 'appsscript.json', 'jest.config.js']) {
