@@ -13,15 +13,14 @@ const OUT = path.join(ROOT, 'artifacts', 'ai-text-inventory.json');
 
 const FILES = [
   'AGENTS.md',
-  '.cursor/rules/my-rules.mdc',
   'openspec/AGENTS.md',
   'openspec/project.md',
-  '.cursor/skills/wordgo-google-sheet/SKILL.md',
-  '.cursor/skills/wordgo-google-sheet/reference.md',
-  '.cursor/skills/wordgo-listening-authoring/SKILL.md',
-  '.cursor/skills/wordgo-listening-authoring/reference.md',
-  '.cursor/skills/wordgo-listening-authoring/examples.md',
-  '.cursor/skills/wordgo-listening-authoring/sheet.md',
+  'skills/wordgo-google-sheet/SKILL.md',
+  'skills/wordgo-google-sheet/reference.md',
+  'skills/wordgo-listening-authoring/SKILL.md',
+  'skills/wordgo-listening-authoring/reference.md',
+  'skills/wordgo-listening-authoring/examples.md',
+  'skills/wordgo-listening-authoring/sheet.md',
   ...fs.readdirSync(path.join(ROOT, 'openspec', 'specs'))
     .filter((d) => fs.existsSync(path.join(ROOT, 'openspec', 'specs', d, 'spec.md')))
     .map((d) => `openspec/specs/${d}/spec.md`),

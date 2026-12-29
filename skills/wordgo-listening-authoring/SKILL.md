@@ -27,7 +27,7 @@ description: Creates complete WordGo real-audio listening worksheets from only a
 在 flashcard repo 根目錄執行。下列既有隔離環境可直接使用；不存在時才在 `artifacts/listening-authoring/` 建 venv，不修改系統 Python：
 
 ```bash
-export SKILL=.cursor/skills/wordgo-listening-authoring
+export SKILL=skills/wordgo-listening-authoring
 export MEDIA_PY=/Users/paul/my_github/akwangho.github.io/scripts/.cache/media-venv/bin/python
 export ALIGN_PY=/Users/paul/my_github/akwangho.github.io/scripts/.cache/align-venv/bin/python
 export PIL_PY=/Users/paul/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3

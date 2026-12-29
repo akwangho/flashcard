@@ -11,7 +11,7 @@
  *  - openspec/project.md 檔案清單 ↔ 檔案系統
  *  - openspec/project.md 預設值表 ↔ APP_CONSTANTS / 設定預設值（重點）
  *  - 資料檔事實（200 文法卡、100 聽力卡、KK 字庫統計）
- *  - Cursor Skills ↔ 程式碼（Sheet ID、聽力前綴、工具清單、媒體管線數字）
+ *  - Repo Skills ↔ 程式碼（Sheet ID、聽力前綴、工具清單、媒體管線數字）
  */
 
 const fs = require('fs');
@@ -325,9 +325,9 @@ describe('project.md 預設值表 ↔ 程式碼（source of truth 由測試執�
   });
 });
 
-describe('Cursor Skills ↔ 程式碼', () => {
-  const sheetSkill = read('.cursor/skills/wordgo-google-sheet/SKILL.md');
-  const listeningSkill = read('.cursor/skills/wordgo-listening-authoring/SKILL.md');
+describe('Repo Skills ↔ 程式碼', () => {
+  const sheetSkill = read('skills/wordgo-google-sheet/SKILL.md');
+  const listeningSkill = read('skills/wordgo-listening-authoring/SKILL.md');
 
   test('wordgo-google-sheet：Spreadsheet ID 與工作表名 ↔ APP_CONSTANTS.DEFAULT_SHEETS', () => {
     const primary = APP_CONSTANTS.DEFAULT_SHEETS[0];
@@ -354,29 +354,29 @@ describe('Cursor Skills ↔ 程式碼', () => {
   });
 
   test('wordgo-listening-authoring：媒體管線數字 ↔ 產生／驗證腳本預設值', () => {
-    const gen = read('.cursor/skills/wordgo-listening-authoring/scripts/generate_images.mjs');
+    const gen = read('skills/wordgo-listening-authoring/scripts/generate_images.mjs');
     expect(gen).toContain("'--width', '1280'");
     expect(gen).toContain("'--height', '960'");
     expect(gen).toContain("'--max-bytes', '600000'");
     expect(listeningSkill).toContain('1280×960');
     expect(listeningSkill).toContain('600,000 bytes');
 
-    const validator = read('.cursor/skills/wordgo-listening-authoring/scripts/validate_images.py');
+    const validator = read('skills/wordgo-listening-authoring/scripts/validate_images.py');
     expect(validator).toContain('default=1280');
     expect(validator).toContain('default=960');
     expect(validator).toContain('default=600000');
 
-    const clips = read('.cursor/skills/wordgo-listening-authoring/scripts/build_clips.py');
+    const clips = read('skills/wordgo-listening-authoring/scripts/build_clips.py');
     expect(clips).toContain('DEFAULT_VOLUME_GAIN = 7.943282');
 
-    const select = read('.cursor/skills/wordgo-listening-authoring/scripts/select_sentences.py');
+    const select = read('skills/wordgo-listening-authoring/scripts/select_sentences.py');
     expect(select).toContain('--count');
     expect(listeningSkill).toContain('--count 100');
   });
 
   test('wordgo-listening-authoring：SKILL.md 工具清單裡的每個腳本都存在', () => {
     for (const m of listeningSkill.matchAll(/\]\((scripts\/[^)]+)\)/g)) {
-      expect(exists(path.join('.cursor/skills/wordgo-listening-authoring', m[1]))).toBe(true);
+      expect(exists(path.join('skills/wordgo-listening-authoring', m[1]))).toBe(true);
     }
   });
 

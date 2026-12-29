@@ -3,8 +3,8 @@
 .git/**
 .gitignore
 
-# Cursor IDE
-.cursor/**
+# Repo skills
+skills/**
 
 # Node.js
 node_modules/**

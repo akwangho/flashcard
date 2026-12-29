@@ -21,7 +21,7 @@ npm run docs:map     # 重新產生 docs/module-map.md（模組地圖）
 | 每個模組的用途與函式盤點（自動產生） | [`docs/module-map.md`](docs/module-map.md) |
 | 目前已部署行為的規格（spec） | `openspec/specs/<capability>/spec.md`，索引在 `openspec/AGENTS.md` |
 | 專案架構、檔案清單、預設值表 | `openspec/project.md` |
-| 資料工作表（Sheet 欄位語意） | `.cursor/skills/wordgo-google-sheet/SKILL.md` |
+| 資料工作表（Sheet 欄位語意） | `skills/wordgo-google-sheet/SKILL.md` |
 
 ### 改程式碼之前
 

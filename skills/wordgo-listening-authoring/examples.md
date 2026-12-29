@@ -62,7 +62,7 @@ I  https://akwangho.github.io/assets/eat-more-vegetables-clear/audio/001.webm
 
 ```bash
 # 預設：1280×960、嚴格小於 600,000 bytes
-node .cursor/skills/wordgo-listening-authoring/scripts/generate_images.mjs \
+node skills/wordgo-listening-authoring/scripts/generate_images.mjs \
   --manifest artifacts/listening-authoring/SLUG/media/sentences.json \
   --out-dir artifacts/listening-authoring/SLUG/images
 

@@ -1,8 +1,0 @@
----
-description: 
-globs: 
-alwaysApply: true
----
-- 行為變更時同步更新 `openspec/specs/` 對應能力的 `spec.md`（能力對照 `openspec/AGENTS.md`；專案背景 `openspec/project.md`）。
-- 版本只改兩處：`script-core.html` 的 `APP_CONSTANTS.APP_VERSION`／`APP_BUILD_TIME` 與 `code.gs` 的 `SERVER_VERSION`／`SERVER_BUILD_TIME`；兩兩一致性由 `test/app-update.test.js` 驗證。
-- 文件事實（模組數、sub-init 數、預設值表、skill 數字）由 `test/docs-sync.test.js` 對照程式碼驗證；`npm test` 失敗時，先修錯的那一邊。
