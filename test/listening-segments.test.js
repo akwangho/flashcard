@@ -245,6 +245,33 @@ describe('listening review segments', () => {
     expect(panel.classList.contains('dragging')).toBe(false);
   });
 
+  test('playhead disappears while dragging and stays hidden after release when paused', () => {
+    addAt(3);
+    app._setupListeningSegmentListeners();
+    const marker = document.querySelector('.listening-segment-marker');
+    const playhead = document.getElementById('listening-segment-playhead');
+    const track = document.getElementById('listening-segment-track');
+    jest.spyOn(track, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 1000 });
+    audio.paused = false;
+    audio.currentTime = 6;
+    app._updateListeningPlaybackPosition();
+    expect(playhead.style.display).toBe('');
+
+    const down = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: 250 });
+    marker.dispatchEvent(down);
+    expect(playhead.style.display).toBe('none');
+
+    audio.paused = true;
+    track.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: 600 }));
+    expect(playhead.style.display).toBe('none');
+    app._updateListeningPlaybackPosition();
+    expect(playhead.style.display).toBe('none');
+
+    audio.paused = false;
+    app._updateListeningPlaybackPosition();
+    expect(playhead.style.display).toBe('');
+  });
+
   test('marker arrow keys retain focus after each precise adjustment', () => {
     addAt(3);
     addAt(6);

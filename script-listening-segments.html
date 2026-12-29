@@ -37,7 +37,10 @@
     if (regions) regions.textContent = '';
     if (markers) markers.textContent = '';
     var playhead = document.getElementById('listening-segment-playhead');
-    if (playhead) playhead.style.left = '0%';
+    if (playhead) {
+      playhead.style.left = '0%';
+      playhead.style.display = 'none';
+    }
   };
 
   FlashcardApp.prototype.clearListeningReviewSegments = function() {
@@ -293,7 +296,11 @@
     var playhead = document.getElementById('listening-segment-playhead');
     var position = Number(audio.currentTime);
     if (!Number.isFinite(position)) position = 0;
-    if (playhead && duration) playhead.style.left = (Math.max(0, Math.min(1, position / duration)) * 100) + '%';
+    var isPlaying = audio.paused === false && audio.ended !== true;
+    if (playhead) {
+      if (duration) playhead.style.left = (Math.max(0, Math.min(1, position / duration)) * 100) + '%';
+      playhead.style.display = isPlaying && !this._listeningSegmentDrag ? '' : 'none';
+    }
     var active = this._listeningActiveSegment;
     if (active && generation !== undefined && active.generation !== generation) return;
     if (active && audio.paused === false && audio.ended !== true && position + 0.005 >= active.end) {
@@ -446,6 +453,8 @@
       pointerId: event && event.pointerId !== undefined ? event.pointerId : 1,
       snapped: false
     };
+    var playhead = document.getElementById('listening-segment-playhead');
+    if (playhead) playhead.style.display = 'none';
     var track = document.getElementById('listening-segment-track');
     if (track && event && event.pointerId !== undefined && typeof track.setPointerCapture === 'function') {
       try { track.setPointerCapture(event.pointerId); } catch (error) { /* 指標已結束時不需捕捉 */ }
@@ -497,6 +506,8 @@
     var panel = document.getElementById('listening-segment-panel');
     if (panel) panel.classList.remove('dragging');
     this._renderListeningSegments();
+    var playhead = document.getElementById('listening-segment-playhead');
+    if (playhead) playhead.style.display = 'none';
   };
 
   FlashcardApp.prototype._findListeningValleySnap = function(time, minimumTime, maximumTime, searchRadius) {
