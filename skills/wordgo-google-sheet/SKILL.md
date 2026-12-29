@@ -47,6 +47,21 @@ description: Safely modify the WordGo Data Sheet (Google Sheet ID 1jrpECEaDgtcXa
 8. 保留判定例（2026-12-29 第六級）：`I count the months until Easter comes.`（8 字、until 子句）與 `Maybe this workbook will become my new hobby.` 可保留；`Mom paints her nails with oil before our trip to the cold north.`、`Can you fix the dead plant and teach the deaf dog to come?` 需重造。
 9. 重新造句後：**舊插圖要從 akwangho.github.io 刪除**、新圖用 Google Flow Nano Banana 3 + `~/Documents/monkey.png` 參考圖重生成（見 `my_github/skills/google-flow`）、新 URL 寫入 E 欄。
 
+## 插圖生成規範（2026-12-29 使用者指定，WordGo 造句插圖）
+
+替 WordGo 造句生成插圖時，**一律**遵守：
+
+1. **主角參考圖必附**：每次生成都要把 `~/Documents/monkey.png` 當作附加檔（reference image）傳給 Flow，主角是這隻猴子娃娃；舊的純文字提示詞生成（無參考圖）不要再使用。
+2. **指定提示詞模板**（單行、替換 `<SENTENCE>` 為造句原文）：
+
+   ```
+   畫一張圖，是把猴子娃娃變成動物森友會的角色，穿著看起來融入遊戲的服裝，與動物森友會的角色在一起，並呈現吉卜力風格,圖片比例是4:3. 呈現出下面英文句子的畫面,圖片中沒有透明對話框也沒有文字。"<SENTENCE>"
+   ```
+
+3. **模型與參數**：`Nano Banana 3`、比例 `4:3`、張數 `x 1`、提示詞務必單行；生成後用尺寸守衛驗證橫向（1152x864）。
+4. **新圖發佈**：壓縮（1280px、q82、<800KB）→ 放進 `akwangho.github.io/images/<name>.jpg` → commit + push → 驗證 URL 回傳 `image/*` → 才把 URL 寫進 E 欄。
+5. Flow 操作細節（上傳參考圖的 maseQ API、tile 選單附加、代理模式開關、帳號輪替）見 `~/my_github/skills/google-flow/SKILL.md` 的「參考圖（image-to-image）實戰」。
+
 ## 圖片政策
 
 - 圖片一律使用網路上現成、可公開讀取的 URL，優先 Wikimedia Commons、Openverse 等來源。
