@@ -420,6 +420,25 @@ describe('listening review segments', () => {
     expect(cardClick).not.toHaveBeenCalled();
   });
 
+  test('right-button pointerdown on a divider opens the delete menu instead of dragging', () => {
+    addAt(3);
+    app._setupListeningSegmentListeners();
+    const marker = document.querySelector('.listening-segment-marker');
+    const dragSpy = jest.spyOn(app, '_startListeningSegmentDrag');
+    const pointerdown = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 2, clientX: 100, clientY: 50 });
+    marker.dispatchEvent(pointerdown);
+    expect(dragSpy).not.toHaveBeenCalled();
+    expect(app._listeningSegmentDrag).toBeNull();
+    expect(pointerdown.defaultPrevented).toBe(false);
+
+    marker.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 100, clientY: 50 }));
+    const menu = document.getElementById('listening-segment-context-menu');
+    expect(menu.style.display).toBe('block');
+    expect(app._listeningSegmentMenuIndex).toBe(0);
+    document.getElementById('listening-segment-delete').click();
+    expect(app._listeningSegments).toEqual([]);
+  });
+
   test('context menu closes outside and on Escape, and deleting the last marker hides the panel', () => {
     addAt(3);
     app._setupListeningSegmentListeners();

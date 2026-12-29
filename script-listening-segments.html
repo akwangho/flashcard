@@ -400,6 +400,7 @@
       self._openListeningSegmentContextMenu(Number(marker.dataset.markerIndex), event);
     });
     track.addEventListener('pointerdown', function(event) {
+      if (event.button !== undefined && event.button !== 0) return;
       var marker = event.target.closest('.listening-segment-marker');
       if (!marker) return;
       self._startListeningSegmentDrag(Number(marker.dataset.markerIndex), event);
