@@ -41,11 +41,12 @@ description: Safely modify the WordGo Data Sheet (Google Sheet ID 1jrpECEaDgtcXa
 2. **中間不要有標點**：避免逗號、分號、冒號、破折號、引號等（句尾句號可以）；`?` 與 `!` 也盡量避免。
 3. **長度目標 ≤ 10 字**（>11 字通常太長，例：`The cat's tail shook as it watched the weak little spider.` 被點名重造）。
 4. **優先三個單字一起造**；湊不出自然簡單句時，可 **兩個單字一組**，剩下的單字跨組借字配對（每個單字恰好出現在一組、句子必須用到該組所有單字）。
+5. **可用單字池＝該組單字＋已學過的單字**：除了組內單字，句子可自然使用「五上單字」與「非常熟」worksheet 裡的單字（都是學過的字，例：pizza 在五上單字，pool 組句子可帶 pizza）；不要為了避開而把句子改得彆扭。
 5. **具體、畫得出來**：避免抽象句（例：`An example of a fact is dumplings on New Year's Eve.` 太抽象 → 拆成 `Give me an example of a fact.` + `Dumplings are the best thing on New Year's Eve.`）。
 6. **用法要符合 C 欄的詞義/詞性**：例 `deal` 在 C 欄是「處理」，就要用 `deals with sth` 而不是 `make a deal`。
 7. **指代要清楚**：避免無前情的代名詞（例：`her lovely voice` 沒有指明是誰 → 改 `the singer's voice`）。
 8. 保留判定例（2026-12-29 第六級）：`I count the months until Easter comes.`（8 字、until 子句）與 `Maybe this workbook will become my new hobby.` 可保留；`Mom paints her nails with oil before our trip to the cold north.`、`Can you fix the dead plant and teach the deaf dog to come?` 需重造。
-9. 重新造句後：**舊插圖要從 akwangho.github.io 刪除**、新圖用 Google Flow Nano Banana 3 + `~/Documents/monkey.png` 參考圖重生成（見 `my_github/skills/google-flow`）、新 URL 寫入 E 欄。
+9. 重新造句後：**舊插圖要從 akwangho.github.io 刪除**、新圖用 Google Flow Nano Banana 3 或 Gemini 網頁版 + `~/Documents/monkey.png` 參考圖重生成（見 `my_github/skills/google-flow`、`my_github/skills/camoucat`）、新 URL 寫入 E 欄。
 
 ## 插圖生成規範（2026-12-29 使用者指定，WordGo 造句插圖）
 
