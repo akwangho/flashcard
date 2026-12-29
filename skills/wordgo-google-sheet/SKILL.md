@@ -62,6 +62,9 @@ description: Safely modify the WordGo Data Sheet (Google Sheet ID 1jrpECEaDgtcXa
 4. **新圖發佈**：壓縮（1280px、q82、<800KB）→ 放進 `akwangho.github.io/images/<name>.jpg` → commit + push → 驗證 URL 回傳 `image/*` → 才把 URL 寫進 E 欄。
 5. Flow 操作細節（上傳參考圖的 maseQ API、tile 選單附加、代理模式開關、帳號輪替）見 `~/my_github/skills/google-flow/SKILL.md` 的「參考圖（image-to-image）實戰」。
 
+14. **檔名單一真相來源**：payload（sheet 寫入用）與生成佇列（圖片檔名）必須由同一份清單產生；2026-12-29 曾發生 payload 用 `sent05b-...`、佇列用 `sent05-...`，sheet 寫入驗證「live vs payload」一致通過，但 E 欄 URL 實際 404。
+15. **最終驗證必須打 HTTP**：寫入後對 live sheet 的每一格句子 E 欄 URL 發請求，確認 200 + `image/*`；「payload 與 live 一致」不代表 URL 有效。批次驗證 Wikimedia 圖時注意 429 限流（間隔 0.5s 以上）。
+
 ## 圖片政策
 
 - 圖片一律使用網路上現成、可公開讀取的 URL，優先 Wikimedia Commons、Openverse 等來源。
