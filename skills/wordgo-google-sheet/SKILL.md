@@ -33,6 +33,20 @@ description: Safely modify the WordGo Data Sheet (Google Sheet ID 1jrpECEaDgtcXa
 - **打亂分組後必須重建版面**：不能只原位改寫句子列（否則句子會跟錯誤的單字相鄰）。作法：把整個單字區塊（至表尾）整段 `deleteRows` 後 `insertRowsAfter` 補回同數量空白列，再依新分組「單字…句子、空白、…」用整批 `setValues` 分段寫入（GET 分段 ≤10 列）；單字與句子的 E 欄圖片 URL 依原對應一併重寫。
 - **寫入後用全表 diff 驗證**（不只目標區塊）：2026-12-29 曾發生 sheet 頂部 row 2-3 內容不明原因清空（非本次寫入範圍），靠前一日快照逐列比對才發現並還原；A1/B 欄全表計數異常是重要偵測訊號。
 
+## 造句風格規則（2026-12-29 使用者指定，第六級實踐）
+
+重造句子時依下列規則判定「保留」或「重造」；重造後的句子要讓插圖好畫、孩子好懂：
+
+1. **一句話**：一組一句，不拆兩句、不用對話框。
+2. **中間不要有標點**：避免逗號、分號、冒號、破折號、引號等（句尾句號可以）；`?` 與 `!` 也盡量避免。
+3. **長度目標 ≤ 10 字**（>11 字通常太長，例：`The cat's tail shook as it watched the weak little spider.` 被點名重造）。
+4. **優先三個單字一起造**；湊不出自然簡單句時，可 **兩個單字一組**，剩下的單字跨組借字配對（每個單字恰好出現在一組、句子必須用到該組所有單字）。
+5. **具體、畫得出來**：避免抽象句（例：`An example of a fact is dumplings on New Year's Eve.` 太抽象 → 拆成 `Give me an example of a fact.` + `Dumplings are the best thing on New Year's Eve.`）。
+6. **用法要符合 C 欄的詞義/詞性**：例 `deal` 在 C 欄是「處理」，就要用 `deals with sth` 而不是 `make a deal`。
+7. **指代要清楚**：避免無前情的代名詞（例：`her lovely voice` 沒有指明是誰 → 改 `the singer's voice`）。
+8. 保留判定例（2026-12-29 第六級）：`I count the months until Easter comes.`（8 字、until 子句）與 `Maybe this workbook will become my new hobby.` 可保留；`Mom paints her nails with oil before our trip to the cold north.`、`Can you fix the dead plant and teach the deaf dog to come?` 需重造。
+9. 重新造句後：**舊插圖要從 akwangho.github.io 刪除**、新圖用 Google Flow Nano Banana 3 + `~/Documents/monkey.png` 參考圖重生成（見 `my_github/skills/google-flow`）、新 URL 寫入 E 欄。
+
 ## 圖片政策
 
 - 圖片一律使用網路上現成、可公開讀取的 URL，優先 Wikimedia Commons、Openverse 等來源。
