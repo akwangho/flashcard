@@ -362,122 +362,83 @@
     }
   };
   
+  /** 把目前設定套用到卡片與所有設定控制項。 */
   FlashcardApp.prototype.applySettings = function() {
-    var englishWord = document.getElementById('english-word');
-    var chineseWord = document.getElementById('chinese-word');
-    var loadingText = document.querySelector('#loading p');
-    var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
-
-    if (englishWord) englishWord.style.fontSize = this.settings.fontSize + 'px';
-    if (chineseWord) chineseWord.style.fontSize = this.settings.fontSize + 'px';
-    if (loadingText) loadingText.style.fontSize = this.settings.fontSize + 'px';
-    // KK 音標字體大小跟隨設定（與中英文單字一致），不再固定於 --font-4xl
-    if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = this.settings.fontSize + 'px';
-    
+    var fontSize = this.settings.fontSize + 'px';
+    // KK 音標字體大小跟隨設定（與中英文單字一致）
+    ['#english-word', '#chinese-word', '#loading p', '#kk-phonetic-display'].forEach(function(selector) {
+      var el = document.querySelector(selector);
+      if (el) el.style.fontSize = fontSize;
+    });
     this.applyFontFamily();
-    
-    var delaySlider = document.getElementById('delay-setting');
-    var fontSizeSlider = document.getElementById('font-size-setting');
-    var fontFamilySelect = document.getElementById('font-family-setting');
-    var delaySpeechToggle = document.getElementById('delay-speech-setting');
-    var delayValue = document.getElementById('delay-value');
-    var fontSizeValue = document.getElementById('font-size-value');
-    
-    if (delaySlider && delayValue) {
-      delaySlider.value = this.settings.delayTime;
-      // 修復浮點數精度問題
-      var step = parseFloat(delaySlider.step) || 0.5;
-      var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
-      var formattedDelayTime = parseFloat(this.settings.delayTime.toFixed(decimalPlaces));
-      delayValue.textContent = formattedDelayTime;
-    }
-    if (fontSizeSlider && fontSizeValue) {
-      fontSizeSlider.value = this.settings.fontSize;
-      fontSizeValue.textContent = this.settings.fontSize + 'px';
-    }
-    if (fontFamilySelect) {
-      fontFamilySelect.value = this.settings.fontFamily;
-    }
-    var displayModeRadios = document.querySelectorAll('input[name="display-mode"]');
-    for (var i = 0; i < displayModeRadios.length; i++) {
-      displayModeRadios[i].checked = (displayModeRadios[i].value === this.settings.displayMode);
-    }
-    if (delaySpeechToggle) delaySpeechToggle.checked = this.settings.delaySpeechInNormalMode;
-    
-    // 設定要會拼強制先中文開關（僅混合模式時顯示）
-    var mustSpellChineseFirstToggle = document.getElementById('must-spell-chinese-first-setting');
-    if (mustSpellChineseFirstToggle) mustSpellChineseFirstToggle.checked = this.settings.mustSpellChineseFirst;
-    var mustSpellGroup = document.getElementById('must-spell-chinese-first-group');
-    if (mustSpellGroup) {
-      mustSpellGroup.style.display = this.settings.displayMode === 'mixed' ? '' : 'none';
-    }
-    
-    var smartTimerToggle = document.getElementById('smart-timer-setting');
-    if (smartTimerToggle) smartTimerToggle.checked = this.settings.smartTimerEnabled;
 
-    var kkPhoneticToggle = document.getElementById('kk-phonetic-setting');
-    if (kkPhoneticToggle) kkPhoneticToggle.checked = !!this.settings.showKKPhonetic;
+    this._syncSettingsControls();
+    this._syncTimerControls();
+    this._applyTimerProgressBar();
+    this.updateGrammarLegendVisibility();
 
-    var grammarAnnotationToggle = document.getElementById('grammar-annotation-setting');
-    if (grammarAnnotationToggle) {
-      grammarAnnotationToggle.checked = this.settings.grammarAnnotationEnabled !== false;
-    }
-    if (typeof this.updateGrammarLegendVisibility === 'function') {
-      this.updateGrammarLegendVisibility();
-    }
-
-    var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
-    if (specialReviewEnabledToggle) specialReviewEnabledToggle.checked = this.settings.specialReviewEnabled !== false;
-    if (typeof this._syncSpecialReviewControls === 'function') {
-      var specialReviewReferenceCount = this.getSpecialReviewReferenceCount();
-      var specialReviewControlCounts = this.getSpecialReviewCounts(specialReviewReferenceCount);
-      specialReviewControlCounts.forced = this.getForcedReviewCount(specialReviewReferenceCount);
-      this._syncSpecialReviewControls(specialReviewControlCounts, specialReviewReferenceCount);
-    }
-
-    // 主畫面快速計時區（與 delay-setting / smart-timer-setting 同步）
-    var quickDelaySlider = document.getElementById('quick-delay-setting');
-    var quickDelayValue = document.getElementById('quick-delay-value');
-    var quickSmartToggle = document.getElementById('quick-smart-timer-setting');
-    if (quickDelaySlider && quickDelayValue) {
-      quickDelaySlider.value = this.settings.delayTime;
-      var qStep = parseFloat(quickDelaySlider.step) || 0.5;
-      var qDec = qStep.toString().indexOf('.') !== -1 ? qStep.toString().split('.')[1].length : 0;
-      quickDelayValue.textContent = parseFloat(this.settings.delayTime.toFixed(qDec));
-    }
-    if (quickSmartToggle) quickSmartToggle.checked = this.settings.smartTimerEnabled;
-    
-    var showTimerToggle = document.getElementById('show-timer-progress-setting');
-    if (showTimerToggle) showTimerToggle.checked = this.settings.showTimerProgressBar;
-    
-    var timerOffsetInput = document.getElementById('timer-offset-setting');
-    if (timerOffsetInput) timerOffsetInput.value = this.settings.timerProgressBarOffset || 0;
-    
-    var timerBar = document.getElementById('timer-progress-bar');
-    if (timerBar) {
-      if (this.settings.showTimerProgressBar) {
-        timerBar.className = timerBar.className.replace(/\btimer-bar-hidden\b/g, '').replace(/\s{2,}/g, ' ');
-      } else {
-        if (timerBar.className.indexOf('timer-bar-hidden') === -1) {
-          timerBar.className = (timerBar.className + ' timer-bar-hidden').replace(/^\s+/, '');
-        }
-      }
-      var offset = parseInt(this.settings.timerProgressBarOffset, 10) || 0;
-      timerBar.style.top = offset + 'px';
-    }
-    
-    var timerOffsetGroup = document.getElementById('timer-offset-group');
-    if (timerOffsetGroup) {
-      timerOffsetGroup.style.display = this.settings.showTimerProgressBar ? '' : 'none';
-    }
-    
-    if (typeof this._updateRatioReloadHints === 'function') {
-      this._updateRatioReloadHints();
-    }
+    var referenceCount = this.getSpecialReviewReferenceCount();
+    var counts = this.getSpecialReviewCounts(referenceCount);
+    counts.forced = this.getForcedReviewCount(referenceCount);
+    this._syncSpecialReviewControls(counts, referenceCount);
+    this._updateRatioReloadHints();
 
     this.updateFontPreview();
-    
     this.applyImageFitMode();
+  };
+
+  /** 將顯示相關設定值寫入設定視窗的控制項。 */
+  FlashcardApp.prototype._syncSettingsControls = function() {
+    var settings = this.settings;
+
+    var fontSizeSlider = document.getElementById('font-size-setting');
+    var fontSizeValue = document.getElementById('font-size-value');
+    if (fontSizeSlider) fontSizeSlider.value = settings.fontSize;
+    if (fontSizeValue) fontSizeValue.textContent = settings.fontSize + 'px';
+
+    var fontFamilySelect = document.getElementById('font-family-setting');
+    if (fontFamilySelect) fontFamilySelect.value = settings.fontFamily;
+
+    document.querySelectorAll('input[name="display-mode"]').forEach(function(radio) {
+      radio.checked = radio.value === settings.displayMode;
+    });
+    setElementVisible('must-spell-chinese-first-group', settings.displayMode === 'mixed');
+
+    setChecked('must-spell-chinese-first-setting', settings.mustSpellChineseFirst);
+    setChecked('delay-speech-setting', settings.delaySpeechInNormalMode);
+    setChecked('kk-phonetic-setting', settings.showKKPhonetic);
+    setChecked('grammar-annotation-setting', settings.grammarAnnotationEnabled !== false);
+    setChecked('special-review-enabled-setting', settings.specialReviewEnabled !== false);
+  };
+
+  /** 計時設定同時出現在設定視窗與主畫面快速計時區，兩處必須一致。 */
+  FlashcardApp.prototype._syncTimerControls = function() {
+    var settings = this.settings;
+    [['delay-setting', 'delay-value'], ['quick-delay-setting', 'quick-delay-value']].forEach(function(ids) {
+      var slider = document.getElementById(ids[0]);
+      var valueEl = document.getElementById(ids[1]);
+      if (!slider || !valueEl) return;
+      slider.value = settings.delayTime;
+      valueEl.textContent = formatSliderValue(slider, settings.delayTime);
+    });
+    setChecked('smart-timer-setting', settings.smartTimerEnabled);
+    setChecked('quick-smart-timer-setting', settings.smartTimerEnabled);
+  };
+
+  FlashcardApp.prototype._applyTimerProgressBar = function() {
+    var isShown = this.settings.showTimerProgressBar;
+    var offset = parseInt(this.settings.timerProgressBarOffset, 10) || 0;
+
+    setChecked('show-timer-progress-setting', isShown);
+    setElementVisible('timer-offset-group', isShown);
+    var offsetInput = document.getElementById('timer-offset-setting');
+    if (offsetInput) offsetInput.value = offset;
+
+    var timerBar = document.getElementById('timer-progress-bar');
+    if (timerBar) {
+      timerBar.classList.toggle('timer-bar-hidden', !isShown);
+      timerBar.style.top = offset + 'px';
+    }
   };
   
   FlashcardApp.prototype.applyImageFitMode = function() {
@@ -526,36 +487,15 @@
     return progressScreen && progressScreen.style.display !== 'none';
   };
   
-  // 保護select元素不受全域事件干擾
+  /** 保護 select 不受全域滑鼠與鍵盤快捷鍵事件干擾。 */
   FlashcardApp.prototype.protectSelectElement = function(selectElement) {
     if (!selectElement) return;
-    
-    
-    var eventsToProtect = ['click', 'mousedown', 'mouseup', 'focus', 'blur'];
-    
-    for (var i = 0; i < eventsToProtect.length; i++) {
-      var eventType = eventsToProtect[i];
-      
-      (function(eventName) {
-        selectElement.addEventListener(eventName, function(e) {
-          e.stopPropagation();
-          
-          if (eventName === 'focus') {
-          }
-          else if (eventName === 'blur') {
-          }
-        }, true); // 使用捕獲階段
-      })(eventType);
-    }
-    
-    selectElement.addEventListener('keydown', function(e) {
-      e.stopPropagation();
-    }, true);
-    
-    selectElement.addEventListener('keyup', function(e) {
-      e.stopPropagation();
-    }, true);
-    
+
+    var stopPropagation = function(e) { e.stopPropagation(); };
+    ['click', 'mousedown', 'mouseup', 'focus', 'blur', 'keydown', 'keyup'].forEach(function(eventName) {
+      selectElement.addEventListener(eventName, stopPropagation, true);
+    });
+
     selectElement.style.position = 'relative';
     selectElement.style.zIndex = '2100';
   };

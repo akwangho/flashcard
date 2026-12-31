@@ -10,10 +10,10 @@
    */
 
   var APP_CONSTANTS = {
-    APP_VERSION: '1.82.3',
+    APP_VERSION: '1.82.4',
 
     /** 建置日期時間（發版時一併更新，格式 YYYY-MM-DD HH:mm） */
-    APP_BUILD_TIME: '2026-12-29 20:18',
+    APP_BUILD_TIME: '2026-12-31 18:25',
     LOAD_TIMEOUT_MS: 30000,          // 整體載入超時
     PHASE1_TIMEOUT_MS: 15000,        // Sheet 連接超時（Phase 1）
     PHASE2_TIMEOUT_MS: 30000,        // Sheet 資訊載入超時（Phase 2）
@@ -135,6 +135,8 @@
 
     SAFE_AREA_DEFAULT_HEIGHT_PX: 120,  // 下方安全區域預設高度
     FOCUS_CLICK_GUARD_MS: 500,         // 視窗取得焦點後，保護同一次卡片點擊的時間窗
+    IME_ENTER_GUARD_MS: 50,            // 輸入法選字結束後，忽略緊接而來的 Enter
+    QUICK_TIMER_LEAVE_MS: 320,         // 滑鼠離開快速計時面板後的收合延遲
     SENTENCE_HINT_MIN_WORDS: 4,
     SWIPE_THRESHOLD_PX: 50,            // 最小滑動距離（px）
     SWIPE_TIME_LIMIT_MS: 500,          // 最大滑動時間（ms）
@@ -177,7 +179,7 @@
     APP_UPDATE_CHECK_INTERVAL_MS: 6 * 60 * 60 * 1000,  // 兩次檢查的最小間隔（6 小時）
     APP_UPDATE_WAKE_HIDDEN_MIN_MS: 30 * 60 * 1000,     // 隱藏超過 30 分鐘視為「開蓋喚醒」
     APP_UPDATE_STARTUP_DELAY_MS: 10000,                // 載入完成後延遲多久開始背景檢查
-    APP_UPDATE_TIMEOUT_MS: 15000,                     // 後端 getServerVersion 回應逾時
+    APP_UPDATE_TIMEOUT_MS: 15000,                     // 後端 getAppDeployInfo 回應逾時
     APP_UPDATE_FORCE_RELOAD: true,                    // 找到新版是否自動重新整理（false = 只提示）
 
     STORAGE_KEYS: {

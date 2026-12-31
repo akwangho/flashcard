@@ -7,21 +7,16 @@
    *   可見性補償）。
    *
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp)
-   * @provides FlashcardApp.prototype: _isAndroidDevice, _createBackgroundWorker,
+   * @provides FlashcardApp.prototype: _createBackgroundWorker,
    *   _setDisplayTimer, _clearDisplayTimer, _handleVisibilityResume,
-   *   enableKeepScreenAwake, _requestWakeLock, _prepareNoSleepVideo,
+   *   enableKeepScreenAwake, _requestWakeLock, _prepareNoSleepVideo, _playQuietly, _playNoSleepVideo,
    *   _startPersistentAudio, _resumePersistentAudio, _setupWakeGestureActivation,
    *   _startAudioWatchdog, _startKeepAlive, disableKeepScreenAwake
    */
 
   // ==========================================================================
   // Android 背景執行支援：Web Worker 計時器 + 可見性補償
-  
-  // 檢測是否為 Android 裝置
-  FlashcardApp.prototype._isAndroidDevice = function() {
-    return /Android/i.test(navigator.userAgent);
-  };
-  
+
   // 建立背景計時 Web Worker（Android 背景執行的關鍵）
   // Web Worker 的 setTimeout 不受主執行緒的背景節流限制
   FlashcardApp.prototype._createBackgroundWorker = function() {
@@ -156,44 +151,40 @@
     var self = this;
     this.keepScreenAwake = true;
     this._wakeLockAcquired = false;
-    this._noSleepVideoPlaying = false;
     this._persistentAudioRunning = false;
-    
-    // 方法 0：建立背景計時 Web Worker（Android 背景執行的關鍵）
+
+    // 背景計時 Web Worker（Android 背景執行的關鍵）
     this._createBackgroundWorker();
-    
-    // 方法 1：嘗試 Wake Lock API（現代瀏覽器，可能在 iframe 中失敗）
+    // Wake Lock API（現代瀏覽器，可能在 iframe 中失敗）
     this._requestWakeLock();
-    
-    // 方法 2：準備 NoSleep 無聲視頻（舊版 iOS 及 Android）
+    // 無聲影片（舊版 iOS 及 Android）
     this._prepareNoSleepVideo();
-    
     this._startKeepAlive();
-    
-    // 關鍵：每次用戶互動時啟動/恢復持續靜音音頻（iOS Safari 必須在 user gesture 中啟動）
+    // 持續靜音音頻：iOS Safari 必須在使用者手勢中啟動
     this._setupWakeGestureActivation();
-    
     this._startAudioWatchdog();
-    
+
     // 頁面重新可見時恢復所有防螢幕關閉機制 + Android 背景計時器補償
     document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible') {
-        if (self.keepScreenAwake) {
-          self._requestWakeLock();
-          self._resumePersistentAudio();
-          if (self.noSleepVideo && self.noSleepVideo.paused) {
-            var playPromise = self.noSleepVideo.play();
-            if (playPromise !== undefined) {
-              playPromise.then(function() {
-                self._noSleepVideoPlaying = true;
-              }).catch(function() {});
-            }
-          }
-        }
-        // Android 背景恢復：檢查計時器狀態並補償（安全網）
-        self._handleVisibilityResume();
+      if (document.visibilityState !== 'visible') return;
+      if (self.keepScreenAwake) {
+        self._requestWakeLock();
+        self._resumePersistentAudio();
+        self._playNoSleepVideo();
       }
+      self._handleVisibilityResume();
     });
+  };
+
+  /** 播放媒體元素；自動播放被瀏覽器阻擋時靜默略過，下次使用者手勢會再試。 */
+  FlashcardApp.prototype._playQuietly = function(mediaElement) {
+    if (!mediaElement || !mediaElement.paused) return;
+    var playPromise = mediaElement.play();
+    if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function() {});
+  };
+
+  FlashcardApp.prototype._playNoSleepVideo = function() {
+    this._playQuietly(this.noSleepVideo);
   };
   
   // 嘗試取得 Wake Lock（非同步，不阻擋其他方法）
@@ -242,14 +233,7 @@
       this.noSleepVideo = video;
       
       // 嘗試立即播放（iOS 上可能因缺少 user gesture 而失敗）
-      var self = this;
-      var playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.then(function() {
-          self._noSleepVideoPlaying = true;
-        }).catch(function(error) {
-        });
-      }
+      this._playNoSleepVideo();
     } catch (error) {
     }
   };
@@ -310,14 +294,8 @@
           document.body.appendChild(audio);
           audio.srcObject = streamDest.stream;
           
-          var self = this;
-          var playPromise = audio.play();
-          if (playPromise !== undefined) {
-            playPromise.then(function() {
-            }).catch(function(error) {
-            });
-          }
-          
+          this._playQuietly(audio);
+
           this._persistentAudioElement = audio;
           this._persistentAudioSource = source;
         } catch (msError) {
@@ -353,9 +331,7 @@
   FlashcardApp.prototype._resumePersistentAudio = function() {
     // ★ 使用者主動暫停中，不可恢復（任何途徑：visibilitychange、touchstart 手勢、watchdog、
     //   resumeTimer 之間競爭時）。否則會在使用者切到 YouTube 後又被搶回音訊焦點。
-    if (this.userPaused) {
-      return;
-    }
+    if (this.userPaused) return;
     try {
       if (this._persistentAudioContext) {
         var state = this._persistentAudioContext.state;
@@ -363,13 +339,7 @@
           this._persistentAudioContext.resume();
         }
       }
-      if (this._persistentAudioElement && this._persistentAudioElement.paused) {
-        var playPromise = this._persistentAudioElement.play();
-        if (playPromise !== undefined) {
-          playPromise.then(function() {
-          }).catch(function() {});
-        }
-      }
+      this._playQuietly(this._persistentAudioElement);
     } catch (error) {
     }
   };
@@ -429,14 +399,7 @@
       // ★ 第一次手勢時解鎖 SpeechSynthesis（iOS 限制）
       unlockSpeechSynthesis();
 
-      if (self.noSleepVideo && self.noSleepVideo.paused) {
-        var playPromise = self.noSleepVideo.play();
-        if (playPromise !== undefined) {
-          playPromise.then(function() {
-            self._noSleepVideoPlaying = true;
-          }).catch(function() {});
-        }
-      }
+      self._playNoSleepVideo();
 
       if (!self._wakeLockAcquired) {
         self._requestWakeLock();
@@ -453,30 +416,7 @@
     var self = this;
     if (this._audioWatchdogInterval) return;
     this._audioWatchdogInterval = setInterval(function() {
-      if (!self.keepScreenAwake) return;
-      if (!self._persistentAudioRunning) return;
-      // ★ 使用者主動暫停時，watchdog 不可恢復音訊，否則會搶回 iOS
-      if (self.userPaused) {
-        return;
-      }
-      
-      try {
-        // 檢查 AudioContext 是否被暫停
-        if (self._persistentAudioContext) {
-          var state = self._persistentAudioContext.state;
-          if (state === 'suspended' || state === 'interrupted') {
-            self._persistentAudioContext.resume();
-          }
-        }
-        // 檢查 <audio> 元素是否停止播放
-        if (self._persistentAudioElement && self._persistentAudioElement.paused) {
-          var playPromise = self._persistentAudioElement.play();
-          if (playPromise !== undefined) {
-            playPromise.catch(function() {});
-          }
-        }
-      } catch (error) {
-      }
+      if (self.keepScreenAwake && self._persistentAudioRunning) self._resumePersistentAudio();
     }, APP_CONSTANTS.AUDIO_WATCHDOG_INTERVAL_MS);
   };
   
@@ -541,7 +481,6 @@
   FlashcardApp.prototype.disableKeepScreenAwake = function() {
     this.keepScreenAwake = false;
     this._wakeLockAcquired = false;
-    this._noSleepVideoPlaying = false;
     this._persistentAudioRunning = false;
     
     if (this._audioWatchdogInterval) {

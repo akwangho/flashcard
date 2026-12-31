@@ -50,329 +50,175 @@
     document.addEventListener('click', function() {
       self._focusClickGuardUntil = 0;
     });
-    
-    var flashcardDiv = document.getElementById('flashcard');
-    var nextBtn = document.getElementById('next-btn');
-    var prevBtn = document.getElementById('prev-btn');
-    
-    // 在整個flashcard區域添加點擊事件，但排除下方區域
-    if (flashcardDiv) {
-      flashcardDiv.addEventListener('click', function(e) { 
-        self.handleFlashcardClick(e); 
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function() { self.nextWord(); });
-    }
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function() { self.previousWord(); });
-    }
-    // 移除 restartBtn 的直接事件綁定，因為它已經在選單委派事件中處理了
-    
-    var voiceToggleBtn = document.getElementById('voice-toggle-btn');
-    var pauseBtn = document.getElementById('pause-btn');
-    var restoreBtn = document.getElementById('restore-btn');
-    
-    if (voiceToggleBtn) {
-      voiceToggleBtn.addEventListener('click', function() { self.toggleVoice(); });
-    }
-    if (pauseBtn) {
-      pauseBtn.addEventListener('click', function() { self.togglePause(); });
-    }
-    if (restoreBtn) {
-      restoreBtn.addEventListener('click', function() { self.cancelRemoval(); });
-    }
-    
-    var pausedIndicator = document.getElementById('paused-indicator');
-    if (pausedIndicator) {
-      pausedIndicator.addEventListener('click', function(e) { 
-        // 阻止事件冒泡，避免觸發 flashcard 的點擊事件
-        if (e.stopPropagation) {
-          e.stopPropagation();
-        } else {
-          e.cancelBubble = true; // IE8 及更早版本
-        }
-        
-        if (self.userPaused) {
-          self.togglePause(); 
-        }
-      });
-    }
-    
-    var mutedIndicator = document.getElementById('muted-indicator');
-    if (mutedIndicator) {
-      mutedIndicator.addEventListener('click', function(e) { 
-        // 阻止事件冒泡，避免觸發 flashcard 的點擊事件
-        if (e.stopPropagation) {
-          e.stopPropagation();
-        } else {
-          e.cancelBubble = true; // IE8 及更早版本
-        }
-        
-        self.toggleVoice(); 
-      });
-    }
-    
-    this.setupQuickTimerDock();
 
+    bindClick('flashcard', function(e) { self.handleFlashcardClick(e); });
+    bindClick('next-btn', function() { self.nextWord(); });
+    bindClick('prev-btn', function() { self.previousWord(); });
+    bindClick('voice-toggle-btn', function() { self.toggleVoice(); });
+    bindClick('pause-btn', function() { self.togglePause(); });
+    bindClick('restore-btn', function() { self.cancelRemoval(); });
+
+    // 指示器疊在卡片上，阻止冒泡以免同時觸發卡片點擊
+    bindClick('paused-indicator', function(e) {
+      e.stopPropagation();
+      if (self.userPaused) self.togglePause();
+    });
+    bindClick('muted-indicator', function(e) {
+      e.stopPropagation();
+      self.toggleVoice();
+    });
+
+    this.setupQuickTimerDock();
   };
 
   FlashcardApp.prototype.setupQuickTimerDock = function() {
-    var self = this;
     var dock = document.getElementById('quick-timer-dock');
     var inner = dock ? dock.querySelector('.quick-timer-dock-inner') : null;
-    var touchBtn = document.getElementById('quick-timer-touch-toggle');
-    var delaySlider = document.getElementById('quick-delay-setting');
-    var smartCb = document.getElementById('quick-smart-timer-setting');
-    if (!dock || !inner) {
+    if (!dock || !inner) return;
+
+    this._setupQuickTimerPanel(dock, inner);
+    this._setupQuickTimerControls();
+  };
+
+  /** 快速計時面板的展開／收合：滑鼠裝置用 hover，觸控裝置用按鈕與點擊外部。 */
+  FlashcardApp.prototype._setupQuickTimerPanel = function(dock, inner) {
+    var EXPANDED_CLASS = 'quick-timer-dock--expanded';
+    var isTouchUi = 'ontouchstart' in window ||
+      (!!window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches);
+
+    function setExpanded(on) { dock.classList.toggle(EXPANDED_CLASS, on); }
+
+    inner.addEventListener('click', function(e) { e.stopPropagation(); });
+    bindClick('quick-timer-touch-toggle', function(e) {
+      e.stopPropagation();
+      setExpanded(!dock.classList.contains(EXPANDED_CLASS));
+    });
+
+    if (isTouchUi) {
+      dock.classList.add('quick-timer-dock--touch');
+      document.addEventListener('click', function(e) {
+        if (!dock.contains(e.target)) setExpanded(false);
+      });
       return;
     }
 
     var leaveTimer = null;
-    var HOVER_LEAVE_MS = 320;
-
-    function isTouchUi() {
-      try {
-        if (window.matchMedia) {
-          if (window.matchMedia('(hover: none)').matches) {
-            return true;
-          }
-          if (window.matchMedia('(pointer: coarse)').matches) {
-            return true;
-          }
-        }
-      } catch (e) {}
-      return 'ontouchstart' in window;
-    }
-
-    if (isTouchUi()) {
-      if (dock.className.indexOf('quick-timer-dock--touch') === -1) {
-        dock.className = (dock.className + ' quick-timer-dock--touch').replace(/^\s+/, '');
-      }
-    }
-
-    function setExpanded(on) {
-      if (on) {
-        if (dock.className.indexOf('quick-timer-dock--expanded') === -1) {
-          dock.className = (dock.className + ' quick-timer-dock--expanded').replace(/^\s+/, '');
-        }
-      } else {
-        dock.className = dock.className.replace(/\bquick-timer-dock--expanded\b/g, '').replace(/\s{2,}/g, ' ').replace(/^\s+|\s+$/g, '');
-      }
-    }
-
-    function isExpanded() {
-      return dock.className.indexOf('quick-timer-dock--expanded') !== -1;
-    }
-
-    if (dock.className.indexOf('quick-timer-dock--touch') === -1) {
-      inner.addEventListener('mouseenter', function() {
-        if (leaveTimer) {
-          clearTimeout(leaveTimer);
-          leaveTimer = null;
-        }
-        setExpanded(true);
-      });
-      inner.addEventListener('mouseleave', function() {
-        leaveTimer = setTimeout(function() {
-          leaveTimer = null;
-          setExpanded(false);
-        }, HOVER_LEAVE_MS);
-      });
-    }
-
-    if (touchBtn) {
-      touchBtn.addEventListener('click', function(e) {
-        if (e.stopPropagation) {
-          e.stopPropagation();
-        } else {
-          e.cancelBubble = true;
-        }
-        setExpanded(!isExpanded());
-      });
-    }
-
-    inner.addEventListener('click', function(e) {
-      if (e.stopPropagation) {
-        e.stopPropagation();
-      } else {
-        e.cancelBubble = true;
-      }
+    inner.addEventListener('mouseenter', function() {
+      clearTimeout(leaveTimer);
+      setExpanded(true);
     });
+    inner.addEventListener('mouseleave', function() {
+      leaveTimer = setTimeout(function() { setExpanded(false); }, APP_CONSTANTS.QUICK_TIMER_LEAVE_MS);
+    });
+  };
 
-    function formatDelayDisplay(val) {
-      var step = delaySlider ? parseFloat(delaySlider.step) || 0.5 : 0.5;
-      var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
-      return parseFloat(val.toFixed(decimalPlaces));
-    }
-
-    function applyQuickDelayFromSlider() {
-      if (!delaySlider) {
-        return;
-      }
-      self.settings.delayTime = parseFloat(delaySlider.value);
+  FlashcardApp.prototype._setupQuickTimerControls = function() {
+    var self = this;
+    function saveAndApply() {
       self.saveSettings();
       self.applySettings();
     }
 
-    function applyQuickSmartFromCb() {
-      if (!smartCb) {
-        return;
-      }
-      self.settings.smartTimerEnabled = smartCb.checked;
-      self.saveSettings();
-      self.applySettings();
-    }
-
+    var delaySlider = document.getElementById('quick-delay-setting');
     if (delaySlider) {
       delaySlider.addEventListener('input', function() {
-        var value = parseFloat(delaySlider.value);
-        self.settings.delayTime = value;
+        self.settings.delayTime = parseFloat(delaySlider.value);
         var delayValueEl = document.getElementById('quick-delay-value');
-        if (delayValueEl) {
-          delayValueEl.textContent = formatDelayDisplay(value);
-        }
+        if (delayValueEl) delayValueEl.textContent = formatSliderValue(delaySlider, self.settings.delayTime);
       });
       delaySlider.addEventListener('change', function() {
-        applyQuickDelayFromSlider();
+        self.settings.delayTime = parseFloat(delaySlider.value);
+        saveAndApply();
       });
     }
 
-    if (smartCb) {
-      smartCb.addEventListener('change', function() {
-        applyQuickSmartFromCb();
-      });
-    }
-
-    if (dock.className.indexOf('quick-timer-dock--touch') !== -1) {
-      document.addEventListener('click', function quickDockDocClick(e) {
-        if (!isExpanded()) {
-          return;
-        }
-        var t = e.target;
-        if (!t) {
-          return;
-        }
-        if (dock.contains(t)) {
-          return;
-        }
-        setExpanded(false);
+    var smartToggle = document.getElementById('quick-smart-timer-setting');
+    if (smartToggle) {
+      smartToggle.addEventListener('change', function() {
+        self.settings.smartTimerEnabled = smartToggle.checked;
+        saveAndApply();
       });
     }
   };
   
+  /**
+   * 選單項目 id → 要呼叫的方法；新增／移除選單項目只需編輯此表。
+   *  - args：傳給方法的參數
+   *  - keepPause：關閉選單時維持暫停（交接給接著開啟的視窗）
+   *  - closesMenuItself：方法內部自行關閉選單
+   */
+  FlashcardApp.MENU_ACTIONS = {
+    'restart-btn':           { method: 'confirmRestart' },
+    'fullscreen-btn':        { method: 'toggleFullscreen' },
+    'sheet-settings-btn':    { method: 'openSheetSettings' },
+    'voice-settings-btn':    { method: 'openVoiceSettings' },
+    'settings-btn':          { method: 'openSettings' },
+    'quick-mode-1-btn':      { method: 'applyQuickMode', args: [1], closesMenuItself: true },
+    'quick-mode-2-btn':      { method: 'applyQuickMode', args: [2], closesMenuItself: true },
+    'quick-mode-3-btn':      { method: 'applyQuickMode', args: [3], closesMenuItself: true },
+    'quick-mode-4-btn':      { method: 'applyQuickMode', args: [4], closesMenuItself: true },
+    'quick-mode-5-btn':      { method: 'applyQuickMode', args: [5], closesMenuItself: true },
+    'export-btn':            { method: 'openExportModal' },
+    'difficulty-filter-btn': { method: 'openDifficultyFilterModal' },
+    'review-filter-btn':     { method: 'openReviewFilterModal' },
+    'must-spell-filter-btn': { method: 'toggleMustSpellFilter' },
+    'type-filter-btn':       { method: 'openTypeFilterModal' },
+    'tag-filter-btn':        { method: 'openTagFilterModal' },
+    'edit-word-btn':         { method: 'openEditWordModal' },
+    'search-word-btn':       { method: 'openSearchWordModal', keepPause: true },
+    'srs-review-btn':        { method: 'openSrsReviewModal' },
+    'quick-quiz-btn':        { method: 'startQuiz', args: ['quick'] },
+    'full-quiz-btn':         { method: 'startQuiz', args: ['full'] },
+    'listen-choose-btn':     { method: 'startListeningQuiz', args: ['choose'] },
+    'listen-spell-btn':      { method: 'startListeningQuiz', args: ['spell'] }
+  };
+
   FlashcardApp.prototype.setupMenuListeners = function() {
-    
     var self = this;
-    var menuBtn = document.getElementById('menu-btn');
-    var menuDropdown = document.getElementById('menu-dropdown');
-    
-    if (!menuBtn || !menuDropdown) {
+    if (!document.getElementById('menu-btn') || !document.getElementById('menu-dropdown')) {
       console.error('找不到選單元素');
       return;
     }
-    
+
     // 工具列隱藏後，透過滑鼠離開或觸控重新顯示
     var controlsWrapper = document.querySelector('.controls-wrapper');
     if (controlsWrapper) {
-      controlsWrapper.addEventListener('mouseleave', function() {
-        controlsWrapper.classList.remove('force-hide');
-      });
-      controlsWrapper.addEventListener('touchstart', function() {
-        controlsWrapper.classList.remove('force-hide');
-      });
+      var showControls = function() { controlsWrapper.classList.remove('force-hide'); };
+      controlsWrapper.addEventListener('mouseleave', showControls);
+      controlsWrapper.addEventListener('touchstart', showControls);
     }
-    
+
     document.addEventListener('click', function(e) {
       var target = e.target;
-      var isSelectRelated = false;
-      
-      var element = target;
-      while (element && element !== document.body) {
-        if (element.tagName === 'SELECT' || 
-            element.tagName === 'OPTION' ||
-            (element.classList && (
-              element.classList.contains('modal') ||
-              element.classList.contains('modal-content') ||
-              element.classList.contains('setting-control') ||
-              element.classList.contains('font-preview')))) {
-          isSelectRelated = true;
-          break;
-        }
-        element = element.parentElement;
-      }
-      
-      if (isSelectRelated) {
-        return;
-      }
-      
-      if (e.target.id === 'menu-btn' || e.target.closest('#menu-btn')) {
+      if (!target || !target.closest) return;
+      // modal 與下拉選單內的點擊不影響主選單
+      if (target.closest('select, option, .modal, .modal-content, .setting-control, .font-preview')) return;
+
+      if (target.closest('#menu-btn')) {
         e.stopPropagation();
         self.toggleMenu();
-        return;
-      }
-      
-      if (e.target.closest('#menu-dropdown')) {
+      } else if (target.closest('#menu-dropdown')) {
         e.stopPropagation();
-
-        var flyoutTrigger = e.target.closest('.menu-flyout-trigger');
-        if (flyoutTrigger) {
-          var flyout = flyoutTrigger.parentElement;
-          if (flyout && flyout.classList.contains('menu-flyout')) {
-            self.toggleFlyout(flyout);
-          }
-          return;
-        }
-
-        // 資料驅動的選單動作對照表（新增/移除選單項目只需編輯此表）
-        var menuActions = {
-          'restart-btn':          function() { self.confirmRestart(); },
-          'fullscreen-btn':       function() { self.toggleFullscreen(); },
-          'sheet-settings-btn':   function() { self.openSheetSettings(); },
-          'voice-settings-btn':   function() { self.openVoiceSettings(); },
-          'settings-btn':         function() { self.openSettings(); },
-          'quick-mode-1-btn':     function() { self.applyQuickMode(1); },
-          'quick-mode-2-btn':     function() { self.applyQuickMode(2); },
-          'quick-mode-3-btn':     function() { self.applyQuickMode(3); },
-          'quick-mode-4-btn':     function() { self.applyQuickMode(4); },
-          'quick-mode-5-btn':     function() { self.applyQuickMode(5); },
-          'export-btn':           function() { self.openExportModal(); },
-          'difficulty-filter-btn': function() { self.openDifficultyFilterModal(); },
-          'review-filter-btn':    function() { self.openReviewFilterModal(); },
-          'must-spell-filter-btn': function() { self.toggleMustSpellFilter(); },
-          'type-filter-btn':      function() { self.openTypeFilterModal(); },
-          'tag-filter-btn':       function() { self.openTagFilterModal(); },
-          'edit-word-btn':        function() { self.openEditWordModal(); },
-          'search-word-btn':      function() { self.openSearchWordModal(); },
-          'srs-review-btn':       function() { self.openSrsReviewModal(); },
-          'quick-quiz-btn':       function() { self.startQuiz('quick'); },
-          'full-quiz-btn':        function() { self.startQuiz('full'); },
-          'listen-choose-btn':    function() { self.startListeningQuiz('choose'); },
-          'listen-spell-btn':     function() { self.startListeningQuiz('spell'); }
-        };
-
-        // 解析點擊目標 ID（含 srs-review-btn 子元素相容）
-        var targetId = e.target.id;
-        if (!menuActions[targetId] && e.target.parentElement && e.target.parentElement.id === 'srs-review-btn') {
-          targetId = 'srs-review-btn';
-        }
-
-        var action = menuActions[targetId];
-        if (action) {
-          // quick-mode 按鈕不需要先 closeMenu（applyQuickMode 內部會呼叫）
-          if (targetId.indexOf('quick-mode') !== 0) {
-            // 從選單開啟搜尋單字時勿恢復計時：選單開啟時會暫停，closeMenu 預設會解除暫停
-            self.closeMenu(targetId === 'search-word-btn');
-          }
-          action();
-        }
-        return;
+        self._handleMenuItemClick(target);
+      } else {
+        self.closeMenu();
       }
-
-      // 點擊其他地方關閉選單（但排除select相關元素）
-      self.closeMenu();
     });
-  
+  };
+
+  FlashcardApp.prototype._handleMenuItemClick = function(target) {
+    var flyoutTrigger = target.closest('.menu-flyout-trigger');
+    if (flyoutTrigger) {
+      var flyout = flyoutTrigger.parentElement;
+      if (flyout && flyout.classList.contains('menu-flyout')) this.toggleFlyout(flyout);
+      return;
+    }
+
+    var item = target.closest('button[id]');
+    var action = item && FlashcardApp.MENU_ACTIONS[item.id];
+    if (!action) return;
+    if (!action.closesMenuItself) this.closeMenu(!!action.keepPause);
+    this[action.method].apply(this, action.args || []);
   };
   
 
@@ -466,12 +312,12 @@
   
   FlashcardApp.prototype.setupProgressAndExportListeners = function() {
     var self = this;
-  
+
     var progressArea = document.getElementById('progress-area');
     if (progressArea) {
       var newProgressArea = progressArea.cloneNode(true);
       progressArea.parentNode.replaceChild(newProgressArea, progressArea);
-  
+
       newProgressArea.addEventListener('click', function(e) {
         if (e.target && e.target.id === 'clear-filters-btn') return;
         self.increaseDifficulty();
@@ -480,29 +326,15 @@
       console.error('找不到 progress-area 元素');
     }
 
-    var clearFiltersBtn = document.getElementById('clear-filters-btn');
-    if (clearFiltersBtn) {
-      clearFiltersBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        self.clearAllFilters();
-      });
-    }
-  
-    var closeExportModal = document.getElementById('close-export-modal');
-    var cancelExport = document.getElementById('cancel-export');
-    var confirmExport = document.getElementById('confirm-export');
-  
-    if (closeExportModal) {
-      closeExportModal.addEventListener('click', function() { self.closeExportModal(); });
-    }
-    if (cancelExport) {
-      cancelExport.addEventListener('click', function() { self.closeExportModal(); });
-    }
-    if (confirmExport) {
-      confirmExport.addEventListener('click', function() { self.confirmExport(); });
-    }
-  
-    
+    bindClick('clear-filters-btn', function(e) {
+      e.stopPropagation();
+      self.clearAllFilters();
+    });
+
+    var closeExport = function() { self.closeExportModal(); };
+    bindClick('close-export-modal', closeExport);
+    bindClick('cancel-export', closeExport);
+    bindClick('confirm-export', function() { self.confirmExport(); });
   };
 
   // ESC 鍵：由上而下關閉最頂層開啟的 modal，回傳是否有 modal 被關閉

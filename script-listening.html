@@ -168,7 +168,6 @@
     var restartBtn = document.getElementById('listening-restart');
     var finishBtn = document.getElementById('listening-finish');
     var speakerIcon = document.getElementById('listening-speaker-icon');
-    var spellInput = document.getElementById('listening-spell-input');
 
     if (closeBtn) closeBtn.addEventListener('click', function() {
       self.closeListeningModal();
@@ -181,31 +180,8 @@
     });
     if (finishBtn) finishBtn.addEventListener('click', function() { self.closeListeningModal(); });
     if (speakerIcon) speakerIcon.addEventListener('click', function() { self._playListeningAudio(); });
-    if (spellInput) {
-      // IME（中文輸入法）選字過程中按下的 Enter 不應送出答案：
-      // Safari 會以 keyCode 13 + isComposing=true 派發，半組字會被
-      // 誤判為錯誤答案並鎖死本題（與 script-edit-word 的防護同一模式）
-      spellInput._isComposingIme = false;
-      spellInput.addEventListener('compositionstart', function() {
-        this._isComposingIme = true;
-      });
-      spellInput.addEventListener('compositionend', function() {
-        var el = this;
-        el._isComposingIme = false;
-        // compositionend 後瀏覽器可能緊接派發 keydown(Enter)，
-        // 短旗標避免誤觸送出
-        el._justFinishedComposition = true;
-        setTimeout(function() { el._justFinishedComposition = false; }, 50);
-      });
-      spellInput.addEventListener('keydown', function(e) {
-        if (e.keyCode !== 13 && e.key !== 'Enter') return;
-        if (this._isComposingIme || this._justFinishedComposition) return;
-        if (e.isComposing === true || e.keyCode === 229) return;
-        e.preventDefault();
-        e.stopPropagation();
-        self._submitListeningSpell();
-      });
-    }
+    // 選字中的 Enter 若送出答案，半組字會被判錯並鎖死本題
+    bindImeSafeEnter(document.getElementById('listening-spell-input'), function() { self._submitListeningSpell(); });
 
     document.addEventListener('keydown', function(e) {
       if (!self.listeningState || !self.listeningState.isActive) return;

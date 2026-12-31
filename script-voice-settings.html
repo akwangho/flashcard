@@ -12,38 +12,26 @@
    */
 
   FlashcardApp.prototype.openVoiceSettings = function() {
-    var modal = openModalById(this, 'voice-settings-modal');
-    if (modal) {
-      
-      var speechEnabledSetting = document.getElementById('speech-enabled-setting');
-      var voiceRateSetting = document.getElementById('voice-rate-setting');
-      var voiceRateValue = document.getElementById('voice-rate-value');
-      var spellOutLettersSetting = document.getElementById('spell-out-letters-setting');
-      var chineseSpeechEnabledSetting = document.getElementById('chinese-speech-enabled-setting');
-      
-      if (speechEnabledSetting) speechEnabledSetting.checked = this.voiceSettings.enabled;
-      if (voiceRateSetting) voiceRateSetting.value = this.voiceSettings.rate;
-      if (voiceRateValue) {
-        // 修復浮點數精度問題
-        var step = parseFloat(voiceRateSetting.step) || 0.1;
-        var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
-        var formattedRate = parseFloat(this.voiceSettings.rate.toFixed(decimalPlaces));
-        voiceRateValue.textContent = formattedRate;
-      }
-      if (spellOutLettersSetting) spellOutLettersSetting.checked = this.voiceSettings.spellOutLetters || false;
-      var spellOutScopeSetting = document.getElementById('spell-out-scope-setting');
-      if (spellOutScopeSetting) spellOutScopeSetting.value = this.voiceSettings.spellOutScope || 'all';
-      this.updateSpellOutScopeVisibility();
-      if (chineseSpeechEnabledSetting) chineseSpeechEnabledSetting.checked = this.voiceSettings.chineseEnabled || false;
-      
-      var delaySpeechToggle = document.getElementById('delay-speech-setting');
-      if (delaySpeechToggle) delaySpeechToggle.checked = this.settings.delaySpeechInNormalMode;
-      
-      var listeningModeToggle = document.getElementById('listening-mode-setting');
-      if (listeningModeToggle) listeningModeToggle.checked = this.settings.listeningMode;
-      
-      this.populateVoiceSelect();
+    if (!openModalById(this, 'voice-settings-modal')) return;
+
+    setChecked('speech-enabled-setting', this.voiceSettings.enabled);
+    setChecked('spell-out-letters-setting', this.voiceSettings.spellOutLetters);
+    setChecked('chinese-speech-enabled-setting', this.voiceSettings.chineseEnabled);
+    setChecked('delay-speech-setting', this.settings.delaySpeechInNormalMode);
+    setChecked('listening-mode-setting', this.settings.listeningMode);
+
+    var rateSlider = document.getElementById('voice-rate-setting');
+    var rateValue = document.getElementById('voice-rate-value');
+    if (rateSlider) {
+      rateSlider.value = this.voiceSettings.rate;
+      if (rateValue) rateValue.textContent = formatSliderValue(rateSlider, this.voiceSettings.rate);
     }
+
+    var spellOutScopeSetting = document.getElementById('spell-out-scope-setting');
+    if (spellOutScopeSetting) spellOutScopeSetting.value = this.voiceSettings.spellOutScope || 'all';
+    this.updateSpellOutScopeVisibility();
+
+    this.populateVoiceSelect();
   };
   
   FlashcardApp.prototype.closeVoiceSettings = function() {
@@ -60,69 +48,35 @@
   };
   
   FlashcardApp.prototype.previewVoice = function(voiceURI, sampleText) {
-    try {
-      if (!this.speechSynthesis) {
-        console.warn('語音合成API不可用');
-        return;
-      }
-      
-      if (this.chineseWaitInterval) {
-        clearInterval(this.chineseWaitInterval);
-        this.chineseWaitInterval = null;
-      }
-      
-      var self = this;
-      var play = function() {
-        var voiceRateSetting = document.getElementById('voice-rate-setting');
-        var rate = voiceRateSetting ? parseFloat(voiceRateSetting.value) : self.voiceSettings.rate;
-        
-        
-        var utterance = new SpeechSynthesisUtterance(sampleText);
-        utterance.rate = rate;
-        utterance.pitch = self.voiceSettings.pitch || 1;
-        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume || 1);
-        
-        var voices = self.speechSynthesis.getVoices();
-        var selectedVoice = null;
-        
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].voiceURI === voiceURI) {
-            selectedVoice = voices[i];
-            break;
-          }
-        }
-        
-        if (selectedVoice) {
-          utterance.voice = selectedVoice;
-          utterance.lang = selectedVoice.lang;
-        } else {
-          console.warn('找不到指定的語音:', voiceURI);
-        }
-        
-        // 添加錯誤處理
-        utterance.onerror = function(event) {
-          console.error('語音播放錯誤:', event.error);
-        };
-        
-        self.speechSynthesis.speak(utterance);
+    if (!this.speechSynthesis) {
+      console.warn('語音合成API不可用');
+      return;
+    }
+
+    var self = this;
+    var play = function() {
+      var rateSlider = document.getElementById('voice-rate-setting');
+      var rate = rateSlider ? parseFloat(rateSlider.value) : self.voiceSettings.rate;
+      var voice = self._findVoice(voiceURI);
+      if (!voice) console.warn('找不到指定的語音:', voiceURI);
+
+      var utterance = self._createUtterance(sampleText, rate, voice ? voice.lang : '', voice);
+      utterance.onerror = function(event) {
+        console.error('語音播放錯誤:', event.error);
       };
+      self.speechSynthesis.speak(utterance);
+    };
+
+    try {
+      this._clearChineseWait();
       // iOS Safari：cancel() 非同步，同一 tick 直接 speak() 會被一起清掉；
       // 開設定視窗時卡片語音可能還在播 → 等引擎停下來再預覽，避免預覽無聲
-      if (self._isSpeechBusy && self._isSpeechBusy()) {
-        // 先 bump 播放世代：字母拼讀鏈把「cancel 打斷」當成「字母唸完」，
-        // 不 bump 的話每個被打斷的字母 onerror 都會繼續拼下一個字母，
-        self._speechPlayId = (self._speechPlayId || 0) + 1;
-        self._speechSequenceActive = false;
-        if (self.chineseWaitInterval) {
-          clearInterval(self.chineseWaitInterval);
-          self.chineseWaitInterval = null;
-        }
-        if (self._chineseWaitTimeout) {
-          clearTimeout(self._chineseWaitTimeout);
-          self._chineseWaitTimeout = null;
-        }
-        try { self.speechSynthesis.cancel(); } catch (cancelError) {}
-        self._speakWhenSpeechIdle(play);
+      if (this._isSpeechBusy()) {
+        // 先更新播放世代，否則被打斷的字母拼讀會繼續拼下一個字母
+        this._speechPlayId = (this._speechPlayId || 0) + 1;
+        this._speechSequenceActive = false;
+        try { this.speechSynthesis.cancel(); } catch (cancelError) {}
+        this._speakWhenSpeechIdle(play);
       } else {
         play();
       }
@@ -132,174 +86,84 @@
   };
   
   FlashcardApp.prototype.saveVoiceSettingsAndClose = function() {
-    var speechEnabledSetting = document.getElementById('speech-enabled-setting');
-    var voiceRateSetting = document.getElementById('voice-rate-setting');
-    var voiceSelectSetting = document.getElementById('voice-select-setting');
-    var japaneseVoiceSelectSetting = document.getElementById('japanese-voice-select-setting');
-    var spellOutLettersSetting = document.getElementById('spell-out-letters-setting');
-    var chineseSpeechEnabledSetting = document.getElementById('chinese-speech-enabled-setting');
-    var chineseVoiceSelectSetting = document.getElementById('chinese-voice-select-setting');
-    var delaySpeechToggle = document.getElementById('delay-speech-setting');
-    
-    if (speechEnabledSetting) this.voiceSettings.enabled = speechEnabledSetting.checked;
-    if (voiceRateSetting) this.voiceSettings.rate = parseFloat(voiceRateSetting.value);
-    if (spellOutLettersSetting) this.voiceSettings.spellOutLetters = spellOutLettersSetting.checked;
+    var self = this;
+    function readChecked(id, target, key) {
+      var el = document.getElementById(id);
+      if (el) target[key] = el.checked;
+    }
+
+    readChecked('speech-enabled-setting', this.voiceSettings, 'enabled');
+    readChecked('spell-out-letters-setting', this.voiceSettings, 'spellOutLetters');
+    readChecked('chinese-speech-enabled-setting', this.voiceSettings, 'chineseEnabled');
+    readChecked('delay-speech-setting', this.settings, 'delaySpeechInNormalMode');
+    readChecked('listening-mode-setting', this.settings, 'listeningMode');
+
+    var rateSlider = document.getElementById('voice-rate-setting');
+    if (rateSlider) this.voiceSettings.rate = parseFloat(rateSlider.value);
     var spellOutScopeSetting = document.getElementById('spell-out-scope-setting');
     if (spellOutScopeSetting) this.voiceSettings.spellOutScope = spellOutScopeSetting.value;
-    if (chineseSpeechEnabledSetting) this.voiceSettings.chineseEnabled = chineseSpeechEnabledSetting.checked;
-    if (delaySpeechToggle) this.settings.delaySpeechInNormalMode = delaySpeechToggle.checked;
-    
-    var listeningModeToggle = document.getElementById('listening-mode-setting');
-    if (listeningModeToggle) this.settings.listeningMode = listeningModeToggle.checked;
-    
-    if (voiceSelectSetting) {
-      var selectedVoiceURI = voiceSelectSetting.value;
-      this.voiceSettings.voiceURI = selectedVoiceURI;
-      // speechSynthesis 可能不存在（舊 iOS/隱私模式）：直接跳過 lang 對應，
-      // 不得在這裡丟例外——後面的 saveSettings() 會被整個跳過，設定靜默消失
-      if (this.speechSynthesis) {
-        var voices = this.speechSynthesis.getVoices();
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].voiceURI === selectedVoiceURI) {
-            this.voiceSettings.lang = voices[i].lang;
-            break;
-          }
-        }
-      }
-    }
-    
-    if (japaneseVoiceSelectSetting) {
-      var selectedJapaneseVoiceURI = japaneseVoiceSelectSetting.value;
-      this.voiceSettings.japaneseVoiceURI = selectedJapaneseVoiceURI;
-      if (this.speechSynthesis) {
-        var voices = this.speechSynthesis.getVoices();
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].voiceURI === selectedJapaneseVoiceURI) {
-            this.voiceSettings.japaneseLang = voices[i].lang;
-            break;
-          }
-        }
-      }
-    }
-    
-    if (chineseVoiceSelectSetting) {
-      var selectedChineseVoiceURI = chineseVoiceSelectSetting.value;
-      this.voiceSettings.chineseVoiceURI = selectedChineseVoiceURI;
-      var voices = this.speechSynthesis.getVoices();
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].voiceURI === selectedChineseVoiceURI) {
-          this.voiceSettings.chineseLang = voices[i].lang;
-          break;
-        }
-      }
-    }
-    
+
+    FlashcardApp.VOICE_SELECTS.forEach(function(config) {
+      var select = document.getElementById(config.id);
+      if (!select) return;
+      self.voiceSettings[config.settingKey] = select.value;
+      var voice = self._findVoice(select.value);
+      if (voice) self.voiceSettings[config.langKey] = voice.lang;
+    });
+
     this.saveSettings();
     this.updateVoiceButtonState();
     this.closeVoiceSettings();
   };
   
+  /** 各語言的語音選單：選單 id、語音與語言的設定鍵、語言前綴與試聽句。 */
+  FlashcardApp.VOICE_SELECTS = [
+    {
+      id: 'voice-select-setting', settingKey: 'voiceURI', langKey: 'lang', langPrefixes: ['en'],
+      sample: 'Hello, this is a sample voice for English pronunciation.'
+    },
+    {
+      id: 'japanese-voice-select-setting', settingKey: 'japaneseVoiceURI', langKey: 'japaneseLang', langPrefixes: ['ja'],
+      sample: 'こんにちは、これは日本語の音声サンプルです。'
+    },
+    {
+      id: 'chinese-voice-select-setting', settingKey: 'chineseVoiceURI', langKey: 'chineseLang', langPrefixes: ['zh', 'cmn', 'yue'],
+      sample: '你好，這是中文語音範例。'
+    }
+  ];
+
   FlashcardApp.prototype.populateVoiceSelect = function() {
-    var voiceSelect = document.getElementById('voice-select-setting');
-    var japaneseVoiceSelect = document.getElementById('japanese-voice-select-setting');
-    // speechSynthesis 可能不存在（舊 iOS/隱私模式）：開啟語音設定不得因此崩潰
+    // speechSynthesis 可能不存在（隱私模式）：開啟語音設定不得因此崩潰
     var voices = this.speechSynthesis ? this.speechSynthesis.getVoices() : [];
-    var self = this;
-    var chineseVoiceSelect = document.getElementById('chinese-voice-select-setting');
-    
-    // change 監聽器只需註冊一次：這三個 select 是持久元素，而 populateVoiceSelect
-    if (!this._voiceSelectListenersSetup) {
-      this._voiceSelectListenersSetup = true;
-      if (voiceSelect) {
-        voiceSelect.addEventListener('change', function() {
-          self.previewVoice(voiceSelect.value, 'Hello, this is a sample voice for English pronunciation.');
-        });
+    // 選單是持久元素，change 監聽器只需註冊一次
+    var needsListeners = !this._voiceSelectListenersSetup;
+    this._voiceSelectListenersSetup = true;
+
+    FlashcardApp.VOICE_SELECTS.forEach(function(config) {
+      var select = document.getElementById(config.id);
+      if (!select) return;
+
+      if (needsListeners) {
+        var self = this;
+        select.addEventListener('change', function() { self.previewVoice(select.value, config.sample); });
       }
-      if (japaneseVoiceSelect) {
-        japaneseVoiceSelect.addEventListener('change', function() {
-          self.previewVoice(japaneseVoiceSelect.value, 'こんにちは、これは日本語の音声サンプルです。');
+      this.protectSelectElement(select);
+
+      var savedVoiceURI = this.voiceSettings[config.settingKey];
+      var matchingVoices = voices.filter(function(voice) {
+        return voice.lang && config.langPrefixes.some(function(prefix) {
+          return voice.lang.indexOf(prefix) === 0;
         });
-      }
-      if (chineseVoiceSelect) {
-        chineseVoiceSelect.addEventListener('change', function() {
-          self.previewVoice(chineseVoiceSelect.value, '你好，這是中文語音範例。');
-        });
-      }
-    }
-    
-    if (voiceSelect) {
-      // 保護select元素
-      this.protectSelectElement(voiceSelect);
-      
-      voiceSelect.innerHTML = '';
-      var englishVoices = voices.filter(function(v) { 
-        return v.lang && v.lang.indexOf('en') === 0; 
       });
-      
-      for (var i = 0; i < englishVoices.length; i++) {
-        var voice = englishVoices[i];
+      select.innerHTML = '';
+      matchingVoices.forEach(function(voice) {
         var option = document.createElement('option');
         option.value = voice.voiceURI;
         option.textContent = voice.name + ' (' + voice.lang + ')';
-        if (voice.voiceURI === this.voiceSettings.voiceURI) {
-          option.selected = true;
-        }
-        voiceSelect.appendChild(option);
-      }
-      
-      if (!voiceSelect.value && englishVoices.length > 0) {
-        voiceSelect.value = englishVoices[0].voiceURI;
-      }
-    }
-    
-    if (japaneseVoiceSelect) {
-      // 保護select元素
-      this.protectSelectElement(japaneseVoiceSelect);
-      
-      japaneseVoiceSelect.innerHTML = '';
-      var japaneseVoices = voices.filter(function(v) { 
-        return v.lang && v.lang.indexOf('ja') === 0; 
+        option.selected = voice.voiceURI === savedVoiceURI;
+        select.appendChild(option);
       });
-      
-      for (var i = 0; i < japaneseVoices.length; i++) {
-        var voice = japaneseVoices[i];
-        var option = document.createElement('option');
-        option.value = voice.voiceURI;
-        option.textContent = voice.name + ' (' + voice.lang + ')';
-        if (voice.voiceURI === this.voiceSettings.japaneseVoiceURI) {
-          option.selected = true;
-        }
-        japaneseVoiceSelect.appendChild(option);
-      }
-      
-      if (!japaneseVoiceSelect.value && japaneseVoices.length > 0) {
-        japaneseVoiceSelect.value = japaneseVoices[0].voiceURI;
-      }
-    }
-    
-    if (chineseVoiceSelect) {
-      // 保護select元素
-      this.protectSelectElement(chineseVoiceSelect);
-      
-      chineseVoiceSelect.innerHTML = '';
-      var chineseVoices = voices.filter(function(v) { 
-        return v.lang && (v.lang.indexOf('zh') === 0 || v.lang.indexOf('cmn') === 0 || v.lang.indexOf('yue') === 0); 
-      });
-      
-      for (var i = 0; i < chineseVoices.length; i++) {
-        var voice = chineseVoices[i];
-        var option = document.createElement('option');
-        option.value = voice.voiceURI;
-        option.textContent = voice.name + ' (' + voice.lang + ')';
-        if (voice.voiceURI === this.voiceSettings.chineseVoiceURI) {
-          option.selected = true;
-        }
-        chineseVoiceSelect.appendChild(option);
-      }
-      
-      if (!chineseVoiceSelect.value && chineseVoices.length > 0) {
-        chineseVoiceSelect.value = chineseVoices[0].voiceURI;
-      }
-    }
+      if (!select.value && matchingVoices.length > 0) select.value = matchingVoices[0].voiceURI;
+    }, this);
   };
 </script>

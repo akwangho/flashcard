@@ -225,32 +225,11 @@ describe('saveSettingsAndClose', function() {
   });
 });
 
-describe('resetSettings', function() {
-  var app;
+describe('factory defaults', function() {
+  test('a new app starts with the documented settings and voiceSettings', function() {
+    localStorage.clear();
+    var app = new FlashcardApp();
 
-  beforeAll(function() {
-    setup.bootstrapApp();
-  });
-
-  beforeEach(function() {
-    app = new FlashcardApp();
-    app.applySettings = jest.fn();
-    app.saveSettings = jest.fn();
-    app.closeSettings = jest.fn();
-  });
-
-  test('restores default settings and voiceSettings', function() {
-    app.settings.delayTime = 99;
-    app.settings.displayMode = 'chinese-first';
-    app.settings.listeningMode = true;
-    app.settings.carouselMemoryMode = true;
-    app.settings.showTimerProgressBar = false;
-    app.voiceSettings.chineseEnabled = true;
-    app.voiceSettings.spellOutLetters = true;
-
-    app.resetSettings();
-
-    // resetSettings 的預設值必須與 script-settings.html 的工廠預設一致（4.5 秒）
     expect(app.settings.delayTime).toBe(4.5);
     expect(app.settings.displayMode).toBe('english-first');
     expect(app.settings.listeningMode).toBe(false);

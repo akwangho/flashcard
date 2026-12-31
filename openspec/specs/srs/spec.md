@@ -44,12 +44,13 @@ The system SHALL adjust the box level and next-review interval based on difficul
 
 ### Requirement: Due Date Detection
 
-The system SHALL determine which words are due for review.
+The system SHALL classify each word's review status for display in the quick-review priority list.
 
-#### Scenario: Due word criteria
+#### Scenario: Classification criteria
 
-- **WHEN** a word has SRS data with `nextReview ≤ today`, or has no SRS data at all
-- **THEN** it is considered due for review
+- **WHEN** a word has never been reviewed and has `difficultyLevel > 0`, or has no SRS data and is either never reviewed or has `difficultyLevel > 0`
+- **THEN** it is classified as 不熟/全新
+- **AND** otherwise a word without SRS data is 已熟悉, one with `nextReview ≤ today` is SRS到期, and one with a later `nextReview` is 未到期
 
 ### Requirement: SRS Update Triggers
 

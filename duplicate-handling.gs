@@ -333,122 +333,53 @@
   }
 
   /**
-  * 在記憶體中自動處理重複單字（不修改Google Sheet）
+  * 在記憶體中自動處理重複單字（不修改 Google Sheet）：每組保留第一個並合併中繼資料，
+  * 中文不同時把所有定義編號合併。前端對應為 script-duplicates.html 的 processDuplicatesInMemory。
   */
   function autoHandleSkippedDuplicatesInMemory(allWords, duplicates) {
     try {
-      console.log('在記憶體中自動處理重複單字，總數:', duplicates.length);
-      
-      const results = [];
-      const wordsToRemove = new Set(); // 記錄要從記憶體中移除的單字ID
-      const wordsToModify = new Map(); // 記錄要修改定義的單字ID和新定義
-      
-      for (let i = 0; i < duplicates.length; i++) {
-        const duplicate = duplicates[i];
-        console.log('處理重複單字:', duplicate.english, '是否相同定義:', duplicate.isSameDefinition);
-        
+      const removedIds = new Set();
+      const mergesByKeptId = new Map();
+
+      const results = duplicates.map(duplicate => {
+        const [keptWord, ...removedWords] = duplicate.words;
+        removedWords.forEach(word => removedIds.add(word.id));
+
+        const result = { english: duplicate.english, success: true, removedCount: removedWords.length };
+        const changes = mergeDuplicateMetadata(duplicate.words);
         if (duplicate.isSameDefinition) {
-          // 中文意義相同：保留第一個工作表的，移除其他（仍合併中繼資料避免遺失欄位）
-          const keepWord = duplicate.words[0]; // 第一個工作表的
-          const removeWords = duplicate.words.slice(1); // 其他工作表的
-          
-          console.log('相同定義，保留第一個工作表:', keepWord.sheetName);
-          
-          wordsToModify.set(keepWord.id, { chinese: null, group: duplicate.words });
-          
-          removeWords.forEach(word => {
-            wordsToRemove.add(word.id);
-          });
-          
-          results.push({
-            english: duplicate.english,
-            action: 'keep_first',
-            success: true,
-            keptSheet: keepWord.sheetName,
-            removedCount: removeWords.length
-          });
+          result.action = 'keep_first';
+          result.keptSheet = keptWord.sheetName;
         } else {
-          const targetWord = duplicate.words[0]; // 第一個工作表的作為目標
-          const mergeWords = duplicate.words.slice(1); // 其他工作表的合併進來
-          
-          console.log('不同定義，合併到第一個工作表:', targetWord.sheetName);
-          
-          const allDefinitions = duplicate.words.map((w, index) => 
-            `${index + 1}. ${w.chinese.trim()}`
-          );
-          const mergedDefinition = allDefinitions.join('\n');
-          
-          wordsToModify.set(targetWord.id, { chinese: mergedDefinition, group: duplicate.words });
-          
-          mergeWords.forEach(word => {
-            wordsToRemove.add(word.id);
-          });
-          
-          results.push({
-            english: duplicate.english,
-            action: 'merge_to_first',
-            success: true,
-            targetSheet: targetWord.sheetName,
-            mergedDefinition: mergedDefinition,
-            removedCount: mergeWords.length
-          });
+          changes.chinese = duplicate.words.map((w, index) => `${index + 1}. ${w.chinese.trim()}`).join('\n');
+          result.action = 'merge_to_first';
+          result.targetSheet = keptWord.sheetName;
+          result.mergedDefinition = changes.chinese;
         }
-      }
-      
-      // 處理單字陣列：移除重複項目並合併定義與中繼資料
-      const processedWords = [];
-      for (let i = 0; i < allWords.length; i++) {
-        const word = allWords[i];
-        
-        if (wordsToRemove.has(word.id)) {
-          // 跳過要移除的單字
-          continue;
-        }
-        
-        if (wordsToModify.has(word.id)) {
-          const mod = wordsToModify.get(word.id);
-          const merged = mergeDuplicateMetadata(mod.group);
-          const modifiedWord = { ...word };
-          modifiedWord.difficultyLevel = merged.difficultyLevel;
-          modifiedWord.image = merged.image;
-          modifiedWord.mustSpell = merged.mustSpell;
-          modifiedWord.tags = merged.tags;
-          if (mod.chinese) {
-            modifiedWord.chinese = mod.chinese;
-          }
-          processedWords.push(modifiedWord);
-        } else {
-          processedWords.push(word);
-        }
-      }
-      
-      const successCount = results.filter(r => r.success).length;
-      const removedCount = wordsToRemove.size;
-      
-      console.log('記憶體處理完成，成功:', successCount, '總數:', results.length, '移除單字數:', removedCount);
-      console.log('處理前單字數:', allWords.length, '處理後單字數:', processedWords.length);
-      
+        mergesByKeptId.set(keptWord.id, changes);
+        return result;
+      });
+
+      const processedWords = allWords
+        .filter(word => !removedIds.has(word.id))
+        .map(word => mergesByKeptId.has(word.id) ? { ...word, ...mergesByKeptId.get(word.id) } : word);
+
+      console.log('記憶體去重完成，處理組數:', results.length, '移除單字數:', removedIds.size);
       return {
         success: true,
         processedWords: processedWords,
         results: results,
-        successCount: successCount,
+        successCount: results.length,
         totalCount: results.length,
         originalCount: allWords.length,
         processedCount: processedWords.length,
-        removedCount: removedCount
+        removedCount: removedIds.size
       };
     } catch (error) {
       console.error('記憶體自動處理重複單字失敗:', error);
-      return {
-        success: false,
-        error: error.message,
-        processedWords: allWords // 失敗時返回原始單字
-      };
+      return { success: false, error: error.message, processedWords: allWords }; // 失敗時沿用原始單字
     }
   }
-
-
 
   /**
   * 載入單字時包含重複偵測

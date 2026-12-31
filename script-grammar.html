@@ -29,6 +29,10 @@
     return false;
   };
 
+  FlashcardApp.prototype._grammarTermHasAnyTag = function(term, tags) {
+    return tags.some(function(tag) { return this._grammarTermHasTag(term, tag); }, this);
+  };
+
   FlashcardApp.prototype._grammarTermText = function(term) {
     if (!term) return '';
     var text = (term.text || term.implicit || '').toLowerCase();
@@ -429,157 +433,97 @@
    */
   FlashcardApp.prototype._grammarApplyNounContextRules = function(units) {
     for (var i = 0; i < units.length; i++) {
-      if (units[i].role !== GRAMMAR_ROLE_VERB) continue;
+      if (units[i].role === GRAMMAR_ROLE_VERB && this._grammarIsNounUse(units, i)) units[i].role = null;
+    }
+  };
 
-      var word = this._grammarTermText(units[i].term);
-      var previous = i > 0 ? units[i - 1] : null;
-      var next = i + 1 < units.length ? units[i + 1] : null;
-      var previousTerm = previous ? previous.term : null;
-      var nextTerm = next ? next.term : null;
+  /** 被標成動詞的 units[i] 在上下文中是否其實不是動詞（名詞、形容詞、介系詞或固定片語）。 */
+  FlashcardApp.prototype._grammarIsNounUse = function(units, i) {
+    var word = this._grammarTermText(units[i].term);
+    var previous = units[i - 1] || null;
+    var previousTerm = previous && previous.term;
+    var nextTerm = units[i + 1] ? units[i + 1].term : null;
+    var previousWord = this._grammarTermText(previousTerm);
+    var nextWord = this._grammarTermText(nextTerm);
 
-      if (word === 'all' && nextTerm &&
-          (this._grammarTermHasTag(nextTerm, 'Possessive') ||
-           this._grammarTermHasTag(nextTerm, 'Noun') ||
-           this._grammarTermHasTag(nextTerm, 'Pronoun'))) {
-        units[i].role = null;
-        continue;
-      }
+    if (word === 'all' && this._grammarTermHasAnyTag(nextTerm, ['Possessive', 'Noun', 'Pronoun'])) return true;
 
-      if (GRAMMAR_COMMON_ADVERBS[word] && i === 0 && nextTerm) {
-        var afterNext = i + 2 < units.length ? units[i + 2] : null;
-        var adverbFollowedByNoun =
-          this._grammarTermHasTag(nextTerm, 'Noun') ||
-          (this._grammarTermHasTag(nextTerm, 'Determiner') && afterNext &&
-           this._grammarTermHasTag(afterNext.term, 'Noun'));
-        if (adverbFollowedByNoun) {
-          units[i].role = null;
-          continue;
-        }
-      }
-
-      if (word === 'like' && previousTerm && nextTerm &&
-          this._grammarTermHasTag(previousTerm, 'Noun')) {
-        var likeNextWord = this._grammarTermText(nextTerm);
-        var likeIsPreposition = likeNextWord === 'when' || likeNextWord === 'what' ||
-          likeNextWord === 'that' || likeNextWord === 'which';
-        if (!likeIsPreposition) continue;
-        units[i].role = null;
-        continue;
-      }
-
-      if (word === 'do' && previousTerm && i >= 2) {
-        var nominalObject = units[i - 2];
-        if (this._grammarTermText(previous.term) === 'to' &&
-            this._grammarTermHasTag(previous.term, 'Conjunction') &&
-            this._grammarTermHasTag(nominalObject.term, 'Noun')) {
-          var nominalWord = this._grammarTermText(nominalObject.term);
-          if (nominalWord === 'nothing' || nominalWord === 'something' ||
-              nominalWord === 'anything' || nominalWord === 'everything' ||
-              nominalWord === 'none') {
-            units[i].role = null;
-            continue;
-          }
-        }
-      }
-
-      if (word === 'better' && previousTerm &&
-          this._grammarTermHasTag(previousTerm, 'Determiner')) {
-        units[i].role = null;
-        continue;
-      }
-
-      if (word === 'made' && previousTerm && nextTerm &&
-          this._grammarTermText(previousTerm) === 'items' &&
-          this._grammarTermText(nextTerm) === 'of') {
-        units[i].role = null;
-        continue;
-      }
-      if (word === 'called' && previousTerm && nextTerm &&
-          this._grammarTermText(previousTerm) === 'way' &&
-          this._grammarTermHasTag(nextTerm, 'Determiner')) {
-        units[i].role = null;
-        continue;
-      }
-
-      if (word === 'shared' && next &&
-          this._grammarTermText(next.term) === 'bikes') {
-        units[i].role = null;
-        continue;
-      }
-
-      if (previousTerm && this._grammarTermHasTag(previousTerm, 'Noun') &&
-          previous.role !== GRAMMAR_ROLE_BE &&
-          previous.role !== GRAMMAR_ROLE_AUXILIARY &&
-          !this._grammarTermHasTag(previousTerm, 'Pronoun') &&
-          this._grammarTermHasTag(units[i].term, 'Gerund') &&
-          (!nextTerm || this._grammarTermHasTag(nextTerm, 'Preposition'))) {
-        units[i].role = null;
-        continue;
-      }
-
-      if (!GRAMMAR_NOUN_CONTEXT_WORDS[word]) continue;
-
-      // compromise 會同時給代名詞 Noun 標籤（us、my、they），
-      // 修飾語判斷必須排除 Pronoun，才不會把 `I shade my eyes` 的動詞誤清。
-      var hasPronounTag = function(term) {
-        return this._grammarTermHasTag(term, 'Pronoun');
-      }.bind(this);
-      var previousIsModifier = previousTerm && !hasPronounTag(previousTerm) &&
-        (this._grammarTermHasTag(previousTerm, 'Determiner') ||
-         this._grammarTermHasTag(previousTerm, 'Adjective') ||
-         this._grammarTermHasTag(previousTerm, 'Adverb') ||
-         this._grammarTermHasTag(previousTerm, 'Noun') ||
-         this._grammarTermHasTag(previousTerm, 'Preposition'));
-      var nextIsNoun = nextTerm && !hasPronounTag(nextTerm) &&
-        this._grammarTermHasTag(nextTerm, 'Noun');
-      var nextIsPreposition = nextTerm &&
-        (this._grammarTermHasTag(nextTerm, 'Preposition') ||
-         this._grammarTermHasTag(nextTerm, 'Particle'));
-      var atEnd = !nextTerm;
-
-      if (previousIsModifier && (atEnd || nextIsNoun)) {
-        units[i].role = null;
-        continue;
-      }
-
-      var previousIsObjectPronoun = false;
-      if (previousTerm &&
-          previous.role !== GRAMMAR_ROLE_BE &&
-          previous.role !== GRAMMAR_ROLE_AUXILIARY &&
-          hasPronounTag(previousTerm)) {
-        for (var p = i - 2; p >= 0; p--) {
-          var beforeTerm = units[p].term;
-          if (this._grammarTermHasTag(beforeTerm, 'Adverb') ||
-              this._grammarTermHasTag(beforeTerm, 'Negative')) {
-            continue;
-          }
-          var beforeRole = units[p].role;
-          previousIsObjectPronoun = beforeRole === GRAMMAR_ROLE_VERB ||
-            beforeRole === GRAMMAR_ROLE_BE ||
-            beforeRole === GRAMMAR_ROLE_AUXILIARY;
-          break;
-        }
-      }
-      if (previousIsObjectPronoun && (atEnd || nextIsPreposition)) {
-        units[i].role = null;
-        continue;
-      }
-
-      if (word === 'plans' && previousTerm && nextTerm &&
-          this._grammarTermHasTag(previousTerm, 'Noun') &&
-          (this._grammarTermText(next.term) === 'do' ||
-           this._grammarTermText(next.term) === 'does' ||
-           this._grammarTermText(next.term) === 'did')) {
-        units[i].role = null;
-        continue;
-      }
-
-      if (word === 'bikes' && previousTerm && nextTerm &&
-          this._grammarTermHasTag(previousTerm, 'PastTense') &&
-          this._grammarTermText(next.term) === 'to') {
-        units[i].role = null;
+    // 句首副詞修飾後面的名詞片語
+    if (GRAMMAR_COMMON_ADVERBS[word] && i === 0) {
+      var afterNext = units[i + 2] ? units[i + 2].term : null;
+      if (this._grammarTermHasTag(nextTerm, 'Noun') ||
+          (this._grammarTermHasTag(nextTerm, 'Determiner') && this._grammarTermHasTag(afterNext, 'Noun'))) {
+        return true;
       }
     }
+
+    if (word === 'like' && nextTerm && this._grammarTermHasTag(previousTerm, 'Noun')) {
+      return ['when', 'what', 'that', 'which'].includes(nextWord);
+    }
+
+    // nothing to do / something to do
+    if (word === 'do' && previousWord === 'to' && i >= 2 &&
+        this._grammarTermHasTag(previousTerm, 'Conjunction') &&
+        this._grammarTermHasTag(units[i - 2].term, 'Noun') &&
+        ['nothing', 'something', 'anything', 'everything', 'none']
+          .includes(this._grammarTermText(units[i - 2].term))) {
+      return true;
+    }
+
+    if (word === 'better' && this._grammarTermHasTag(previousTerm, 'Determiner')) return true;
+    if (word === 'made' && previousWord === 'items' && nextWord === 'of') return true;
+    if (word === 'called' && previousWord === 'way' && this._grammarTermHasTag(nextTerm, 'Determiner')) return true;
+    if (word === 'shared' && nextWord === 'bikes') return true;
+
+    // 名詞後的 V-ing 是後位修飾（the boy standing on ...），不是主要動詞
+    if (this._grammarTermHasTag(previousTerm, 'Noun') && !this._grammarTermHasTag(previousTerm, 'Pronoun') &&
+        previous.role !== GRAMMAR_ROLE_BE && previous.role !== GRAMMAR_ROLE_AUXILIARY &&
+        this._grammarTermHasTag(units[i].term, 'Gerund') &&
+        (!nextTerm || this._grammarTermHasTag(nextTerm, 'Preposition'))) {
+      return true;
+    }
+
+    return !!GRAMMAR_NOUN_CONTEXT_WORDS[word] && this._grammarIsNounContextWord(units, i);
+  };
+
+  /** 名詞／動詞同形字（GRAMMAR_NOUN_CONTEXT_WORDS）在 units[i] 是否作名詞使用。 */
+  FlashcardApp.prototype._grammarIsNounContextWord = function(units, i) {
+    var word = this._grammarTermText(units[i].term);
+    var previousTerm = units[i - 1] ? units[i - 1].term : null;
+    var nextTerm = units[i + 1] ? units[i + 1].term : null;
+    var nextWord = this._grammarTermText(nextTerm);
+
+    // compromise 會同時給代名詞 Noun 標籤（us、my、they），
+    // 修飾語判斷必須排除 Pronoun，才不會把 `I shade my eyes` 的動詞誤清。
+    var previousIsModifier = !this._grammarTermHasTag(previousTerm, 'Pronoun') &&
+      this._grammarTermHasAnyTag(previousTerm, ['Determiner', 'Adjective', 'Adverb', 'Noun', 'Preposition']);
+    var nextIsNoun = !this._grammarTermHasTag(nextTerm, 'Pronoun') && this._grammarTermHasTag(nextTerm, 'Noun');
+    if (previousIsModifier && (!nextTerm || nextIsNoun)) return true;
+
+    if ((!nextTerm || this._grammarTermHasAnyTag(nextTerm, ['Preposition', 'Particle'])) &&
+        this._grammarFollowsObjectPronoun(units, i)) {
+      return true;
+    }
+
+    if (word === 'plans' && this._grammarTermHasTag(previousTerm, 'Noun') &&
+        ['do', 'does', 'did'].includes(nextWord)) {
+      return true;
+    }
+    return word === 'bikes' && this._grammarTermHasTag(previousTerm, 'PastTense') && nextWord === 'to';
+  };
+
+  /** units[i] 前方是否為受詞代名詞，即代名詞之前（略過副詞與否定詞）已有動詞、BE 或助動詞。 */
+  FlashcardApp.prototype._grammarFollowsObjectPronoun = function(units, i) {
+    var previous = units[i - 1];
+    if (!previous || previous.role === GRAMMAR_ROLE_BE || previous.role === GRAMMAR_ROLE_AUXILIARY ||
+        !this._grammarTermHasTag(previous.term, 'Pronoun')) {
+      return false;
+    }
+    for (var p = i - 2; p >= 0; p--) {
+      if (this._grammarTermHasAnyTag(units[p].term, ['Adverb', 'Negative'])) continue;
+      return [GRAMMAR_ROLE_VERB, GRAMMAR_ROLE_BE, GRAMMAR_ROLE_AUXILIARY].includes(units[p].role);
+    }
+    return false;
   };
 
   /**

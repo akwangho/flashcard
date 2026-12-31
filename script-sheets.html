@@ -129,52 +129,43 @@
   };
   
   FlashcardApp.prototype.updateSheetLoadingUI = function(elements, isLoading) {
-    if (isLoading) {
-      // 隱藏非必要區塊，只保留工作表清單與底部按鈕
-      var hideIds = ['default-sheets-group', 'recent-sheets-group', 'sheet-id-group', 'load-sheets-group'];
-      for (var i = 0; i < hideIds.length; i++) {
-        var el = document.getElementById(hideIds[i]);
-        if (el) el.style.display = 'none';
-      }
-      
-      var progressContainer = document.getElementById('sheet-loading-progress-container');
-      if (!progressContainer) {
-        progressContainer = document.createElement('div');
-        progressContainer.id = 'sheet-loading-progress-container';
-        progressContainer.className = 'sheet-loading-progress';
-        elements.sheetsGroup.insertBefore(progressContainer, elements.sheetsList);
-      }
-      progressContainer.style.display = 'block';
-      progressContainer.innerHTML =
-        '<div class="progress-bar indeterminate"><div class="progress-fill" id="sheet-loading-fill"></div></div>' +
-        '<div class="loading-text" id="sheet-loading-text">正在連接 Google Sheet...</div>';
-      
-      elements.sheetsList.innerHTML = '';
-      elements.sheetsGroup.style.display = 'block';
-      elements.loadBtn.disabled = true;
-      elements.loadBtn.textContent = '載入中...';
-    } else {
-      var progressContainer = document.getElementById('sheet-loading-progress-container');
+    var progressContainer = document.getElementById('sheet-loading-progress-container');
+
+    if (!isLoading) {
       if (progressContainer) progressContainer.style.display = 'none';
-      
       this.isLoadingWordCounts = false;
       elements.loadBtn.disabled = false;
       elements.loadBtn.textContent = '載入工作表清單';
+      return;
     }
+
+    this._setSheetInputGroupsVisible(false);
+
+    if (!progressContainer) {
+      progressContainer = document.createElement('div');
+      progressContainer.id = 'sheet-loading-progress-container';
+      progressContainer.className = 'sheet-loading-progress';
+      elements.sheetsGroup.insertBefore(progressContainer, elements.sheetsList);
+    }
+    progressContainer.style.display = 'block';
+    progressContainer.innerHTML =
+      '<div class="progress-bar indeterminate"><div class="progress-fill" id="sheet-loading-fill"></div></div>' +
+      '<div class="loading-text" id="sheet-loading-text">正在連接 Google Sheet...</div>';
+
+    elements.sheetsList.innerHTML = '';
+    elements.sheetsGroup.style.display = 'block';
+    elements.loadBtn.disabled = true;
+    elements.loadBtn.textContent = '載入中...';
   };
   
   /**
-   * 失敗／逾時後恢復輸入區與載入按鈕（updateSheetLoadingUI(true) 隱藏的區塊）。
-   * 不復原的話錯誤訊息叫使用者「重試」，但 ID 輸入框與載入按鈕仍是
-   * display:none，只能關掉再重開設定視窗。
-   * 僅用於失敗路徑：成功路徑維持乾淨的工作表選取畫面。
+   * 顯示或隱藏工作表設定的輸入區塊。載入清單時隱藏以保持畫面乾淨；失敗／逾時
+   * 必須重新顯示，否則錯誤訊息叫使用者「重試」，ID 輸入框與載入按鈕卻不見了。
    */
-  FlashcardApp.prototype._showSheetInputGroups = function() {
-    var showIds = ['default-sheets-group', 'recent-sheets-group', 'sheet-id-group', 'load-sheets-group'];
-    for (var i = 0; i < showIds.length; i++) {
-      var el = document.getElementById(showIds[i]);
-      if (el) el.style.display = '';
-    }
+  FlashcardApp.prototype._setSheetInputGroupsVisible = function(visible) {
+    ['default-sheets-group', 'recent-sheets-group', 'sheet-id-group', 'load-sheets-group'].forEach(function(id) {
+      setElementVisible(id, visible);
+    });
   };
   
   FlashcardApp.prototype.performSheetListRequest = function(sheetId, elements) {
@@ -188,7 +179,7 @@
       console.error('連接 Google Sheet 超時 (' + APP_CONSTANTS.PHASE1_TIMEOUT_MS + 'ms)');
       elements.sheetsList.innerHTML = '<div class="error-text">連接超時，請檢查網路連接或重試</div>';
       self.updateSheetLoadingUI(elements, false);
-      self._showSheetInputGroups();
+      self._setSheetInputGroupsVisible(true);
     }, APP_CONSTANTS.PHASE1_TIMEOUT_MS);
     
     google.script.run
@@ -203,97 +194,72 @@
       .getSheetNamesOnly(sheetId);
   };
   
+  /** 第一階段：取得工作表名稱後先畫出清單，再載入各表字數。 */
   FlashcardApp.prototype.handlePhase1Success = function(result, elements, sheetId) {
-    
-    var spreadsheetName = result.spreadsheetName;
-    var sheetNames = result.sheetNames;
-    
     // 只排除明確的非教材工作表；文法與每個聽力工作表都必須可供勾選。
-    var excludedSheets = APP_CONSTANTS.EXCLUDED_SHEETS;
-    var filteredNames = [];
-    for (var i = 0; i < sheetNames.length; i++) {
-      var shouldExclude = excludedSheets.indexOf(sheetNames[i]) !== -1;
-      if (!shouldExclude) {
-        filteredNames.push(sheetNames[i]);
-      }
+    var sheetNames = result.sheetNames.filter(function(name) {
+      return APP_CONSTANTS.EXCLUDED_SHEETS.indexOf(name) === -1;
+    });
+
+    this.currentSpreadsheetName = result.spreadsheetName;
+    if (sheetId && result.spreadsheetName) {
+      this.addToSheetHistory(sheetId, result.spreadsheetName);
     }
-    sheetNames = filteredNames;
-    
-    var total = sheetNames.length;
-    
-    this.currentSpreadsheetName = spreadsheetName;
-    
-    if (sheetId && spreadsheetName) {
-      this.addToSheetHistory(sheetId, spreadsheetName);
-    }
-    
-    if (total === 0) {
+
+    if (sheetNames.length === 0) {
       elements.sheetsList.innerHTML = '<div class="error-text">沒有找到工作表</div>';
       this.updateSheetLoadingUI(elements, false);
-      this._showSheetInputGroups();
+      this._setSheetInputGroupsVisible(true);
       return;
     }
-    
-    this.availableSheets = [];
-    for (var i = 0; i < sheetNames.length; i++) {
-      this.availableSheets.push({ name: sheetNames[i], wordCount: null });
-    }
-    
+
+    this.availableSheets = sheetNames.map(function(name) { return { name: name, wordCount: null }; });
     this.isLoadingWordCounts = true;
-    
     this.renderSheetsList();
-    
-    var progressBar = document.querySelector('#sheet-loading-progress-container .progress-bar');
-    if (progressBar) {
-      progressBar.className = 'progress-bar'; // 移除 indeterminate
-    }
-    this.updateSheetLoadingProgress(0, total, '正在載入工作表資訊 0/' + total + '...');
-    
-    // Phase 2: 並行取得各工作表的單字數
+    this._loadSheetWordCounts(sheetNames, elements, sheetId);
+  };
+
+  /** 第二階段：並行取得各工作表的單字數並逐一更新清單。 */
+  FlashcardApp.prototype._loadSheetWordCounts = function(sheetNames, elements, sheetId) {
     var self = this;
+    var total = sheetNames.length;
     var completed = 0;
-    
-    var phase2Timeout = setTimeout(function() {
+
+    var progressBar = document.querySelector('#sheet-loading-progress-container .progress-bar');
+    if (progressBar) progressBar.classList.remove('indeterminate');
+    var showProgress = function() {
+      self.updateSheetLoadingProgress(completed, total, '正在載入工作表資訊 ' + completed + '/' + total + '...');
+    };
+    showProgress();
+
+    var timeout = setTimeout(function() {
       console.error('載入工作表資訊超時 (' + APP_CONSTANTS.PHASE2_TIMEOUT_MS + 'ms)');
-      self.isLoadingWordCounts = false;
       self.updateSheetLoadingUI(elements, false);
-      self._showSheetInputGroups();
+      self._setSheetInputGroupsVisible(true);
     }, APP_CONSTANTS.PHASE2_TIMEOUT_MS);
-    
-    for (var i = 0; i < sheetNames.length; i++) {
-      (function(name, index) {
-        google.script.run
-          .withSuccessHandler(function(countResult) {
-            if (self.availableSheets[index]) {
-              self.availableSheets[index].wordCount = countResult.wordCount;
-            }
-            self.updateSheetItemCount(index, countResult.wordCount);
-            
-            completed++;
-            self.updateSheetLoadingProgress(completed, total,
-              '正在載入工作表資訊 ' + completed + '/' + total + '...');
-            
-            if (completed >= total) {
-              clearTimeout(phase2Timeout);
-              self.updateSheetLoadingUI(elements, false);
-            }
-          })
-          .withFailureHandler(function(error) {
-            console.error('載入工作表單字數失敗:', name, error);
-            self.updateSheetItemCount(index, null);
-            
-            completed++;
-            self.updateSheetLoadingProgress(completed, total,
-              '正在載入工作表資訊 ' + completed + '/' + total + '...');
-            
-            if (completed >= total) {
-              clearTimeout(phase2Timeout);
-              self.updateSheetLoadingUI(elements, false);
-            }
-          })
-          .getSheetWordCount(sheetId, name);
-      })(sheetNames[i], i);
-    }
+
+    var completeSheet = function(index, wordCount) {
+      self.updateSheetItemCount(index, wordCount);
+      completed++;
+      showProgress();
+      if (completed >= total) {
+        clearTimeout(timeout);
+        self.updateSheetLoadingUI(elements, false);
+      }
+    };
+
+    sheetNames.forEach(function(name, index) {
+      google.script.run
+        .withSuccessHandler(function(countResult) {
+          if (self.availableSheets[index]) self.availableSheets[index].wordCount = countResult.wordCount;
+          completeSheet(index, countResult.wordCount);
+        })
+        .withFailureHandler(function(error) {
+          console.error('載入工作表單字數失敗:', name, error);
+          completeSheet(index, null);
+        })
+        .getSheetWordCount(sheetId, name);
+    });
   };
   
   FlashcardApp.prototype.updateSheetLoadingProgress = function(completed, total, text) {
@@ -311,15 +277,14 @@
   
   FlashcardApp.prototype.updateSheetItemCount = function(index, wordCount) {
     var countEl = document.getElementById('sheet-count-' + index);
-    if (!countEl) return;
-    
-    if (wordCount === null || wordCount === undefined) {
-      countEl.textContent = '-';
-      countEl.style.color = '#888';
-    } else {
-      countEl.textContent = wordCount + ' 個單字';
-      countEl.style.color = '';
-    }
+    if (countEl) this._showSheetWordCount(countEl, wordCount, '-');
+  };
+
+  /** 顯示工作表字數；尚無資料時以灰色顯示 placeholder。 */
+  FlashcardApp.prototype._showSheetWordCount = function(countEl, wordCount, placeholder) {
+    var hasCount = wordCount !== null && wordCount !== undefined;
+    countEl.textContent = hasCount ? wordCount + ' 個單字' : placeholder;
+    countEl.style.color = hasCount ? '' : '#888';
   };
   
   FlashcardApp.prototype.validateGoogleScriptEnvironment = function() {
@@ -354,264 +319,183 @@
     
     elements.sheetsList.innerHTML = '<div class="error-text">載入失敗：' + errorMessage + '</div>' + helpMessage;
     this.updateSheetLoadingUI(elements, false);
-    this._showSheetInputGroups();
+    this._setSheetInputGroupsVisible(true);
   };
   
   FlashcardApp.prototype.renderSheetsList = function() {
-    
     var sheetsList = document.getElementById('sheets-list');
     var sheetsGroup = document.getElementById('sheets-selection-group');
     if (!sheetsList || !sheetsGroup) {
       console.error('找不到 sheets-list 或 sheets-selection-group 元素');
       return;
     }
-    
+
+    var oldTitle = sheetsGroup.querySelector('.sheet-title');
+    if (oldTitle) oldTitle.remove();
+
     if (!this.availableSheets || this.availableSheets.length === 0) {
       console.warn('沒有可用的工作表');
       sheetsList.innerHTML = '<div class="error-text">沒有找到工作表</div>';
-      var oldTitle = sheetsGroup.querySelector('.sheet-title');
-      if (oldTitle) oldTitle.remove();
-        return;
-      }
-      
-    sheetsList.innerHTML = '';
-    
-    // 先移除舊的標題
-    var oldTitle = sheetsGroup.querySelector('.sheet-title');
-    if (oldTitle) oldTitle.remove();
-    
+      return;
+    }
+
     if (this.currentSpreadsheetName) {
       var sheetTitle = document.createElement('div');
       sheetTitle.className = 'sheet-title';
-      sheetTitle.innerHTML = '<div class="sheet-title-text"><strong>Google Sheet:</strong> ' + this.currentSpreadsheetName + '</div>';
+      sheetTitle.innerHTML = '<div class="sheet-title-text"><strong>Google Sheet:</strong> ' +
+        this._escapeHtml(this.currentSpreadsheetName) + '</div>';
       sheetsGroup.insertBefore(sheetTitle, sheetsGroup.firstChild);
     }
-    
-    var self = this;
+
     // Shift+Click 連續多選：記錄上次點擊的索引
     this._lastClickedSheetIndex = -1;
-    
-    for (var index = 0; index < this.availableSheets.length; index++) {
-      var sheet = this.availableSheets[index];
-      
-      var sheetItem = document.createElement('div');
-      sheetItem.className = 'sheet-item';
-      sheetItem.setAttribute('data-sheet-index', index);
-      
-      var checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.value = sheet.name;
-      checkbox.setAttribute('data-sheet-index', index);
-      
-      if (this.sheetSettings.selectedSheets && this.sheetSettings.selectedSheets.includes(sheet.name)) {
-        checkbox.checked = true;
-      }
-      
-      (function(sheetName, idx) {
-        checkbox.addEventListener('change', function() {
-          self._lastClickedSheetIndex = idx;
-          self.toggleSheetSelection();
-        });
-      })(sheet.name, index);
-      
-      var sheetInfo = document.createElement('div');
-      sheetInfo.className = 'sheet-info';
-      
-      var sheetName = document.createElement('div');
-      sheetName.className = 'sheet-name';
-      sheetName.textContent = sheet.name;
-      
-      var sheetCount = document.createElement('div');
-      sheetCount.className = 'sheet-count';
-      sheetCount.id = 'sheet-count-' + index;
-      if (sheet.wordCount === null || sheet.wordCount === undefined) {
-        if (self.isLoadingWordCounts) {
-          sheetCount.textContent = '載入中...';
-        } else {
-          sheetCount.textContent = '-';
-        }
-        sheetCount.style.color = '#888'; // 使用灰色表示無資料或載入中
-      } else {
-        sheetCount.textContent = sheet.wordCount + ' 個單字';
-      }
-      
-      sheetInfo.appendChild(sheetName);
-      sheetInfo.appendChild(sheetCount);
-      
-      sheetItem.appendChild(checkbox);
-      sheetItem.appendChild(sheetInfo);
-      
-      (function(currentSheet, currentCheckbox, currentIndex) {
-        sheetItem.addEventListener('click', function(e) {
-          if (e.target === currentCheckbox) return; // checkbox 自身處理
-          
-          var allCheckboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-          
-          if (e.shiftKey && self._lastClickedSheetIndex >= 0 && self._lastClickedSheetIndex !== currentIndex) {
-            var start = Math.min(self._lastClickedSheetIndex, currentIndex);
-            var end = Math.max(self._lastClickedSheetIndex, currentIndex);
-            // 目標狀態：與當前點擊項目切換後的狀態一致
-            var targetState = !currentCheckbox.checked;
-            for (var si = start; si <= end; si++) {
-              if (allCheckboxes[si]) {
-                allCheckboxes[si].checked = targetState;
-              }
-            }
-          } else {
-            currentCheckbox.checked = !currentCheckbox.checked;
-          }
-          
-          self._lastClickedSheetIndex = currentIndex;
-          self.toggleSheetSelection();
-        });
-      })(sheet, checkbox, index);
-      
-      sheetsList.appendChild(sheetItem);
-    }
-    
+    sheetsList.innerHTML = '';
+    this.availableSheets.forEach(function(sheet, index) {
+      sheetsList.appendChild(this._createSheetListItem(sheet, index));
+    }, this);
+
     this.updateSelectedCount();
-    
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    var selectedCount = 0;
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (checkboxes[i].checked) selectedCount++;
-    }
     var saveBtn = document.getElementById('save-sheet-settings');
-    if (saveBtn && selectedCount > 0) {
-      saveBtn.disabled = false;
+    if (saveBtn && this._getSelectedSheetNames().length > 0) saveBtn.disabled = false;
+  };
+
+  FlashcardApp.prototype._createSheetListItem = function(sheet, index) {
+    var self = this;
+    var selectedSheets = this.sheetSettings.selectedSheets || [];
+
+    var checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = sheet.name;
+    checkbox.checked = selectedSheets.indexOf(sheet.name) !== -1;
+    checkbox.setAttribute('data-sheet-index', index);
+    checkbox.addEventListener('change', function() {
+      self._lastClickedSheetIndex = index;
+      self.toggleSheetSelection();
+    });
+
+    var nameEl = document.createElement('div');
+    nameEl.className = 'sheet-name';
+    nameEl.textContent = sheet.name;
+
+    var countEl = document.createElement('div');
+    countEl.className = 'sheet-count';
+    countEl.id = 'sheet-count-' + index;
+    this._showSheetWordCount(countEl, sheet.wordCount, this.isLoadingWordCounts ? '載入中...' : '-');
+
+    var info = document.createElement('div');
+    info.className = 'sheet-info';
+    info.appendChild(nameEl);
+    info.appendChild(countEl);
+
+    var item = document.createElement('div');
+    item.className = 'sheet-item';
+    item.setAttribute('data-sheet-index', index);
+    item.appendChild(checkbox);
+    item.appendChild(info);
+    item.addEventListener('click', function(e) {
+      if (e.target !== checkbox) self._handleSheetItemClick(index, e.shiftKey);
+    });
+    return item;
+  };
+
+  /** 點擊整列切換勾選；按住 Shift 時，把上次點擊到這次之間全部設為相同狀態。 */
+  FlashcardApp.prototype._handleSheetItemClick = function(index, isRangeSelection) {
+    var checkboxes = this._getSheetCheckboxes();
+    var lastIndex = this._lastClickedSheetIndex;
+    var hasRange = isRangeSelection && lastIndex >= 0;
+    var start = hasRange ? Math.min(lastIndex, index) : index;
+    var end = hasRange ? Math.max(lastIndex, index) : index;
+    var targetState = !checkboxes[index].checked;
+    for (var i = start; i <= end; i++) {
+      if (checkboxes[i]) checkboxes[i].checked = targetState;
     }
-    
+
+    this._lastClickedSheetIndex = index;
+    this.toggleSheetSelection();
+  };
+
+  FlashcardApp.prototype._getSheetCheckboxes = function() {
+    return Array.from(document.querySelectorAll('#sheets-list input[type="checkbox"]'));
+  };
+
+  FlashcardApp.prototype._getSelectedSheetNames = function() {
+    return this._getSheetCheckboxes()
+      .filter(function(checkbox) { return checkbox.checked; })
+      .map(function(checkbox) { return checkbox.value; });
   };
   
   FlashcardApp.prototype.toggleSheetSelection = function() {
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    var selectedCount = 0;
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (checkboxes[i].checked) selectedCount++;
-    }
-    
     var saveBtn = document.getElementById('save-sheet-settings');
-    if (saveBtn) {
-      saveBtn.disabled = selectedCount === 0;
-    }
+    if (saveBtn) saveBtn.disabled = this._getSelectedSheetNames().length === 0;
     this.updateSelectedCount();
     this.updateSelectAllButtonText();
   };
   
+  /** 有任何一個未選就全選，否則全部取消。 */
   FlashcardApp.prototype.toggleSelectAll = function() {
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    var btn = document.getElementById('toggle-select-all-btn');
+    var checkboxes = this._getSheetCheckboxes();
     if (!checkboxes.length) return;
 
-    // 判斷目前是否全選：有任何一個未選就視為「需要全選」
-    var allChecked = true;
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (!checkboxes[i].checked) {
-        allChecked = false;
-        break;
-      }
-    }
-
-    for (var j = 0; j < checkboxes.length; j++) {
-      checkboxes[j].checked = !allChecked;
-    }
-
-    if (btn) {
-      btn.textContent = !allChecked ? '取消全選' : '全選';
-    }
-
+    var shouldSelect = checkboxes.some(function(checkbox) { return !checkbox.checked; });
+    checkboxes.forEach(function(checkbox) { checkbox.checked = shouldSelect; });
     this.toggleSheetSelection();
   };
 
   FlashcardApp.prototype.clearAllSelection = function() {
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    for (var i = 0; i < checkboxes.length; i++) {
-      checkboxes[i].checked = false;
-    }
-    this.updateSelectAllButtonText();
+    this._getSheetCheckboxes().forEach(function(checkbox) { checkbox.checked = false; });
     this.toggleSheetSelection();
   };
 
   FlashcardApp.prototype.updateSelectAllButtonText = function() {
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
+    var checkboxes = this._getSheetCheckboxes();
     var btn = document.getElementById('toggle-select-all-btn');
     if (!btn || !checkboxes.length) return;
-
-    var allChecked = true;
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (!checkboxes[i].checked) {
-        allChecked = false;
-        break;
-      }
-    }
+    var allChecked = checkboxes.every(function(checkbox) { return checkbox.checked; });
     btn.textContent = allChecked ? '取消全選' : '全選';
   };
 
   FlashcardApp.prototype.updateSelectedCount = function() {
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    var selectedCount = 0;
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (checkboxes[i].checked) selectedCount++;
-    }
+    var selectedCount = this._getSelectedSheetNames().length;
     var selectedCountElement = document.getElementById('selected-count');
-    if (selectedCountElement) {
-      selectedCountElement.textContent = '(已選 ' + selectedCount + ' 個)';
-    }
-    var clearAllBtn = document.getElementById('clear-all-btn');
-    if (clearAllBtn) {
-      clearAllBtn.style.display = selectedCount > 0 ? '' : 'none';
-    }
+    if (selectedCountElement) selectedCountElement.textContent = '(已選 ' + selectedCount + ' 個)';
+    setElementVisible('clear-all-btn', selectedCount > 0);
   };
   
   FlashcardApp.prototype.saveSheetSettingsAndClose = function() {
-    var sheetIdInput = document.getElementById('sheet-id-input');
-    var input = sheetIdInput.value.trim();
-    
-    var checkboxes = document.querySelectorAll('#sheets-list input[type="checkbox"]');
-    var selectedSheets = [];
-    for (var i = 0; i < checkboxes.length; i++) {
-      if (checkboxes[i].checked) {
-        selectedSheets.push(checkboxes[i].value);
-      }
-    }
-    
+    var input = document.getElementById('sheet-id-input').value.trim();
+    var selectedSheets = this._getSelectedSheetNames();
     if (!input || selectedSheets.length === 0) {
       alert('請輸入 Google Sheet ID/URL 並選擇至少一個工作表');
-        return;
-      }
-      
+      return;
+    }
+
     try {
-      var sheetId = this.extractSheetId(input);
-      
-      this.sheetSettings.sheetId = sheetId;
+      this.sheetSettings.sheetId = this.extractSheetId(input);
       this.sheetSettings.selectedSheets = selectedSheets;
       this.saveSheetSettings();
-      
-      
       this.closeSheetSettings();
-      
+
       var loadingDiv = document.getElementById('loading');
       var flashcardDiv = document.getElementById('flashcard');
       if (loadingDiv) loadingDiv.style.display = 'flex';
       if (flashcardDiv) flashcardDiv.style.display = 'none';
-      
+
       var self = this;
       this.loadWords(true, function(hasDuplicates) {
         self.setupEventListeners();
         self.applySettings();
-        
+
         var listEl = document.getElementById('loading-sheet-list');
         if (listEl) listEl.innerHTML = '';
-        
+
         if (!hasDuplicates) {
           self._flagSrsRestoreBeforeNewRound();
           self.startNewRound();
         }
-        
+
         if (loadingDiv) loadingDiv.style.display = 'none';
         if (flashcardDiv) flashcardDiv.style.display = 'flex';
       });
-      
     } catch (error) {
       console.error('儲存設定時發生錯誤:', error);
       alert(error.message);

@@ -32,250 +32,162 @@
 
   FlashcardApp.prototype._setupSettingsModalListeners = function() {
     var self = this;
-    var settingsModal = document.getElementById('settings-modal');
-    var closeSettings = document.getElementById('close-settings');
-    var saveSettings = document.getElementById('save-settings');
-    var cancelSettings = document.getElementById('cancel-settings');
+    var close = function() { self.closeSettings(); };
+    bindClick('close-settings', close);
+    bindClick('cancel-settings', close);
+    bindClick('save-settings', function() { self.saveSettingsAndClose(); });
+    bindModalBackdrop('settings-modal', close);
+
+    this._setupSettingsSliderPreviews();
+    this._setupSettingsFontPreview();
+    this._setupSettingsDependentGroups();
+    this._setupSpecialReviewControls();
+  };
+
+  /** 延遲秒數與字體大小滑桿：拖曳時即時更新數值與卡片。 */
+  FlashcardApp.prototype._setupSettingsSliderPreviews = function() {
     var delaySlider = document.getElementById('delay-setting');
-    var fontSizeSlider = document.getElementById('font-size-setting');
-    
-    if (closeSettings) {
-      closeSettings.addEventListener('click', function() { self.closeSettings(); });
-    }
-    if (saveSettings) {
-      saveSettings.addEventListener('click', function() { self.saveSettingsAndClose(); });
-    }
-    if (cancelSettings) {
-      cancelSettings.addEventListener('click', function() { self.closeSettings(); });
-    }
-    if (settingsModal) {
-      settingsModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, settingsModal)) {
-          self.closeSettings();
-        }
-      });
-    }
-    
     if (delaySlider) {
-      delaySlider.addEventListener('input', function(e) {
+      delaySlider.addEventListener('input', function() {
         var delayValue = document.getElementById('delay-value');
-        if (delayValue) {
-          var value = parseFloat(e.target.value);
-          var step = parseFloat(e.target.step) || 0.5;
-          var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
-          var formattedValue = parseFloat(value.toFixed(decimalPlaces));
-          delayValue.textContent = formattedValue;
-        }
+        if (delayValue) delayValue.textContent = formatSliderValue(delaySlider, parseFloat(delaySlider.value));
       });
       this.enhanceSliderInteraction(delaySlider, 'delay-value');
     }
-    
+
+    var fontSizeSlider = document.getElementById('font-size-setting');
     if (fontSizeSlider) {
-      fontSizeSlider.addEventListener('input', function(e) {
+      fontSizeSlider.addEventListener('input', function() {
+        var size = fontSizeSlider.value;
         var fontSizeValue = document.getElementById('font-size-value');
-        if (fontSizeValue) {
-          fontSizeValue.textContent = e.target.value + 'px';
-        }
-        var englishWord = document.getElementById('english-word');
-        var chineseWord = document.getElementById('chinese-word');
-        var kkPhoneticDisplay = document.getElementById('kk-phonetic-display');
+        if (fontSizeValue) fontSizeValue.textContent = size + 'px';
+
+        // KK 音標字體大小與中英文單字一致
+        ['english-word', 'chinese-word', 'kk-phonetic-display'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.style.fontSize = size + 'px';
+        });
         var previewEnglish = document.querySelector('.preview-english');
         var previewChinese = document.querySelector('.preview-chinese');
-
-        if (englishWord) englishWord.style.fontSize = e.target.value + 'px';
-        if (chineseWord) chineseWord.style.fontSize = e.target.value + 'px';
-        // KK 音標字體大小即時跟隨設定（與中英文單字一致）
-        if (kkPhoneticDisplay) kkPhoneticDisplay.style.fontSize = e.target.value + 'px';
-        if (previewEnglish) previewEnglish.style.fontSize = Math.max(16, e.target.value * 0.2) + 'px';
-        if (previewChinese) previewChinese.style.fontSize = Math.max(14, e.target.value * 0.18) + 'px';
+        if (previewEnglish) previewEnglish.style.fontSize = Math.max(16, size * 0.2) + 'px';
+        if (previewChinese) previewChinese.style.fontSize = Math.max(14, size * 0.18) + 'px';
       });
       this.enhanceSliderInteraction(fontSizeSlider, 'font-size-value', 'px');
     }
+  };
 
-    // 特殊題所有控制都用原生 range／number：滑鼠拖拉、鍵盤與直接輸入同步連動。
-    var specialControlIds = [
-      'forced-review-count-setting', 'forced-review-count-slider',
-      'special-review-phonetic-count-setting', 'special-review-phonetic-count-slider',
-      'special-review-grammar-count-setting', 'special-review-grammar-count-slider',
-      'special-review-listening-count-setting', 'special-review-listening-count-slider'
-    ];
-    function handleSpecialReviewInput(event) {
-      var target = event.target;
-      if (target.value === '') return;
-      var referenceCount = self.getSpecialReviewReferenceCount();
-      var savedCounts = self.getSpecialReviewCounts(referenceCount);
-      savedCounts.forced = self.getForcedReviewCount(referenceCount);
-      var currentCounts = self._readSpecialReviewCountsFromControls(savedCounts);
-      var sliderKeys = {
-        'forced-review-count-slider': 'forced',
-        'special-review-phonetic-count-slider': 'phonetic',
-        'special-review-grammar-count-slider': 'grammar',
-        'special-review-listening-count-slider': 'listening'
-      };
-      var changedKey = sliderKeys[target.id];
-      if (changedKey) {
-        currentCounts[changedKey] = self._normalizeSpecialReviewCount(target.value, currentCounts[changedKey]);
-        currentCounts.total = currentCounts.forced + currentCounts.phonetic + currentCounts.grammar + currentCounts.listening;
-      }
-      self._syncSpecialReviewControls(currentCounts, referenceCount, target.id);
-      self._updateRatioReloadHints();
-    }
-    function handleSpecialReviewChange() {
-      var referenceCount = self.getSpecialReviewReferenceCount();
-      var savedCounts = self.getSpecialReviewCounts(referenceCount);
-      savedCounts.forced = self.getForcedReviewCount(referenceCount);
-      self._syncSpecialReviewControls(
-        self._readSpecialReviewCountsFromControls(savedCounts),
-        referenceCount
-      );
-      self._updateRatioReloadHints();
-    }
-    for (var specialIndex = 0; specialIndex < specialControlIds.length; specialIndex++) {
-      var specialControl = document.getElementById(specialControlIds[specialIndex]);
-      if (!specialControl) continue;
-      specialControl.addEventListener('input', handleSpecialReviewInput);
-      specialControl.addEventListener('change', handleSpecialReviewChange);
-    }
-    var specialReviewEnabledToggle = document.getElementById('special-review-enabled-setting');
-    if (specialReviewEnabledToggle) {
-      specialReviewEnabledToggle.addEventListener('change', function() {
-        var referenceCount = self.getSpecialReviewReferenceCount();
-        var savedCounts = self.getSpecialReviewCounts(referenceCount);
-        savedCounts.forced = self.getForcedReviewCount(referenceCount);
-        self._syncSpecialReviewControls(
-          self._readSpecialReviewCountsFromControls(savedCounts),
-          referenceCount
-        );
-        self._updateRatioReloadHints();
+  FlashcardApp.prototype._setupSettingsFontPreview = function() {
+    var self = this;
+    var fontFamilySelect = document.getElementById('font-family-setting');
+    if (!fontFamilySelect) return;
+    this.protectSelectElement(fontFamilySelect);
+    fontFamilySelect.addEventListener('change', function() {
+      var fontFamily = self.fontFamilyMap[fontFamilySelect.value] || self.fontFamilyMap['system-default'];
+      ['#english-word', '#chinese-word', '.preview-english', '.preview-chinese'].forEach(function(selector) {
+        var el = document.querySelector(selector);
+        if (el) el.style.fontFamily = fontFamily;
       });
-    }
-    
-    var displayModeRadios = document.querySelectorAll('input[name="display-mode"]');
-    for (var r = 0; r < displayModeRadios.length; r++) {
-      displayModeRadios[r].addEventListener('change', function() {
-        var mustSpellGroup = document.getElementById('must-spell-chinese-first-group');
-        if (mustSpellGroup) {
-          mustSpellGroup.style.display = this.value === 'mixed' ? '' : 'none';
-        }
+    });
+  };
+
+  /** 只在相關選項啟用時才顯示的設定群組。 */
+  FlashcardApp.prototype._setupSettingsDependentGroups = function() {
+    document.querySelectorAll('input[name="display-mode"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        setElementVisible('must-spell-chinese-first-group', radio.value === 'mixed');
       });
-    }
-    
+    });
+
     var showTimerToggle = document.getElementById('show-timer-progress-setting');
     if (showTimerToggle) {
       showTimerToggle.addEventListener('change', function() {
-        var timerOffsetGroup = document.getElementById('timer-offset-group');
-        if (timerOffsetGroup) {
-          timerOffsetGroup.style.display = this.checked ? '' : 'none';
-        }
+        setElementVisible('timer-offset-group', showTimerToggle.checked);
       });
     }
-    
-    var fontFamilySelect = document.getElementById('font-family-setting');
-    if (fontFamilySelect) {
-      this.protectSelectElement(fontFamilySelect);
-      
-      fontFamilySelect.addEventListener('change', function(e) {
-        var selectedFont = e.target.value;
-        var fontFamily = self.fontFamilyMap[selectedFont] || self.fontFamilyMap['system-default'];
-        
-        var englishWord = document.getElementById('english-word');
-        var chineseWord = document.getElementById('chinese-word');
-        if (englishWord) englishWord.style.fontFamily = fontFamily;
-        if (chineseWord) chineseWord.style.fontFamily = fontFamily;
-        
-        var previewEnglish = document.querySelector('.preview-english');
-        var previewChinese = document.querySelector('.preview-chinese');
-        if (previewEnglish) previewEnglish.style.fontFamily = fontFamily;
-        if (previewChinese) previewChinese.style.fontFamily = fontFamily;
-      });
+  };
+
+  /** 特殊題題數：每一類都有連動的 number 輸入框（-setting）與滑桿（-slider）。 */
+  FlashcardApp.prototype._setupSpecialReviewControls = function() {
+    var self = this;
+    var countKeysByPrefix = {
+      'forced-review-count': 'forced',
+      'special-review-phonetic-count': 'phonetic',
+      'special-review-grammar-count': 'grammar',
+      'special-review-listening-count': 'listening'
+    };
+
+    function syncControls(activeSlider, countKey, activeControlId) {
+      var referenceCount = self.getSpecialReviewReferenceCount();
+      var savedCounts = self.getSpecialReviewCounts(referenceCount);
+      savedCounts.forced = self.getForcedReviewCount(referenceCount);
+      var counts = self._readSpecialReviewCountsFromControls(savedCounts);
+      if (activeSlider) {
+        // 讀值以輸入框為準；拖曳滑桿時要改採滑桿的新值
+        counts[countKey] = self._normalizeSpecialReviewCount(activeSlider.value, counts[countKey]);
+        counts.total = counts.forced + counts.phonetic + counts.grammar + counts.listening;
+      }
+      self._syncSpecialReviewControls(counts, referenceCount, activeControlId);
+      self._updateRatioReloadHints();
     }
+
+    Object.keys(countKeysByPrefix).forEach(function(prefix) {
+      ['-setting', '-slider'].forEach(function(suffix) {
+        var control = document.getElementById(prefix + suffix);
+        if (!control) return;
+        control.addEventListener('input', function() {
+          if (control.value === '') return;
+          syncControls(suffix === '-slider' ? control : null, countKeysByPrefix[prefix], control.id);
+        });
+        control.addEventListener('change', function() { syncControls(); });
+      });
+    });
+
+    var enabledToggle = document.getElementById('special-review-enabled-setting');
+    if (enabledToggle) enabledToggle.addEventListener('change', function() { syncControls(); });
   };
 
   FlashcardApp.prototype._setupSheetSettingsModalListeners = function() {
     var self = this;
-    var sheetSettingsModal = document.getElementById('sheet-settings-modal');
-    var closeSheetSettings = document.getElementById('close-sheet-settings');
-    var cancelSheetSettings = document.getElementById('cancel-sheet-settings');
-    var saveSheetSettings = document.getElementById('save-sheet-settings');
-    var loadSheetsBtn = document.getElementById('load-sheets-btn');
-    
-    if (closeSheetSettings) {
-      closeSheetSettings.addEventListener('click', function() { self.closeSheetSettings(); });
-    }
-    if (cancelSheetSettings) {
-      cancelSheetSettings.addEventListener('click', function() { self.closeSheetSettings(); });
-    }
-    if (saveSheetSettings) {
-      saveSheetSettings.addEventListener('click', function() { self.saveSheetSettingsAndClose(); });
-    }
-    if (loadSheetsBtn) {
-      loadSheetsBtn.addEventListener('click', function() { self.loadSheetsList(); });
-    }
-    var toggleSelectAllBtn = document.getElementById('toggle-select-all-btn');
-    if (toggleSelectAllBtn) {
-      toggleSelectAllBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        self.toggleSelectAll();
-      });
-    }
-    var clearAllBtn = document.getElementById('clear-all-btn');
-    if (clearAllBtn) {
-      clearAllBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        self.clearAllSelection();
-      });
-    }
-    if (sheetSettingsModal) {
-      sheetSettingsModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, sheetSettingsModal)) {
-          self.closeSheetSettings();
-        }
-      });
-    }
+    var close = function() { self.closeSheetSettings(); };
+    bindClick('close-sheet-settings', close);
+    bindClick('cancel-sheet-settings', close);
+    bindClick('save-sheet-settings', function() { self.saveSheetSettingsAndClose(); });
+    bindClick('load-sheets-btn', function() { self.loadSheetsList(); });
+    bindClick('toggle-select-all-btn', function(e) {
+      e.preventDefault();
+      self.toggleSelectAll();
+    });
+    bindClick('clear-all-btn', function(e) {
+      e.preventDefault();
+      self.clearAllSelection();
+    });
+    bindModalBackdrop('sheet-settings-modal', close);
   };
 
   FlashcardApp.prototype._setupVoiceSettingsModalListeners = function() {
     var self = this;
-    var voiceSettingsModal = document.getElementById('voice-settings-modal');
-    var closeVoiceSettings = document.getElementById('close-voice-settings');
-    var cancelVoiceSettings = document.getElementById('cancel-voice-settings');
-    var saveVoiceSettings = document.getElementById('save-voice-settings');
-    var voiceRateSlider = document.getElementById('voice-rate-setting');
-    
-    if (closeVoiceSettings) {
-      closeVoiceSettings.addEventListener('click', function() { self.closeVoiceSettings(); });
-    }
-    if (cancelVoiceSettings) {
-      cancelVoiceSettings.addEventListener('click', function() { self.closeVoiceSettings(); });
-    }
-    if (saveVoiceSettings) {
-      saveVoiceSettings.addEventListener('click', function() { self.saveVoiceSettingsAndClose(); });
-    }
-    if (voiceSettingsModal) {
-      voiceSettingsModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, voiceSettingsModal)) {
-          self.closeVoiceSettings();
-        }
-      });
-    }
+    var close = function() { self.closeVoiceSettings(); };
+    bindClick('close-voice-settings', close);
+    bindClick('cancel-voice-settings', close);
+    bindClick('save-voice-settings', function() { self.saveVoiceSettingsAndClose(); });
+    bindModalBackdrop('voice-settings-modal', close);
+
     var spellOutLettersToggle = document.getElementById('spell-out-letters-setting');
     if (spellOutLettersToggle) {
       spellOutLettersToggle.addEventListener('change', function() {
         self.updateSpellOutScopeVisibility();
       });
     }
+
+    var voiceRateSlider = document.getElementById('voice-rate-setting');
     if (voiceRateSlider) {
-      voiceRateSlider.addEventListener('input', function(e) {
+      voiceRateSlider.addEventListener('input', function() {
         var voiceRateValue = document.getElementById('voice-rate-value');
         if (voiceRateValue) {
-          var value = parseFloat(e.target.value);
-          var step = parseFloat(e.target.step) || 0.1;
-          var decimalPlaces = step.toString().indexOf('.') !== -1 ? step.toString().split('.')[1].length : 0;
-          var formattedValue = parseFloat(value.toFixed(decimalPlaces));
-          voiceRateValue.textContent = formattedValue;
+          voiceRateValue.textContent = formatSliderValue(voiceRateSlider, parseFloat(voiceRateSlider.value));
         }
       });
-      voiceRateSlider.addEventListener('change', function(e) {
+      voiceRateSlider.addEventListener('change', function() {
         var voiceSelect = document.getElementById('voice-select-setting');
         if (voiceSelect && voiceSelect.value) {
           self.previewVoice(voiceSelect.value, 'Hello, this is a sample voice.');
@@ -287,52 +199,24 @@
 
   FlashcardApp.prototype._setupExportModalListeners = function() {
     var self = this;
-    var exportModal = document.getElementById('export-modal');
-    if (exportModal) {
-      exportModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, exportModal)) {
-          self.closeExportModal();
-        }
-      });
-    }
+    bindModalBackdrop('export-modal', function() { self.closeExportModal(); });
   };
 
   FlashcardApp.prototype._setupOverwriteModalListeners = function() {
     var self = this;
-    var overwriteModal = document.getElementById('overwrite-confirm-modal');
-    if (overwriteModal) {
-      overwriteModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, overwriteModal)) {
-          self.closeOverwriteConfirmModal();
-        }
-      });
-    }
+    bindModalBackdrop('overwrite-confirm-modal', function() { self.closeOverwriteConfirmModal(); });
   };
 
   FlashcardApp.prototype._setupSrsModalListeners = function() {
     var self = this;
-    var closeSrsModal = document.getElementById('close-srs-modal');
-    var srsStartBtn = document.getElementById('srs-start-btn');
-    var srsReviewModal = document.getElementById('srs-review-modal');
-    
-    if (closeSrsModal) {
-      closeSrsModal.addEventListener('click', function() { self.closeSrsReviewModal(); });
-    }
-    if (srsStartBtn) {
-      srsStartBtn.addEventListener('click', function() {
-        // 不得用真值判斷：篩選後一般單字 0 個、僅剩強制複習（100）單字時
-        // _srsSelectedCount 為 0，使用者會完全無法開始（按鈕沒反應）；
-        if (self._srsSelectedCount !== undefined && self._srsSelectedCount !== null) {
-          self.startSrsReview(self._srsSelectedCount);
-        }
-      });
-    }
-    if (srsReviewModal) {
-      srsReviewModal.addEventListener('click', function(e) {
-        if (isModalBackgroundClick(e, srsReviewModal)) {
-          self.closeSrsReviewModal();
-        }
-      });
-    }
+    var close = function() { self.closeSrsReviewModal(); };
+    bindClick('close-srs-modal', close);
+    bindClick('srs-start-btn', function() {
+      // 不得用真值判斷：篩選後只剩強制複習單字時 _srsSelectedCount 為 0，仍要能開始
+      if (self._srsSelectedCount !== undefined && self._srsSelectedCount !== null) {
+        self.startSrsReview(self._srsSelectedCount);
+      }
+    });
+    bindModalBackdrop('srs-review-modal', close);
   };
 </script>

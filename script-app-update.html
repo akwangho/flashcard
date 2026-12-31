@@ -3,7 +3,7 @@
   /**
    * @module script-app-update
    * @description 自動檢查是否有新版本：閒置／喚醒／手動重載時向後端比對
-   *   SERVER_VERSION（code.gs 的 getServerVersion），不一致就自動重新整理頁面。
+   *   SERVER_VERSION（code.gs 的 getAppDeployInfo），不一致就自動重新整理頁面。
    *   解決「長時間不關機、網頁一直開著，部署了新功能卻仍在跑舊版」的問題。
    *
    *   ⚠️ 為什麼需要這段：「🔄 重新載入單字」只會重新抓 Sheet 的單字

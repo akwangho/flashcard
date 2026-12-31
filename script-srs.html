@@ -9,7 +9,7 @@
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp, formatDateYYYYMMDD, closeModalById)
    * @provides FlashcardApp.prototype: getBoxInterval, getInitialBox,
    *   loadSrsData, saveSrsData, getSrsForWord, updateSrsData,
-   *   getDueWords, _buildPriorityList,
+   *   _buildPriorityList,
    *   getRecommendedWords, getRecommendedWordsWithPriority,
    *   _prepareSrsReviewWordsForDisplay, startSrsReview, openSrsReviewModal, renderSrsCountOptions,
    *   closeSrsReviewModal, calculateSrsStats, renderSrsStats,
@@ -82,27 +82,6 @@
 
     this.srsData[key] = entry;
     this.saveSrsData();
-  };
-
-  // 取得所有今天到期/逾期需要複習的單字
-  // @param {Array} [sourceWords] - 來源單字陣列，省略時使用 this.words
-  FlashcardApp.prototype.getDueWords = function(sourceWords) {
-    var words = sourceWords || this.words;
-    var today = this.getTodayDateString();
-    var dueWords = [];
-
-    for (var i = 0; i < words.length; i++) {
-      var word = words[i];
-      var srs = this.getSrsForWord(word);
-
-      if (!srs) {
-        dueWords.push(word);
-      } else if (srs.nextReview <= today) {
-        dueWords.push(word);
-      }
-    }
-
-    return dueWords;
   };
 
   // 計算某日期字串（YYYY-MM-DD）距今的天數（以本地日期為準，未來日期回傳負數）
@@ -255,49 +234,14 @@
    * @returns {Array} 複習單字清單
    */
   FlashcardApp.prototype._selectSrsReviewWords = function(sourceWords, count) {
-    var normalWords = [];
-    var forcedReviewWords = [];
-    var grammarReviewWords = [];
-    var listeningReviewWords = [];
+    var groups = this._partitionReviewWords(sourceWords);
+    var normalWords = this.getRecommendedWords(groups.normal).slice(0, Math.max(0, count));
+    this.selectKKPhoneticLearningWords(normalWords);
 
-    for (var i = 0; i < sourceWords.length; i++) {
-      if (isKKPhoneticFamiliarWord(sourceWords[i])) continue;
-      if (!this.isSpecialReviewEnabled() && isKKPhoneticFlashcardWord(sourceWords[i])) continue;
-      if (this.isListeningReviewWord(sourceWords[i])) {
-        listeningReviewWords.push(sourceWords[i]);
-      } else if (isForcedReviewWord(sourceWords[i])) {
-        forcedReviewWords.push(sourceWords[i]);
-      } else if (this.isGrammarTransformationWord(sourceWords[i])) {
-        grammarReviewWords.push(sourceWords[i]);
-      } else {
-        normalWords.push(sourceWords[i]);
-      }
-    }
-
-    var recommendedWords = this.getRecommendedWords(normalWords);
-    var limit = Math.max(0, Math.min(count, recommendedWords.length));
-    var result = recommendedWords.slice(0, limit);
-
-    this.selectKKPhoneticLearningWords(result);
-
-    var grammarBaseCount = result.length;
-    var selectedForcedReviewWords = this.selectForcedReviewWords(
-      forcedReviewWords,
-      grammarBaseCount
+    return normalWords.concat(
+      this.selectForcedReviewWords(groups.forced, normalWords.length),
+      this.selectSpecialReviewWords(groups.grammar, groups.listening, normalWords.length)
     );
-    var selectedSpecialReviewWords = this.selectSpecialReviewWords(
-      grammarReviewWords,
-      listeningReviewWords,
-      grammarBaseCount
-    );
-
-    for (var f = 0; f < selectedForcedReviewWords.length; f++) {
-      result.push(selectedForcedReviewWords[f]);
-    }
-    for (var g = 0; g < selectedSpecialReviewWords.length; g++) {
-      result.push(selectedSpecialReviewWords[g]);
-    }
-    return result;
   };
 
   /**
@@ -341,12 +285,7 @@
     // 一般單字取指定數量；強制複習字不佔用該數量，依設定題數額外附加。
     // 一般單字洗牌後，強制複習字依選取優先順序隨機穿插其中。
     this.currentWords = this._prepareSrsReviewWordsForDisplay(reviewWords);
-    this.currentIndex = 0;
-    this.removedWords = [];
-    this._clearRemovalUndoHalfExpireTimer();
-    this.removalUndoEntry = null;
-    // 開始快速複習 = 新回合：混合模式每張卡的顯示順序重新安排。
-    this._clearRoundWordDirections();
+    this._resetRoundState();
     this.srsReviewActive = true;
     this.saveFilterSettings();
 
@@ -371,57 +310,33 @@
 
   // 開啟快速複習模態框（統計與數量基於篩選後的一般單字；強制複習字不列入統計）
   FlashcardApp.prototype.openSrsReviewModal = function() {
-    // 與 startSrsReview 相同基準：排除「暫時移除」單字，統計與實際複習的數字才會一致
-    var filteredWords = this.getFilteredWordsExcludingRemoved(true);
-    var normalWords = [];
-    var forcedCount = 0;
-    var grammarCount = 0;
-    for (var fw = 0; fw < filteredWords.length; fw++) {
-      if (this.isListeningReviewWord(filteredWords[fw]) || this.isGrammarTransformationWord(filteredWords[fw])) {
-        grammarCount++;
-      } else if (isForcedReviewWord(filteredWords[fw])) {
-        forcedCount++;
-      } else {
-        normalWords.push(filteredWords[fw]);
-      }
-    }
-    var filteredCount = normalWords.length;
-    var hasAnyReviewWord = normalWords.length > 0 || forcedCount > 0 || grammarCount > 0;
     var modal = document.getElementById('srs-review-modal');
-    var statsEl = document.getElementById('srs-stats');
-    var priorityListEl = document.getElementById('srs-word-priority-list');
-    var optionsEl = document.getElementById('srs-count-options');
-    var noDueEl = document.getElementById('srs-no-due');
-    var startBtn = document.getElementById('srs-start-btn');
-
     if (!modal) return;
+
+    // 與 startSrsReview 相同基準：排除「暫時移除」單字，統計與實際複習的數字才會一致
+    var groups = this._partitionReviewWords(this.getFilteredWordsExcludingRemoved(true));
+    var hasAnyReviewWord = Object.keys(groups).some(function(name) { return groups[name].length > 0; });
 
     this.pauseTimer();
 
-    if (!hasAnyReviewWord) {
-      if (statsEl) statsEl.style.display = 'none';
-      if (priorityListEl) priorityListEl.style.display = 'none';
-      if (optionsEl) optionsEl.style.display = 'none';
-      if (startBtn) startBtn.style.display = 'none';
-      if (noDueEl) {
-        noDueEl.style.display = 'block';
+    var noDueEl = document.getElementById('srs-no-due');
+    if (noDueEl) {
+      noDueEl.style.display = hasAnyReviewWord ? 'none' : 'block';
+      if (!hasAnyReviewWord) {
         noDueEl.textContent = (this.words && this.words.length > 0)
           ? '目前篩選條件下沒有可複習的單字'
           : '目前沒有已載入的單字';
       }
-    } else {
-      if (noDueEl) noDueEl.style.display = 'none';
+    }
+    ['srs-stats', 'srs-word-priority-list', 'srs-count-options', 'srs-start-btn'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = hasAnyReviewWord ? 'block' : 'none';
+    });
 
-      var stats = this.calculateSrsStats(normalWords);
-      this.renderSrsStats(stats);
-
-      var priorityList = this.getRecommendedWordsWithPriority(normalWords);
-      this.renderWordPriorityList(priorityList);
-
-      if (optionsEl) optionsEl.style.display = 'block';
-      if (startBtn) startBtn.style.display = 'block';
-
-      this.renderSrsCountOptions(filteredCount);
+    if (hasAnyReviewWord) {
+      this.renderSrsStats(this.calculateSrsStats(groups.normal));
+      this.renderWordPriorityList(this.getRecommendedWordsWithPriority(groups.normal));
+      this.renderSrsCountOptions(groups.normal.length);
     }
 
     modal.style.display = 'flex';
@@ -431,115 +346,85 @@
     var container = document.getElementById('srs-count-buttons');
     if (!container) return;
 
-    container.innerHTML = '';
-    var counts = APP_CONSTANTS.SRS_COUNT_OPTIONS;
     var self = this;
     var savedCount = this._srsSelectedCount;
-    var matchedSaved = false;
-
-    for (var i = 0; i < counts.length; i++) {
-      if (counts[i] > totalAvailable) continue;
-      (function(c) {
-        var btn = document.createElement('button');
-        btn.className = 'srs-count-btn';
-        btn.textContent = c;
-        btn.setAttribute('data-count', c);
-        btn.onclick = function() {
-          var allBtns = container.querySelectorAll('.srs-count-btn');
-          for (var j = 0; j < allBtns.length; j++) {
-            allBtns[j].classList.remove('selected');
-          }
-          var ci = document.getElementById('srs-custom-count-input');
-          if (ci) ci.value = '';
-          btn.classList.add('selected');
-          self._srsSelectedCount = c;
-          self.saveFilterSettings();
-        };
-        if (c === savedCount) {
-          btn.classList.add('selected');
-          matchedSaved = true;
-        }
-        container.appendChild(btn);
-      })(counts[i]);
+    var presets = APP_CONSTANTS.SRS_COUNT_OPTIONS;
+    var choices = presets
+      .filter(function(count) { return count <= totalAvailable; })
+      .map(function(count) { return { count: count, label: String(count) }; });
+    if (totalAvailable <= 100) {
+      choices.push({ count: totalAvailable, label: '全部 (' + totalAvailable + ')' });
     }
 
-    if (totalAvailable <= 100) {
-      var allBtn = document.createElement('button');
-      allBtn.className = 'srs-count-btn';
-      allBtn.textContent = '全部 (' + totalAvailable + ')';
-      allBtn.setAttribute('data-count', totalAvailable);
-      if (savedCount === totalAvailable) {
-        allBtn.classList.add('selected');
+    function clearSelection() {
+      container.querySelectorAll('.srs-count-btn').forEach(function(btn) { btn.classList.remove('selected'); });
+    }
+    function saveCount(count) {
+      self._srsSelectedCount = count;
+      self.saveFilterSettings();
+    }
+
+    container.innerHTML = '';
+    var customInput = this._createSrsCustomCountInput(totalAvailable);
+    var matchedSaved = false;
+    choices.forEach(function(choice) {
+      var btn = document.createElement('button');
+      btn.className = 'srs-count-btn';
+      btn.textContent = choice.label;
+      btn.setAttribute('data-count', choice.count);
+      if (choice.count === savedCount) {
+        btn.classList.add('selected');
         matchedSaved = true;
       }
-      allBtn.onclick = function() {
-        var allBtns = container.querySelectorAll('.srs-count-btn');
-        for (var j = 0; j < allBtns.length; j++) {
-          allBtns[j].classList.remove('selected');
-        }
+      btn.onclick = function() {
+        clearSelection();
         customInput.value = '';
-        allBtn.classList.add('selected');
-        self._srsSelectedCount = totalAvailable;
-        self.saveFilterSettings();
+        btn.classList.add('selected');
+        saveCount(choice.count);
       };
-      container.appendChild(allBtn);
-    }
+      container.appendChild(btn);
+    });
 
-    // 自訂數量輸入欄
-    var customWrapper = document.createElement('div');
-    customWrapper.style.cssText = 'display:flex;align-items:center;gap:6px;';
-    var customInput = document.createElement('input');
-    customInput.type = 'number';
-    customInput.min = '1';
-    customInput.max = String(totalAvailable);
-    customInput.placeholder = '自訂';
-    customInput.id = 'srs-custom-count-input';
-    customInput.style.cssText = 'width:72px;padding:8px 6px;border:2px solid #555;border-radius:8px;background:#333;color:#fff;font-size:16px;text-align:center;';
-
-    // 若上次儲存的數量不在預設選項中，填入自訂欄位
-    if (savedCount && !matchedSaved) {
-      var isPreset = false;
-      for (var k = 0; k < counts.length; k++) {
-        if (counts[k] === savedCount) { isPreset = true; break; }
-      }
-      if (!isPreset && savedCount !== totalAvailable) {
-        customInput.value = savedCount;
-      }
-    }
-
-    customInput.onfocus = function() {
-      var allBtns = container.querySelectorAll('.srs-count-btn');
-      for (var j = 0; j < allBtns.length; j++) {
-        allBtns[j].classList.remove('selected');
-      }
-    };
+    customInput.onfocus = clearSelection;
     customInput.oninput = function() {
-      var val = parseInt(customInput.value, 10);
-      if (val > 0) {
-        var capped = Math.min(val, totalAvailable);
-        self._srsSelectedCount = capped;
-        self.saveFilterSettings();
-        var allBtns = container.querySelectorAll('.srs-count-btn');
-        for (var j = 0; j < allBtns.length; j++) {
-          allBtns[j].classList.remove('selected');
-        }
-      }
+      var count = parseInt(customInput.value, 10);
+      if (!(count > 0)) return;
+      clearSelection();
+      saveCount(Math.min(count, totalAvailable));
     };
-    customWrapper.appendChild(customInput);
-    var customLabel = document.createElement('span');
-    customLabel.textContent = '個';
-    customLabel.style.cssText = 'color:#aaa;font-size:14px;';
-    customWrapper.appendChild(customLabel);
-    container.appendChild(customWrapper);
+    container.appendChild(customInput.parentNode);
 
-    // 若上次儲存的數量不在可選選項中且不在自訂欄位中，預設選第一個
-    if (!matchedSaved && !customInput.value) {
-      var firstBtn = container.querySelector('.srs-count-btn');
-      if (firstBtn) {
-        firstBtn.classList.add('selected');
-        this._srsSelectedCount = parseInt(firstBtn.getAttribute('data-count'), 10);
-      }
+    if (matchedSaved) return;
+    if (savedCount && presets.indexOf(savedCount) === -1 && savedCount !== totalAvailable) {
+      customInput.value = savedCount;
+      return;
     }
+    var firstBtn = container.querySelector('.srs-count-btn');
+    if (firstBtn) {
+      firstBtn.classList.add('selected');
+      this._srsSelectedCount = parseInt(firstBtn.getAttribute('data-count'), 10);
+    }
+  };
+
+  /** 建立「自訂 N 個」輸入欄；回傳 input，外層容器為其 parentNode。 */
+  FlashcardApp.prototype._createSrsCustomCountInput = function(max) {
+    var wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;align-items:center;gap:6px;';
+
+    var input = document.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = String(max);
+    input.placeholder = '自訂';
+    input.id = 'srs-custom-count-input';
+    input.style.cssText = 'width:72px;padding:8px 6px;border:2px solid #555;border-radius:8px;background:#333;color:#fff;font-size:16px;text-align:center;';
+    wrapper.appendChild(input);
+
+    var label = document.createElement('span');
+    label.textContent = '個';
+    label.style.cssText = 'color:#aaa;font-size:14px;';
+    wrapper.appendChild(label);
+    return input;
   };
 
   FlashcardApp.prototype.closeSrsReviewModal = function() {

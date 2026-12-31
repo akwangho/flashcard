@@ -15,6 +15,7 @@ The system SHALL allow filtering words by how long ago they were last reviewed (
 - **WHEN** the user opens the review-time filter modal
 - **THEN** these options are available, each showing its matching word count: All / Never reviewed (column G empty) / Not reviewed in 2+ weeks / 1+ month / 3+ months / 6+ months (G empty or date > 14 / 30 / 90 / 180 days ago)
 - **AND** a word counts as reviewed only when its removal is confirmed (including the mark-as-very-familiar flow): today's date is written to column G as `YYYY-MM-DD`, batch-synced on page unload, menu open, pause, when ≤ 3 words remain in the round, or every 20 reviewed words; revealed-but-not-removed words never count
+- **AND** when the backend rejects a batch or the call fails, the pending dates are kept and retried at the next sync trigger; they SHALL NOT be resent immediately
 
 ### Requirement: Difficulty Filter
 

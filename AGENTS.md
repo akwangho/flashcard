@@ -37,6 +37,21 @@ For corporate networks with SSL inspection, see the `deploy.sh` comments for CA 
 
 `docs/module-map.md` is a generated, per-module map (purpose + function inventory) for every `.html` module and `.gs` file. After adding/renaming modules or methods, or editing any `@module` header, regenerate it with `npm run docs:map`; `test/module-map.test.js` fails on drift. `test/setup.js` derives its script-module list from the `index.html` includes — never hardcode module filenames in tests.
 
+## Code Contracts and Shared Helpers
+
+Modules are linked only by string names (backend RPC names, DOM ids, prototype methods), so `test/code-contracts.test.js` checks those links with an AST scan (`scripts/lib/contract-analysis.js`). It fails when:
+- the frontend calls a backend function that does not exist, or `GAS_FUNCTIONS` in `test/setup.js` differs from the real calls
+- `getElementById` looks up an id that is neither in the markup nor in the test's `RUNTIME_CREATED_IDS`
+- a function or method is unused (used only by tests counts as unused — delete it with its tests)
+- a module's `@provides` header names something the module does not define
+- a frontend function is longer than 100 lines (split it; do not raise the limit)
+
+Reuse these before writing new wiring:
+- `script-core.html`: `openModalById` / `closeModalById`, `bindClick`, `bindModalBackdrop`, `bindImeSafeEnter` (Enter that ignores IME composition), `formatSliderValue`, `setChecked`, `setElementVisible`
+- Card countdowns: `_startCountdown` / `_resumeCountdown` (`script-display.html`) keep the timer and progress bar in sync; `_transitionToCard` (`script-navigation.html`) changes cards; `_speakAfterDelay` (`script-voice.html`) drops speech from a card that is no longer shown
+- Review pools: `_partitionReviewWords` and `_createFilterPredicate` (`script-filter.html`) are shared by filtering, option counts, and quick review
+- Tables to extend instead of adding branches: `FlashcardApp.MENU_ACTIONS`, `FlashcardApp.QUICK_MODES`, `FlashcardApp.VOICE_SELECTS`
+
 ## Browser Support and Frontend JS
 
 The frontend targets the web platform's Baseline Widely available feature set. Modern JavaScript syntax and native browser APIs are allowed; no ES5 transpilation or compatibility polyfill layer is required.

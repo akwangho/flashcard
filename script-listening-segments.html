@@ -194,7 +194,7 @@
   FlashcardApp.prototype.playListeningReviewSegment = function(segmentNumber) {
     var word = this.currentWords && this.currentWords[this.currentIndex];
     if (!isListeningReviewWord(word) || !this._getListeningSegmentRange(segmentNumber)) return false;
-    return this.playListeningReviewAudio(word, this._listeningPlaybackRate, true, segmentNumber);
+    return this.playListeningReviewAudio(word, { keepSelectedRate: true, segment: segmentNumber });
   };
 
   FlashcardApp.prototype.handleListeningReviewKeyDown = function(code) {
@@ -362,7 +362,7 @@
            target.closest('#listening-segment-context-menu'))) return;
       var word = self.currentWords && self.currentWords[self.currentIndex];
       if (isListeningReviewWord(word)) {
-        self.playListeningReviewAudio(word, self._listeningPlaybackRate, true);
+        self.playListeningReviewAudio(word, { keepSelectedRate: true });
       }
     });
     panel.addEventListener('pointerdown', function(event) { event.stopPropagation(); });

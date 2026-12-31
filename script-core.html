@@ -10,7 +10,8 @@
    * @dependencies script-constants.html (APP_CONSTANTS)
    * @provides FlashcardApp, formatDateYYYYMMDD, isModalBackgroundClick, getWordType,
    *   isWordFormList, isKKPhoneticFlashcardWord, isForcedReviewWord, normalizeDifficultyLevel,
-   *   openModalById, closeModalById, _init*State, init, clearAllTimersAndSpeech,
+   *   openModalById, closeModalById, bindClick, bindModalBackdrop, bindImeSafeEnter,
+   *   formatSliderValue, setChecked, setElementVisible, init, clearAllTimersAndSpeech,
    *   setFlashcardImage, handleLoadingComplete
    */
 
@@ -198,6 +199,64 @@
     if (wasOpen && app && typeof app.resumeTimer === 'function') app.resumeTimer();
   }
 
+  /** 綁定元素點擊；元素不存在時略過。 */
+  function bindClick(elementId, handler) {
+    var el = document.getElementById(elementId);
+    if (el) el.addEventListener('click', handler);
+  }
+
+  /** 點擊 modal 背景（非內部元素）時執行 dismiss。 */
+  function bindModalBackdrop(modalId, dismiss) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.addEventListener('click', function(e) {
+      if (isModalBackgroundClick(e, modal)) dismiss();
+    });
+  }
+
+  /** 依滑桿 step 的小數位數格式化數值，避免浮點數尾數。 */
+  function formatSliderValue(slider, value) {
+    var step = parseFloat(slider.step) || 1;
+    var decimalPlaces = (String(step).split('.')[1] || '').length;
+    return parseFloat(value.toFixed(decimalPlaces));
+  }
+
+  /** 設定勾選框狀態；元素不存在時略過。 */
+  function setChecked(elementId, checked) {
+    var el = document.getElementById(elementId);
+    if (el) el.checked = !!checked;
+  }
+
+  /** 顯示（回復樣式表的 display）或隱藏元素；元素不存在時略過。 */
+  function setElementVisible(elementId, visible) {
+    var el = document.getElementById(elementId);
+    if (el) el.style.display = visible ? '' : 'none';
+  }
+
+  /**
+   * 輸入框按 Enter 時執行 onEnter，但忽略輸入法選字用的 Enter：
+   * 選字中 Safari 會派發 keyCode 13 + isComposing，部分瀏覽器回傳 229；
+   * compositionend 之後也可能緊接一個 keydown(Enter)，以短暫旗標擋下。
+   */
+  function bindImeSafeEnter(input, onEnter) {
+    if (!input) return;
+    var isComposing = false;
+    var justFinished = false;
+    input.addEventListener('compositionstart', function() { isComposing = true; });
+    input.addEventListener('compositionend', function() {
+      isComposing = false;
+      justFinished = true;
+      setTimeout(function() { justFinished = false; }, APP_CONSTANTS.IME_ENTER_GUARD_MS);
+    });
+    input.addEventListener('keydown', function(e) {
+      if (e.keyCode !== 13 && e.key !== 'Enter') return;
+      if (isComposing || justFinished || e.isComposing === true || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onEnter();
+    });
+  }
+
   /**
    * 單字卡應用程式建構函式
    * 負責初始化各模組狀態（核心、語音、設定、篩選、螢幕常亮、測驗），
@@ -269,8 +328,6 @@
     this.pendingRemoval = null;
     this.isPaused = false;
     this.userPaused = false;
-    this.pausedTimestamp = null;
-    this.remainingTime = 0;
     this._progressPhase = null;
     this._progressDuration = null;
     this._pauseRemainingMs = 0;
@@ -421,7 +478,6 @@
       selectedSheets: []
     };
     this.availableSheets = [];
-    this.listeningSheetNames = [];
     this._listeningAudioPlayer = null;
     this._listeningAudioGeneration = 0;
     this._listeningHalfwayReplay = null;
@@ -472,7 +528,6 @@
     this.noSleepVideo = null;
     this.keepScreenAwake = false;
     this._wakeLockAcquired = false;
-    this._noSleepVideoPlaying = false;
     this._persistentAudioRunning = false;
     this._persistentAudioContext = null;
     this._persistentAudioElement = null;
@@ -540,14 +595,7 @@
 
   FlashcardApp.prototype.cancelAllSpeech = function() {
     this.clearSpeechWait();
-    if (this.chineseWaitInterval) {
-      clearInterval(this.chineseWaitInterval);
-      this.chineseWaitInterval = null;
-    }
-    if (this._chineseWaitTimeout) {
-      clearTimeout(this._chineseWaitTimeout);
-      this._chineseWaitTimeout = null;
-    }
+    this._clearChineseWait();
     this.cancelPendingSpeechRestart();
     this._speechSequenceActive = false;
     this._speechPlayId = (this._speechPlayId || 0) + 1;

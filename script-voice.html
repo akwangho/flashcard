@@ -73,196 +73,155 @@
   };
 
 
+  /**
+   * 延遲後呼叫 this[methodName](text) 發音。期間若已換卡就放棄，避免舊卡發音蓋到新卡
+   * （clearAllTimersAndSpeech 會遞增 _speechPlayId）。
+   */
+  FlashcardApp.prototype._speakAfterDelay = function(methodName, text, delayMs) {
+    var self = this;
+    var playId = this._speechPlayId;
+    setTimeout(function() {
+      if (self._speechPlayId === playId) self[methodName](text);
+    }, delayMs === undefined ? APP_CONSTANTS.SPEECH_DELAY_MS : delayMs);
+  };
+
+  /** 依 voiceURI 尋找語音；語音功能不可用（隱私模式）或找不到時回傳 null。 */
+  FlashcardApp.prototype._findVoice = function(voiceURI) {
+    if (!voiceURI || !this.speechSynthesis) return null;
+    return this.speechSynthesis.getVoices().find(function(voice) {
+      return voice.voiceURI === voiceURI;
+    }) || null;
+  };
+
+  /** 取消「等待英文播完再播中文」的輪詢，避免舊的中文翻譯稍後插播。 */
+  FlashcardApp.prototype._clearChineseWait = function() {
+    clearInterval(this.chineseWaitInterval);
+    this.chineseWaitInterval = null;
+    clearTimeout(this._chineseWaitTimeout);
+    this._chineseWaitTimeout = null;
+  };
+
+  /**
+   * 從語音清單挑選語音：優先使用者指定的 voiceURI，其次符合語言前綴
+   * （或名稱含 nameHint）的第一個；都沒有時回傳 null，由瀏覽器依 lang 決定。
+   */
+  FlashcardApp.prototype._pickVoice = function(voiceURI, langPrefix, nameHint) {
+    return this._findVoice(voiceURI) || this.speechSynthesis.getVoices().find(function(voice) {
+      return voice.lang.indexOf(langPrefix) === 0 ||
+        (!!nameHint && voice.name.toLowerCase().indexOf(nameHint) !== -1);
+    }) || null;
+  };
+
+  /** 建立已套用音調、音量、語言與語音的 utterance。 */
+  FlashcardApp.prototype._createUtterance = function(text, rate, lang, voice) {
+    var utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = rate;
+    utterance.pitch = this.voiceSettings.pitch;
+    utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
+    utterance.lang = lang;
+    if (voice) utterance.voice = voice;
+    return utterance;
+  };
+
+  /** 取用一次性的語速覆寫（P 鍵慢速）；取用後立刻清除，避免影響後續自動發音。 */
+  FlashcardApp.prototype._consumeSpeechRate = function() {
+    var override = this._speechRateOverride;
+    this._speechRateOverride = null;
+    return (override !== null && override !== undefined) ? override : this.voiceSettings.rate;
+  };
+
+  /**
+   * iPadOS Safari 26.4 限定：第一個使用者手勢之前呼叫 speak() 會永久污染語音引擎，
+   * 之後即使在手勢內也不會發聲，因此必須完全跳過。
+   */
+  FlashcardApp.prototype._isSpeechGestureBlocked = function() {
+    return !!this._needsTapToStart && !this._userGestureSeen;
+  };
+
+  /** 取出要逐字拼讀的字母（以字母名朗讀文字表示）；不需要或不能拼讀時回傳空陣列。 */
+  FlashcardApp.prototype._getSpellableLetters = function(text) {
+    if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) return [];
+    if (!text || this._isSpeechGestureBlocked()) return [];
+    return (text.match(/[a-zA-Z]/g) || []).map(function(letter) {
+      return this._letterToSpeakable(letter.toLowerCase());
+    }, this);
+  };
+
+  FlashcardApp.prototype._createLetterUtterance = function(text) {
+    // 字母固定使用正常速度
+    return this._createUtterance(text, 1, this.voiceSettings.lang,
+      this._pickVoice(this.voiceSettings.voiceURI, 'en-'));
+  };
+
+  /** 逐字母拼讀（每個字母一個 utterance），唸完後執行 callback。 */
   FlashcardApp.prototype.speakEnglishLetters = function(text, callback) {
-    if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) {
+    var letters = this._getSpellableLetters(text);
+    if (letters.length === 0) {
       if (callback) callback();
       return;
     }
-    if (!text) {
-      if (callback) callback();
-      return;
-    }
-    
-    // iPadOS Safari 26.4 限定：手勢前呼叫 speak() 會永久污染語音引擎
-    if (this._needsTapToStart && !this._userGestureSeen) {
-      if (callback) callback();
-      return;
-    }
-    
-    try {
-      var letters = [];
-      for (var i = 0; i < text.length; i++) {
-        var char = text.charAt(i);
-        if (/[a-zA-Z]/.test(char)) {
-          letters.push(char.toLowerCase());
+
+    var self = this;
+    var letterIndex = 0;
+    var playId = this._speechPlayId || 0;
+    // 已被 cancel 或新的播放取代 → 停止後續字母與 callback
+    var isStale = function() { return (self._speechPlayId || 0) !== playId; };
+
+    var speakNextLetter = function() {
+      if (isStale()) return;
+      if (letterIndex >= letters.length) {
+        if (callback) {
+          setTimeout(function() {
+            if (!isStale()) callback();
+          }, APP_CONSTANTS.SPELL_LETTER_GAP_MS);
         }
-      }
-      
-      if (letters.length === 0) {
-        if (callback) callback();
         return;
       }
-      
-      
-      var self = this;
-      var currentLetterIndex = 0;
-      var playId = this._speechPlayId || 0;
-      
-      var speakNextLetter = function() {
-        // 已被 cancel / P 鍵等新播放取代 → 停止後續字母與 callback
-        if ((self._speechPlayId || 0) !== playId) return;
-        if (currentLetterIndex >= letters.length) {
-          // 所有字母都唸完了，執行回調
-          if (callback) {
-            setTimeout(function() {
-              if ((self._speechPlayId || 0) !== playId) return;
-              callback();
-            }, APP_CONSTANTS.SPELL_LETTER_GAP_MS); // 字母拼讀和單字發音之間留一點間隔
-          }
-          return;
-        }
-        
-        var letter = letters[currentLetterIndex];
-        // 固定使用「字母名」發音（a → eigh），避免被唸成冠詞 /ə/
-        var utterance = new SpeechSynthesisUtterance(self._letterToSpeakable(letter));
-        utterance.rate = 1; // 英文字母簡單易懂，固定使用正常速度
-        utterance.pitch = self.voiceSettings.pitch;
-        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
-        utterance.lang = self.voiceSettings.lang;
-        
-        var voices = self.speechSynthesis.getVoices();
-        var selectedVoice = null;
-        if (self.voiceSettings.voiceURI) {
-          for (var i = 0; i < voices.length; i++) {
-            if (voices[i].voiceURI === self.voiceSettings.voiceURI) {
-              selectedVoice = voices[i];
-              break;
-            }
-          }
-        }
-        
-        if (!selectedVoice) {
-          for (var i = 0; i < voices.length; i++) {
-            if (voices[i].lang.indexOf('en-') === 0) {
-              selectedVoice = voices[i];
-              break;
-            }
-          }
-        }
-        
-        if (selectedVoice) {
-          utterance.voice = selectedVoice;
-        }
-        
-        utterance.onend = function() {
-          currentLetterIndex++;
-          setTimeout(speakNextLetter, 10); // 字母之間間隔10ms
-        };
-        
-        utterance.onerror = function(event) {
-          // cancel 導致 interrupted：不要繼續拼讀
-          if ((self._speechPlayId || 0) !== playId) return;
-          currentLetterIndex++;
-          setTimeout(speakNextLetter, 10);
-        };
-        
-        self.speechSynthesis.speak(utterance);
+
+      var utterance = self._createLetterUtterance(letters[letterIndex]);
+      var advance = function() {
+        letterIndex++;
+        setTimeout(speakNextLetter, 10);
       };
-      
+      utterance.onend = advance;
+      utterance.onerror = function() {
+        if (!isStale()) advance();
+      };
+      self.speechSynthesis.speak(utterance);
+    };
+
+    try {
       speakNextLetter();
-      
     } catch (error) {
       if (callback) callback();
     }
   };
 
+  /** 以空格分隔的單一 utterance 拼讀（b a t），唸完後執行 callback。 */
   FlashcardApp.prototype.speakEnglishLettersSpaced = function(text, callback) {
-    if (!this.voiceSettings.enabled || !this.voiceSettings.spellOutLetters) {
-      if (callback) callback();
-      return;
-    }
-    if (!text) {
+    var letters = this._getSpellableLetters(text);
+    if (letters.length === 0) {
       if (callback) callback();
       return;
     }
 
-    // iPadOS Safari 26.4 限定：手勢前呼叫 speak() 會永久污染語音引擎
-    if (this._needsTapToStart && !this._userGestureSeen) {
-      if (callback) callback();
-      return;
-    }
+    var self = this;
+    var playId = this._speechPlayId || 0;
+    // 已被 cancel 或新的播放取代時不得再 callback，否則會打斷剛按下的 P 發音
+    var isStale = function() { return (self._speechPlayId || 0) !== playId; };
 
     try {
-      var letters = [];
-      for (var i = 0; i < text.length; i++) {
-        var char = text.charAt(i);
-        if (/[a-zA-Z]/.test(char)) {
-          letters.push(char.toLowerCase());
-        }
-      }
-
-      if (letters.length === 0) {
-        if (callback) callback();
-        return;
-      }
-
-      var speakables = [];
-      for (var m = 0; m < letters.length; m++) {
-        speakables.push(this._letterToSpeakable(letters[m]));
-      }
-
-      var spaced = speakables.join(' ');
-
-      var self = this;
-      var playId = this._speechPlayId || 0;
-
-      var utterance = new SpeechSynthesisUtterance(spaced);
-      utterance.rate = 1; // 字母以正常速度連續唸出，靠空格自然停頓
-      utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
-      utterance.lang = this.voiceSettings.lang;
-
-      // 選擇語音（與逐字母拼讀相同：優先使用者指定的英文語音）
-      var voices = this.speechSynthesis.getVoices();
-      var selectedVoice = null;
-      if (this.voiceSettings.voiceURI) {
-        for (var j = 0; j < voices.length; j++) {
-          if (voices[j].voiceURI === this.voiceSettings.voiceURI) {
-            selectedVoice = voices[j];
-            break;
-          }
-        }
-      }
-      if (!selectedVoice) {
-        for (var k = 0; k < voices.length; k++) {
-          if (voices[k].lang.indexOf('en-') === 0) {
-            selectedVoice = voices[k];
-            break;
-          }
-        }
-      }
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-
+      var utterance = this._createLetterUtterance(letters.join(' '));
       utterance.onend = function() {
-        if (callback) {
-          setTimeout(function() {
-            // 已被 cancel / P 鍵等新播放取代 → 勿再觸發完整單字發音
-            if ((self._speechPlayId || 0) !== playId) return;
-            callback();
-          }, APP_CONSTANTS.SPELL_LETTER_GAP_MS); // 拆字與單字發音之間留一點間隔
-        }
+        if (!callback) return;
+        setTimeout(function() {
+          if (!isStale()) callback();
+        }, APP_CONSTANTS.SPELL_LETTER_GAP_MS);
       };
-
-      utterance.onerror = function(event) {
-        // cancel 導致 interrupted：不要再 callback（否則會打斷剛按下的 P 發音）
-        if ((self._speechPlayId || 0) !== playId) return;
-        if (callback) callback();
+      utterance.onerror = function() {
+        if (!isStale() && callback) callback();
       };
-
       this.speechSynthesis.speak(utterance);
-
     } catch (error) {
       if (callback) callback();
     }
@@ -354,68 +313,18 @@
   };
 
   FlashcardApp.prototype.speakEnglishWordOnly = function(text, skipCustomAudio) {
-    if (!this.voiceSettings.enabled) return;
-    if (!text) return;
-
-    // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
-    if (this._needsTapToStart && !this._userGestureSeen) {
-      return;
-    }
+    if (!this.voiceSettings.enabled || !text || this._isSpeechGestureBlocked()) return;
 
     var customAudioUrl = skipCustomAudio ? '' : this._getCurrentWordCustomAudioUrl(text);
     if (customAudioUrl && this._playCustomWordAudio(customAudioUrl, text)) return;
 
     try {
-      var utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = (this._speechRateOverride !== null && this._speechRateOverride !== undefined)
-        ? this._speechRateOverride
-        : this.voiceSettings.rate;
-      // 一次性覆寫：套用到 utterance 後立刻清除，避免影響後續自動發音
-      // （P 鍵慢速需保留到字母拼讀非同步完成後才進到這裡）
-      this._speechRateOverride = null;
-      utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
-      utterance.lang = this.voiceSettings.lang;
-      
-      var voices = this.speechSynthesis.getVoices();
-      var selectedVoice = null;
-      if (this.voiceSettings.voiceURI) {
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].voiceURI === this.voiceSettings.voiceURI) {
-            selectedVoice = voices[i];
-            break;
-          }
-        }
-      }
-      
-      if (!selectedVoice) {
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].lang.indexOf('en-') === 0 || 
-              voices[i].name.toLowerCase().indexOf('english') !== -1) {
-            selectedVoice = voices[i];
-            break;
-          }
-        }
-      }
-      
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-      
       var self = this;
-      
-      // 語音播放錯誤處理
-      utterance.onerror = function(event) {
+      var utterance = this._createUtterance(text, this._consumeSpeechRate(), this.voiceSettings.lang,
+        this._pickVoice(this.voiceSettings.voiceURI, 'en-', 'english'));
+      utterance.onend = utterance.onerror = function() {
         self._speechSequenceActive = false;
       };
-      
-      utterance.onstart = function() {
-      };
-      
-      utterance.onend = function() {
-        self._speechSequenceActive = false;
-      };
-      
       this.speechSynthesis.speak(utterance);
     } catch (error) {
       this._speechSequenceActive = false;
@@ -423,69 +332,27 @@
   };
   
   FlashcardApp.prototype.speakJapaneseWord = function(text) {
-    if (!this.voiceSettings.enabled) return;
-    if (!text) return;
-    
-    // iPadOS Safari 26.4 限定：手勢前 speak() 會永久污染語音引擎，徹底跳過
-    if (this._needsTapToStart && !this._userGestureSeen) {
-      return;
-    }
+    if (!this.voiceSettings.enabled || !text || this._isSpeechGestureBlocked()) return;
+
+    var self = this;
+    var play = function() {
+      self.speechSynthesis.speak(self._createUtterance(
+        text, self._consumeSpeechRate(), self.voiceSettings.japaneseLang,
+        self._pickVoice(self.voiceSettings.japaneseVoiceURI, 'ja-', 'japanese')
+      ));
+    };
 
     try {
-      var self = this;
-      var play = function() {
-        var utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = (self._speechRateOverride !== null && self._speechRateOverride !== undefined)
-          ? self._speechRateOverride
-          : self.voiceSettings.rate;
-        self._speechRateOverride = null;
-        utterance.pitch = self.voiceSettings.pitch;
-        utterance.volume = self.getBoostedSpeechVolume(self.voiceSettings.volume);
-        utterance.lang = self.voiceSettings.japaneseLang;
-        
-        var voices = self.speechSynthesis.getVoices();
-        var selectedVoice = null;
-        if (self.voiceSettings.japaneseVoiceURI) {
-          for (var i = 0; i < voices.length; i++) {
-            if (voices[i].voiceURI === self.voiceSettings.japaneseVoiceURI) {
-              selectedVoice = voices[i];
-              break;
-            }
-          }
-        }
-        
-        if (!selectedVoice) {
-          for (var j = 0; j < voices.length; j++) {
-            if (voices[j].lang.indexOf('ja-') === 0 || 
-                voices[j].name.toLowerCase().indexOf('japanese') !== -1) {
-              selectedVoice = voices[j];
-              break;
-            }
-          }
-        }
-        
-        if (selectedVoice) {
-          utterance.voice = selectedVoice;
-        }
-        
-        // 語音播放錯誤處理
-        utterance.onerror = function(event) {
-        };
-        
-        utterance.onstart = function() {
-        };
-        
-        self.speechSynthesis.speak(utterance);
-      };
-      // iOS Safari：cancel() 非同步，同一 tick 直接 speak() 會被一起清掉 → 發音中
-      // 先等引擎停下來再播（與 P 鍵重播路徑相同的作法），避免「完全無聲」
-      if (self._isSpeechBusy && self._isSpeechBusy()) {
-        try { self.speechSynthesis.cancel(); } catch (cancelError) {}
-        self._speakWhenSpeechIdle(play);
+      // iOS Safari：cancel() 非同步，同一 tick 直接 speak() 會被一起清掉，
+      // 發音中必須等引擎停下來再播（與 P 鍵重播相同），避免完全無聲
+      if (this._isSpeechBusy()) {
+        try { this.speechSynthesis.cancel(); } catch (cancelError) {}
+        this._speakWhenSpeechIdle(play);
       } else {
         play();
       }
     } catch (error) {
+      console.warn('日文發音失敗:', error);
     }
   };
   
@@ -500,92 +367,36 @@
 
     var self = this;
     
-    // 清理之前的等待定時器（如果存在）。
-    // 逾時 handle 也要清：不清的話舊的 10 秒逾時仍會觸發，
-    if (this.chineseWaitInterval) {
-      clearInterval(this.chineseWaitInterval);
-      this.chineseWaitInterval = null;
-    }
-    if (this._chineseWaitTimeout) {
-      clearTimeout(this._chineseWaitTimeout);
-      this._chineseWaitTimeout = null;
-    }
-    
+    // 逾時計時器也要清，否則舊的逾時仍會觸發並插播上一張卡的中文
+    this._clearChineseWait();
+
     if (this.speechSynthesis && (this.speechSynthesis.speaking || this._speechSequenceActive)) {
-      
       this.chineseWaitInterval = setInterval(function() {
-        if (self.speechSynthesis && !self.speechSynthesis.speaking && !self._speechSequenceActive) {
-          clearInterval(self.chineseWaitInterval);
-          self.chineseWaitInterval = null;
-          if (self._chineseWaitTimeout) {
-            clearTimeout(self._chineseWaitTimeout);
-            self._chineseWaitTimeout = null;
-          }
-          self.speakChineseWordNow(text);
-        }
+        if (self.speechSynthesis.speaking || self._speechSequenceActive) return;
+        self._clearChineseWait();
+        self.speakChineseWordNow(text);
       }, APP_CONSTANTS.CHINESE_SPEECH_POLL_MS);
-      
-      // 逾時保底：iOS 在 utterance 掉落後 speaking 可能永遠卡 true，
+
+      // 逾時保底：iOS 在 utterance 掉落後 speaking 可能永遠卡 true
       this._chineseWaitTimeout = setTimeout(function() {
-        if (self.chineseWaitInterval) {
-          clearInterval(self.chineseWaitInterval);
-          self.chineseWaitInterval = null;
-          console.warn('等待英文/日文語音逾時，直接播放中文');
-          self.speakChineseWordNow(text);
-        }
+        self._clearChineseWait();
+        console.warn('等待英文/日文語音逾時，直接播放中文');
+        self.speakChineseWordNow(text);
       }, APP_CONSTANTS.CHINESE_SPEECH_MAX_WAIT_MS);
-      
       return;
     }
-    
+
     this.speakChineseWordNow(text);
   };
   
   FlashcardApp.prototype.speakChineseWordNow = function(text) {
     if (!text) return;
-    
     try {
-      
-      var utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1; // 中文為母語，固定使用正常速度
-      utterance.pitch = this.voiceSettings.pitch;
-      utterance.volume = this.getBoostedSpeechVolume(this.voiceSettings.volume);
-      utterance.lang = this.voiceSettings.chineseLang;
-      
-      var voices = this.speechSynthesis.getVoices();
-      var selectedVoice = null;
-      if (this.voiceSettings.chineseVoiceURI) {
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].voiceURI === this.voiceSettings.chineseVoiceURI) {
-            selectedVoice = voices[i];
-            break;
-          }
-        }
-      }
-      
-      if (!selectedVoice) {
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].lang.indexOf('zh-') === 0 || 
-              voices[i].name.toLowerCase().indexOf('chinese') !== -1) {
-            selectedVoice = voices[i];
-            break;
-          }
-        }
-      }
-      
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-      
-      // 語音播放錯誤處理
-      utterance.onerror = function(event) {
-      };
-      
-      utterance.onstart = function() {
-      };
-      
-      this.speechSynthesis.speak(utterance);
+      // 中文為母語，固定使用正常速度
+      this.speechSynthesis.speak(this._createUtterance(text, 1, this.voiceSettings.chineseLang,
+        this._pickVoice(this.voiceSettings.chineseVoiceURI, 'zh-', 'chinese')));
     } catch (error) {
+      console.warn('中文發音失敗:', error);
     }
   };
   

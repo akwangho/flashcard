@@ -602,17 +602,6 @@ describe('Carousel memory mode', function() {
       expect(app._progressPhase).toBe('carousel');
     });
   });
-
-  describe('resetSettings clears carousel mode', function() {
-
-    test('resets carouselMemoryMode and listeningMode to false', function() {
-      app.settings.carouselMemoryMode = true;
-      app.settings.listeningMode = true;
-      app.resetSettings();
-      expect(app.settings.carouselMemoryMode).toBe(false);
-      expect(app.settings.listeningMode).toBe(false);
-    });
-  });
 });
 
 describe('updateLoadingSheetList', function() {

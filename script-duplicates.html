@@ -210,152 +210,98 @@
   
   // 跳過重複處理（自動處理）
   FlashcardApp.prototype.skipDuplicates = function() {
-    
     // 已採取動作（跳過）：之後的完成按鈕關閉視窗時不得再觸發 closeDuplicateModal 的視同跳過
     this._duplicateModalActionTaken = true;
-    
+
     try {
       var result = this.processDuplicatesInMemory(this.words, this.duplicateWords);
-        
-        if (result.success) {
-          // 更新當前單字陣列
-          this.words = result.processedWords;
-          
-        var modal = document.getElementById('duplicate-words-modal');
-        var modalBody = modal.querySelector('.modal-body');
-        var modalFooter = modal.querySelector('.modal-footer');
-          modalFooter.style.display = 'none';
-          
-        var successCount = result.successCount || 0;
-        var totalCount = result.totalCount || 0;
-        var removedCount = result.removedCount || 0;
-        
-        modalBody.innerHTML = 
-          '<div class="auto-processing-result success">' +
-            '<h3>✅ 自動處理完成！</h3>' +
-            '<p>成功處理 ' + successCount + '/' + totalCount + ' 個重複單字</p>' +
-            '<p>原始單字數量：' + result.originalCount + '，處理後數量：' + result.processedCount + '</p>' +
-            '<p>已移除重複項目：' + removedCount + ' 個</p>' +
-            '<p class="sheet-modify-notice">✅ Google Sheet未被修改，僅在記憶體中處理</p>' +
-            '<button id="finish-auto-processing" class="primary-btn">完成</button>' +
-          '</div>';
-        
-        var self = this;
-        document.getElementById('finish-auto-processing').addEventListener('click', function() {
-          self.closeDuplicateModal();
-          self.setupEventListeners();
-          self.applySettings();
-          self._flagSrsRestoreBeforeNewRound();
-          self.startNewRound();
-          });
-        } else {
-          throw new Error(result.error || '處理失敗');
-        }
-      } catch (error) {
+      if (!result.success) throw new Error(result.error || '處理失敗');
+
+      this.words = result.processedWords;
+
+      var modal = document.getElementById('duplicate-words-modal');
+      modal.querySelector('.modal-footer').style.display = 'none';
+      modal.querySelector('.modal-body').innerHTML =
+        '<div class="auto-processing-result success">' +
+          '<h3>✅ 自動處理完成！</h3>' +
+          '<p>成功處理 ' + result.successCount + '/' + result.totalCount + ' 個重複單字</p>' +
+          '<p>原始單字數量：' + result.originalCount + '，處理後數量：' + result.processedCount + '</p>' +
+          '<p>已移除重複項目：' + result.removedCount + ' 個</p>' +
+          '<p class="sheet-modify-notice">✅ Google Sheet未被修改，僅在記憶體中處理</p>' +
+          '<button id="finish-auto-processing" class="primary-btn">完成</button>' +
+        '</div>';
+
+      var self = this;
+      bindClick('finish-auto-processing', function() {
+        self.closeDuplicateModal();
+        self.setupEventListeners();
+        self.applySettings();
+        self._flagSrsRestoreBeforeNewRound();
+        self.startNewRound();
+      });
+    } catch (error) {
       console.error('本地處理失敗:', error);
       alert('自動處理失敗：' + error.message);
-      }
+    }
   };
     
+  /**
+   * 只在記憶體中去重（不修改 Google Sheet）：每組保留第一筆並合併中繼資料，
+   * 中文意思不同時把所有定義編號合併。
+   */
   FlashcardApp.prototype.processDuplicatesInMemory = function(allWords, duplicates) {
-      try {
-        
+    try {
       var results = [];
-      var wordsToRemove = []; // 記錄要從記憶體中移除的單字ID
-      var wordsToModify = {}; // 記錄要修改的單字ID -> { chinese, group }
-      
-      for (var i = 0; i < duplicates.length; i++) {
-        var duplicate = duplicates[i];
-          
-          if (duplicate.isSameDefinition) {
-            // 中文意義相同：保留第一個工作表的，移除其他（仍合併中繼資料避免遺失欄位）
-          var keepWord = duplicate.words[0];
-          var removeWords = duplicate.words.slice(1);
-            
-            
-          wordsToModify[keepWord.id] = { chinese: null, group: duplicate.words };
-            
-          for (var j = 0; j < removeWords.length; j++) {
-            wordsToRemove.push(removeWords[j].id);
-          }
-            
-            results.push({
-              english: duplicate.english,
-              action: 'keep_first',
-              success: true,
-              keptSheet: keepWord.sheetName,
-              removedCount: removeWords.length
-            });
-          } else {
-          var targetWord = duplicate.words[0];
-          var mergeWords = duplicate.words.slice(1);
-            
-            
-          var allDefinitions = [];
-          for (var k = 0; k < duplicate.words.length; k++) {
-            allDefinitions.push((k + 1) + '. ' + duplicate.words[k].chinese.trim());
-          }
-          var mergedDefinition = allDefinitions.join('\n');
-            
-          wordsToModify[targetWord.id] = { chinese: mergedDefinition, group: duplicate.words };
-            
-          for (var l = 0; l < mergeWords.length; l++) {
-            wordsToRemove.push(mergeWords[l].id);
-          }
-            
-            results.push({
-              english: duplicate.english,
-              action: 'merge_to_first',
-              success: true,
-              targetSheet: targetWord.sheetName,
-              mergedDefinition: mergedDefinition,
-              removedCount: mergeWords.length
-            });
-          }
+      var removedIds = new Set();
+      var mergesByKeptId = new Map(); // 保留的單字 id → { chinese（null＝不變）, group }
+
+      duplicates.forEach(function(duplicate) {
+        var keptWord = duplicate.words[0];
+        var otherWords = duplicate.words.slice(1);
+        otherWords.forEach(function(word) { removedIds.add(word.id); });
+
+        var result = { english: duplicate.english, success: true, removedCount: otherWords.length };
+        var mergedDefinition = null;
+        if (duplicate.isSameDefinition) {
+          result.action = 'keep_first';
+          result.keptSheet = keptWord.sheetName;
+        } else {
+          mergedDefinition = duplicate.words.map(function(word, index) {
+            return (index + 1) + '. ' + word.chinese.trim();
+          }).join('\n');
+          result.action = 'merge_to_first';
+          result.targetSheet = keptWord.sheetName;
+          result.mergedDefinition = mergedDefinition;
         }
-        
-        // 處理單字陣列：移除重複項目並合併定義與中繼資料
+        mergesByKeptId.set(keptWord.id, { chinese: mergedDefinition, group: duplicate.words });
+        results.push(result);
+      });
+
       var processedWords = [];
-      for (var m = 0; m < allWords.length; m++) {
-        var word = allWords[m];
-        
-        if (wordsToRemove.indexOf(word.id) !== -1) {
-            // 跳過要移除的單字
-            continue;
-          }
-          
-        if (wordsToModify.hasOwnProperty(word.id)) {
-          var mod = wordsToModify[word.id];
-          var modifiedWord = this.applyMergedMetadataToWord(word, mod.group);
-          if (mod.chinese) {
-            modifiedWord.chinese = mod.chinese;
-          }
-            processedWords.push(modifiedWord);
-          } else {
-            processedWords.push(word);
-          }
+      for (var i = 0; i < allWords.length; i++) {
+        var word = allWords[i];
+        if (removedIds.has(word.id)) continue;
+        var merge = mergesByKeptId.get(word.id);
+        if (merge) {
+          word = this.applyMergedMetadataToWord(word, merge.group);
+          if (merge.chinese) word.chinese = merge.chinese;
         }
-        
-      var successCount = results.filter(function(r) { return r.success; }).length;
-      var removedCount = wordsToRemove.length;
-        
-        return {
-          success: true,
-          results: results,
-          successCount: successCount,
+        processedWords.push(word);
+      }
+
+      return {
+        success: true,
+        results: results,
+        successCount: results.length,
         totalCount: duplicates.length,
-        removedCount: removedCount,
-          originalCount: allWords.length,
-          processedCount: processedWords.length,
+        removedCount: removedIds.size,
+        originalCount: allWords.length,
+        processedCount: processedWords.length,
         processedWords: processedWords
-        };
-      
-      } catch (error) {
-      console.error('記憶體處理錯誤:', error);
-        return {
-          success: false,
-        error: error.message || '處理過程中發生錯誤'
       };
+    } catch (error) {
+      console.error('記憶體處理錯誤:', error);
+      return { success: false, error: error.message || '處理過程中發生錯誤' };
     }
   };
   
@@ -442,321 +388,231 @@
     var actionsDiv = document.getElementById('duplicate-actions');
     var englishSpan = document.getElementById('current-duplicate-english');
     var optionsContainer = document.getElementById('duplicate-options-container');
-    
     if (!englishSpan || !optionsContainer) return;
-    
+
     englishSpan.textContent = duplicate.english;
     optionsContainer.innerHTML = '';
     actionsDiv.style.display = 'block';
 
-    // 點選目的地選項時，同步選取對應的處理方式（保留 / 合併）。
-    // 若不同步，使用者選了合併目的地卻仍沿用預設「保留」，會導致結果被放到
-    // 錯誤的工作表（永遠是第一個）且中文意思未合併。
-    function bindTargetOption(optionEl, actionValue) {
-      optionEl.addEventListener('click', function(e) {
-        var actionRadio = document.querySelector('input[name="duplicate-action"][value="' + actionValue + '"]');
-        if (actionRadio) actionRadio.checked = true;
-        if (!e.target || e.target.type !== 'radio') {
-          var radio = optionEl.querySelector('input[type="radio"]');
-          if (radio) radio.checked = true;
-        }
-      });
-    }
-
-    // 「保留其中一個，刪除其他」：相同/不同定義皆提供此選項
-    var keepOption = document.createElement('div');
-    keepOption.className = 'duplicate-option';
-    keepOption.innerHTML = 
-      '<div class="option-header">' +
-        '<input type="radio" name="duplicate-action" value="keep" class="option-radio" checked>' +
-        '<span class="option-title">保留其中一個，刪除其他</span>' +
-      '</div>' +
-      '<div class="option-description">選擇要保留的工作表版本，其他版本將被永久刪除</div>' +
-      '<div class="merge-target-selection" id="keep-target-selection"></div>';
-
-    var keepTargetSelection = keepOption.querySelector('#keep-target-selection');
-    for (var i = 0; i < duplicate.words.length; i++) {
-      var keepWord = duplicate.words[i];
-      var keepTargetOption = document.createElement('div');
-      keepTargetOption.className = 'merge-target-option';
-      keepTargetOption.innerHTML = 
-        '<input type="radio" name="keep-target" value="' + i + '" class="merge-target-radio" ' + 
-        (i === 0 ? 'checked' : '') + '>' +
-        '<span class="merge-target-label">保留 ' + keepWord.sheetName + ': ' + keepWord.chinese + '</span>';
-      bindTargetOption(keepTargetOption, 'keep');
-      keepTargetSelection.appendChild(keepTargetOption);
-    }
-    optionsContainer.appendChild(keepOption);
-
+    optionsContainer.appendChild(this._buildDuplicateOption(duplicate, {
+      action: 'keep',
+      title: '保留其中一個，刪除其他',
+      description: '選擇要保留的工作表版本，其他版本將被永久刪除',
+      targetPrefix: '保留 ',
+      checked: true
+    }));
     if (!duplicate.isSameDefinition) {
-      var mergeOption = document.createElement('div');
-      mergeOption.className = 'duplicate-option';
-      mergeOption.innerHTML = 
-        '<div class="option-header">' +
-          '<input type="radio" name="duplicate-action" value="merge" class="option-radio">' +
-          '<span class="option-title">合併所有定義</span>' +
-        '</div>' +
-        '<div class="option-description">將所有定義合併到選定的工作表中，其他版本將被刪除</div>' +
-        '<div class="merge-target-selection" id="merge-target-selection"></div>';
-
-      var mergeTargetSelection = mergeOption.querySelector('#merge-target-selection');
-      for (var k = 0; k < duplicate.words.length; k++) {
-        var mergeWord = duplicate.words[k];
-        var mergeTargetOption = document.createElement('div');
-        mergeTargetOption.className = 'merge-target-option';
-        mergeTargetOption.innerHTML = 
-          '<input type="radio" name="merge-target" value="' + k + '" class="merge-target-radio" ' + 
-          (k === 0 ? 'checked' : '') + '>' +
-          '<span class="merge-target-label">合併到 ' + mergeWord.sheetName + ': ' + mergeWord.chinese + '</span>';
-        bindTargetOption(mergeTargetOption, 'merge');
-        mergeTargetSelection.appendChild(mergeTargetOption);
-      }
-      optionsContainer.appendChild(mergeOption);
+      optionsContainer.appendChild(this._buildDuplicateOption(duplicate, {
+        action: 'merge',
+        title: '合併所有定義',
+        description: '將所有定義合併到選定的工作表中，其他版本將被刪除',
+        targetPrefix: '合併到 ',
+        checked: false
+      }));
     }
   };
+
+  /**
+   * 建立一種處理方式（keep／merge）與其目的地清單。
+   * 點選目的地時必須同步選取對應的處理方式：否則使用者選了合併目的地卻仍沿用
+   * 預設「保留」，結果會被放到錯誤的工作表且中文意思未合併。
+   */
+  FlashcardApp.prototype._buildDuplicateOption = function(duplicate, option) {
+    var optionEl = document.createElement('div');
+    optionEl.className = 'duplicate-option';
+    optionEl.innerHTML =
+      '<div class="option-header">' +
+        '<input type="radio" name="duplicate-action" value="' + option.action + '" class="option-radio"' +
+        (option.checked ? ' checked' : '') + '>' +
+        '<span class="option-title">' + option.title + '</span>' +
+      '</div>' +
+      '<div class="option-description">' + option.description + '</div>' +
+      '<div class="merge-target-selection" id="' + option.action + '-target-selection"></div>';
+
+    var actionRadio = optionEl.querySelector('.option-radio');
+    var targetList = optionEl.querySelector('.merge-target-selection');
+    duplicate.words.forEach(function(word, index) {
+      var targetEl = document.createElement('div');
+      targetEl.className = 'merge-target-option';
+      targetEl.innerHTML =
+        '<input type="radio" name="' + option.action + '-target" value="' + index + '" class="merge-target-radio" ' +
+        (index === 0 ? 'checked' : '') + '>' +
+        '<span class="merge-target-label">' + option.targetPrefix + word.sheetName + ': ' + word.chinese + '</span>';
+      targetEl.addEventListener('click', function() {
+        actionRadio.checked = true;
+        targetEl.querySelector('.merge-target-radio').checked = true;
+      });
+      targetList.appendChild(targetEl);
+    });
+    return optionEl;
+  };
     
+  /** 後端可能回傳布林、字串或 { success, deletedCount, error }，統一成單一格式。 */
+  FlashcardApp.prototype._normalizeDuplicateResult = function(result, otherCount) {
+    if (result && typeof result === 'object') {
+      return {
+        success: result.success === true || result.success === 'true',
+        deletedCount: result.deletedCount || otherCount,
+        error: result.error || ''
+      };
+    }
+    var isKnownSuccess = result === true || result === 'true' ||
+      (!!result && String(result).toLowerCase() === 'success');
+    if (!isKnownSuccess) console.warn('未知的結果格式，嘗試解析:', result);
+    return { success: !!result, deletedCount: result ? otherCount : 0, error: '' };
+  };
+
   FlashcardApp.prototype.confirmDuplicateAction = function() {
     var confirmBtn = document.getElementById('confirm-duplicate-action');
-      if (confirmBtn && confirmBtn.disabled) {
-        return;
-      }
-  
-      
+    if (confirmBtn && confirmBtn.disabled) return;
+
     var duplicate = this.duplicateWords[this.currentDuplicateIndex];
     var actionRadio = document.querySelector('input[name="duplicate-action"]:checked');
-      
-      if (!actionRadio) {
-        alert('請選擇處理方式');
-        return;
-      }
-      
+    if (!actionRadio) {
+      alert('請選擇處理方式');
+      return;
+    }
+
+    var self = this;
     var action = actionRadio.value;
-    var targetIndex = 0;
-      
-      if (action === 'keep') {
-      var targetRadio = document.querySelector('input[name="keep-target"]:checked');
-        if (targetRadio) {
-          targetIndex = parseInt(targetRadio.value);
-        }
-      } else if (action === 'merge') {
-      var targetRadio = document.querySelector('input[name="merge-target"]:checked');
-        if (targetRadio) {
-          targetIndex = parseInt(targetRadio.value);
-        }
-      }
-      
-      this.showProcessingIndicator();
-      
+    var targetRadio = document.querySelector('input[name="' + action + '-target"]:checked');
+    var targetIndex = targetRadio ? parseInt(targetRadio.value, 10) : 0;
     var targetWord = duplicate.words[targetIndex];
     var otherWords = duplicate.words.filter(function(word, index) { return index !== targetIndex; });
-      
-      
-    var self = this;
-    // settle 旗標：逾時已顯示失敗後，晚到的成功/失敗回呼不得再結算
-    // （showProcessingResult 會 splice 目前群組；晚到回呼會移除錯的群組、
+
+    this.showProcessingIndicator();
+
+    // 逾時顯示失敗後，晚到的回呼不得再結算：showProcessingResult 會從清單移除
+    // 「目前」群組，此時可能已經是另一組
     var settled = false;
-    var timeoutId = setTimeout(function() {
-        if (settled) return;
-        settled = true;
-        console.error('處理超時');
-      self.showProcessingResult(false, '處理超時，請檢查網路連接後重試');
-      }, APP_CONSTANTS.DUPLICATE_TIMEOUT_MS);
-      
-    var handleSuccess = function(result) {
+    var settleOnce = function(settle) {
+      return function(value) {
         if (settled) return;
         settled = true;
         clearTimeout(timeoutId);
-      
-      var isSuccess = false;
-      var deletedCount = 0;
-      var errorMessage = '';
-        
-        if (result === true || result === 'true') {
-          isSuccess = true;
-          deletedCount = otherWords.length;
-        } else if (result && typeof result === 'object') {
-          isSuccess = result.success === true || result.success === 'true';
-          deletedCount = result.deletedCount || otherWords.length;
-          errorMessage = result.error || '';
-        } else if (result && result.toString().toLowerCase() === 'success') {
-          isSuccess = true;
-          deletedCount = otherWords.length;
-        } else {
-          console.warn('未知的結果格式，嘗試解析:', result);
-        isSuccess = !!result;
-          deletedCount = isSuccess ? otherWords.length : 0;
-        }
-        
-        
-        if (isSuccess) {
-        var message = action === 'merge' 
-          ? '成功合併到 ' + targetWord.sheetName + '，刪除了 ' + deletedCount + ' 個重複項目'
-          : '成功保留 ' + targetWord.sheetName + ' 中的單字，刪除了 ' + deletedCount + ' 個重複項目';
-        
-        self.showProcessingResult(true, message);
-        self.duplicateProcessingResults.push({
-          duplicate: self.duplicateWords[self.currentDuplicateIndex],
-            action: action,
-            success: true,
-            result: { success: true, deletedCount: deletedCount }
-          });
-        } else {
-        var failureMessage = errorMessage || '處理結果格式錯誤或未成功';
+        settle(value);
+      };
+    };
+    var timeoutId = setTimeout(settleOnce(function() {
+      console.error('處理超時');
+      self.showProcessingResult(false, '處理超時，請檢查網路連接後重試');
+    }), APP_CONSTANTS.DUPLICATE_TIMEOUT_MS);
+
+    var handleSuccess = settleOnce(function(rawResult) {
+      var result = self._normalizeDuplicateResult(rawResult, otherWords.length);
+      if (!result.success) {
+        var failureMessage = result.error || '處理結果格式錯誤或未成功';
         self.showProcessingResult(false, failureMessage);
         self.duplicateProcessingResults.push({
-          duplicate: self.duplicateWords[self.currentDuplicateIndex],
-            action: action,
-            success: false,
-            error: failureMessage
-          });
-        }
-      };
-      
-      // 定義失敗處理函數
-    var handleFailure = function(error) {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeoutId);
-        console.error('處理失敗:', error);
-        
+          duplicate: duplicate, action: action, success: false, error: failureMessage
+        });
+        return;
+      }
+      self.showProcessingResult(true, (action === 'merge'
+        ? '成功合併到 ' + targetWord.sheetName
+        : '成功保留 ' + targetWord.sheetName + ' 中的單字') +
+        '，刪除了 ' + result.deletedCount + ' 個重複項目');
+      self.duplicateProcessingResults.push({
+        duplicate: duplicate, action: action, success: true,
+        result: { success: true, deletedCount: result.deletedCount }
+      });
+    });
+
+    var handleFailure = settleOnce(function(error) {
+      console.error('處理失敗:', error);
       var errorMessage = error && error.message ? error.message : '未知錯誤';
       self.showProcessingResult(false, '處理失敗：' + errorMessage);
       self.duplicateProcessingResults.push({
-        duplicate: self.duplicateWords[self.currentDuplicateIndex],
-          action: action,
-          success: false,
-          error: errorMessage
-        });
-      };
-      
-      if (!this.sheetSettings.sheetId) {
-        handleFailure(new Error('Google Sheet ID 未設定'));
-        return;
-      }
-      
-      if (!targetWord || !targetWord.sheetName) {
-        handleFailure(new Error('目標單字資料不完整'));
-        return;
-      }
-      
+        duplicate: duplicate, action: action, success: false, error: errorMessage
+      });
+    });
+
+    try {
+      if (!this.sheetSettings.sheetId) throw new Error('Google Sheet ID 未設定');
+      if (!targetWord || !targetWord.sheetName) throw new Error('目標單字資料不完整');
       if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        handleFailure(new Error('Google Apps Script 環境不可用'));
-        return;
+        throw new Error('Google Apps Script 環境不可用');
       }
-      
-      try {
-        if (action === 'keep') {
-          // 保留一個，刪除其他
-          google.script.run
-            .withSuccessHandler(handleSuccess)
-            .withFailureHandler(handleFailure)
-            .handleDuplicateWordKeepOne(this.sheetSettings.sheetId, targetWord, otherWords);
-        } else if (action === 'merge') {
-          google.script.run
-            .withSuccessHandler(handleSuccess)
-            .withFailureHandler(handleFailure)
-            .handleDuplicateWordMerge(this.sheetSettings.sheetId, targetWord, otherWords);
-        }
-      } catch (error) {
-        console.error('調用 Google Apps Script 時發生錯誤:', error);
-        handleFailure(error);
+      if (action === 'merge') {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleFailure)
+          .handleDuplicateWordMerge(this.sheetSettings.sheetId, targetWord, otherWords);
+      } else {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleFailure)
+          .handleDuplicateWordKeepOne(this.sheetSettings.sheetId, targetWord, otherWords);
       }
+    } catch (error) {
+      handleFailure(error);
+    }
   };
     
   FlashcardApp.prototype.showProcessingIndicator = function() {
-    var optionsContainer = document.getElementById('duplicate-options-container');
-    optionsContainer.innerHTML = 
+    document.getElementById('duplicate-options-container').innerHTML =
       '<div class="processing-indicator">' +
         '<div class="processing-spinner"></div>' +
         '<span class="processing-text">處理中...</span>' +
       '</div>';
-    
+
     var confirmBtn = document.getElementById('confirm-duplicate-action');
-      if (confirmBtn) {
-        confirmBtn.disabled = true;
-        confirmBtn.textContent = '處理中...';
-      }
-      
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '處理中...';
+    }
+
     var nextBtn = document.getElementById('next-duplicate');
-      if (nextBtn) {
-        nextBtn.style.display = 'none';
-      }
+    if (nextBtn) nextBtn.style.display = 'none';
   };
     
   FlashcardApp.prototype.showProcessingResult = function(success, message) {
-    var optionsContainer = document.getElementById('duplicate-options-container');
-    optionsContainer.innerHTML = 
+    document.getElementById('duplicate-options-container').innerHTML =
       '<div class="' + (success ? 'duplicate-result-success' : 'duplicate-result-error') + '">' +
         message +
       '</div>';
-    
-      if (success) {
-        this.duplicateWords.splice(this.currentDuplicateIndex, 1);
-        
-        // 調整當前索引
-        if (this.currentDuplicateIndex >= this.duplicateWords.length) {
-          this.currentDuplicateIndex = this.duplicateWords.length - 1;
-        }
-        
-        this.renderDuplicateWordsList();
-        
-      var duplicateCount = document.getElementById('duplicate-count');
-        if (duplicateCount) {
-          duplicateCount.textContent = this.duplicateWords.length;
-        }
+
+    if (success) {
+      this.duplicateWords.splice(this.currentDuplicateIndex, 1);
+      if (this.currentDuplicateIndex >= this.duplicateWords.length) {
+        this.currentDuplicateIndex = this.duplicateWords.length - 1;
       }
-      
+
+      this.renderDuplicateWordsList();
+
+      var duplicateCount = document.getElementById('duplicate-count');
+      if (duplicateCount) duplicateCount.textContent = this.duplicateWords.length;
+    }
+
     var confirmBtn = document.getElementById('confirm-duplicate-action');
-    var nextBtn = document.getElementById('next-duplicate');
-      
     if (confirmBtn) confirmBtn.style.display = 'none';
+
+    var nextBtn = document.getElementById('next-duplicate');
     if (nextBtn) {
       nextBtn.style.display = 'inline-block';
       nextBtn.disabled = false;
-      
-      if (this.duplicateWords.length === 0) {
-        nextBtn.textContent = '完成處理';
-      } else if (this.currentDuplicateIndex >= this.duplicateWords.length - 1) {
-        nextBtn.textContent = '完成處理';
-      } else {
-        nextBtn.textContent = '下一個';
-      }
+      var isLast = this.currentDuplicateIndex >= this.duplicateWords.length - 1;
+      nextBtn.textContent = isLast ? '完成處理' : '下一個';
     }
   };
     
   FlashcardApp.prototype.nextDuplicate = function() {
-      
-      if (this.duplicateWords.length === 0 || this.currentDuplicateIndex >= this.duplicateWords.length) {
-        this.finishDuplicateProcessing();
-      } else {
-      var confirmBtn = document.getElementById('confirm-duplicate-action');
-      var nextBtn = document.getElementById('next-duplicate');
-      
-      if (confirmBtn) {
-        confirmBtn.style.display = 'inline-block';
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = '確認操作';
-      }
-      if (nextBtn) nextBtn.style.display = 'none';
-      
+    if (this.duplicateWords.length === 0 || this.currentDuplicateIndex >= this.duplicateWords.length) {
+      this.finishDuplicateProcessing();
+    } else {
       this.selectDuplicateWord(this.currentDuplicateIndex);
-      }
+    }
   };
     
   FlashcardApp.prototype.finishDuplicateProcessing = function() {
-      
-    var successCount = this.duplicateProcessingResults ? 
-      this.duplicateProcessingResults.filter(function(r) { return r.success; }).length : 0;
-    var totalCount = this.duplicateProcessingResults ? this.duplicateProcessingResults.length : 0;
-      
-    alert('重複處理完成！\n成功處理: ' + successCount + '/' + totalCount + ' 個重複項目');
-      
-      // 已採取動作（逐項處理完成）：關閉視窗不得再觸發視同跳過的去重+重開輪播
-      this._duplicateModalActionTaken = true;
-      
-      this.closeDuplicateModal();
-      
-      this.reloadWordsAfterDuplicateProcessing();
+    var results = this.duplicateProcessingResults || [];
+    var successCount = results.filter(function(r) { return r.success; }).length;
+    alert('重複處理完成！\n成功處理: ' + successCount + '/' + results.length + ' 個重複項目');
+
+    // 已採取動作（逐項處理完成）：關閉視窗不得再觸發視同跳過的去重+重開輪播
+    this._duplicateModalActionTaken = true;
+    this.closeDuplicateModal();
+    this.reloadWordsAfterDuplicateProcessing();
   };
     
   FlashcardApp.prototype.reloadWordsAfterDuplicateProcessing = function() {

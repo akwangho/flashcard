@@ -89,7 +89,6 @@ FlashcardApp.prototype.getDefaultExportSheetName = function() {
     this.processedWords = 0;
     this.totalWords = 0;
     this.exportBatches = null;
-    this.isSheetCreated = false;
   };
   
   FlashcardApp.prototype.updateExportProgress = function(current, total, message) {
@@ -128,7 +127,6 @@ FlashcardApp.prototype.getDefaultExportSheetName = function() {
     this.exportSheetName = sheetName;
     this.exportTargetSheetId = targetSheetId;
     this.exportOverwrite = overwrite;
-    this.isSheetCreated = false; // 追蹤工作表是否已創建
     this._exportCancelled = false; // 新的匯出回合：清除取消旗標
     // 資料快照：SHEET_EXISTS 對話框出現時 hideExportProgress 會清空
     // exportBatches，覆寫重試必須從這份快照重建（原「重組批次」讀不到東西）
@@ -182,10 +180,6 @@ FlashcardApp.prototype.processBatch = function() {
       
       self.processedWords += currentBatchData.length;
       self.currentBatch++;
-      
-      if (isFirstBatch) {
-        self.isSheetCreated = true;
-      }
       
       var progressMessage = '已完成 ' + self.processedWords + ' / ' + self.totalWords + ' 個單字';
       self.updateExportProgress(self.processedWords, self.totalWords, progressMessage);
@@ -383,7 +377,6 @@ FlashcardApp.prototype.processBatch = function() {
       var exportData = self._pendingExportData || [];
       if (exportData.length > 0) {
         self.showExportProgress();
-        self.isSheetCreated = false;
         self.startBatchExport(exportData, self.exportSheetName, self.exportTargetSheetId, true);
       } else {
         self.performExport(true);

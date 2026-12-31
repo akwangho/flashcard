@@ -208,70 +208,24 @@
     return result;
   };
 
+  /** 載入後自動去重；去重失敗時沿用原始清單，讓使用者仍能繼續使用。 */
   FlashcardApp.prototype.detectAndHandleDuplicatesInMemory = function(allWords) {
     var duplicates = this.findDuplicateGroupsInMemory(allWords);
-    var i, j, word;
-    
-    if (duplicates.length === 0) {
+    var result = duplicates.length > 0 ? this.processDuplicatesInMemory(allWords, duplicates) : null;
+    if (!result || !result.success) {
       return { words: allWords, autoHandled: false, autoResults: null };
     }
-    
-    var wordsToRemoveIds = {};
-    var wordsToModify = {};
-    var successCount = 0;
-    
-    for (i = 0; i < duplicates.length; i++) {
-      var dup = duplicates[i];
-      if (dup.isSameDefinition) {
-        // 中文相同：保留第一個，移除其餘（仍合併中繼資料避免遺失欄位）
-        wordsToModify[dup.words[0].id] = { chinese: null, group: dup.words };
-        for (j = 1; j < dup.words.length; j++) {
-          wordsToRemoveIds[dup.words[j].id] = true;
-        }
-        successCount++;
-      } else {
-        var allDefs = [];
-        for (j = 0; j < dup.words.length; j++) {
-          allDefs.push((j + 1) + '. ' + dup.words[j].chinese.trim());
-        }
-        var mergedDef = allDefs.join('\n');
-        wordsToModify[dup.words[0].id] = { chinese: mergedDef, group: dup.words };
-        for (j = 1; j < dup.words.length; j++) {
-          wordsToRemoveIds[dup.words[j].id] = true;
-        }
-        successCount++;
-      }
-    }
-    
-    // 建立處理後的單字陣列
-    var processedWords = [];
-    for (i = 0; i < allWords.length; i++) {
-      word = allWords[i];
-      if (wordsToRemoveIds[word.id]) continue;
-      if (wordsToModify.hasOwnProperty(String(word.id))) {
-        var mod = wordsToModify[word.id];
-        var modifiedWord = this.applyMergedMetadataToWord(word, mod.group);
-        if (mod.chinese) {
-          modifiedWord.chinese = mod.chinese;
-        }
-        processedWords.push(modifiedWord);
-      } else {
-        processedWords.push(word);
-      }
-    }
-    
-    var removedCount = allWords.length - processedWords.length;
-    
+
     return {
-      words: processedWords,
+      words: result.processedWords,
       autoHandled: true,
       autoResults: {
         success: true,
-        successCount: successCount,
-        totalCount: duplicates.length,
-        originalCount: allWords.length,
-        processedCount: processedWords.length,
-        removedCount: removedCount
+        successCount: result.successCount,
+        totalCount: result.totalCount,
+        originalCount: result.originalCount,
+        processedCount: result.processedCount,
+        removedCount: result.removedCount
       }
     };
   };

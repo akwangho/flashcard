@@ -2,12 +2,12 @@
 <script>
   /**
    * @module script-settings-modal
-   * @description 設定模態框模組：一般設定開啟/關閉/儲存/重置、快速模式切換、
+   * @description 設定模態框模組：一般設定開啟/關閉/儲存、快速模式切換、
    *   Sheet 設定 UI 開啟/關閉、滑桿交互增強。
    *
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp, openModalById, closeModalById)
    * @provides FlashcardApp.prototype: openSettings, closeSettings,
-   *   saveSettingsAndClose, resetSettings, applyQuickMode,
+   *   saveSettingsAndClose, applyQuickMode,
    *   openSheetSettings, closeSheetSettings, enhanceSliderInteraction
    */
 
@@ -268,68 +268,18 @@
     }
   };
   
-  // 重置設定（目前無 UI 入口，僅測試使用；預設值必須與 script-core.html
-  // 的 _initSettingsState 工廠預設一致，否則測試假設會漂移）
-  FlashcardApp.prototype.resetSettings = function() {
-    this.settings = {
-      delayTime: 4.5,
-      fontSize: 96,
-      displayMode: 'english-first',
-      fontFamily: 'system-default',
-      delaySpeechInNormalMode: false,
-      mustSpellChineseFirst: true,
-      showTimerProgressBar: true,
-      timerProgressBarOffset: 0,
-      smartTimerEnabled: false,
-      listeningMode: false,
-      carouselMemoryMode: false,
-      showKKPhonetic: true,            // KK 音標顯示開關（預設開啟）
-      specialReviewEnabled: true,
-      specialReviewCountsVersion: APP_CONSTANTS.SPECIAL_REVIEW_COUNTS_VERSION,
-      specialReviewTotal: APP_CONSTANTS.SPECIAL_REVIEW_TOTAL_DEFAULT,
-      specialReviewPhoneticCount: APP_CONSTANTS.SPECIAL_REVIEW_PHONETIC_COUNT_DEFAULT,
-      specialReviewGrammarCount: APP_CONSTANTS.SPECIAL_REVIEW_GRAMMAR_COUNT_DEFAULT,
-      specialReviewListeningCount: APP_CONSTANTS.SPECIAL_REVIEW_LISTENING_COUNT_DEFAULT,
-      grammarAnnotationEnabled: true,  // 英文語法角色自動標注（預設開啟）
-      forcedReviewCount: APP_CONSTANTS.FORCED_REVIEW_COUNT_DEFAULT
-    };
-    this._legacySpecialReviewSettings = null;
-    this._legacyForcedReviewRatio = null;
-    this.voiceSettings = {
-      enabled: true,
-      rate: 0.8,
-      pitch: 1,
-      volume: 1,
-      lang: 'en-US',
-      voiceURI: '',
-      japaneseLang: 'ja-JP',
-      japaneseVoiceURI: '',
-      spellOutLetters: false,
-      spellOutScope: 'all',
-      chineseEnabled: false,
-      chineseLang: 'zh-TW',
-      chineseVoiceURI: ''
-    };
-    this.applySettings();
-      this.saveSettings();
-    this.closeSettings();
-  };
-  
-  FlashcardApp.prototype.applyQuickMode = function(mode) {
-    var details = [];
-
-    var wasListeningMode = this.settings.listeningMode;
-
-    if (mode === 1) {
-      this.settings.displayMode = 'chinese-first';
-      this.voiceSettings.spellOutLetters = true;
-      this.voiceSettings.spellOutScope = 'all';
-      this.voiceSettings.chineseEnabled = true;
-      this.settings.delayTime = 9;
-      this.settings.smartTimerEnabled = true;
-      this.settings.showTimerProgressBar = true;
-      this.settings.listeningMode = false;
-      details = [
+  /**
+   * 快速模式：每個模式要改的一般設定、語音設定與套用後的說明。
+   * 未列出的設定維持使用者原值；carouselMemoryMode 除模式 5 外一律關閉。
+   */
+  FlashcardApp.QUICK_MODES = {
+    1: {
+      settings: {
+        displayMode: 'chinese-first', delayTime: 9, smartTimerEnabled: true,
+        showTimerProgressBar: true, listeningMode: false, carouselMemoryMode: false
+      },
+      voice: { spellOutLetters: true, spellOutScope: 'all', chineseEnabled: true },
+      details: [
         '🎧 用聽的背單字',
         '🔄 顯示模式：先中文',
         '🔤 字母拼讀：開（所有單字）',
@@ -337,17 +287,15 @@
         '⏱️ 延遲秒數：9 秒',
         '⏱️ 智慧計時：開',
         '⏱️ 計時進度條：開'
-      ];
-    } else if (mode === 2) {
-      this.settings.displayMode = 'english-first';
-      this.voiceSettings.spellOutLetters = false;
-      this.voiceSettings.chineseEnabled = true;
-      this.settings.delayTime = 4.5;
-      this.settings.smartTimerEnabled = true;
-      this.settings.showTimerProgressBar = true;
-      this.settings.delaySpeechInNormalMode = false;
-      this.settings.listeningMode = false;
-      details = [
+      ]
+    },
+    2: {
+      settings: {
+        displayMode: 'english-first', delayTime: 4.5, smartTimerEnabled: true,
+        showTimerProgressBar: true, delaySpeechInNormalMode: false, listeningMode: false, carouselMemoryMode: false
+      },
+      voice: { spellOutLetters: false, chineseEnabled: true },
+      details: [
         '👂 用聽的認識單字',
         '🔄 顯示模式：先英文',
         '🔤 字母拼讀：關',
@@ -356,18 +304,15 @@
         '⏱️ 智慧計時：開',
         '⏱️ 計時進度條：開',
         '⏳ 延遲發音：關'
-      ];
-    } else if (mode === 3) {
-      this.settings.displayMode = 'mixed';
-      this.settings.delaySpeechInNormalMode = true;
-      this.voiceSettings.spellOutLetters = true;
-      this.voiceSettings.spellOutScope = 'must-spell-all';
-      this.voiceSettings.chineseEnabled = false;
-      this.settings.delayTime = 10;
-      this.settings.smartTimerEnabled = true;
-      this.settings.showTimerProgressBar = true;
-      this.settings.listeningMode = false;
-      details = [
+      ]
+    },
+    3: {
+      settings: {
+        displayMode: 'mixed', delayTime: 10, smartTimerEnabled: true,
+        showTimerProgressBar: true, delaySpeechInNormalMode: true, listeningMode: false, carouselMemoryMode: false
+      },
+      voice: { spellOutLetters: true, spellOutScope: 'must-spell-all', chineseEnabled: false },
+      details: [
         '📝 日常複習',
         '🔄 顯示模式：隨機混合',
         '🔤 字母拼讀：開（所有要會拼單字）',
@@ -376,17 +321,15 @@
         '⏱️ 智慧計時：開',
         '⏱️ 計時進度條：開',
         '⏳ 延遲發音：開'
-      ];
-    } else if (mode === 4) {
-      this.settings.listeningMode = true;
-      this.settings.displayMode = 'english-first';
-      this.settings.carouselMemoryMode = false;
-      this.voiceSettings.spellOutLetters = false;
-      this.voiceSettings.chineseEnabled = false;
-      this.settings.delayTime = 4.5;
-      this.settings.smartTimerEnabled = true;
-      this.settings.showTimerProgressBar = true;
-      details = [
+      ]
+    },
+    4: {
+      settings: {
+        displayMode: 'english-first', delayTime: 4.5, smartTimerEnabled: true,
+        showTimerProgressBar: true, listeningMode: true, carouselMemoryMode: false
+      },
+      voice: { spellOutLetters: false, chineseEnabled: false },
+      details: [
         '🎧 聽力訓練',
         '🎧 聽力模式：開',
         '🔄 顯示模式：先英文',
@@ -395,33 +338,34 @@
         '⏱️ 延遲秒數：4.5 秒',
         '⏱️ 智慧計時：開',
         '⏱️ 計時進度條：開'
-      ];
-    } else if (mode === 5) {
-      this.settings.carouselMemoryMode = true;
-      this.settings.listeningMode = false;
-      this.settings.displayMode = 'english-first';
-      this.voiceSettings.spellOutLetters = false;
-      this.voiceSettings.chineseEnabled = false;
-      this.settings.delayTime = 4.5;
-      this.settings.smartTimerEnabled = false;
-      this.settings.showTimerProgressBar = false;
-      this.settings.delaySpeechInNormalMode = false;
-      details = [
+      ]
+    },
+    5: {
+      settings: {
+        displayMode: 'english-first', delayTime: 4.5, smartTimerEnabled: false,
+        showTimerProgressBar: false, delaySpeechInNormalMode: false, listeningMode: false, carouselMemoryMode: true
+      },
+      voice: { spellOutLetters: false, chineseEnabled: false },
+      details: [
         '🔄 輪播記憶模式',
         '📖 中英文同時顯示',
         '⏱️ 延遲秒數：4.5 秒',
         '⏱️ 智慧計時：關',
         '⏱️ 計時進度條：關'
-      ];
+      ]
     }
+  };
 
-    if (mode !== 5 && this.settings.carouselMemoryMode) {
-      this.settings.carouselMemoryMode = false;
-    }
+  FlashcardApp.prototype.applyQuickMode = function(mode) {
+    var preset = FlashcardApp.QUICK_MODES[mode];
+    if (!preset) return;
 
-    if (wasListeningMode && !this.settings.listeningMode) {
+    var details = preset.details.slice();
+    if (this.settings.listeningMode && !preset.settings.listeningMode) {
       details.push('🔇 聽力模式已自動關閉');
     }
+    Object.assign(this.settings, preset.settings);
+    Object.assign(this.voiceSettings, preset.voice);
 
     // 解除暫停狀態，確保快速設定套用後能正常運行
     this.userPaused = false;
@@ -437,115 +381,55 @@
   };
 
   FlashcardApp.prototype.openSheetSettings = function() {
-    var modal = openModalById(this, 'sheet-settings-modal');
-    if (modal) {
-      
-      var showIds = ['default-sheets-group', 'recent-sheets-group', 'sheet-id-group', 'load-sheets-group'];
-      for (var i = 0; i < showIds.length; i++) {
-        var el = document.getElementById(showIds[i]);
-        if (el) el.style.display = '';
-      }
-      
-      var sheetIdInput = document.getElementById('sheet-id-input');
-      if (sheetIdInput) {
-        sheetIdInput.value = this.sheetSettings.sheetId || '';
-      }
-      
-      var sheetsGroup = document.getElementById('sheets-selection-group');
-      if (sheetsGroup) {
-        sheetsGroup.style.display = 'none';
-      }
-      
-      var saveBtn = document.getElementById('save-sheet-settings');
-      if (saveBtn) {
-        saveBtn.disabled = true;
-      }
-      
-      this.displaySheetHistory();
-    }
+    if (!openModalById(this, 'sheet-settings-modal')) return;
+
+    this._setSheetInputGroupsVisible(true);
+    setElementVisible('sheets-selection-group', false);
+
+    var sheetIdInput = document.getElementById('sheet-id-input');
+    if (sheetIdInput) sheetIdInput.value = this.sheetSettings.sheetId || '';
+
+    var saveBtn = document.getElementById('save-sheet-settings');
+    if (saveBtn) saveBtn.disabled = true;
+
+    this.displaySheetHistory();
   };
   
   FlashcardApp.prototype.closeSheetSettings = function() {
     closeModalById(this, 'sheet-settings-modal');
   };
 
+  /** 點擊或觸碰滑桿軌道時直接跳到該位置（部分觸控瀏覽器只支援拖曳滑塊）。 */
   FlashcardApp.prototype.enhanceSliderInteraction = function(slider, valueElementId, unit) {
     if (!slider) return;
-    
-    var self = this;
-    unit = unit || '';
-    
-    function calculateValueFromClick(event, sliderElement) {
-      var rect = sliderElement.getBoundingClientRect();
-      var clickX = event.clientX || (event.touches && event.touches[0] ? event.touches[0].clientX : 0);
-      var sliderX = clickX - rect.left;
-      var sliderWidth = rect.width;
-      
-      if (sliderX < 0) sliderX = 0;
-      if (sliderX > sliderWidth) sliderX = sliderWidth;
-      
-      var percentage = sliderX / sliderWidth;
-      
-      var min = parseFloat(sliderElement.min);
-      var max = parseFloat(sliderElement.max);
-      var step = parseFloat(sliderElement.step) || 1;
-      
-      var rawValue = min + (max - min) * percentage;
-      var steppedValue = Math.round(rawValue / step) * step;
-      
-      if (steppedValue < min) steppedValue = min;
-      if (steppedValue > max) steppedValue = max;
-      
-      var decimalPlaces = 0;
-      if (step.toString().indexOf('.') !== -1) {
-        decimalPlaces = step.toString().split('.')[1].length;
-      }
-      steppedValue = parseFloat(steppedValue.toFixed(decimalPlaces));
-      
-      return steppedValue;
+
+    function valueAtPointer(event) {
+      var rect = slider.getBoundingClientRect();
+      var pointerX = event.clientX || (event.touches && event.touches[0] ? event.touches[0].clientX : 0);
+      var ratio = Math.max(0, Math.min(rect.width, pointerX - rect.left)) / rect.width;
+
+      var min = parseFloat(slider.min);
+      var max = parseFloat(slider.max);
+      var step = parseFloat(slider.step) || 1;
+      var steppedValue = Math.round((min + (max - min) * ratio) / step) * step;
+      return formatSliderValue(slider, Math.max(min, Math.min(max, steppedValue)));
     }
-    
-    function updateSliderValue(newValue) {
-      slider.value = newValue;
-      
-      var inputEvent;
-      try {
-        inputEvent = new Event('input', { bubbles: true });
-      } catch (e) {
-        inputEvent = document.createEvent('HTMLEvents');
-        inputEvent.initEvent('input', true, true);
-      }
-      slider.dispatchEvent(inputEvent);
-      
+
+    function moveToPointer(event) {
+      event.preventDefault();
+      var value = valueAtPointer(event);
+      slider.value = value;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+
       var valueElement = document.getElementById(valueElementId);
-      if (valueElement) {
-        var step = parseFloat(slider.step) || 1;
-        var decimalPlaces = 0;
-        if (step.toString().indexOf('.') !== -1) {
-          decimalPlaces = step.toString().split('.')[1].length;
-        }
-        var formattedValue = parseFloat(newValue.toFixed(decimalPlaces));
-        valueElement.textContent = formattedValue + unit;
-      }
+      if (valueElement) valueElement.textContent = value + (unit || '');
     }
-    
-    function handleClick(event) {
-      event.preventDefault();
+
+    slider.addEventListener('click', function(event) {
       event.stopPropagation();
-      
-      var newValue = calculateValueFromClick(event, slider);
-      updateSliderValue(newValue);
-    }
-    
-    function handleTouchStart(event) {
-      event.preventDefault();
-      var newValue = calculateValueFromClick(event, slider);
-      updateSliderValue(newValue);
-    }
-    
-    slider.addEventListener('click', handleClick);
-    slider.addEventListener('touchstart', handleTouchStart);
-    
+      moveToPointer(event);
+    });
+    slider.addEventListener('touchstart', moveToPointer);
   };
 
 </script>

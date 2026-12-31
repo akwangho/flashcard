@@ -92,20 +92,26 @@ describe('special-review question-count configuration', function() {
     });
   });
 
+  function selectedGrammarCount(normalWordCount, availableCount) {
+    var grammar = [];
+    for (var i = 0; i < availableCount; i++) grammar.push(makeGrammarWord(1000 + i));
+    return app.selectSpecialReviewWords(grammar, [], normalWordCount).length;
+  }
+
   test('uses an exact grammar count regardless of the normal-word count', function() {
+    app.settings.specialReviewListeningCount = 0;
     app.settings.specialReviewGrammarCount = 10;
-    expect(app.getGrammarReviewQuota(1, 200)).toBe(10);
-    expect(app.getGrammarReviewQuota(1000, 200)).toBe(10);
+    expect(selectedGrammarCount(1, 200)).toBe(10);
+    expect(selectedGrammarCount(1000, 200)).toBe(10);
     app.settings.specialReviewGrammarCount = 0;
-    expect(app.getGrammarReviewQuota(100, 200)).toBe(0);
-    app.settings.specialReviewGrammarCount = 100;
-    expect(app.getGrammarReviewQuota(100, 37)).toBe(37);
+    expect(selectedGrammarCount(100, 200)).toBe(0);
   });
 
   test('never requests more grammar cards than are available', function() {
+    app.settings.specialReviewListeningCount = 0;
     app.settings.specialReviewGrammarCount = 50;
-    expect(app.getGrammarReviewQuota(100, 3)).toBe(3);
-    expect(app.getGrammarReviewQuota(100, 0)).toBe(0);
+    expect(selectedGrammarCount(100, 3)).toBe(3);
+    expect(selectedGrammarCount(100, 0)).toBe(0);
   });
 });
 
@@ -250,7 +256,7 @@ describe('grammar-review priority selection', function() {
     var randomSpy = jest.spyOn(Math, 'random');
     var selected;
     try {
-      selected = app.selectGrammarReviewWords(grammar, 10);
+      selected = app.selectSpecialReviewWords(grammar, [], 10);
     } finally {
       randomSpy.mockRestore();
     }
@@ -269,7 +275,7 @@ describe('grammar-review priority selection', function() {
       makeGrammarWord(3, 1, '2026-12-01', 'Middle is here. (轉成疑問句)')
     ];
 
-    var selected = app.selectGrammarReviewWords(grammar, 10);
+    var selected = app.selectSpecialReviewWords(grammar, [], 10);
     expect(selected.map(function(word) { return word.id; })).toEqual([2, 3]);
   });
 
@@ -282,8 +288,8 @@ describe('grammar-review priority selection', function() {
       grammar.push(makeGrammarWord(i, i % 3, '2026-01-0' + (i % 9 + 1)));
     }
 
-    var first = app.selectGrammarReviewWords(grammar, 10).map(function(w) { return w.id; });
-    var second = app.selectGrammarReviewWords(grammar, 10).map(function(w) { return w.id; });
+    var first = app.selectSpecialReviewWords(grammar, [], 10).map(function(w) { return w.id; });
+    var second = app.selectSpecialReviewWords(grammar, [], 10).map(function(w) { return w.id; });
     expect(second).toEqual(first);
   });
 });
@@ -313,6 +319,33 @@ describe('review-date sync before reloading the worksheet', function() {
       successHandlers[0]({ success: true });
       expect(done).toHaveBeenCalledTimes(1);
       expect(app.reviewSyncPending).toBe(false);
+    } finally {
+      google.script.run = originalRun;
+    }
+  });
+
+  test('a rejected batch is kept for a later retry instead of being resent immediately', function() {
+    var successHandler;
+    var originalRun = google.script.run;
+    var runner = {
+      withSuccessHandler: function(fn) { successHandler = fn; return runner; },
+      withFailureHandler: function() { return runner; },
+      batchUpdateReviewDates: jest.fn()
+    };
+
+    try {
+      google.script.run = runner;
+      app.sheetSettings.sheetId = 'sheet-id';
+      app.reviewedInSession = { 'Vocabulary:999': '2026-12-06' };
+
+      var done = jest.fn();
+      app.syncReviewDates(done);
+      successHandler({ success: false, failedCount: 1 });
+
+      expect(runner.batchUpdateReviewDates).toHaveBeenCalledTimes(1);
+      expect(done).toHaveBeenCalledTimes(1);
+      expect(app.reviewSyncPending).toBe(false);
+      expect(app.reviewedInSession).toEqual({ 'Vocabulary:999': '2026-12-06' });
     } finally {
       google.script.run = originalRun;
     }

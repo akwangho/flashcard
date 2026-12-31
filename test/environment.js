@@ -1,7 +1,7 @@
 /**
  * Custom Jest test environment that caches script file content at the class level.
- * This avoids reading and concatenating the split script HTML files (~400KB) for each of the
- * 21 test suites. The file I/O happens once per worker process.
+ * This avoids reading and concatenating the split script HTML files (~400KB) for every
+ * test suite. The file I/O happens once per worker process.
  */
 
 var JsdomEnvironment = require('jest-environment-jsdom').TestEnvironment;

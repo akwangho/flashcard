@@ -53,7 +53,6 @@
     this.srsReviewActive = false;
 
     this.navigationHistory = [];
-    this._clearRemovalUndoHalfExpireTimer();
     this.removalUndoEntry = null;
     this.pendingRemoval = null;
     this.userPaused = false;
@@ -163,14 +162,7 @@
     this._speechSequenceActive = false;
     // 一併作廢「等待英文播完再播中文」的輪詢：否則引擎一閒置，
     // 舊的中文翻譯會在 P 重播之後插播（違反 P 的作廢合約）
-    if (this.chineseWaitInterval) {
-      clearInterval(this.chineseWaitInterval);
-      this.chineseWaitInterval = null;
-    }
-    if (this._chineseWaitTimeout) {
-      clearTimeout(this._chineseWaitTimeout);
-      this._chineseWaitTimeout = null;
-    }
+    this._clearChineseWait();
     // 記下重播前是否真的有語音在播：只有真的被打斷時才需要等 cancel 生效
     var wasSpeaking = this._isSpeechBusy();
     try { this.speechSynthesis.cancel(); } catch (e) {}
@@ -221,6 +213,15 @@
     this._roundWordDirections = {};
   };
 
+  /** 重建複習池後的共同重設；新回合開始前呼叫。 */
+  FlashcardApp.prototype._resetRoundState = function() {
+    this.currentIndex = 0;
+    this.removedWords = [];
+    this.removalUndoEntry = null;
+    // 重建複習池 = 新回合：混合模式每張卡的顯示順序重新安排。
+    this._clearRoundWordDirections();
+  };
+
   FlashcardApp.prototype.displayCurrentWord = function(options) {
     // 顯示新卡片即代表倒數重新開始：清除任何殘留的暫停狀態，
     // 讓「已暫停」標示與倒數進度條保持同步（未暫停時為 no-op）。
@@ -234,17 +235,45 @@
     var currentWord = this.currentWords[this.currentIndex];
 
     // 顯示新題目時自動恢復文字；同一張卡的設定／編輯重繪則保留隱藏狀態。
-    var preserveCardTextVisibility = !!(options && options.preserveCardTextVisibility);
-    if (!preserveCardTextVisibility) {
-      this.restoreCardTextVisibility();
-    }
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-
-    if (typeof this.updateGrammarLegendVisibility === 'function') {
-      this.updateGrammarLegendVisibility();
+    if (!(options && options.preserveCardTextVisibility)) this.restoreCardTextVisibility();
+    this._resetCardForNextWord();
+    if (this.settings.displayMode === 'mixed') {
+      this.currentWordReversed = this._chooseMixedDirection(currentWord);
     }
 
+    try {
+      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.LAST_WORD, JSON.stringify({
+        english: currentWord.english,
+        chinese: currentWord.chinese
+      }));
+    } catch (e) {}
+
+    // KK 音標真人發音檔背景預載，切換快時按 P 也能零延遲播音（獨立於 KK 顯示開關）
+    try { this.preloadUpcomingKKAudio(); } catch (e) { /* 不影響卡片顯示 */ }
+
+    var self = this;
+    setTimeout(function() {
+      // 必須在英文顯示之前重置音標狀態，音標才能在 _display*Word / _revealSecondPart
+      // 顯示英文的同時出現
+      try {
+        self.updateKKPhoneticDisplay(currentWord);
+        self.precacheUpcomingKKPhonetics();
+      } catch (kkError) {
+        console.error('KK 音標顯示流程失敗（不影響卡片顯示）:', kkError);
+      }
+      self._displayWordForMode(currentWord);
+      self.preloadUpcomingImages(APP_CONSTANTS.IMAGE_PRELOAD_COUNT);
+    }, APP_CONSTANTS.UI_ANIMATION_DELAY_MS);
+
+    this.renderDifficultyLevel();
+    this.renderMustSpellIndicator();
+    this.updateProgress();
+    this.updateButtonStates();
+  };
+
+  /** 清除上一張卡的狀態、計時、文字與圖片。 */
+  FlashcardApp.prototype._resetCardForNextWord = function() {
+    this.updateGrammarLegendVisibility();
     this.hideListeningReviewControls();
     this.showingChinese = false;
     this.isTransitioning = false;
@@ -255,101 +284,53 @@
     this._resetSentenceHint();
     // 換卡＝新意圖：放棄進行中的「再按一下 D」待確認狀態
     // （不清掉的話，3 秒逾時會把「上一個字」快照的剩餘時間還原到目前這張卡）
-    if (typeof this._clearPendingVeryFamiliar === 'function') {
-      this._clearPendingVeryFamiliar();
-    }
+    this._clearPendingVeryFamiliar();
     this.hideRestoreButton();
     this._clearDisplayTimer();
     this.resetProgressBar();
 
-    englishElement.classList.remove('show');
-    chineseElement.classList.remove('show');
-    englishElement.classList.remove('grammar-annotation-pending');
-    chineseElement.classList.remove('grammar-annotation-pending');
-    englishElement.classList.remove('word-pending-removal');
-    chineseElement.classList.remove('word-pending-removal');
-    this.setCardText(englishElement, '');
-    this.setCardText(chineseElement, '');
-    englishElement.style.color = '';
-    chineseElement.style.color = '';
-    
-    // 混合模式：每張卡片的顯示順序在「一回合內」固定（先英文/先中文），
-    // 直到回合結束（全部卡片走過、重新洗牌）才重新隨機安排。
-    // 固定到回合結束的用意：按左鍵回到上一張再前進時，同一張卡不得改變先顯示面，
-    // 否則返回前已看過的答案會提前洩漏，測驗效果大打折扣。
-    // 「看懂就好單字」（等級 -1）強制先英文（只要求看得懂，不要求中翻英），優先於衝刺先中文規則；
-    // 僅「衝刺要會拼單字」（等級 1）在 mustSpellChineseFirst 開啟時強制先中文；
-    // 「隨機要會拼單字」（等級 0.5，可為初學或已熟練）即使勾選仍以隨機方式出現，
-    // 避免小朋友總是先看到中文，反而在看到英文時一時反應不過來正確意思。
-    if (this.settings.displayMode === 'mixed') {
-      var ms = currentWord ? this.normalizeMustSpell(currentWord.mustSpell) : 0;
-      if (currentWord && ms === -1) {
-        this.currentWordReversed = false;
-      } else if (currentWord && ms === 1 && this.settings.mustSpellChineseFirst) {
-        this.currentWordReversed = true;
-      } else {
-        var dirKey = this._roundDirectionKey(currentWord);
-        if (dirKey !== null && this._roundWordDirections.hasOwnProperty(dirKey)) {
-          this.currentWordReversed = this._roundWordDirections[dirKey];
-        } else {
-          this.currentWordReversed = Math.random() < 0.5;
-          if (dirKey !== null) {
-            this._roundWordDirections[dirKey] = this.currentWordReversed;
-          }
-        }
-      }
-    }
-    
+    ['english-word', 'chinese-word'].forEach(function(id) {
+      var el = document.getElementById(id);
+      el.classList.remove('show', 'grammar-annotation-pending', 'word-pending-removal');
+      this.setCardText(el, '');
+      el.style.color = '';
+    }, this);
     this.clearFlashcardImage();
-    
-    try {
-      localStorage.setItem(APP_CONSTANTS.STORAGE_KEYS.LAST_WORD, JSON.stringify({
-        english: currentWord.english,
-        chinese: currentWord.chinese
-      }));
-    } catch (e) {}
-    
-    var self = this;
-    // KK 音標真人發音檔預載：本輪單字含音標卡（/.../）就背景預載，
-    // 切換快時按 P 也能零延遲播音（獨立於 KK 顯示開關；失敗靜默）
-    if (typeof this.preloadUpcomingKKAudio === 'function') {
-      try { this.preloadUpcomingKKAudio(); } catch (e) { /* 不影響卡片顯示 */ }
+  };
+
+  /**
+   * 混合模式決定這張卡是否先顯示中文：
+   *  - 「看懂就好」（-1）一律先英文，優先於其他規則
+   *  - 「衝刺要會拼」（1）在 mustSpellChineseFirst 開啟時一律先中文
+   *  - 其餘（含「隨機要會拼」0.5）隨機，但同一回合內固定；否則按左鍵返回再前進時
+   *    先顯示面會改變，提前洩漏答案
+   * @returns {boolean} true 表示先中文
+   */
+  FlashcardApp.prototype._chooseMixedDirection = function(word) {
+    var mustSpell = word ? this.normalizeMustSpell(word.mustSpell) : 0;
+    if (mustSpell === -1) return false;
+    if (mustSpell === 1 && this.settings.mustSpellChineseFirst) return true;
+
+    var key = this._roundDirectionKey(word);
+    if (key === null) return Math.random() < 0.5;
+    if (!this._roundWordDirections.hasOwnProperty(key)) {
+      this._roundWordDirections[key] = Math.random() < 0.5;
     }
-    setTimeout(function() {
-      // KK 音標：重置顯示狀態與查詢（必須在英文顯示之前，
-      // 音標才能在 _display*Word / _revealSecondPart 的英文顯示時機同步出現）
-      // + pre-cache 接下來數個單字
-      // （功能預設開啟；內部會自行處理開關/非單字/快取命中/防重複查詢，失敗不影響卡片顯示）
-      if (typeof self.updateKKPhoneticDisplay === 'function') {
-        try {
-          self.updateKKPhoneticDisplay(currentWord);
-          self.precacheUpcomingKKPhonetics();
-        } catch (kkError) {
-          console.error('KK 音標顯示流程失敗（不影響卡片顯示）:', kkError);
-        }
-      }
+    return this._roundWordDirections[key];
+  };
 
-      // 文法轉換卡必須使用一般兩階段模式：先顯示原始題目，
-      var isGrammarTransformation = self.isGrammarTransformationWord(currentWord);
-      var isListeningReview = self.isListeningReviewWord(currentWord);
-      var isKKPhoneticLearning = self._isKKPhoneticLearningWord(currentWord);
-      if (isListeningReview) {
-        self._displayListeningReviewWord(currentWord);
-      } else if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.carouselMemoryMode) {
-        self._displayCarouselWord(currentWord);
-      } else if (!isGrammarTransformation && !isKKPhoneticLearning && self.settings.listeningMode) {
-        self._displayListeningWord(currentWord);
-      } else {
-        self._displayNormalWord(currentWord);
-      }
-
-      self.preloadUpcomingImages(APP_CONSTANTS.IMAGE_PRELOAD_COUNT);
-    }, APP_CONSTANTS.UI_ANIMATION_DELAY_MS);
-    
-    this.renderDifficultyLevel();
-    this.renderMustSpellIndicator();
-    this.updateProgress();
-    this.updateButtonStates();
+  /** 依卡片種類與目前模式選擇顯示流程；文法與音標拼音卡固定使用一般兩階段模式。 */
+  FlashcardApp.prototype._displayWordForMode = function(word) {
+    var needsNormalMode = this.isGrammarTransformationWord(word) || this._isKKPhoneticLearningWord(word);
+    if (this.isListeningReviewWord(word)) {
+      this._displayListeningReviewWord(word);
+    } else if (!needsNormalMode && this.settings.carouselMemoryMode) {
+      this._displayCarouselWord(word);
+    } else if (!needsNormalMode && this.settings.listeningMode) {
+      this._displayListeningWord(word);
+    } else {
+      this._displayNormalWord(word);
+    }
   };
 
   FlashcardApp.prototype._displayCarouselWord = function(currentWord) {
@@ -373,105 +354,57 @@
       this.setFlashcardImage(currentWord.image);
     }
 
-    // 發音前先換卡（clearAllTimersAndSpeech 會遞增 _speechPlayId）→ 丟棄舊卡發音，避免蓋到新卡
-    var revealPlayId = this._speechPlayId || 0;
-    setTimeout(function() {
-      if ((self._speechPlayId || 0) !== revealPlayId) return;
-      self.speakWord(currentWord.english);
-    }, APP_CONSTANTS.SPEECH_DELAY_MS);
+    this._speakAfterDelay('speakWord', currentWord.english);
 
     var carouselDelay = this.settings.smartTimerEnabled ? this.getPhase2Delay() : this.settings.delayTime;
-    var totalDelay = this.settings.delayTime + carouselDelay;
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.nextWord();
-      });
-    }, totalDelay * 1000);
-    this.startProgressBar('carousel', totalDelay);
-
+    this._startCountdown('carousel', 'nextWord', this.settings.delayTime + carouselDelay);
   };
 
   FlashcardApp.prototype._displayListeningWord = function(currentWord) {
     var firstElement = document.getElementById('english-word');
-    var self = this;
-
     this.setCardText(firstElement, '');
     firstElement.classList.add('show');
     this.speakWord(currentWord.english);
-
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.showSecondPartAndScheduleNext();
-      });
-    }, this.settings.delayTime * 1000);
-    this.startProgressBar(1);
+    this._startCountdown(1, 'showSecondPartAndScheduleNext', this.settings.delayTime);
   };
 
-  FlashcardApp.prototype._displayKKPhoneticLearningWord = function(currentWord) {
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    this.setCardText(englishElement, '');
-    this.setCardText(chineseElement, '');
-    englishElement.classList.remove('show');
-    chineseElement.classList.remove('show');
+  FlashcardApp.prototype._displayKKPhoneticLearningWord = function() {
+    ['english-word', 'chinese-word'].forEach(function(id) {
+      var el = document.getElementById(id);
+      this.setCardText(el, '');
+      el.classList.remove('show');
+    }, this);
 
     // 候選在建池時已要求 I 欄或快取有音標，因此這裡可立即顯示。
-    if (typeof this._maybeShowKKPhonetic === 'function') {
-      this._maybeShowKKPhonetic();
-    }
-
-    var self = this;
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.showSecondPartAndScheduleNext();
-      });
-    }, this.settings.delayTime * 1000);
-    this.startProgressBar(1);
+    this._maybeShowKKPhonetic();
+    this._startCountdown(1, 'showSecondPartAndScheduleNext', this.settings.delayTime);
   };
 
   FlashcardApp.prototype._displayNormalWord = function(currentWord) {
     if (this._isKKPhoneticLearningWord(currentWord)) {
-      this._displayKKPhoneticLearningWord(currentWord);
+      this._displayKKPhoneticLearningWord();
       return;
     }
-    var firstElement = document.getElementById('english-word');
-    var self = this;
-    // 換卡會遞增 _speechPlayId；發音計時器觸發時比對，不一致代表已換卡 → 丟棄舊卡發音
-    var phase1PlayId = this._speechPlayId || 0;
 
-    var isReversed = this.isReversedForCurrentWord();
-    var isGrammarTransformation = this.isGrammarTransformationWord(currentWord);
-    if (isReversed) {
+    var firstElement = document.getElementById('english-word');
+    if (this.isReversedForCurrentWord()) {
       this.setCardText(firstElement, this.displayTextFor(currentWord, 'chinese'));
-      setTimeout(function() {
-        if ((self._speechPlayId || 0) !== phase1PlayId) return;
-        self.speakChineseWord(currentWord.chinese);
-      }, APP_CONSTANTS.SPEECH_DELAY_MS);
+      this._speakAfterDelay('speakChineseWord', currentWord.chinese);
     } else {
       // 先英文模式：預先建立最終語法標注 DOM，但 Phase 1 暫不顯示角色色。
       // 句子行數因此從一開始就固定，Phase 2 不會再由兩行瞬間變成三行。
       this.prepareGrammarAnnotatedText(firstElement, this.displayTextFor(currentWord, 'english'));
       if (!this.settings.delaySpeechInNormalMode) {
-        var speechDelay = this._shouldSpellOutCurrentWord() ? 50 : APP_CONSTANTS.SPEECH_DELAY_MS;
         // 文法題目保留中文轉換指示供閱讀，但英文 TTS 只朗讀純英文句子。
-        var phase1SpeechText = isGrammarTransformation
+        var speechText = this.isGrammarTransformationWord(currentWord)
           ? this.grammarTransformationPromptSpeechText(currentWord)
           : currentWord.english;
-        setTimeout(function() {
-          if ((self._speechPlayId || 0) !== phase1PlayId) return;
-          self.speakWord(phase1SpeechText);
-        }, speechDelay);
+        this._speakAfterDelay('speakWord', speechText,
+          this._shouldSpellOutCurrentWord() ? 50 : APP_CONSTANTS.SPEECH_DELAY_MS);
       }
     }
     firstElement.classList.add('show');
-
-
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.showSecondPartAndScheduleNext();
-      });
-    }, this.settings.delayTime * 1000);
-    this.startProgressBar(1);
+    this._startCountdown(1, 'showSecondPartAndScheduleNext', this.settings.delayTime);
   };
   
   FlashcardApp.prototype.updateProgress = function() {

@@ -1,6 +1,6 @@
 /**
  * Tests for SRS (Spaced Repetition System):
- * getBoxInterval, getInitialBox, updateSrsData, getDueWords,
+ * getBoxInterval, getInitialBox, updateSrsData, _buildPriorityList,
  * loadSrsData, saveSrsData, getSrsForWord
  * Spec: openspec/specs/srs/spec.md
  */
@@ -272,58 +272,32 @@ describe('updateSrsData', function() {
 });
 
 // ============================================================
-// getDueWords — openspec/specs/srs/spec.md
-describe('getDueWords', function() {
-
-  test('returns words with no SRS data (never reviewed)', function() {
-    app.words = [
-      { id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2 }
-    ];
-    app.srsData = {};
-    var due = app.getDueWords();
-    expect(due.length).toBe(1);
-  });
-
-  test('returns words past due date', function() {
-    app.words = [
-      { id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2 }
-    ];
-    app.srsData = { 'Sheet1:2': { box: 1, nextReview: '2020-01-01' } }; // past date
-    var due = app.getDueWords();
-    expect(due.length).toBe(1);
-  });
-
-  test('excludes words with future due date', function() {
-    app.words = [
-      { id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2 }
-    ];
-    app.srsData = { 'Sheet1:2': { box: 1, nextReview: '2099-12-31' } }; // far future
-    var due = app.getDueWords();
-    expect(due.length).toBe(0);
-  });
-
-  test('returns due words from today', function() {
-    var today = app.getTodayDateString();
-    app.words = [
-      { id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2 }
-    ];
-    app.srsData = { 'Sheet1:2': { box: 1, nextReview: today } }; // due today
-    var due = app.getDueWords();
-    expect(due.length).toBe(1);
-  });
-
-  test('handles mixed due and not-due words', function() {
-    app.words = [
-      { id: 0, english: 'apple', sheetName: 'S1', originalRowIndex: 1 },
-      { id: 1, english: 'banana', sheetName: 'S1', originalRowIndex: 2 },
-      { id: 2, english: 'cat', sheetName: 'S1', originalRowIndex: 3 }
-    ];
-    app.srsData = {
-      'S1:1': { box: 1, nextReview: '2020-01-01' }, // past due
-      'S1:2': { box: 1, nextReview: '2099-12-31' }, // not due
+// 到期分類 — openspec/specs/srs/spec.md「Due Date Detection」
+describe('_buildPriorityList due classification', function() {
+  // 已熟悉且複習過的單字，分類只取決於 SRS 到期日
+  function priorityFor(nextReview) {
+    var word = {
+      id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2,
+      difficultyLevel: 0, lastReviewDate: '2026-01-01'
     };
-    var due = app.getDueWords();
-    expect(due.length).toBe(2); // apple + cat
+    app.srsData = nextReview ? { 'Sheet1:2': { box: 1, nextReview: nextReview } } : {};
+    return app._buildPriorityList([word])[0].priority;
+  }
+
+  test('past dates and today are due, future dates are not', function() {
+    expect(priorityFor('2020-01-01')).toBe(1);
+    expect(priorityFor(app.getTodayDateString())).toBe(1);
+    expect(priorityFor('2099-12-31')).toBe(3);
+  });
+
+  test('a reviewed word without SRS data is familiar', function() {
+    expect(priorityFor(null)).toBe(2);
+  });
+
+  test('a never-reviewed word without SRS data is new', function() {
+    app.srsData = {};
+    var word = { id: 0, english: 'apple', sheetName: 'Sheet1', originalRowIndex: 2 };
+    expect(app._buildPriorityList([word])[0].priority).toBe(0);
   });
 });
 

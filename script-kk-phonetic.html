@@ -5,18 +5,15 @@
    * @description KK 音標模組：顯示開關（settings.showKKPhonetic，預設開啟）、
    *   畫面正中央音標顯示、GAS KK 音標 API 查詢（queryKKPhonetic）、
    *   即將輪到單字的 pre-cache、同一單字不重複發送 request（in-flight dedupe）、
-   *   非同步回應 race condition 保護（顯示 token）、編輯單字的重新抓取與候選音標選擇、
-   *   編輯單字的「手動輸入」音標欄位（候選點選會一併填入；直接輸入優先於候選選擇）、
-   *   多候選查詢結果全數存入 I 欄（顯示只取第一候選、以 kk-needs-review 顏色標示）、
-   *   編輯畫面開啟時直接從 I 欄候選選擇（免重新查詢）。
+   *   非同步回應 race condition 保護（顯示 token）、
+   *   多候選查詢結果全數存入 I 欄（顯示只取第一候選、以 kk-needs-review 顏色標示）。
+   *   編輯單字 modal 的重新抓取、候選選擇與手動輸入在 script-kk-phonetic-edit.html。
    *
    * 資料流：
    *   - Google Sheet I 欄（word.kkPhonetic）已有音標 → 直接顯示，不再呼叫 GAS。
    *   - I 欄沒有且內容為「單字或片語」（getWordType === 'word' / 'phrase'）→ 從 GAS 查詢；
-   *     後端查找順序：字庫工作表（使用者指定 → 單字檔 → 綁定；12.6 萬單字）
-   *     → 外部字典 API；線上查到後自動存入字庫工作表，
-   *     之後同單字直接命中字庫。取得後立即顯示，並寫回 I 欄
-   *     （updateWordProperties { kkPhonetic }）。
+   *     後端查找順序：內建字庫（kkPhoneticDictionary.gs）→ 外部字典 API。
+   *     取得後立即顯示，並寫回 I 欄（updateWordProperties { kkPhonetic }）。
    *   - 片語（the Netherlands、hot dog 等以空白分隔的多字內容）由後端拆成
    *     各單字逐字查詢後以空白組合（如 ðə ˋnɛðɚlændz）；任一字查無 → 不顯示。
    *   - 一般「可發音單元」數上限 KK_PHONETIC_MAX_UNITS = 2：兩個單字（一個空格，
@@ -28,13 +25,9 @@
    *   - 晚回來的回應可寫回原本單字資料（依列寫入），但不會顯示到目前卡片（token 比對）。
    *
    * @dependencies script-constants.html (APP_CONSTANTS), script-core.html (FlashcardApp, getWordType)
-   * 編輯單字模態框的 KK 音標 UI 在 script-kk-phonetic-edit.html。
-   *
    * @provides FlashcardApp.prototype: updateKKPhoneticDisplay, fetchKKPhonetic,
    *   precacheUpcomingKKPhonetics, resolveKKPhonetic, _resolveKKDisplayInfo,
-   *   writeKKPhoneticToSheet,
-   *   refetchKKPhoneticForEdit, selectKKPhoneticForEdit, setEditKKPhoneticManual,
-   *   _initKKPhoneticState ...
+   *   writeKKPhoneticToSheet, _initKKPhoneticState ...
    */
 
 
@@ -571,41 +564,15 @@
     }
 
     var key = this._kkNormalizeWord(english);
-
-    // 1) 非強制查詢時：優先 Sheet I 欄，其次本機快取。
-    //    快取以「有無紀錄」判斷（含查無音標的空結果），避免對同一單字反覆查詢。
     if (!opts.force) {
-      // I 欄已有音標或自訂音檔 → 直接回呼，不呼叫 GAS、不覆寫原 URL。
-      var storedAudioUrl = this.getKKPhoneticAudioUrl(word);
-      if ((word.kkPhonetic && word.kkPhonetic !== '') || storedAudioUrl) {
-        var stored = this._parseKKPhoneticValue(word.kkPhonetic);
-        if (callback) {
-          callback({
-            english: english,
-            phonetic: stored.phonetic,
-            candidates: stored.phonetic ? [stored.phonetic] : [],
-            source: 'sheet',
-            audioUrl: storedAudioUrl
-          });
-        }
-        return;
-      }
-      var entry = this.kkPhoneticCache[key];
-      if (entry) {
-        var cached = entry.p || '';
-        if (callback) {
-          callback({
-            english: english,
-            phonetic: cached,
-            candidates: entry.c || (cached !== '' ? [cached] : []),
-            source: 'cache'
-          });
-        }
+      var known = this._lookupKnownKKPhonetic(word, english);
+      if (known) {
+        if (callback) callback(known);
         return;
       }
     }
 
-    // 2) 進行中查詢 dedupe：不重複發送 request，排隊等待同一份結果
+    // 同一單字已在查詢中：不重複發送 request，排隊等待同一份結果
     if (this._kkPendingFetches[key]) {
       if (callback) this._kkPendingFetches[key].push(callback);
       return;
@@ -614,7 +581,7 @@
 
     var self = this;
     var finish = function(result) {
-      // 喚醒排隊中的 callback（發起者排在最前，維持呼叫順序）
+      // 發起者排在最前，維持呼叫順序
       var waiters = self._kkPendingFetches[key] || [];
       delete self._kkPendingFetches[key];
       if (callback) waiters.unshift(callback);
@@ -627,83 +594,91 @@
       }
     };
 
-    var onSuccess = function(result) {
-      try {
-        if (!result || result.success !== true) {
-          console.warn('KK 音標查詢未成功:', english, result);
-          finish(null);
-          return;
-        }
-        var candidates = (result.candidates && result.candidates.length > 0) ? result.candidates : [];
-        var phonetic = candidates.length > 0 ? candidates[0] : '';
-
-        // 編輯畫面的「重新抓取」（writeBack: false）：結果僅進編輯 UI 暫存，
-        // 不寫快取、不同步 word 物件——使用者按「取消」時，卡片不得顯示
-        var stageOnly = opts.writeBack === false;
-
-        if (!stageOnly) {
-          // 寫入快取（含空結果，避免反覆查詢；可用編輯畫面強制重新抓取）
-          self._setCachedKKPhonetic(english, phonetic, candidates);
-
-          // 晚回來的回應一律寫回原本的單字資料（race condition 下只影響資料、不影響目前顯示）
-          if (word) {
-            word.kkPhonetic = phonetic || '';
-            if (candidates && candidates.length > 0) {
-              word.kkCandidates = candidates;
-            } else {
-              word.kkCandidates = null;
-            }
-            // 同步 words / currentWords 中同 id 的物件（依 id 比對，不會寫錯對象）
-            if (word.id !== undefined) {
-              self._syncKKPhoneticToWordObjects(word.id, phonetic, candidates);
-            }
-          }
-        }
-
-        // 寫回 Google Sheet I 欄（顯示/pre-cache 流程；編輯畫面重新抓取停用，改為選定後儲存時寫入）。
-        // 多候選時把「所有候選」一併存入 I 欄（逗號分隔）：顯示只取第一候選為暫定值
-        // （以 kk-needs-review 顏色標示待確認），使用者按 E 編輯時可直接從欄位內候選選擇、
-        // 無需重新查詢；人為選定儲存後 I 欄改為單一確認值（saveEditWord）。
-        // 單一候選 join 後即為原值，行為與先前一致。
-        var writeBack = opts.writeBack !== false;
-        if (writeBack && word && phonetic !== '' &&
-            word.originalRowIndex !== undefined && word.originalRowIndex !== -1) {
-          self.writeKKPhoneticToSheet(word, candidates.join(APP_CONSTANTS.KK_PHONETIC_DELIMITER));
-        }
-
-        finish({
-          english: english,
-          phonetic: phonetic,
-          candidates: candidates,
-          source: result.source || 'none'
-        });
-      } catch (handleError) {
-        console.error('KK 音標查詢結果處理失敗:', handleError);
-        finish(null);
-      }
-    };
-
-    var onFailure = function(error) {
-      // API 失敗不影響 Flashcard 原本功能；不寫入失敗快取，下次仍可重試
-      console.warn('KK 音標查詢失敗:', english, error);
-      finish(null);
-    };
-
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
       finish(null);
       return;
     }
 
     try {
-      // 傳入目前單字檔試算表 ID：後端字庫工作表優先建在單字檔內
-      var wordsSheetId = (this.sheetSettings && this.sheetSettings.sheetId) || '';
       google.script.run
-        .withSuccessHandler(onSuccess)
-        .withFailureHandler(onFailure)
-        .queryKKPhonetic(english, wordsSheetId);
+        .withSuccessHandler(function(response) {
+          finish(self._applyKKPhoneticResponse(word, english, response, opts.writeBack !== false));
+        })
+        .withFailureHandler(function(error) {
+          // 不寫入失敗快取，下次仍可重試
+          console.warn('KK 音標查詢失敗:', english, error);
+          finish(null);
+        })
+        .queryKKPhonetic(english, (this.sheetSettings && this.sheetSettings.sheetId) || '');
     } catch (callError) {
       console.error('KK 音標 API 呼叫失敗:', callError);
       finish(null);
+    }
+  };
+
+  /**
+   * 不必呼叫後端即可得知的音標：優先 Sheet I 欄（含自訂音檔），其次本機快取。
+   * 快取以「有無紀錄」判斷（含查無音標的空結果），避免對同一單字反覆查詢。
+   * @returns {Object|null} 與 fetchKKPhonetic callback 相同格式；null 表示需要查詢
+   */
+  FlashcardApp.prototype._lookupKnownKKPhonetic = function(word, english) {
+    var audioUrl = this.getKKPhoneticAudioUrl(word);
+    if (word.kkPhonetic || audioUrl) {
+      var stored = this._parseKKPhoneticValue(word.kkPhonetic).phonetic;
+      return {
+        english: english,
+        phonetic: stored,
+        candidates: stored ? [stored] : [],
+        source: 'sheet',
+        audioUrl: audioUrl
+      };
+    }
+    var entry = this.kkPhoneticCache[this._kkNormalizeWord(english)];
+    if (!entry) return null;
+    var cached = entry.p || '';
+    return {
+      english: english,
+      phonetic: cached,
+      candidates: entry.c || (cached !== '' ? [cached] : []),
+      source: 'cache'
+    };
+  };
+
+  /**
+   * 處理後端查詢回應：寫入快取、同步單字物件，並把所有候選寫回 I 欄。
+   * 晚到的回應也照樣更新原本單字的資料，是否顯示由呼叫端以 token 判斷。
+   * @param {boolean} writeBack - false（編輯畫面的重新抓取）時只回傳結果，
+   *   不動快取、單字物件與 Sheet，使用者按「取消」才不會留下痕跡
+   * @returns {Object|null} fetchKKPhonetic 的 callback 結果；失敗時 null
+   */
+  FlashcardApp.prototype._applyKKPhoneticResponse = function(word, english, response, writeBack) {
+    try {
+      if (!response || response.success !== true) {
+        console.warn('KK 音標查詢未成功:', english, response);
+        return null;
+      }
+      var candidates = response.candidates || [];
+      var phonetic = candidates.length > 0 ? candidates[0] : '';
+
+      if (writeBack) {
+        this._setCachedKKPhonetic(english, phonetic, candidates);
+        word.kkPhonetic = phonetic || '';
+        word.kkCandidates = candidates.length > 0 ? candidates : null;
+        if (word.id !== undefined) this._syncKKPhoneticToWordObjects(word.id, phonetic, candidates);
+        if (phonetic !== '') {
+          this.writeKKPhoneticToSheet(word, candidates.join(APP_CONSTANTS.KK_PHONETIC_DELIMITER));
+        }
+      }
+
+      return {
+        english: english,
+        phonetic: phonetic,
+        candidates: candidates,
+        source: response.source || 'none'
+      };
+    } catch (handleError) {
+      console.error('KK 音標查詢結果處理失敗:', handleError);
+      return null;
     }
   };
 

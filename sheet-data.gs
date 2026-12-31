@@ -4,7 +4,7 @@
  *   單字屬性寫回、複習日期批次更新、匯出到新工作表（批次 + 覆寫保護）。
  * @provides getSheetNamesOnly, getSheetWordCount, getWordsFromAllListeningReviewSheets_,
  *   getWordsFromSingleSheet, getWordsFromSheets, updateWordDifficulty, updateWordProperties,
- *   markWordAsDifficult, exportWordsToSheet, batchUpdateReviewDates
+ *   exportWordsToSheet, batchUpdateReviewDates
  */
 
 
@@ -350,14 +350,6 @@
       console.error('更新單字屬性失敗:', error);
       return { success: false, error: error.message };
     }
-  }
-
-  /**
-  * 向後兼容：舊版 markWordAsDifficult 轉接到新版
-  */
-  function markWordAsDifficult(sheetId, sheetName, rowIndex, isDifficult) {
-    const level = isDifficult ? 1 : 0;
-    return updateWordDifficulty(sheetId, sheetName, rowIndex, level);
   }
 
   function exportWordsToSheet(words, sheetName, targetSheetId, overwrite = false, isFirstBatch = true) {

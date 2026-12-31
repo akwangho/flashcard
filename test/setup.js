@@ -42,6 +42,15 @@ function createDOMElements() {
 // ============================================
 // Mocks
 
+// 前端會呼叫的後端函式；test/code-contracts.test.js 確認與實際呼叫完全一致。
+var GAS_FUNCTIONS = [
+  'batchUpdateReviewDates', 'exportWordsToSheet', 'getAppDeployInfo',
+  'getSheetNamesOnly', 'getSheetWordCount',
+  'getWordsFromSheetsWithDuplicateDetection', 'getWordsFromSingleSheet',
+  'handleDuplicateWordKeepOne', 'handleDuplicateWordMerge',
+  'queryKKPhonetic', 'updateWordDifficulty', 'updateWordProperties'
+];
+
 function setupMocks() {
   // Mock google.script.run
   var mockRunner = {
@@ -55,18 +64,7 @@ function setupMocks() {
     }
   };
 
-  var gasFunctions = [
-    'getWordsFromSheets', 'getWordsFromSingleSheet', 'getWordsFromSheetsWithDuplicateDetection',
-    'getSheetNamesOnly', 'getSheetWordCount',
-    'updateWordProperties', 'updateWordDifficulty', 'markWordAsDifficult',
-    'batchUpdateReviewDates', 'exportWordsToSheet',
-    'detectDuplicateWords', 'handleDuplicateWordKeepOne', 'handleDuplicateWordMerge',
-    'autoHandleSkippedDuplicatesInMemory',
-    'queryKKPhonetic',
-    'getServerVersion',
-    'getAppDeployInfo'
-  ];
-  gasFunctions.forEach(function(fn) {
+  GAS_FUNCTIONS.forEach(function(fn) {
     mockRunner[fn] = function() { return mockRunner; };
   });
 
@@ -194,5 +192,6 @@ module.exports = {
   createApp: createApp,
   loadAllScripts: loadAllScripts,
   createDOMElements: createDOMElements,
-  setupMocks: setupMocks
+  setupMocks: setupMocks,
+  GAS_FUNCTIONS: GAS_FUNCTIONS
 };

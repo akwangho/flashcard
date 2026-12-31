@@ -70,89 +70,64 @@
   
   FlashcardApp.prototype.onWordClick = function() {
     if (this.isTransitioning || this.isPaused) return;
-    
+
     // 點卡片＝翻面新意圖：放棄進行中的「再按一下 D」待確認狀態，
     // 避免 3 秒逾時用 D 暫停時的快照時間覆蓋新架設的翻面/移除確認計時器
     this._clearPendingVeryFamiliar();
-    
+
+    var sections = document.querySelectorAll('.card-section');
     if (this.currentWords.length <= 1) {
-      var sections = document.querySelectorAll('.card-section');
-      for (var i = 0; i < sections.length; i++) {
-        sections[i].style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
-        (function(section) {
-          setTimeout(function() {
-            section.style.backgroundColor = '';
-          }, APP_CONSTANTS.TRANSITION_DELAY_MS);
-        })(sections[i]);
-      }
+      // 只剩一張時不能移除，閃紅底提示
+      sections.forEach(function(section) {
+        section.style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
+        setTimeout(function() { section.style.backgroundColor = ''; }, APP_CONSTANTS.TRANSITION_DELAY_MS);
+      });
       return;
     }
-    
-    var currentWord = this.currentWords[this.currentIndex];
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    
-    var isAlreadyMarked = englishElement.classList.contains('word-pending-removal');
-    
-    if (isAlreadyMarked) {
-      this.nextWord();
-        return;
-      }
-      
-    this.isProcessingClick = true;
-    
-    this._clearDisplayTimer();
-    
-    if (!this.showingChinese) {
-      if (this.settings.listeningMode && !this._isKKPhoneticLearningWord(currentWord)) {
-        var isReversed = this.isReversedForCurrentWord();
-        this.prepareGrammarAnnotatedText(englishElement, this.displayTextFor(currentWord, isReversed ? 'chinese' : 'english'));
-      }
-      this._revealSecondPart(currentWord);
-    }
-    
-    englishElement.classList.add('word-pending-removal');
-    chineseElement.classList.add('word-pending-removal');
-    
-    var sections = document.querySelectorAll('.card-section');
-    for (var i = 0; i < sections.length; i++) {
-      sections[i].classList.add('clicked');
-      (function(section) {
-        setTimeout(function() { 
-          section.classList.remove('clicked'); 
-        }, 500);
-      })(sections[i]);
-    }
-    
-    var originalDifficultyLevel = (currentWord.difficultyLevel !== undefined && currentWord.difficultyLevel !== null) ? currentWord.difficultyLevel : 0;
-    // 最後複習時間是今天時不減少不熟程度，避免同一天加強複習造成過度下降；
-    var alreadyReviewedToday = currentWord.lastReviewDate === this.getTodayDateString();
-    var previewLevel = (alreadyReviewedToday || isForcedReviewLevel(originalDifficultyLevel))
-      ? originalDifficultyLevel
-      : Math.max(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, originalDifficultyLevel - 1);
 
+    if (document.getElementById('english-word').classList.contains('word-pending-removal')) {
+      this.nextWord();
+      return;
+    }
+
+    sections.forEach(function(section) {
+      section.classList.add('clicked');
+      setTimeout(function() { section.classList.remove('clicked'); }, 500);
+    });
+
+    var currentWord = this.currentWords[this.currentIndex];
+    var level = currentWord.difficultyLevel ?? 0;
+    // 最後複習時間是今天時不減少不熟程度，避免同一天加強複習造成過度下降
+    var keepsLevel = currentWord.lastReviewDate === this.getTodayDateString() || isForcedReviewLevel(level);
+    this._enterPendingRemoval(currentWord, {
+      previewLevel: keepsLevel ? level : Math.max(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR, level - 1),
+      isVeryFamiliar: false
+    });
+  };
+
+  /**
+   * 顯示答案並以灰色字進入「暫時刪除」待確認狀態；倒數結束後才真的移除，期間可按恢復。
+   * @param {Object} word - 目前的單字
+   * @param {{previewLevel: number, isVeryFamiliar: boolean}} options
+   */
+  FlashcardApp.prototype._enterPendingRemoval = function(word, options) {
+    this.isProcessingClick = true;
+    this._clearDisplayTimer();
+    if (!this.showingChinese) this._revealBothSides(word);
+
+    document.getElementById('english-word').classList.add('word-pending-removal');
+    document.getElementById('chinese-word').classList.add('word-pending-removal');
     this.pendingRemoval = {
-      word: currentWord,
+      word: word,
       index: this.currentIndex,
-      originalEnglishColor: englishElement.style.color,
-      originalChineseColor: chineseElement.style.color,
-      originalDifficultyLevel: originalDifficultyLevel
+      originalDifficultyLevel: word.difficultyLevel ?? 0,
+      isVeryFamiliar: options.isVeryFamiliar
     };
-    
-    this.renderDifficultyLevelPreview(previewLevel);
-    
+
+    this.renderDifficultyLevelPreview(options.previewLevel);
     this.showRestoreButton();
     this.updateButtonStates();
-    
-    var self = this;
-    var phase2Delay = this.getPhase2Delay();
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.confirmRemoval();
-      });
-    }, phase2Delay * 1000);
-    
-    this.startProgressBar(2, phase2Delay);
+    this._startCountdown(2, 'confirmRemoval', this.getPhase2Delay());
   };
   
   /**
@@ -162,137 +137,98 @@
    */
   FlashcardApp.prototype.confirmRemoval = function() {
     if (!this.pendingRemoval) return;
-    
+
     var word = this.pendingRemoval.word;
     var index = this.pendingRemoval.index;
-    var isVeryFamiliar = this.pendingRemoval.isVeryFamiliar;
-    var origLevel = (this.pendingRemoval.originalDifficultyLevel !== undefined && this.pendingRemoval.originalDifficultyLevel !== null)
-      ? this.pendingRemoval.originalDifficultyLevel : 0;
+    // 必須在下方修改單字、SRS 與複習紀錄之前建立快照
+    this.removalUndoEntry = this._createRemovalUndoEntry(this.pendingRemoval);
 
-    var reviewKey = word.sheetName + ':' + word.originalRowIndex;
-    var prevHadReviewKey = Object.prototype.hasOwnProperty.call(this.reviewedInSession, reviewKey);
-    var prevReviewedValue = this.reviewedInSession[reviewKey];
-    var prevLastReviewDate = word.lastReviewDate;
-
-    var srsKey = word.sheetName + ':' + word.originalRowIndex;
-    var rawSrs = this.srsData[srsKey];
-    var prevSrsEntry = rawSrs ? JSON.parse(JSON.stringify(rawSrs)) : null;
-
-    var orderedWordIds = this.currentWords.map(function(w) { return w.id; });
-
-    this.removalUndoEntry = {
-      orderedWordIds: orderedWordIds,
-      removalIndex: index,
-      wordId: word.id,
-      isVeryFamiliar: !!isVeryFamiliar,
-      originalDifficultyLevel: origLevel,
-      prevLastReviewDate: prevLastReviewDate,
-      reviewKey: reviewKey,
-      prevHadReviewKey: prevHadReviewKey,
-      prevReviewedValue: prevReviewedValue,
-      srsKey: srsKey,
-      prevSrsEntry: prevSrsEntry
-    };
-    
-    if (isVeryFamiliar) {
-      word.difficultyLevel = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
-      
-      // 同步到 words 主陣列
-      var mainWord = this.words.find(function(w) { return w.id === word.id; });
-      if (mainWord) mainWord.difficultyLevel = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
-      
-      // 後端同步
-      this.syncDifficultyToBackend(word);
-      
-      this.updateSrsData(word);
-      
-    } else {
+    if (this.pendingRemoval.isVeryFamiliar) {
+      this._setVeryFamiliar(word);
+    } else if (word.lastReviewDate !== this.getTodayDateString()) {
       // 最後複習時間是今天時不減少不熟程度，避免同一天加強複習造成過度下降
-      var alreadyReviewedToday = word.lastReviewDate === this.getTodayDateString();
-      if (!alreadyReviewedToday) {
-        this.decreaseDifficulty(word);
-      }
+      this.decreaseDifficulty(word);
     }
-    
+
     // 標記該單字為已複習（暫時刪除才算已複習）
     this.markWordAsReviewed(word);
-    
+
     this.removedWords.push(word);
     this.currentWords.splice(index, 1);
-    
+
     if (this.currentIndex >= this.currentWords.length) {
       this.currentIndex = 0;
       // 移除最後一個單字導致回到開頭時，重新打亂順序
-      if (this.currentWords.length > 1) {
-        this.shuffleArray(this.currentWords);
-      }
+      if (this.currentWords.length > 1) this.shuffleArray(this.currentWords);
     }
-    
+
     this.pendingRemoval = null;
     this.hideRestoreButton();
-    
+
     // 剩餘單字很少時提前同步複習日期，避免使用者暫停後未觸發閾值而遺漏
     if (this.currentWords.length <= APP_CONSTANTS.REVIEW_SYNC_LOW_WORDS_TRIGGER) {
       this.syncReviewDates();
     }
 
-    if (this.currentWords.length === 0) {
-      this.startNewRound();
-    } else {
-      this.displayCurrentWord();
-    }
-    
+    if (this.currentWords.length === 0) this.startNewRound();
+    else this.displayCurrentWord();
+
     this.isProcessingClick = false;
     this.updateButtonStates();
+  };
+
+  /** 記下移除前的卡片順序、熟悉度、複習日期與 SRS，供 undoLastConfirmedRemoval 完整還原。 */
+  FlashcardApp.prototype._createRemovalUndoEntry = function(pendingRemoval) {
+    var word = pendingRemoval.word;
+    var wordKey = word.sheetName + ':' + word.originalRowIndex; // reviewedInSession 與 srsData 共用的 key
+    var srsEntry = this.srsData[wordKey];
+    return {
+      orderedWordIds: this.currentWords.map(function(w) { return w.id; }),
+      removalIndex: pendingRemoval.index,
+      wordId: word.id,
+      wordKey: wordKey,
+      isVeryFamiliar: !!pendingRemoval.isVeryFamiliar,
+      originalDifficultyLevel: pendingRemoval.originalDifficultyLevel ?? 0,
+      prevLastReviewDate: word.lastReviewDate,
+      prevHadReviewKey: Object.hasOwn(this.reviewedInSession, wordKey),
+      prevReviewedValue: this.reviewedInSession[wordKey],
+      prevSrsEntry: srsEntry ? JSON.parse(JSON.stringify(srsEntry)) : null
+    };
+  };
+
+  /** 把單字設為非常熟，並同步 words 主陣列、試算表與 SRS。 */
+  FlashcardApp.prototype._setVeryFamiliar = function(word) {
+    this._setWordDifficulty(word, APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR);
+    this.updateSrsData(word);
+  };
+
+  FlashcardApp.prototype._setWordDifficulty = function(word, level) {
+    word.difficultyLevel = level;
+    var mainWord = this.words.find(function(w) { return w.id === word.id; });
+    if (mainWord) mainWord.difficultyLevel = level;
+    this.syncDifficultyToBackend(word);
   };
   
   FlashcardApp.prototype.cancelRemoval = function() {
     if (!this.pendingRemoval) return;
-    
-    // 取消移除＝新意圖：同樣放棄進行中的 D 待確認狀態（若仍存在）
+
+    // 取消移除＝新意圖：同樣放棄進行中的 D 待確認狀態（若仍存在），並收起非常熟提示
     this._clearPendingVeryFamiliar();
-    
-    var isVeryFamiliar = this.pendingRemoval.isVeryFamiliar;
-    
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    
-    englishElement.classList.remove('word-pending-removal');
-    chineseElement.classList.remove('word-pending-removal');
-    
+
+    document.getElementById('english-word').classList.remove('word-pending-removal');
+    document.getElementById('chinese-word').classList.remove('word-pending-removal');
     if (this.pendingRemoval.originalDifficultyLevel !== undefined) {
       this.renderDifficultyLevelPreview(this.pendingRemoval.originalDifficultyLevel);
     }
-    
-    if (isVeryFamiliar) {
-      this.hideVeryFamiliarToast();
-    }
-    
+
     this.pendingRemoval = null;
     this.hideRestoreButton();
-    
     this._clearDisplayTimer();
-    
     this.isProcessingClick = false;
     this.updateButtonStates();
-    
-    var self = this;
-    if (this.showingChinese) {
-      var phase2Delay = this.getPhase2Delay();
-      this._setDisplayTimer(function() {
-        self.waitForSpeechThenExecute(function() {
-          self.nextWord();
-        });
-      }, phase2Delay * 1000);
-      this.startProgressBar(2, phase2Delay);
-      } else {
-      this._setDisplayTimer(function() {
-        self.waitForSpeechThenExecute(function() {
-          self.showSecondPartAndScheduleNext();
-        });
-      }, this.settings.delayTime * 1000);
-      this.startProgressBar(1);
-    }
+
+    if (this.showingChinese) this._startCountdown(2, 'nextWord', this.getPhase2Delay());
+    else this._startCountdown(1, 'showSecondPartAndScheduleNext', this.settings.delayTime);
   };
   
   FlashcardApp.prototype.showRestoreButton = function() {
@@ -371,127 +307,59 @@
    */
   FlashcardApp.prototype.confirmMarkVeryFamiliar = function() {
     if (!this._pendingVeryFamiliar) return;
-    
+
     var wordId = this._pendingVeryFamiliar.wordId;
-    
-    if (this._pendingVeryFamiliar.timer) {
-      clearTimeout(this._pendingVeryFamiliar.timer);
-    }
+    clearTimeout(this._pendingVeryFamiliar.timer);
     this._pendingVeryFamiliar = null;
-    
+
     var currentWord = this.currentWords[this.currentIndex];
     if (!currentWord || currentWord.id !== wordId) return;
-    
+
     // 如果在負數篩選模式下，直接設定並更新顯示（不需要移除）
     if (this.difficultyFilter < 0) {
-      currentWord.difficultyLevel = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
-      var mainWord = this.words.find(function(w) { return w.id === wordId; });
-      if (mainWord) mainWord.difficultyLevel = APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR;
-      this.syncDifficultyToBackend(currentWord);
-      this.updateSrsData(currentWord);
+      this._setVeryFamiliar(currentWord);
       this.showVeryFamiliarToast('✓ 已設為非常熟');
       this.renderDifficultyLevel();
       this._resumeTimerAfterVeryFamiliarCancel();
       return;
     }
-    
-    if (this.pendingRemoval && this.pendingRemoval.word && this.pendingRemoval.word.id === wordId) {
+
+    // 已在暫時刪除狀態：改為非常熟，沿用原本的倒數
+    if (this.pendingRemoval?.word?.id === wordId) {
       this.pendingRemoval.isVeryFamiliar = true;
       this.renderDifficultyLevelPreview(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR);
       this.showVeryFamiliarToast('✓ 已設為非常熟');
       this._resumeTimerAfterVeryFamiliarCancel();
       return;
     }
-    
-    // === 進入類似暫時刪除的狀態 ===
-    
+
     // 清除 D 鍵暫停時儲存的計時器狀態（不再需要，將使用新的計時器）
     this._vfSavedTimer = null;
-    
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    
-    this.isProcessingClick = true;
-    this._clearDisplayTimer();
-    
-    if (!this.showingChinese) {
-      if (this.settings.listeningMode) {
-        var isReversed = this.isReversedForCurrentWord();
-        this.prepareGrammarAnnotatedText(englishElement, this.displayTextFor(currentWord, isReversed ? 'chinese' : 'english'));
-      }
-      this._revealSecondPart(currentWord);
-    }
-    
-    englishElement.classList.add('word-pending-removal');
-    chineseElement.classList.add('word-pending-removal');
-    
-    var originalDifficultyLevel = (currentWord.difficultyLevel !== undefined && currentWord.difficultyLevel !== null) ? currentWord.difficultyLevel : 0;
-    
-    this.pendingRemoval = {
-      word: currentWord,
-      index: this.currentIndex,
-      originalEnglishColor: englishElement.style.color,
-      originalChineseColor: chineseElement.style.color,
-      originalDifficultyLevel: originalDifficultyLevel,
+    this._enterPendingRemoval(currentWord, {
+      previewLevel: APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR,
       isVeryFamiliar: true
-    };
-    
-    this.renderDifficultyLevelPreview(APP_CONSTANTS.DIFFICULTY_VERY_FAMILIAR);
-    
-    this.showRestoreButton();
-    this.updateButtonStates();
-    
+    });
     this.showVeryFamiliarToast('✓ 已設為非常熟');
-    
-    var self = this;
-    var phase2Delay = this.getPhase2Delay();
-    this._setDisplayTimer(function() {
-      self.waitForSpeechThenExecute(function() {
-        self.confirmRemoval();
-      });
-    }, phase2Delay * 1000);
-    
-    this.startProgressBar(2, phase2Delay);
   };
 
   FlashcardApp.prototype._resumeTimerAfterVeryFamiliarCancel = function() {
-    if (!this._vfSavedTimer) return;
-    
-    var savedRemainingMs = this._vfSavedTimer.remainingMs;
-    var savedProgressPhase = this._vfSavedTimer.progressPhase;
+    var saved = this._vfSavedTimer;
     this._vfSavedTimer = null;
-    
-    if (!this.isPaused && savedRemainingMs > 0) {
-      var self = this;
-      if (savedProgressPhase === 2 || this.showingChinese) {
-        this._setDisplayTimer(function() {
-          self.waitForSpeechThenExecute(function() {
-            self.nextWord();
-          });
-        }, savedRemainingMs);
-        this._progressPhase = 2;
-        this.resumeProgressBar(savedRemainingMs / 1000);
-      } else {
-        this._setDisplayTimer(function() {
-          self.waitForSpeechThenExecute(function() {
-            self.showSecondPartAndScheduleNext();
-          });
-        }, savedRemainingMs);
-        this._progressPhase = 1;
-        this.resumeProgressBar(savedRemainingMs / 1000);
-      }
+    if (!saved || this.isPaused || saved.remainingMs <= 0) return;
+
+    if (saved.progressPhase === 2 || this.showingChinese) {
+      this._resumeCountdown(2, 'nextWord', saved.remainingMs);
+    } else {
+      this._resumeCountdown(1, 'showSecondPartAndScheduleNext', saved.remainingMs);
     }
   };
 
   FlashcardApp.prototype.cancelMarkVeryFamiliar = function() {
     if (!this._pendingVeryFamiliar) return;
-    
-    if (this._pendingVeryFamiliar.timer) {
-      clearTimeout(this._pendingVeryFamiliar.timer);
-    }
+
+    clearTimeout(this._pendingVeryFamiliar.timer);
     this._pendingVeryFamiliar = null;
     this.hideVeryFamiliarToast();
-    
     this._resumeTimerAfterVeryFamiliarCancel();
   };
 
@@ -505,15 +373,9 @@
    * （新計時器已在跑，恢復反而會破壞它）。
    */
   FlashcardApp.prototype._clearPendingVeryFamiliar = function() {
-    if (this._pendingVeryFamiliar) {
-      if (this._pendingVeryFamiliar.timer) {
-        clearTimeout(this._pendingVeryFamiliar.timer);
-      }
-      this._pendingVeryFamiliar = null;
-    }
-    if (this._vfSavedTimer) {
-      this._vfSavedTimer = null;
-    }
+    if (this._pendingVeryFamiliar) clearTimeout(this._pendingVeryFamiliar.timer);
+    this._pendingVeryFamiliar = null;
+    this._vfSavedTimer = null;
     this.hideVeryFamiliarToast();
   };
 
@@ -541,9 +403,6 @@
       toast.style.display = 'none';
     }, APP_CONSTANTS.NOTIFICATION_FADE_MS);
   };
-  /** No-op: 半途清除計時器已廢除，保留此函式避免各處呼叫點出錯。 */
-  FlashcardApp.prototype._clearRemovalUndoHalfExpireTimer = function() {};
-
   FlashcardApp.prototype.isRemovalUndoEligible = function() {
     return !!this.removalUndoEntry;
   };
@@ -617,75 +476,37 @@
   };
 
   FlashcardApp.prototype.undoLastConfirmedRemoval = function() {
-    if (!this.removalUndoEntry || !this.isRemovalUndoEligible()) return;
+    if (!this.isRemovalUndoEligible()) return;
 
     var entry = this.removalUndoEntry;
     this.removalUndoEntry = null;
-    this._clearRemovalUndoHalfExpireTimer();
-
     var word = this.words.find(function(w) { return w.id === entry.wordId; });
     if (!word) return;
 
-    this.resetProgressBar();
-    this.clearAllTimersAndSpeech();
-
-    this.isTransitioning = true;
-
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-
-    englishElement.classList.remove('show');
-    chineseElement.classList.remove('show');
-    englishElement.classList.remove('word-pending-removal');
-    chineseElement.classList.remove('word-pending-removal');
-
-    this.setCardText(chineseElement, '');
-    this.clearFlashcardImage();
-
-    // KK 音標與英文同步消失（過渡期間不殘留舊音標）
-    if (typeof this._hideKKPhonetic === 'function') {
-      try { this._hideKKPhonetic(); } catch (kkError) {}
-    }
-
     var self = this;
-    setTimeout(function() {
-      var origLevel = entry.originalDifficultyLevel;
-      word.difficultyLevel = origLevel;
-      var mainWord = self.words.find(function(w) { return w.id === entry.wordId; });
-      if (mainWord) mainWord.difficultyLevel = origLevel;
-      self.syncDifficultyToBackend(word);
-
-      word.lastReviewDate = entry.prevLastReviewDate;
-      if (!entry.prevHadReviewKey) {
-        delete self.reviewedInSession[entry.reviewKey];
-      } else {
-        self.reviewedInSession[entry.reviewKey] = entry.prevReviewedValue;
-      }
-      self._rollbackReviewDateOnSheet(word, entry.prevLastReviewDate);
-
-      if (entry.prevSrsEntry === null) {
-        delete self.srsData[entry.srsKey];
-      } else {
-        self.srsData[entry.srsKey] = JSON.parse(JSON.stringify(entry.prevSrsEntry));
-      }
-      self.saveSrsData();
-
-      if (self.removedWords.length > 0 && self.removedWords[self.removedWords.length - 1].id === entry.wordId) {
-        self.removedWords.pop();
-      }
-
-      var restored = [];
-      for (var i = 0; i < entry.orderedWordIds.length; i++) {
-        var wid = entry.orderedWordIds[i];
-        var w = self.words.find(function(ww) { return ww.id === wid; });
-        if (w) restored.push(w);
-      }
-      self.currentWords = restored;
+    this._transitionToCard(function() {
+      self._restoreRemovedWord(word, entry);
+      self.currentWords = entry.orderedWordIds
+        .map(function(id) { return self.words.find(function(w) { return w.id === id; }); })
+        .filter(Boolean);
       self.currentIndex = entry.removalIndex;
+    });
+  };
 
-      self.displayCurrentWord();
-      self.isTransitioning = false;
-    }, APP_CONSTANTS.TRANSITION_DELAY_MS);
-    this.renderDifficultyLevel();
+  /** 將單字的熟悉度、複習日期與 SRS 還原到移除前的狀態。 */
+  FlashcardApp.prototype._restoreRemovedWord = function(word, entry) {
+    this._setWordDifficulty(word, entry.originalDifficultyLevel);
+
+    word.lastReviewDate = entry.prevLastReviewDate;
+    if (entry.prevHadReviewKey) this.reviewedInSession[entry.wordKey] = entry.prevReviewedValue;
+    else delete this.reviewedInSession[entry.wordKey];
+    this._rollbackReviewDateOnSheet(word, entry.prevLastReviewDate);
+
+    if (entry.prevSrsEntry) this.srsData[entry.wordKey] = entry.prevSrsEntry;
+    else delete this.srsData[entry.wordKey];
+    this.saveSrsData();
+
+    var lastRemoved = this.removedWords[this.removedWords.length - 1];
+    if (lastRemoved && lastRemoved.id === entry.wordId) this.removedWords.pop();
   };
 </script>

@@ -16,41 +16,6 @@ describe('script-screen-awake', function() {
     jest.useRealTimers();
   });
 
-  // ===========================================
-  // _isAndroidDevice
-  describe('_isAndroidDevice', function() {
-    var originalUA;
-    beforeEach(function() {
-      originalUA = navigator.userAgent;
-    });
-    afterEach(function() {
-      Object.defineProperty(navigator, 'userAgent', {
-        value: originalUA, configurable: true
-      });
-    });
-
-    test('returns true for Android UA', function() {
-      Object.defineProperty(navigator, 'userAgent', {
-        value: 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36', configurable: true
-      });
-      expect(app._isAndroidDevice()).toBe(true);
-    });
-
-    test('returns false for iOS UA', function() {
-      Object.defineProperty(navigator, 'userAgent', {
-        value: 'Mozilla/5.0 (iPad; CPU OS 10_3_3)', configurable: true
-      });
-      expect(app._isAndroidDevice()).toBe(false);
-    });
-
-    test('returns false for desktop UA', function() {
-      Object.defineProperty(navigator, 'userAgent', {
-        value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', configurable: true
-      });
-      expect(app._isAndroidDevice()).toBe(false);
-    });
-  });
-
   describe('_setDisplayTimer', function() {
     test('executes callback after delay', function() {
       var called = false;
@@ -160,11 +125,9 @@ describe('script-screen-awake', function() {
 
     test('resets wake state flags', function() {
       app._wakeLockAcquired = true;
-      app._noSleepVideoPlaying = true;
       app._persistentAudioRunning = true;
       app.enableKeepScreenAwake();
       expect(app._wakeLockAcquired).toBe(false);
-      expect(app._noSleepVideoPlaying).toBe(false);
       expect(app._persistentAudioRunning).toBe(false);
     });
   });
@@ -179,11 +142,9 @@ describe('script-screen-awake', function() {
     test('clears all state flags', function() {
       app.keepScreenAwake = true;
       app._wakeLockAcquired = true;
-      app._noSleepVideoPlaying = true;
       app._persistentAudioRunning = true;
       app.disableKeepScreenAwake();
       expect(app._wakeLockAcquired).toBe(false);
-      expect(app._noSleepVideoPlaying).toBe(false);
       expect(app._persistentAudioRunning).toBe(false);
     });
 

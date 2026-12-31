@@ -13,128 +13,81 @@
 
   FlashcardApp.prototype.nextWord = function() {
     if (this.isTransitioning || this.isPaused) return;
-    
+
     if (this.pendingRemoval) {
       this.confirmRemoval();
-        return;
-      }
-      
+      return;
+    }
     if (!this.showingChinese) {
       this.showSecondPartAndScheduleNext();
-        return;
-      }
-
-    this._clearRemovalUndoHalfExpireTimer();
-    this.removalUndoEntry = null;
-      
-    this.saveNavigationState();
-    
-    this.resetProgressBar();
-    this.clearAllTimersAndSpeech();
-    
-    this.isTransitioning = true;
-    
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    
-    englishElement.classList.remove('show');
-    chineseElement.classList.remove('show');
-    englishElement.classList.remove('word-pending-removal');
-    chineseElement.classList.remove('word-pending-removal');
-    
-    this.setCardText(chineseElement, '');
-    this.clearFlashcardImage();
-    
-    // KK 音標與英文同步消失（過渡期間不殘留舊音標）
-    if (typeof this._hideKKPhonetic === 'function') {
-      try { this._hideKKPhonetic(); } catch (kkError) {}
+      return;
     }
-    
-    var self = this;
-    setTimeout(function() {
-      self.currentIndex = (self.currentIndex + 1) % self.currentWords.length;
 
+    this.removalUndoEntry = null;
+    this.saveNavigationState();
+
+    var self = this;
+    this._transitionToCard(function() {
+      self.currentIndex = (self.currentIndex + 1) % self.currentWords.length;
       if (self.currentIndex === 0) {
         self.shuffleArray(self.currentWords);
         self.navigationHistory = [];
         self._clearRoundWordDirections();
       }
-      
+    });
+  };
+
+  /**
+   * 淡出目前卡片，再由 selectCard 決定下一張並顯示；下一張、上一張與復原移除共用。
+   * @param {Function} selectCard - 淡出後執行，負責更新 currentWords / currentIndex
+   */
+  FlashcardApp.prototype._transitionToCard = function(selectCard) {
+    this.resetProgressBar();
+    this.clearAllTimersAndSpeech();
+    this.isTransitioning = true;
+
+    var englishElement = document.getElementById('english-word');
+    var chineseElement = document.getElementById('chinese-word');
+    englishElement.classList.remove('show', 'word-pending-removal');
+    chineseElement.classList.remove('show', 'word-pending-removal');
+    this.setCardText(chineseElement, '');
+    this.clearFlashcardImage();
+    // KK 音標與英文同步消失（過渡期間不殘留舊音標）
+    try { this._hideKKPhonetic(); } catch (kkError) {}
+
+    var self = this;
+    setTimeout(function() {
+      selectCard();
       self.displayCurrentWord();
       self.isTransitioning = false;
-      
     }, APP_CONSTANTS.TRANSITION_DELAY_MS);
     this.renderDifficultyLevel();
   };
 
   FlashcardApp.prototype.previousWord = function() {
     if (this.isTransitioning || this.isPaused) return;
-    
+
     if (this.pendingRemoval) {
       this.cancelRemoval();
       return;
     }
-
-    if (this.removalUndoEntry && this.isRemovalUndoEligible()) {
+    if (this.isRemovalUndoEligible()) {
       this.undoLastConfirmedRemoval();
       return;
     }
-    
     if (this.navigationHistory.length === 0) return;
-    
-    this.resetProgressBar();
-    this.clearAllTimersAndSpeech();
-    
-    this.isTransitioning = true;
-    
-    var englishElement = document.getElementById('english-word');
-    var chineseElement = document.getElementById('chinese-word');
-    
-    englishElement.classList.remove('show');
-    chineseElement.classList.remove('show');
-    englishElement.classList.remove('word-pending-removal');
-    chineseElement.classList.remove('word-pending-removal');
-    
-    this.setCardText(chineseElement, '');
-    this.clearFlashcardImage();
-    
-    // KK 音標與英文同步消失（過渡期間不殘留舊音標）
-    if (typeof this._hideKKPhonetic === 'function') {
-      try { this._hideKKPhonetic(); } catch (kkError) {}
-    }
-    
+
     var self = this;
-    setTimeout(function() {
+    this._transitionToCard(function() {
       var previousState = self.navigationHistory.pop();
-      
       var previousWord = previousState.wordSequence[previousState.currentIndex];
-      
-      var wordIndex = -1;
-      for (var i = 0; i < self.currentWords.length; i++) {
-        if (self.currentWords[i].english === previousWord.english && 
-            self.currentWords[i].chinese === previousWord.chinese) {
-          wordIndex = i;
-          break;
-        }
-      }
-      
-      if (wordIndex !== -1) {
-        self.currentIndex = wordIndex;
-      } else {
-        self.currentIndex = Math.min(previousState.currentIndex, self.currentWords.length - 1);
-        
-        if (self.currentWords.length === 0) {
-          self.startNewRound();
-          self.isTransitioning = false;
-        return;
-        }
-      }
-      
-      self.displayCurrentWord();
-      self.isTransitioning = false;
-      
-    }, APP_CONSTANTS.TRANSITION_DELAY_MS);
-    this.renderDifficultyLevel();
+      var wordIndex = self.currentWords.findIndex(function(word) {
+        return word.english === previousWord.english && word.chinese === previousWord.chinese;
+      });
+      self.currentIndex = wordIndex !== -1
+        ? wordIndex
+        : Math.min(previousState.currentIndex, self.currentWords.length - 1);
+    });
   };
 
   FlashcardApp.prototype.saveNavigationState = function() {
@@ -272,22 +225,14 @@
 
   FlashcardApp.prototype.redisplayCurrentWord = function() {
     this.clearAllTimersAndSpeech();
-    
-    if (this._pendingVeryFamiliar) {
-      if (this._pendingVeryFamiliar.timer) {
-        clearTimeout(this._pendingVeryFamiliar.timer);
-      }
-      this._pendingVeryFamiliar = null;
-      this._vfSavedTimer = null;
-      this.hideVeryFamiliarToast();
-    }
-    
+    this._clearPendingVeryFamiliar();
+
     this.showingChinese = false;
     this.isTransitioning = false;
     this.isProcessingClick = false;
     this.pendingRemoval = null;
     this.hideRestoreButton();
-    
+
     this.displayCurrentWord({ preserveCardTextVisibility: true });
   };
 </script>

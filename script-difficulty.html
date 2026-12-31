@@ -203,12 +203,7 @@
   FlashcardApp.prototype.reapplyFilters = function() {
     this.shuffleArray(this.words);
     this.currentWords = this.applyAllFilters(this.words);
-    this.currentIndex = 0;
-    this.removedWords = [];
-    this._clearRemovalUndoHalfExpireTimer();
-    this.removalUndoEntry = null;
-    // 重建複習池 = 新回合：混合模式每張卡的顯示順序重新安排。
-    this._clearRoundWordDirections();
+    this._resetRoundState();
     this.displayCurrentWord();
     this.updateActiveFilterDisplay();
   };
